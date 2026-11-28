@@ -1,0 +1,1886 @@
+{
+  "format": "Tektronix 11801 / CSA803 Sampling Head NMC9346 EEPROM (64 x 16-bit words)",
+  "checksum_algorithm": "16-bit modular two's-complement word sum: sum(words[0..63]) & 0xFFFF == 0",
+  "file_count": 5,
+  "all_checksums_valid": true,
+  "heads": [
+    {
+      "file": "Tek_SD20_B010594.bin",
+      "size_bytes": 128,
+      "word_endianness_in_file": "little-endian (<64H)",
+      "model": "SD-20",
+      "model_raw": "SD-20   ",
+      "serial": "B010594",
+      "serial_raw": "B010594 ",
+      "is_shs_simulator": false,
+      "channel_count": 1,
+      "channels": {
+        "ch0": {
+          "raw": "0x0009",
+          "raw_int": 9,
+          "present": true,
+          "flags": [
+            "CH_PRESENT",
+            "TDR_OR_LOOP"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        },
+        "ch1": {
+          "raw": "0x0000",
+          "raw_int": 0,
+          "present": false,
+          "flags": [],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        }
+      },
+      "checksum": {
+        "stored": "0x0D66",
+        "expected": "0x0D66",
+        "sum_words_0_62": "0xF29A",
+        "sum_all_64_words": "0x0000",
+        "valid": true
+      },
+      "records": [
+        {
+          "index": 0,
+          "name": "loop_gain_ch0",
+          "label": "Loop Gain (Ch 1)",
+          "eeprom_words": "2..8",
+          "eeprom_byte_offset": "0x04",
+          "acqm_cache_offset": "0x04",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1557,
+              "factory_hex": "0x0615",
+              "calibrated": 984,
+              "calibrated_hex": "0x03D8"
+            },
+            "smoothing": {
+              "factory": 1554,
+              "factory_hex": "0x0612",
+              "calibrated": 1554,
+              "calibrated_hex": "0x0612"
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "tdr_amp_ch0",
+          "label": "TDR Amplitude (Ch 1)",
+          "eeprom_words": "9..15",
+          "eeprom_byte_offset": "0x12",
+          "acqm_cache_offset": "0x12",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 232,
+              "calibrated_hex": "0x00E8"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 27,
+              "calibrated_hex": "0x001B"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "tdr_amp_ch1",
+          "label": "TDR Amplitude (Ch 2)",
+          "eeprom_words": "16..22",
+          "eeprom_byte_offset": "0x20",
+          "acqm_cache_offset": "0x20",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 236,
+              "calibrated_hex": "0x00EC"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 23,
+              "calibrated_hex": "0x0017"
+            }
+          }
+        },
+        {
+          "index": 3,
+          "name": "tdr_delay",
+          "label": "TDR Delay (Shared)",
+          "eeprom_words": "23..27",
+          "eeprom_byte_offset": "0x2E",
+          "acqm_cache_offset": "0x2E",
+          "word_count": 5,
+          "subchannel": "shared",
+          "param_id": 5,
+          "dac_reg": "0x7402",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "delay": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 132,
+              "calibrated_hex": "0x0084"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "name": "loop_gain_ch1",
+          "label": "Loop Gain (Ch 2)",
+          "eeprom_words": "28..34",
+          "eeprom_byte_offset": "0x38",
+          "acqm_cache_offset": "0x3C",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 2048,
+              "factory_hex": "0x0800",
+              "calibrated": 2064,
+              "calibrated_hex": "0x0810"
+            },
+            "smoothing": {
+              "factory": 2560,
+              "factory_hex": "0x0A00",
+              "calibrated": 2576,
+              "calibrated_hex": "0x0A10"
+            }
+          }
+        },
+        {
+          "index": 5,
+          "name": "blowby_ch1",
+          "label": "Blowby (Ch 2)",
+          "eeprom_words": "35..39",
+          "eeprom_byte_offset": "0x46",
+          "acqm_cache_offset": "0x4A",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 134,
+              "calibrated_hex": "0x0086"
+            }
+          }
+        },
+        {
+          "index": 6,
+          "name": "blowby_ch0",
+          "label": "Blowby (Ch 1)",
+          "eeprom_words": "40..44",
+          "eeprom_byte_offset": "0x50",
+          "acqm_cache_offset": "0x58",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 92,
+              "factory_hex": "0x005C",
+              "calibrated": 92,
+              "calibrated_hex": "0x005C"
+            }
+          }
+        },
+        {
+          "index": 7,
+          "name": "offset_null_ch0",
+          "label": "Offset Null (Ch 1)",
+          "eeprom_words": "45..49",
+          "eeprom_byte_offset": "0x5A",
+          "acqm_cache_offset": "0x66",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 138,
+              "calibrated_hex": "0x008A"
+            }
+          }
+        },
+        {
+          "index": 8,
+          "name": "offset_null_ch1",
+          "label": "Offset Null (Ch 2)",
+          "eeprom_words": "50..54",
+          "eeprom_byte_offset": "0x64",
+          "acqm_cache_offset": "0x74",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 140,
+              "calibrated_hex": "0x008C"
+            }
+          }
+        }
+      ],
+      "raw_words_hex": [
+        "0x0009",
+        "0x0000",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0615",
+        "0x03D8",
+        "0x0612",
+        "0x0612",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00E8",
+        "0x000F",
+        "0x001B",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00EC",
+        "0x000F",
+        "0x0017",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0084",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0800",
+        "0x0810",
+        "0x0A00",
+        "0x0A10",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0086",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x005C",
+        "0x005C",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008A",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008C",
+        "0x5344",
+        "0x2D32",
+        "0x3020",
+        "0x2020",
+        "0x4230",
+        "0x3130",
+        "0x3539",
+        "0x3420",
+        "0x0D66"
+      ]
+    },
+    {
+      "file": "Tek_SD22_B010254.bin",
+      "size_bytes": 128,
+      "word_endianness_in_file": "little-endian (<64H)",
+      "model": "SD-22",
+      "model_raw": "SD-22   ",
+      "serial": "B010254",
+      "serial_raw": "B010254 ",
+      "is_shs_simulator": false,
+      "channel_count": 2,
+      "channels": {
+        "ch0": {
+          "raw": "0x0001",
+          "raw_int": 1,
+          "present": true,
+          "flags": [
+            "CH_PRESENT"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        },
+        "ch1": {
+          "raw": "0x0001",
+          "raw_int": 1,
+          "present": true,
+          "flags": [
+            "CH_PRESENT"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        }
+      },
+      "checksum": {
+        "stored": "0x19E8",
+        "expected": "0x19E8",
+        "sum_words_0_62": "0xE618",
+        "sum_all_64_words": "0x0000",
+        "valid": true
+      },
+      "records": [
+        {
+          "index": 0,
+          "name": "loop_gain_ch0",
+          "label": "Loop Gain (Ch 1)",
+          "eeprom_words": "2..8",
+          "eeprom_byte_offset": "0x04",
+          "acqm_cache_offset": "0x04",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1742,
+              "factory_hex": "0x06CE",
+              "calibrated": 1681,
+              "calibrated_hex": "0x0691"
+            },
+            "smoothing": {
+              "factory": 1736,
+              "factory_hex": "0x06C8",
+              "calibrated": 1673,
+              "calibrated_hex": "0x0689"
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "tdr_amp_ch0",
+          "label": "TDR Amplitude (Ch 1)",
+          "eeprom_words": "9..15",
+          "eeprom_byte_offset": "0x12",
+          "acqm_cache_offset": "0x12",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 232,
+              "calibrated_hex": "0x00E8"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 27,
+              "calibrated_hex": "0x001B"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "tdr_amp_ch1",
+          "label": "TDR Amplitude (Ch 2)",
+          "eeprom_words": "16..22",
+          "eeprom_byte_offset": "0x20",
+          "acqm_cache_offset": "0x20",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 236,
+              "calibrated_hex": "0x00EC"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 23,
+              "calibrated_hex": "0x0017"
+            }
+          }
+        },
+        {
+          "index": 3,
+          "name": "tdr_delay",
+          "label": "TDR Delay (Shared)",
+          "eeprom_words": "23..27",
+          "eeprom_byte_offset": "0x2E",
+          "acqm_cache_offset": "0x2E",
+          "word_count": 5,
+          "subchannel": "shared",
+          "param_id": 5,
+          "dac_reg": "0x7402",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "delay": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 132,
+              "calibrated_hex": "0x0084"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "name": "loop_gain_ch1",
+          "label": "Loop Gain (Ch 2)",
+          "eeprom_words": "28..34",
+          "eeprom_byte_offset": "0x38",
+          "acqm_cache_offset": "0x3C",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1321,
+              "factory_hex": "0x0529",
+              "calibrated": 1321,
+              "calibrated_hex": "0x0529"
+            },
+            "smoothing": {
+              "factory": 1317,
+              "factory_hex": "0x0525",
+              "calibrated": 1317,
+              "calibrated_hex": "0x0525"
+            }
+          }
+        },
+        {
+          "index": 5,
+          "name": "blowby_ch1",
+          "label": "Blowby (Ch 2)",
+          "eeprom_words": "35..39",
+          "eeprom_byte_offset": "0x46",
+          "acqm_cache_offset": "0x4A",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 72,
+              "factory_hex": "0x0048",
+              "calibrated": 80,
+              "calibrated_hex": "0x0050"
+            }
+          }
+        },
+        {
+          "index": 6,
+          "name": "blowby_ch0",
+          "label": "Blowby (Ch 1)",
+          "eeprom_words": "40..44",
+          "eeprom_byte_offset": "0x50",
+          "acqm_cache_offset": "0x58",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 80,
+              "factory_hex": "0x0050",
+              "calibrated": 68,
+              "calibrated_hex": "0x0044"
+            }
+          }
+        },
+        {
+          "index": 7,
+          "name": "offset_null_ch0",
+          "label": "Offset Null (Ch 1)",
+          "eeprom_words": "45..49",
+          "eeprom_byte_offset": "0x5A",
+          "acqm_cache_offset": "0x66",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 138,
+              "calibrated_hex": "0x008A"
+            }
+          }
+        },
+        {
+          "index": 8,
+          "name": "offset_null_ch1",
+          "label": "Offset Null (Ch 2)",
+          "eeprom_words": "50..54",
+          "eeprom_byte_offset": "0x64",
+          "acqm_cache_offset": "0x74",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 140,
+              "calibrated_hex": "0x008C"
+            }
+          }
+        }
+      ],
+      "raw_words_hex": [
+        "0x0001",
+        "0x0001",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x06CE",
+        "0x0691",
+        "0x06C8",
+        "0x0689",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00E8",
+        "0x000F",
+        "0x001B",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00EC",
+        "0x000F",
+        "0x0017",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0084",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0529",
+        "0x0529",
+        "0x0525",
+        "0x0525",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0048",
+        "0x0050",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0050",
+        "0x0044",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008A",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008C",
+        "0x5344",
+        "0x2D32",
+        "0x3220",
+        "0x2020",
+        "0x4230",
+        "0x3130",
+        "0x3235",
+        "0x3420",
+        "0x19E8"
+      ]
+    },
+    {
+      "file": "Tek_SD24_B022902.bin",
+      "size_bytes": 128,
+      "word_endianness_in_file": "little-endian (<64H)",
+      "model": "SD-24",
+      "model_raw": "SD-24   ",
+      "serial": "B022902",
+      "serial_raw": "B022902 ",
+      "is_shs_simulator": false,
+      "channel_count": 2,
+      "channels": {
+        "ch0": {
+          "raw": "0x001D",
+          "raw_int": 29,
+          "present": true,
+          "flags": [
+            "CH_PRESENT",
+            "TDR_GEN",
+            "TDR_OR_LOOP",
+            "TDR_DELAY"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        },
+        "ch1": {
+          "raw": "0x001D",
+          "raw_int": 29,
+          "present": true,
+          "flags": [
+            "CH_PRESENT",
+            "TDR_GEN",
+            "TDR_OR_LOOP",
+            "TDR_DELAY"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        }
+      },
+      "checksum": {
+        "stored": "0x0735",
+        "expected": "0x0735",
+        "sum_words_0_62": "0xF8CB",
+        "sum_all_64_words": "0x0000",
+        "valid": true
+      },
+      "records": [
+        {
+          "index": 0,
+          "name": "loop_gain_ch0",
+          "label": "Loop Gain (Ch 1)",
+          "eeprom_words": "2..8",
+          "eeprom_byte_offset": "0x04",
+          "acqm_cache_offset": "0x04",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1770,
+              "factory_hex": "0x06EA",
+              "calibrated": 1776,
+              "calibrated_hex": "0x06F0"
+            },
+            "smoothing": {
+              "factory": 1763,
+              "factory_hex": "0x06E3",
+              "calibrated": 1771,
+              "calibrated_hex": "0x06EB"
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "tdr_amp_ch0",
+          "label": "TDR Amplitude (Ch 1)",
+          "eeprom_words": "9..15",
+          "eeprom_byte_offset": "0x12",
+          "acqm_cache_offset": "0x12",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 234,
+              "factory_hex": "0x00EA",
+              "calibrated": 234,
+              "calibrated_hex": "0x00EA"
+            },
+            "negative": {
+              "factory": 23,
+              "factory_hex": "0x0017",
+              "calibrated": 24,
+              "calibrated_hex": "0x0018"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "tdr_amp_ch1",
+          "label": "TDR Amplitude (Ch 2)",
+          "eeprom_words": "16..22",
+          "eeprom_byte_offset": "0x20",
+          "acqm_cache_offset": "0x20",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 233,
+              "factory_hex": "0x00E9",
+              "calibrated": 233,
+              "calibrated_hex": "0x00E9"
+            },
+            "negative": {
+              "factory": 22,
+              "factory_hex": "0x0016",
+              "calibrated": 23,
+              "calibrated_hex": "0x0017"
+            }
+          }
+        },
+        {
+          "index": 3,
+          "name": "tdr_delay",
+          "label": "TDR Delay (Shared)",
+          "eeprom_words": "23..27",
+          "eeprom_byte_offset": "0x2E",
+          "acqm_cache_offset": "0x2E",
+          "word_count": 5,
+          "subchannel": "shared",
+          "param_id": 5,
+          "dac_reg": "0x7402",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "delay": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 132,
+              "calibrated_hex": "0x0084"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "name": "loop_gain_ch1",
+          "label": "Loop Gain (Ch 2)",
+          "eeprom_words": "28..34",
+          "eeprom_byte_offset": "0x38",
+          "acqm_cache_offset": "0x3C",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1900,
+              "factory_hex": "0x076C",
+              "calibrated": 1908,
+              "calibrated_hex": "0x0774"
+            },
+            "smoothing": {
+              "factory": 1898,
+              "factory_hex": "0x076A",
+              "calibrated": 1903,
+              "calibrated_hex": "0x076F"
+            }
+          }
+        },
+        {
+          "index": 5,
+          "name": "blowby_ch1",
+          "label": "Blowby (Ch 2)",
+          "eeprom_words": "35..39",
+          "eeprom_byte_offset": "0x46",
+          "acqm_cache_offset": "0x4A",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 125,
+              "factory_hex": "0x007D",
+              "calibrated": 125,
+              "calibrated_hex": "0x007D"
+            }
+          }
+        },
+        {
+          "index": 6,
+          "name": "blowby_ch0",
+          "label": "Blowby (Ch 1)",
+          "eeprom_words": "40..44",
+          "eeprom_byte_offset": "0x50",
+          "acqm_cache_offset": "0x58",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 125,
+              "factory_hex": "0x007D",
+              "calibrated": 32,
+              "calibrated_hex": "0x0020"
+            }
+          }
+        },
+        {
+          "index": 7,
+          "name": "offset_null_ch0",
+          "label": "Offset Null (Ch 1)",
+          "eeprom_words": "45..49",
+          "eeprom_byte_offset": "0x5A",
+          "acqm_cache_offset": "0x66",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 138,
+              "calibrated_hex": "0x008A"
+            }
+          }
+        },
+        {
+          "index": 8,
+          "name": "offset_null_ch1",
+          "label": "Offset Null (Ch 2)",
+          "eeprom_words": "50..54",
+          "eeprom_byte_offset": "0x64",
+          "acqm_cache_offset": "0x74",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 140,
+              "calibrated_hex": "0x008C"
+            }
+          }
+        }
+      ],
+      "raw_words_hex": [
+        "0x001D",
+        "0x001D",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x06EA",
+        "0x06F0",
+        "0x06E3",
+        "0x06EB",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00EA",
+        "0x00EA",
+        "0x0017",
+        "0x0018",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00E9",
+        "0x00E9",
+        "0x0016",
+        "0x0017",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0084",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x076C",
+        "0x0774",
+        "0x076A",
+        "0x076F",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x007D",
+        "0x007D",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x007D",
+        "0x0020",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008A",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008C",
+        "0x5344",
+        "0x2D32",
+        "0x3420",
+        "0x2020",
+        "0x4230",
+        "0x3232",
+        "0x3930",
+        "0x3220",
+        "0x0735"
+      ]
+    },
+    {
+      "file": "Tek_SD26_B022381.bin",
+      "size_bytes": 128,
+      "word_endianness_in_file": "little-endian (<64H)",
+      "model": "SD-26",
+      "model_raw": "SD-26   ",
+      "serial": "B022381",
+      "serial_raw": "B022381 ",
+      "is_shs_simulator": false,
+      "channel_count": 2,
+      "channels": {
+        "ch0": {
+          "raw": "0x0001",
+          "raw_int": 1,
+          "present": true,
+          "flags": [
+            "CH_PRESENT"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        },
+        "ch1": {
+          "raw": "0x0001",
+          "raw_int": 1,
+          "present": true,
+          "flags": [
+            "CH_PRESENT"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        }
+      },
+      "checksum": {
+        "stored": "0x13C4",
+        "expected": "0x13C4",
+        "sum_words_0_62": "0xEC3C",
+        "sum_all_64_words": "0x0000",
+        "valid": true
+      },
+      "records": [
+        {
+          "index": 0,
+          "name": "loop_gain_ch0",
+          "label": "Loop Gain (Ch 1)",
+          "eeprom_words": "2..8",
+          "eeprom_byte_offset": "0x04",
+          "acqm_cache_offset": "0x04",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1888,
+              "factory_hex": "0x0760",
+              "calibrated": 1884,
+              "calibrated_hex": "0x075C"
+            },
+            "smoothing": {
+              "factory": 1887,
+              "factory_hex": "0x075F",
+              "calibrated": 1883,
+              "calibrated_hex": "0x075B"
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "tdr_amp_ch0",
+          "label": "TDR Amplitude (Ch 1)",
+          "eeprom_words": "9..15",
+          "eeprom_byte_offset": "0x12",
+          "acqm_cache_offset": "0x12",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 232,
+              "calibrated_hex": "0x00E8"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 27,
+              "calibrated_hex": "0x001B"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "tdr_amp_ch1",
+          "label": "TDR Amplitude (Ch 2)",
+          "eeprom_words": "16..22",
+          "eeprom_byte_offset": "0x20",
+          "acqm_cache_offset": "0x20",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 236,
+              "calibrated_hex": "0x00EC"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 23,
+              "calibrated_hex": "0x0017"
+            }
+          }
+        },
+        {
+          "index": 3,
+          "name": "tdr_delay",
+          "label": "TDR Delay (Shared)",
+          "eeprom_words": "23..27",
+          "eeprom_byte_offset": "0x2E",
+          "acqm_cache_offset": "0x2E",
+          "word_count": 5,
+          "subchannel": "shared",
+          "param_id": 5,
+          "dac_reg": "0x7402",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "delay": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 132,
+              "calibrated_hex": "0x0084"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "name": "loop_gain_ch1",
+          "label": "Loop Gain (Ch 2)",
+          "eeprom_words": "28..34",
+          "eeprom_byte_offset": "0x38",
+          "acqm_cache_offset": "0x3C",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1326,
+              "factory_hex": "0x052E",
+              "calibrated": 1279,
+              "calibrated_hex": "0x04FF"
+            },
+            "smoothing": {
+              "factory": 1326,
+              "factory_hex": "0x052E",
+              "calibrated": 1278,
+              "calibrated_hex": "0x04FE"
+            }
+          }
+        },
+        {
+          "index": 5,
+          "name": "blowby_ch1",
+          "label": "Blowby (Ch 2)",
+          "eeprom_words": "35..39",
+          "eeprom_byte_offset": "0x46",
+          "acqm_cache_offset": "0x4A",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 112,
+              "factory_hex": "0x0070",
+              "calibrated": 119,
+              "calibrated_hex": "0x0077"
+            }
+          }
+        },
+        {
+          "index": 6,
+          "name": "blowby_ch0",
+          "label": "Blowby (Ch 1)",
+          "eeprom_words": "40..44",
+          "eeprom_byte_offset": "0x50",
+          "acqm_cache_offset": "0x58",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 111,
+              "factory_hex": "0x006F",
+              "calibrated": 114,
+              "calibrated_hex": "0x0072"
+            }
+          }
+        },
+        {
+          "index": 7,
+          "name": "offset_null_ch0",
+          "label": "Offset Null (Ch 1)",
+          "eeprom_words": "45..49",
+          "eeprom_byte_offset": "0x5A",
+          "acqm_cache_offset": "0x66",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 138,
+              "calibrated_hex": "0x008A"
+            }
+          }
+        },
+        {
+          "index": 8,
+          "name": "offset_null_ch1",
+          "label": "Offset Null (Ch 2)",
+          "eeprom_words": "50..54",
+          "eeprom_byte_offset": "0x64",
+          "acqm_cache_offset": "0x74",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 140,
+              "calibrated_hex": "0x008C"
+            }
+          }
+        }
+      ],
+      "raw_words_hex": [
+        "0x0001",
+        "0x0001",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0760",
+        "0x075C",
+        "0x075F",
+        "0x075B",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00E8",
+        "0x000F",
+        "0x001B",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00EC",
+        "0x000F",
+        "0x0017",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0084",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x052E",
+        "0x04FF",
+        "0x052E",
+        "0x04FE",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0070",
+        "0x0077",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x006F",
+        "0x0072",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008A",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008C",
+        "0x5344",
+        "0x2D32",
+        "0x3620",
+        "0x2020",
+        "0x4230",
+        "0x3232",
+        "0x3338",
+        "0x3120",
+        "0x13C4"
+      ]
+    },
+    {
+      "file": "Tek_SD32_B010122.bin",
+      "size_bytes": 128,
+      "word_endianness_in_file": "little-endian (<64H)",
+      "model": "SD-32",
+      "model_raw": "SD-32   ",
+      "serial": "B010122",
+      "serial_raw": "B010122 ",
+      "is_shs_simulator": false,
+      "channel_count": 1,
+      "channels": {
+        "ch0": {
+          "raw": "0x0001",
+          "raw_int": 1,
+          "present": true,
+          "flags": [
+            "CH_PRESENT"
+          ],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        },
+        "ch1": {
+          "raw": "0x0000",
+          "raw_int": 0,
+          "present": false,
+          "flags": [],
+          "attenuation_index": 0,
+          "attenuation_factor": 1
+        }
+      },
+      "checksum": {
+        "stored": "0x11FD",
+        "expected": "0x11FD",
+        "sum_words_0_62": "0xEE03",
+        "sum_all_64_words": "0x0000",
+        "valid": true
+      },
+      "records": [
+        {
+          "index": 0,
+          "name": "loop_gain_ch0",
+          "label": "Loop Gain (Ch 1)",
+          "eeprom_words": "2..8",
+          "eeprom_byte_offset": "0x04",
+          "acqm_cache_offset": "0x04",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 1378,
+              "factory_hex": "0x0562",
+              "calibrated": 1398,
+              "calibrated_hex": "0x0576"
+            },
+            "smoothing": {
+              "factory": 1371,
+              "factory_hex": "0x055B",
+              "calibrated": 1391,
+              "calibrated_hex": "0x056F"
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "tdr_amp_ch0",
+          "label": "TDR Amplitude (Ch 1)",
+          "eeprom_words": "9..15",
+          "eeprom_byte_offset": "0x12",
+          "acqm_cache_offset": "0x12",
+          "word_count": 7,
+          "subchannel": 0,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 232,
+              "calibrated_hex": "0x00E8"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 27,
+              "calibrated_hex": "0x001B"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "tdr_amp_ch1",
+          "label": "TDR Amplitude (Ch 2)",
+          "eeprom_words": "16..22",
+          "eeprom_byte_offset": "0x20",
+          "acqm_cache_offset": "0x20",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 4,
+          "dac_reg": "0x741C",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": 0,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "positive": {
+              "factory": 240,
+              "factory_hex": "0x00F0",
+              "calibrated": 236,
+              "calibrated_hex": "0x00EC"
+            },
+            "negative": {
+              "factory": 15,
+              "factory_hex": "0x000F",
+              "calibrated": 23,
+              "calibrated_hex": "0x0017"
+            }
+          }
+        },
+        {
+          "index": 3,
+          "name": "tdr_delay",
+          "label": "TDR Delay (Shared)",
+          "eeprom_words": "23..27",
+          "eeprom_byte_offset": "0x2E",
+          "acqm_cache_offset": "0x2E",
+          "word_count": 5,
+          "subchannel": "shared",
+          "param_id": 5,
+          "dac_reg": "0x7402",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "delay": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 132,
+              "calibrated_hex": "0x0084"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "name": "loop_gain_ch1",
+          "label": "Loop Gain (Ch 2)",
+          "eeprom_words": "28..34",
+          "eeprom_byte_offset": "0x38",
+          "acqm_cache_offset": "0x3C",
+          "word_count": 7,
+          "subchannel": 1,
+          "param_id": 1,
+          "dac_reg": "0x7010",
+          "dac_bits": 12,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "normal": {
+              "factory": 2048,
+              "factory_hex": "0x0800",
+              "calibrated": 2064,
+              "calibrated_hex": "0x0810"
+            },
+            "smoothing": {
+              "factory": 2560,
+              "factory_hex": "0x0A00",
+              "calibrated": 2576,
+              "calibrated_hex": "0x0A10"
+            }
+          }
+        },
+        {
+          "index": 5,
+          "name": "blowby_ch1",
+          "label": "Blowby (Ch 2)",
+          "eeprom_words": "35..39",
+          "eeprom_byte_offset": "0x46",
+          "acqm_cache_offset": "0x4A",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 134,
+              "calibrated_hex": "0x0086"
+            }
+          }
+        },
+        {
+          "index": 6,
+          "name": "blowby_ch0",
+          "label": "Blowby (Ch 1)",
+          "eeprom_words": "40..44",
+          "eeprom_byte_offset": "0x50",
+          "acqm_cache_offset": "0x58",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 2,
+          "dac_reg": "0x7404",
+          "dac_bits": 8,
+          "active": true,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "blowby": {
+              "factory": 79,
+              "factory_hex": "0x004F",
+              "calibrated": 79,
+              "calibrated_hex": "0x004F"
+            }
+          }
+        },
+        {
+          "index": 7,
+          "name": "offset_null_ch0",
+          "label": "Offset Null (Ch 1)",
+          "eeprom_words": "45..49",
+          "eeprom_byte_offset": "0x5A",
+          "acqm_cache_offset": "0x66",
+          "word_count": 5,
+          "subchannel": 0,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 138,
+              "calibrated_hex": "0x008A"
+            }
+          }
+        },
+        {
+          "index": 8,
+          "name": "offset_null_ch1",
+          "label": "Offset Null (Ch 2)",
+          "eeprom_words": "50..54",
+          "eeprom_byte_offset": "0x64",
+          "acqm_cache_offset": "0x74",
+          "word_count": 5,
+          "subchannel": 1,
+          "param_id": 3,
+          "dac_reg": "0x7408",
+          "dac_bits": 8,
+          "active": false,
+          "min_limit": -100,
+          "max_limit": 100,
+          "scale_exponent": 0,
+          "unit": "%",
+          "scale_unit_raw": "0x0025",
+          "values": {
+            "offset_null": {
+              "factory": 128,
+              "factory_hex": "0x0080",
+              "calibrated": 140,
+              "calibrated_hex": "0x008C"
+            }
+          }
+        }
+      ],
+      "raw_words_hex": [
+        "0x0001",
+        "0x0000",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0562",
+        "0x0576",
+        "0x055B",
+        "0x056F",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00E8",
+        "0x000F",
+        "0x001B",
+        "0x0000",
+        "0x0064",
+        "0x0025",
+        "0x00F0",
+        "0x00EC",
+        "0x000F",
+        "0x0017",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0084",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0800",
+        "0x0810",
+        "0x0A00",
+        "0x0A10",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x0086",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x004F",
+        "0x004F",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008A",
+        "0xFF9C",
+        "0x0064",
+        "0x0025",
+        "0x0080",
+        "0x008C",
+        "0x5344",
+        "0x2D33",
+        "0x3220",
+        "0x2020",
+        "0x4230",
+        "0x3130",
+        "0x3132",
+        "0x3220",
+        "0x11FD"
+      ]
+    }
+  ]
+}

@@ -270,28 +270,28 @@ uint16_t exec_ipc_dispatch_one(void)
  * COMPLETE DECOMPILED MODULE FUNCTIONS (Ghidra 11.4.2 + 80186 Real-Mode)
  * ============================================================================ */
 
-/** @brief tbc_exec_ipc_arm_rx_dma @ c000:b707 (phys 0xCB707, 0xCB707..0xCB75D, 87 B) */
-void tbc_exec_ipc_arm_rx_dma(void)
+/** @brief exec_ipc_arm_rx_dma_impl @ c000:b707 (phys 0xCB707, 0xCB707..0xCB75D, 87 B) */
+void exec_ipc_arm_rx_dma_impl(void)
 {
-    uint16_t * puVar1 = 0;
-    int iVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar4 = 0;
-    (void)puVar1;
-    (void)iVar2;
-    (void)uVar3;
-    (void)unaff_DS;
-    (void)uVar4;
+    uint16_t * word_ptr = 0;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_1 = 0;
+    (void)word_ptr;
+    (void)idx;
+    (void)val;
+    (void)seg_ds;
+    (void)val_1;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x17e) + 8) = 10;
-  puVar1 = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x17e);
-  *puVar1 = 0x8000;
-  ((uint16_t *)(uintptr_t)(puVar1))[1] = 3;
-  uVar4 = tbc_call((const void *)tbc_fn_c6820, *(int *)(uintptr_t)(0xa826) * 0x20 + -0x57d6,unaff_DS);
-  uVar3 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x17e) >> 0x10);
-  iVar2 = (int)*(uint32_t *)(uintptr_t)(0x17e);
-  *(uint16_t *)(uintptr_t)(iVar2 + 4) = (int)(uintptr_t)uVar4;
-  *(uint16_t *)(uintptr_t)(iVar2 + 6) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar4 >> 0x10);
+  word_ptr = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x17e);
+  *word_ptr = 0x8000;
+  ((uint16_t *)(uintptr_t)(word_ptr))[1] = 3;
+  val_1 = tbc_call((const void *)crt_seg_to_phys20_lower, *(int *)(uintptr_t)(0xa826) * 0x20 + -0x57d6,seg_ds);
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x17e) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x17e);
+  *(uint16_t *)(uintptr_t)(idx + 4) = (int)(uintptr_t)val_1;
+  *(uint16_t *)(uintptr_t)(idx + 6) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x17e) + 10) = 0xb747;
   *(int *)(uintptr_t)(0xa826) = *(int *)(uintptr_t)(0xa826) + 1;
   if (*(int *)(uintptr_t)(0xa826) == 0x50) {
@@ -300,42 +300,42 @@ void tbc_exec_ipc_arm_rx_dma(void)
   return;
 }
 
-/** @brief tbc_exec_ipc_send_msg @ c000:b75e (phys 0xCB75E, 0xCB75E..0xCB82C, 207 B) */
-void tbc_exec_ipc_send_msg(int param_1,int *param_2)
+/** @brief exec_ipc_send_msg_impl @ c000:b75e (phys 0xCB75E, 0xCB75E..0xCB82C, 207 B) */
+void exec_ipc_send_msg_impl(int arg0,int *arg1)
 {
-    uint8_t bVar1 = 0;
-    uint16_t * puVar2 = 0;
-    int iVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint16_t unaff_DS = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)bVar1;
-    (void)puVar2;
-    (void)iVar3;
-    (void)uVar4;
-    (void)unaff_DS;
-  if (param_1 != 0) {
-    tbc_call((const void *)tbc_fn_cb891);
+    uint8_t flag = 0;
+    uint16_t * word_ptr = 0;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ds = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)flag;
+    (void)word_ptr;
+    (void)idx;
+    (void)val;
+    (void)seg_ds;
+  if (arg0 != 0) {
+    tbc_call((const void *)exec_ipc_tx_wait_complete);
     *(uint16_t *)(uintptr_t)(0xf0) = 2;
-    *(int *)(uintptr_t)(0xa7c8) = param_1;
-    bVar1 = *(uint8_t *)(uintptr_t)(*param_2 + -0x4390);
-    *(int *)(uintptr_t)(0xa7ca) = -(uint16_t)(uintptr_t)bVar1;
-    tbc_call((const void *)tbc_fn_c68a3, 0xa7cc,unaff_DS);
+    *(int *)(uintptr_t)(0xa7c8) = arg0;
+    flag = *(uint8_t *)(uintptr_t)(*arg1 + -0x4390);
+    *(int *)(uintptr_t)(0xa7ca) = -(uint16_t)(uintptr_t)flag;
+    tbc_call((const void *)acq_acq_sweep_c68a3, 0xa7cc,seg_ds);
     if ((*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x192) + 0x10) & 0x400) == 0) {
-      tbc_call((const void *)tbc_oper_debug_trap_handler, 0xc688);
+      tbc_call((const void *)oper_isr_handler_ca8be, 0xc688);
       do {
       } while ((*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x192) + 0x10) & 0x400) == 0);
     }
-    *(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x182) + 8) = bVar1 + 1;
-    puVar2 = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x182);
-    uVar4 = *(uint16_t *)(uintptr_t)(0xa7c6);
-    *puVar2 = *(uint16_t *)(uintptr_t)(0xa7c4);
-    ((uint16_t *)(uintptr_t)(puVar2))[1] = uVar4;
-    uVar4 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x182) >> 0x10);
-    iVar3 = (int)*(uint32_t *)(uintptr_t)(0x182);
-    *(uint16_t *)(uintptr_t)(iVar3 + 4) = 0x8002;
-    *(uint16_t *)(uintptr_t)(iVar3 + 6) = 3;
+    *(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x182) + 8) = flag + 1;
+    word_ptr = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x182);
+    val = *(uint16_t *)(uintptr_t)(0xa7c6);
+    *word_ptr = *(uint16_t *)(uintptr_t)(0xa7c4);
+    ((uint16_t *)(uintptr_t)(word_ptr))[1] = val;
+    val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x182) >> 0x10);
+    idx = (int)*(uint32_t *)(uintptr_t)(0x182);
+    *(uint16_t *)(uintptr_t)(idx + 4) = 0x8002;
+    *(uint16_t *)(uintptr_t)(idx + 6) = 3;
     *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x192) + 0x10) = 0xe;
     *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x182) + 10) = 0xb787;
     *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x13e) = *(uint16_t *)(uintptr_t)(0xa7c8);
@@ -343,30 +343,30 @@ void tbc_exec_ipc_send_msg(int param_1,int *param_2)
   return;
 }
 
-/** @brief tbc_fn_cb82d @ c000:b82d (phys 0xCB82D, 0xCB82D..0xCB890, 100 B) */
-void tbc_fn_cb82d(void)
+/** @brief exec_ipc_lower_transport_cb82d @ c000:b82d (phys 0xCB82D, 0xCB82D..0xCB890, 100 B) */
+void exec_ipc_lower_transport_cb82d(void)
 {
-    uint16_t * puVar1 = 0;
-    int iVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar4 = 0;
-    (void)puVar1;
-    (void)iVar2;
-    (void)uVar3;
-    (void)unaff_DS;
-    (void)uVar4;
-  tbc_call((const void *)tbc_fn_cb891);
+    uint16_t * word_ptr = 0;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_1 = 0;
+    (void)word_ptr;
+    (void)idx;
+    (void)val;
+    (void)seg_ds;
+    (void)val_1;
+  tbc_call((const void *)exec_ipc_tx_wait_complete);
   *(uint16_t *)(uintptr_t)(0xf0) = 2;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x182) + 8) = 5;
-  uVar4 = tbc_call((const void *)tbc_fn_c6820, 0xa812,unaff_DS);
-  puVar1 = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x182);
-  *puVar1 = (int)(uintptr_t)uVar4;
-  ((uint16_t *)(uintptr_t)(puVar1))[1] = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar4 >> 0x10);
-  uVar3 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x182) >> 0x10);
-  iVar2 = (int)*(uint32_t *)(uintptr_t)(0x182);
-  *(uint16_t *)(uintptr_t)(iVar2 + 4) = 0x8000;
-  *(uint16_t *)(uintptr_t)(iVar2 + 6) = 3;
+  val_1 = tbc_call((const void *)crt_seg_to_phys20_lower, 0xa812,seg_ds);
+  word_ptr = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x182);
+  *word_ptr = (int)(uintptr_t)val_1;
+  ((uint16_t *)(uintptr_t)(word_ptr))[1] = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x182) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x182);
+  *(uint16_t *)(uintptr_t)(idx + 4) = 0x8000;
+  *(uint16_t *)(uintptr_t)(idx + 6) = 3;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x192) + 0x10) = 0xe;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x182) + 10) = 0xb787;
   *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x13e) = *(uint16_t *)(uintptr_t)(0xa812);
@@ -375,56 +375,56 @@ void tbc_fn_cb82d(void)
   return;
 }
 
-/** @brief tbc_fn_cb891 @ c000:b891 (phys 0xCB891, 0xCB891..0xCB8B0, 32 B) */
-void tbc_fn_cb891(void)
+/** @brief exec_ipc_tx_wait_complete @ c000:b891 (phys 0xCB891, 0xCB891..0xCB8B0, 32 B) */
+void exec_ipc_tx_wait_complete(void)
 {
-    int iVar1 = 0;
-    uint16_t unaff_DS = 0;
-    (void)iVar1;
-    (void)unaff_DS;
-  iVar1 = tbc_call((const void *)tbc_FUN_c000_193d, 1);
-  if (iVar1 == 0x100) {
+    int idx = 0;
+    uint16_t seg_ds = 0;
+    (void)idx;
+    (void)seg_ds;
+  idx = tbc_call((const void *)rtos_int1f_wrapper_c193d, 1);
+  if (idx == 0x100) {
     do {
     } while (*(int *)(uintptr_t)(0xf0) != 0);
-    tbc_call((const void *)tbc_FUN_c000_193d, 1);
+    tbc_call((const void *)rtos_int1f_wrapper_c193d, 1);
   }
   return;
 }
 
-/** @brief tbc_fn_cb8b1 @ c000:b8b1 (phys 0xCB8B1, 0xCB8B1..0xCB8BD, 13 B) */
-void tbc_fn_cb8b1(void)
+/** @brief exec_ipc_lower_transport_cb8b1 @ c000:b8b1 (phys 0xCB8B1, 0xCB8B1..0xCB8BD, 13 B) */
+void exec_ipc_lower_transport_cb8b1(void)
 {
-  tbc_call((const void *)tbc_FUN_c000_18c3, 1);
+  tbc_call((const void *)rtos_int1f_wrapper_c18c3, 1);
   return;
 }
 
-/** @brief tbc_exec_ipc_dispatch_one @ d000:087f (phys 0xD087F, 0xD087F..0xD08F6, 120 B) */
-uint16_t tbc_exec_ipc_dispatch_one(void)
+/** @brief exec_ipc_dispatch_one_impl @ d000:087f (phys 0xD087F, 0xD087F..0xD08F6, 120 B) */
+uint16_t exec_ipc_dispatch_one_impl(void)
 {
-    uint16_t * puVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t unaff_SI = 0;
-    int iVar3 = 0;
-    uint16_t unaff_CS = 0;
-    uint16_t unaff_DS = 0;
-    (void)puVar1;
-    (void)uVar2;
-    (void)unaff_SI;
-    (void)iVar3;
-    (void)unaff_CS;
-    (void)unaff_DS;
-  iVar3 = *(int *)(uintptr_t)(0xa824) * 0x20;
-  uVar2 = *(uint16_t *)(uintptr_t)(iVar3 + -0x57d2);
-  if (*(int *)(uintptr_t)(iVar3 + -0x57d4) != 0) {
-    unaff_CS = 0xca77;
-    tbc_call((const void *)tbc_oper_debug_trap_handler);
+    uint16_t * word_ptr = 0;
+    uint16_t val = 0;
+    uint16_t saved_si = 0;
+    int idx = 0;
+    uint16_t seg_cs = 0;
+    uint16_t seg_ds = 0;
+    (void)word_ptr;
+    (void)val;
+    (void)saved_si;
+    (void)idx;
+    (void)seg_cs;
+    (void)seg_ds;
+  idx = *(int *)(uintptr_t)(0xa824) * 0x20;
+  val = *(uint16_t *)(uintptr_t)(idx + -0x57d2);
+  if (*(int *)(uintptr_t)(idx + -0x57d4) != 0) {
+    seg_cs = 0xca77;
+    tbc_call((const void *)oper_isr_handler_ca8be);
   }
-  if (uVar2 < 0x6c) {
-    puVar1 = (uint16_t *)(uintptr_t)(uVar2 * 4 + 0x894);
-    unaff_SI = (*(tbc_fn_t *)(uintptr_t)*puVar1)(unaff_CS,iVar3 + -0x57d2,unaff_DS);
+  if (val < 0x6c) {
+    word_ptr = (uint16_t *)(uintptr_t)(val * 4 + 0x894);
+    saved_si = (*(tbc_fn_t *)(uintptr_t)*word_ptr)(seg_cs,idx + -0x57d2,seg_ds);
   }
   else {
-    tbc_call((const void *)tbc_fn_d08f7, iVar3 + -0x57d2,unaff_DS);
+    tbc_call((const void *)exec_ipc_unknown_opcode_impl, idx + -0x57d2,seg_ds);
   }
   *(int *)(uintptr_t)(0xa824) = *(int *)(uintptr_t)(0xa824) + 1;
   if (*(int *)(uintptr_t)(0xa824) == 0x50) {
@@ -432,34 +432,34 @@ uint16_t tbc_exec_ipc_dispatch_one(void)
   }
   *(int *)(uintptr_t)(0xa828) = *(int *)(uintptr_t)(0xa828) + -1;
   if (*(int *)(uintptr_t)(0xa828) == 0x4f) {
-    tbc_call((const void *)tbc_exec_ipc_arm_rx_dma);
+    tbc_call((const void *)exec_ipc_arm_rx_dma_impl);
   }
-  return unaff_SI;
+  return saved_si;
 }
 
-/** @brief tbc_fn_d08f7 @ d000:08f7 (phys 0xD08F7, 0xD08F7..0xD090B, 21 B) */
-void tbc_fn_d08f7(void)
+/** @brief exec_ipc_unknown_opcode_impl @ d000:08f7 (phys 0xD08F7, 0xD08F7..0xD090B, 21 B) */
+void exec_ipc_unknown_opcode_impl(void)
 {
-  tbc_call((const void *)tbc_oper_debug_trap_handler);
+  tbc_call((const void *)oper_isr_handler_ca8be);
   return;
 }
 
-/** @brief tbc_exec_ipc_init_table @ d000:090c (phys 0xD090C, 0xD090C..0xD0E5B, 1360 B) */
-void tbc_exec_ipc_init_table(void)
+/** @brief exec_ipc_init_table_impl @ d000:090c (phys 0xD090C, 0xD090C..0xD0E5B, 1360 B) */
+void exec_ipc_init_table_impl(void)
 {
-    uint32_t uVar1 = 0;
-    int iVar2 = 0;
-    uint16_t unaff_CS = 0;
-    uint16_t uVar3 = 0;
-    uint16_t unaff_DS = 0;
-    (void)uVar1;
-    (void)iVar2;
-    (void)unaff_CS;
-    (void)uVar3;
-    (void)unaff_DS;
-  for (iVar2 = 0; iVar2 < 0x6c; iVar2 = iVar2 + 1) {
-    *(uint16_t *)(uintptr_t)(iVar2 * 4 + 0x894) = 0x87;
-    *(uint16_t *)(uintptr_t)(iVar2 * 4 + 0x896) = 0xd087;
+    uint32_t val = 0;
+    int idx = 0;
+    uint16_t seg_cs = 0;
+    uint16_t val_1 = 0;
+    uint16_t seg_ds = 0;
+    (void)val;
+    (void)idx;
+    (void)seg_cs;
+    (void)val_1;
+    (void)seg_ds;
+  for (idx = 0; idx < 0x6c; idx = idx + 1) {
+    *(uint16_t *)(uintptr_t)(idx * 4 + 0x894) = 0x87;
+    *(uint16_t *)(uintptr_t)(idx * 4 + 0x896) = 0xd087;
   }
   *(uint16_t *)(uintptr_t)(0x898) = 0xb;
   *(uint16_t *)(uintptr_t)(0x89a) = 0xcd5a;
@@ -675,74 +675,74 @@ void tbc_exec_ipc_init_table(void)
   *(uint16_t *)(uintptr_t)(0xa36) = 0xd19f;
   *(uint16_t *)(uintptr_t)(0xa38) = 0x4fa;
   *(uint16_t *)(uintptr_t)(0xa3a) = 0xcd94;
-  for (iVar2 = 1; iVar2 < 0x6c; iVar2 = iVar2 + 1) {
-    uVar1 = *(uint32_t *)(uintptr_t)(iVar2 * 4 + 0x894);
-    uVar3 = unaff_CS;
-    if (((int)(uintptr_t)uVar1 == 0x87) && ((int)(uintptr_t)((uint32_t)(uintptr_t)uVar1 >> 0x10) == -0x2f79)) {
-      uVar3 = 0xca77;
-      tbc_call((const void *)tbc_oper_debug_trap_handler, unaff_CS);
+  for (idx = 1; idx < 0x6c; idx = idx + 1) {
+    val = *(uint32_t *)(uintptr_t)(idx * 4 + 0x894);
+    val_1 = seg_cs;
+    if (((int)(uintptr_t)val == 0x87) && ((int)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10) == -0x2f79)) {
+      val_1 = 0xca77;
+      tbc_call((const void *)oper_isr_handler_ca8be, seg_cs);
     }
-    unaff_CS = uVar3;
+    seg_cs = val_1;
   }
   return;
 }
 
-/** @brief tbc_diag_exec_send @ e000:609c (phys 0xE609C, 0xE609C..0xE60F9, 94 B) */
-void tbc_diag_exec_send(uint16_t *param_1,uint16_t param_2)
+/** @brief diag_exec_send_impl @ e000:609c (phys 0xE609C, 0xE609C..0xE60F9, 94 B) */
+void diag_exec_send_impl(uint16_t *arg0,uint16_t arg1)
 {
-    uint16_t uVar1 = 0;
-    uint32_t uVar2 = 0;
-    uint16_t * puVar3 = 0;
-    uint16_t * puVar4 = 0;
-    int iVar5 = 0;
-    uint16_t uVar6 = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar7 = 0;
-    uint16_t * puStack_10 = 0;
-    uint16_t uStack_a = 0;
-    uint16_t * _puStack_10 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)uVar1;
-    (void)uVar2;
-    (void)puVar3;
-    (void)puVar4;
-    (void)iVar5;
-    (void)uVar6;
-    (void)unaff_DS;
-    (void)uVar7;
-    (void)puStack_10;
-    (void)uStack_a;
-    (void)_puStack_10;
-  uVar1 = *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28);
-  tbc_call((const void *)tbc_fn_ead60, 0x40);
+    uint16_t val = 0;
+    uint32_t val_1 = 0;
+    uint16_t * word_ptr = 0;
+    uint16_t * word_ptr_1 = 0;
+    int idx = 0;
+    uint16_t val_2 = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_3 = 0;
+    uint16_t * frame_ptr_1 = 0;
+    uint16_t slot = 0;
+    uint16_t * frame_ptr = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)val;
+    (void)val_1;
+    (void)word_ptr;
+    (void)word_ptr_1;
+    (void)idx;
+    (void)val_2;
+    (void)seg_ds;
+    (void)val_3;
+    (void)frame_ptr_1;
+    (void)slot;
+    (void)frame_ptr;
+  val = *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28);
+  tbc_call((const void *)diag_mask_irq_upper, 0x40);
   do {
   } while (*(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xd8) != 0);
   *(uint16_t *)(uintptr_t)(0x1a90) = *(uint16_t *)(uintptr_t)(0x1b32);
   *(uint16_t *)(uintptr_t)(0x1a94) = 0xbeef;
-  _puStack_10 = (uint16_t *)CONCAT22(unaff_DS,(uint16_t *)(uintptr_t)(0x1a96));
-  for (uStack_a = 0; puVar4 = _puStack_10, puVar3 = param_1, uStack_a < param_2 / 2;
-      uStack_a = uStack_a + 1) {
-    uVar2 = (uint32_t)(uintptr_t)_puStack_10 >> 0x10;
-    _puStack_10 = (uint16_t *)CONCAT22((int)(uintptr_t)uVar2,puStack_10 + 1);
-    param_1 = (uint16_t *)CONCAT22(TBC_HI16(param_1),(uint16_t *)(uintptr_t)(param_1) + 1);
-    *puVar4 = *puVar3;
+  frame_ptr = (uint16_t *)CONCAT22(seg_ds,(uint16_t *)(uintptr_t)(0x1a96));
+  for (slot = 0; word_ptr_1 = frame_ptr, word_ptr = arg0, slot < arg1 / 2;
+      slot = slot + 1) {
+    val_1 = (uint32_t)(uintptr_t)frame_ptr >> 0x10;
+    frame_ptr = (uint16_t *)CONCAT22((int)(uintptr_t)val_1,frame_ptr_1 + 1);
+    arg0 = (uint16_t *)CONCAT22(TBC_HI16(arg0),(uint16_t *)(uintptr_t)(arg0) + 1);
+    *word_ptr_1 = *word_ptr;
   }
-  *(int *)(uintptr_t)(0x1a92) = param_2 / 2 + 1;
+  *(int *)(uintptr_t)(0x1a92) = arg1 / 2 + 1;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) = 0xe;
   do {
   } while ((*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) & 0x400) == 0);
-  uVar7 = tbc_call((const void *)tbc_fn_ea3dc, 0x1a92,unaff_DS);
-  uVar6 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar5 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar5 + 0xd0) = (int)(uintptr_t)uVar7;
-  *(uint16_t *)(uintptr_t)(iVar5 + 0xd2) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar7 >> 0x10);
-  uVar7 = tbc_call((const void *)tbc_fn_ea3dc, (int)*(uint32_t *)(uintptr_t)(0x1b64) + 2,(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
-  uVar6 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar5 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar5 + 0xd4) = (int)(uintptr_t)uVar7;
-  *(uint16_t *)(uintptr_t)(iVar5 + 0xd6) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar7 >> 0x10);
-  *(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xd8) = param_2 / 2 + 2;
+  val_3 = tbc_call((const void *)crt_seg_to_phys20_upper, 0x1a92,seg_ds);
+  val_2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xd0) = (int)(uintptr_t)val_3;
+  *(uint16_t *)(uintptr_t)(idx + 0xd2) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_3 >> 0x10);
+  val_3 = tbc_call((const void *)crt_seg_to_phys20_upper, (int)*(uint32_t *)(uintptr_t)(0x1b64) + 2,(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
+  val_2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xd4) = (int)(uintptr_t)val_3;
+  *(uint16_t *)(uintptr_t)(idx + 0xd6) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_3 >> 0x10);
+  *(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xd8) = arg1 / 2 + 2;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xda) = 0xb687;
   *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b64) = *(uint16_t *)(uintptr_t)(0x1a90);
   do {
@@ -752,53 +752,53 @@ void tbc_diag_exec_send(uint16_t *param_1,uint16_t param_2)
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) = 0xf;
   *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b64) = 0;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28) =
-       *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28) & 0xffbf | uVar1 & 0x40;
+       *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28) & 0xffbf | val & 0x40;
   return;
 }
 
-/** @brief tbc_fn_e60fa @ de06:809a (phys 0xE60FA, 0xE60FA..0xE61ED, 244 B) */
-void tbc_fn_e60fa(void)
+/** @brief exec_ipc_upper_transport_e60fa @ de06:809a (phys 0xE60FA, 0xE60FA..0xE61ED, 244 B) */
+void exec_ipc_upper_transport_e60fa(void)
 {
-    uint16_t * puVar1 = 0;
-    uint16_t * puVar2 = 0;
-    int unaff_BP = 0;
-    int iVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar5 = 0;
-    (void)puVar1;
-    (void)puVar2;
-    (void)unaff_BP;
-    (void)iVar3;
-    (void)uVar4;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)uVar5;
-  while (*(int *)(uintptr_t)(unaff_BP + -8) = *(int *)(uintptr_t)(unaff_BP + -8) + 1,
-        *(uint16_t *)(uintptr_t)(unaff_BP + -8) < *(uint16_t *)(uintptr_t)(unaff_BP + 10) / 2) {
-    puVar1 = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(unaff_BP + -0xe);
-    *(int *)(uintptr_t)(unaff_BP + -0xe) = *(int *)(uintptr_t)(unaff_BP + -0xe) + 2;
-    puVar2 = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(unaff_BP + 6);
-    *(int *)(uintptr_t)(unaff_BP + 6) = *(int *)(uintptr_t)(unaff_BP + 6) + 2;
-    *puVar1 = *puVar2;
+    uint16_t * word_ptr = 0;
+    uint16_t * word_ptr_1 = 0;
+    int saved_bp = 0;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_1 = 0;
+    (void)word_ptr;
+    (void)word_ptr_1;
+    (void)saved_bp;
+    (void)idx;
+    (void)val;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)val_1;
+  while (*(int *)(uintptr_t)(saved_bp + -8) = *(int *)(uintptr_t)(saved_bp + -8) + 1,
+        *(uint16_t *)(uintptr_t)(saved_bp + -8) < *(uint16_t *)(uintptr_t)(saved_bp + 10) / 2) {
+    word_ptr = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(saved_bp + -0xe);
+    *(int *)(uintptr_t)(saved_bp + -0xe) = *(int *)(uintptr_t)(saved_bp + -0xe) + 2;
+    word_ptr_1 = (uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(saved_bp + 6);
+    *(int *)(uintptr_t)(saved_bp + 6) = *(int *)(uintptr_t)(saved_bp + 6) + 2;
+    *word_ptr = *word_ptr_1;
   }
-  *(int *)(uintptr_t)(0x1a92) = *(uint16_t *)(uintptr_t)(unaff_BP + 10) / 2 + 1;
+  *(int *)(uintptr_t)(0x1a92) = *(uint16_t *)(uintptr_t)(saved_bp + 10) / 2 + 1;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) = 0xe;
   do {
   } while ((*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) & 0x400) == 0);
-  *(uint16_t *)(uintptr_t)(unaff_BP + -8) = *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x1e);
-  uVar5 = tbc_call((const void *)tbc_fn_ea3dc, 0x1a92,unaff_DS);
-  uVar4 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar3 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar3 + 0xd0) = (int)(uintptr_t)uVar5;
-  *(uint16_t *)(uintptr_t)(iVar3 + 0xd2) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar5 >> 0x10);
-  uVar5 = tbc_call((const void *)tbc_fn_ea3dc, (int)*(uint32_t *)(uintptr_t)(0x1b64) + 2,(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
-  uVar4 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar3 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar3 + 0xd4) = (int)(uintptr_t)uVar5;
-  *(uint16_t *)(uintptr_t)(iVar3 + 0xd6) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar5 >> 0x10);
-  *(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xd8) = *(uint16_t *)(uintptr_t)(unaff_BP + 10) / 2 + 2;
+  *(uint16_t *)(uintptr_t)(saved_bp + -8) = *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x1e);
+  val_1 = tbc_call((const void *)crt_seg_to_phys20_upper, 0x1a92,seg_ds);
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xd0) = (int)(uintptr_t)val_1;
+  *(uint16_t *)(uintptr_t)(idx + 0xd2) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
+  val_1 = tbc_call((const void *)crt_seg_to_phys20_upper, (int)*(uint32_t *)(uintptr_t)(0x1b64) + 2,(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xd4) = (int)(uintptr_t)val_1;
+  *(uint16_t *)(uintptr_t)(idx + 0xd6) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
+  *(int *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xd8) = *(uint16_t *)(uintptr_t)(saved_bp + 10) / 2 + 2;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xda) = 0xb687;
   *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b64) = *(uint16_t *)(uintptr_t)(0x1a90);
   do {
@@ -808,124 +808,124 @@ void tbc_fn_e60fa(void)
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) = 0xf;
   *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b64) = 0;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28) =
-       *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28) & 0xffbf | *(uint16_t *)(uintptr_t)(unaff_BP + -10);
+       *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x28) & 0xffbf | *(uint16_t *)(uintptr_t)(saved_bp + -10);
   return;
 }
 
-/** @brief tbc_diag_exec_recv @ e000:61ee (phys 0xE61EE, 0xE61EE..0xE62AF, 194 B) */
-void tbc_diag_exec_recv(uint16_t *param_1,uint16_t param_2)
+/** @brief diag_exec_recv_impl @ e000:61ee (phys 0xE61EE, 0xE61EE..0xE62AF, 194 B) */
+void diag_exec_recv_impl(uint16_t *arg0,uint16_t arg1)
 {
-    uint32_t uVar1 = 0;
-    uint16_t * puVar2 = 0;
-    uint16_t * puVar3 = 0;
-    int iVar4 = 0;
-    uint16_t uVar5 = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar6 = 0;
-    uint16_t * puStack_10 = 0;
-    uint16_t uStack_c = 0;
-    uint16_t uStack_a = 0;
-    uint16_t * _puStack_10 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)uVar1;
-    (void)puVar2;
-    (void)puVar3;
-    (void)iVar4;
-    (void)uVar5;
-    (void)unaff_DS;
-    (void)uVar6;
-    (void)puStack_10;
-    (void)uStack_c;
-    (void)uStack_a;
-    (void)_puStack_10;
+    uint32_t val = 0;
+    uint16_t * word_ptr = 0;
+    uint16_t * word_ptr_1 = 0;
+    int idx = 0;
+    uint16_t val_1 = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_2 = 0;
+    uint16_t * frame_ptr_1 = 0;
+    uint16_t slot_1 = 0;
+    uint16_t slot = 0;
+    uint16_t * frame_ptr = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)val;
+    (void)word_ptr;
+    (void)word_ptr_1;
+    (void)idx;
+    (void)val_1;
+    (void)seg_ds;
+    (void)val_2;
+    (void)frame_ptr_1;
+    (void)slot_1;
+    (void)slot;
+    (void)frame_ptr;
   do {
   } while (*(int *)(uintptr_t)(0x1b30) != 2);
   *(uint16_t *)(uintptr_t)(0x1b32) = *(uint16_t *)(uintptr_t)(0x1ae4);
-  uStack_c = *(int *)(uintptr_t)(0x1ae2) + 8;
-  if (param_2 / 2 < uStack_c) {
-    uStack_c = param_2 / 2;
+  slot_1 = *(int *)(uintptr_t)(0x1ae2) + 8;
+  if (arg1 / 2 < slot_1) {
+    slot_1 = arg1 / 2;
   }
-  _puStack_10 = (uint16_t *)CONCAT22(unaff_DS,(uint16_t *)(uintptr_t)(0x1ae6));
-  for (uStack_a = 0; puVar3 = _puStack_10, puVar2 = param_1, uStack_a < uStack_c;
-      uStack_a = uStack_a + 1) {
-    param_1 = (uint16_t *)CONCAT22(TBC_HI16(param_1),(uint16_t *)(uintptr_t)(param_1) + 1);
-    uVar1 = (uint32_t)(uintptr_t)_puStack_10 >> 0x10;
-    _puStack_10 = (uint16_t *)CONCAT22((int)(uintptr_t)uVar1,puStack_10 + 1);
-    *puVar2 = *puVar3;
+  frame_ptr = (uint16_t *)CONCAT22(seg_ds,(uint16_t *)(uintptr_t)(0x1ae6));
+  for (slot = 0; word_ptr_1 = frame_ptr, word_ptr = arg0, slot < slot_1;
+      slot = slot + 1) {
+    arg0 = (uint16_t *)CONCAT22(TBC_HI16(arg0),(uint16_t *)(uintptr_t)(arg0) + 1);
+    val = (uint32_t)(uintptr_t)frame_ptr >> 0x10;
+    frame_ptr = (uint16_t *)CONCAT22((int)(uintptr_t)val,frame_ptr_1 + 1);
+    *word_ptr = *word_ptr_1;
   }
   *(uint16_t *)(uintptr_t)(0x20) = 0;
   *(uint16_t *)(uintptr_t)(0x1b30) = 0;
-  uVar6 = tbc_call((const void *)tbc_fn_ea3dc, (int)*(uint32_t *)(uintptr_t)(0x1b64),(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
-  uVar5 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar4 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar4 + 0xc0) = (int)(uintptr_t)uVar6;
-  *(uint16_t *)(uintptr_t)(iVar4 + 0xc2) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar6 >> 0x10);
-  uVar6 = tbc_call((const void *)tbc_fn_ea3dc, 0x1ae0,unaff_DS);
-  uVar5 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar4 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar4 + 0xc4) = (int)(uintptr_t)uVar6;
-  *(uint16_t *)(uintptr_t)(iVar4 + 0xc6) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar6 >> 0x10);
+  val_2 = tbc_call((const void *)crt_seg_to_phys20_upper, (int)*(uint32_t *)(uintptr_t)(0x1b64),(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
+  val_1 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xc0) = (int)(uintptr_t)val_2;
+  *(uint16_t *)(uintptr_t)(idx + 0xc2) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_2 >> 0x10);
+  val_2 = tbc_call((const void *)crt_seg_to_phys20_upper, 0x1ae0,seg_ds);
+  val_1 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xc4) = (int)(uintptr_t)val_2;
+  *(uint16_t *)(uintptr_t)(idx + 0xc6) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_2 >> 0x10);
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 200) = 10;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xca) = 48999;
   return;
 }
 
-/** @brief tbc_fn_e62b0 @ e000:62b0 (phys 0xE62B0, 0xE62B0..0xE62B8, 9 B) */
-uint16_t tbc_fn_e62b0(void)
+/** @brief exec_ipc_upper_transport_e62b0 @ e000:62b0 (phys 0xE62B0, 0xE62B0..0xE62B8, 9 B) */
+uint16_t exec_ipc_upper_transport_e62b0(void)
 {
-    uint16_t unaff_DS = 0;
-    (void)unaff_DS;
+    uint16_t seg_ds = 0;
+    (void)seg_ds;
   return *(uint16_t *)(uintptr_t)(0x1b32);
 }
 
-/** @brief tbc_fn_e62b9 @ e609:0229 (phys 0xE62B9, 0xE62B9..0xE67DD, 1317 B) */
-void tbc_fn_e62b9(void)
+/** @brief exec_ipc_upper_transport_e62b9 @ e609:0229 (phys 0xE62B9, 0xE62B9..0xE67DD, 1317 B) */
+void exec_ipc_upper_transport_e62b9(void)
 {
-    char * pcVar1 = 0;
-    char * pcVar2 = 0;
-    char cVar3 = 0;
-    int iVar4 = 0;
-    uint16_t uVar5 = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar6 = 0;
-    char * pcStack_40 = 0;
-    char * pcStack_3c = 0;
-    uint16_t uStack_38 = 0;
-    uint16_t uStack_36 = 0;
-    uint16_t uStack_34 = 0;
-    uint16_t uStack_32 = 0;
-    uint16_t uStack_30 = 0;
-    uint8_t uStack_2e = 0;
-    uint8_t uStack_2d = 0;
-    char acStack_2c [22] = {0};
-    uint16_t uStack_16 = 0;
-    int * piStack_14 = 0;
-    int * _piStack_14 = 0;
-    char * _pcStack_40 = 0;
-    (void)pcVar1;
-    (void)pcVar2;
-    (void)cVar3;
-    (void)iVar4;
-    (void)uVar5;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)uVar6;
-    (void)pcStack_40;
-    (void)pcStack_3c;
-    (void)uStack_38;
-    (void)uStack_36;
-    (void)uStack_34;
-    (void)uStack_32;
-    (void)uStack_30;
-    (void)uStack_2e;
-    (void)uStack_2d;
-    (void)acStack_2c;
-    (void)uStack_16;
-    (void)piStack_14;
-    (void)_piStack_14;
-    (void)_pcStack_40;
+    char * str_ptr = 0;
+    char * str_ptr_1 = 0;
+    char ch = 0;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_1 = 0;
+    char * frame_ptr_3 = 0;
+    char * frame_ptr_2 = 0;
+    uint16_t slot_7 = 0;
+    uint16_t slot_6 = 0;
+    uint16_t slot_5 = 0;
+    uint16_t slot_4 = 0;
+    uint16_t slot_3 = 0;
+    uint8_t slot_2 = 0;
+    uint8_t slot_1 = 0;
+    char frame_buf [22] = {0};
+    uint16_t slot = 0;
+    int * frame_ptr_4 = 0;
+    int * frame_ptr_1 = 0;
+    char * frame_ptr = 0;
+    (void)str_ptr;
+    (void)str_ptr_1;
+    (void)ch;
+    (void)idx;
+    (void)val;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)val_1;
+    (void)frame_ptr_3;
+    (void)frame_ptr_2;
+    (void)slot_7;
+    (void)slot_6;
+    (void)slot_5;
+    (void)slot_4;
+    (void)slot_3;
+    (void)slot_2;
+    (void)slot_1;
+    (void)frame_buf;
+    (void)slot;
+    (void)frame_ptr_4;
+    (void)frame_ptr_1;
+    (void)frame_ptr;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x22) = 0x8000;
   if ((*(int *)(uintptr_t)(0x1b30) == 0) || (*(int *)(uintptr_t)(0x1b30) == 1)) {
     if ((*(int *)(uintptr_t)(0x1b30) == 0) && (*(int *)(uintptr_t)(0x1ae2) != 0)) {
@@ -939,88 +939,88 @@ void tbc_fn_e62b9(void)
         *(uint16_t *)(uintptr_t)(0x20) = 1;
       }
       else {
-        _piStack_14 = (int *)CONCAT22(unaff_DS,(int *)(uintptr_t)(0x1ae6));
+        frame_ptr_1 = (int *)CONCAT22(seg_ds,(int *)(uintptr_t)(0x1ae6));
         if (*(int *)(uintptr_t)(0x1b44) == 0) {
           if (*(int *)(uintptr_t)(0x1b34) == 0) {
             if (*(int *)(uintptr_t)(0x1b36) == 0) {
-              if (*_piStack_14 == 0x3fc) {
-                tbc_call((const void *)tbc_fn_e6fed, &uStack_38,unaff_SS);
-                *(int *)(uintptr_t)(0x1b38) = uStack_38 + *(uint8_t *)(uintptr_t)(0x1ae8) + -1;
-                tbc_call((const void *)tbc_fn_e7073, (int *)(uintptr_t)(_piStack_14),(int)(uintptr_t)((uint32_t)(uintptr_t)_piStack_14 >> 0x10));
-                tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
+              if (*frame_ptr_1 == 0x3fc) {
+                tbc_call((const void *)ex_trig_head_e6fed, &slot_7,seg_ss);
+                *(int *)(uintptr_t)(0x1b38) = slot_7 + *(uint8_t *)(uintptr_t)(0x1ae8) + -1;
+                tbc_call((const void *)ex_trig_head_e7073, (int *)(uintptr_t)(frame_ptr_1),(int)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr_1 >> 0x10));
+                tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
               }
-              else if (*_piStack_14 == 0x516) {
-                tbc_call((const void *)tbc_fn_e6fed, &uStack_38,unaff_SS);
-                *(int *)(uintptr_t)(0x1b38) = uStack_38 + *(uint8_t *)(uintptr_t)(0x1ae8) + -1;
+              else if (*frame_ptr_1 == 0x516) {
+                tbc_call((const void *)ex_trig_head_e6fed, &slot_7,seg_ss);
+                *(int *)(uintptr_t)(0x1b38) = slot_7 + *(uint8_t *)(uintptr_t)(0x1ae8) + -1;
                 *(uint16_t *)(uintptr_t)(0x1b34) = 1;
-                tbc_call((const void *)tbc_fn_e7073, (int *)(uintptr_t)(_piStack_14),(int)(uintptr_t)((uint32_t)(uintptr_t)_piStack_14 >> 0x10));
-                tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
+                tbc_call((const void *)ex_trig_head_e7073, (int *)(uintptr_t)(frame_ptr_1),(int)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr_1 >> 0x10));
+                tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
               }
-              else if (*_piStack_14 == 0x2fc) {
-                tbc_call((const void *)tbc_fn_e6fed, &uStack_38,unaff_SS);
-                *(int *)(uintptr_t)(0x1b38) = uStack_38 + *(uint8_t *)(uintptr_t)(0x1ae9) + -1;
+              else if (*frame_ptr_1 == 0x2fc) {
+                tbc_call((const void *)ex_trig_head_e6fed, &slot_7,seg_ss);
+                *(int *)(uintptr_t)(0x1b38) = slot_7 + *(uint8_t *)(uintptr_t)(0x1ae9) + -1;
                 *(uint16_t *)(uintptr_t)(0x1b36) = 1;
                 *(uint16_t *)(uintptr_t)(0x1b4c) = 0;
-                tbc_call((const void *)tbc_fn_e7073, (int *)(uintptr_t)(_piStack_14),(int)(uintptr_t)((uint32_t)(uintptr_t)_piStack_14 >> 0x10));
-                tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
+                tbc_call((const void *)ex_trig_head_e7073, (int *)(uintptr_t)(frame_ptr_1),(int)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr_1 >> 0x10));
+                tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
               }
-              else if ((((*_piStack_14 == 0x213) || (*_piStack_14 == 0x113)) ||
-                       (*_piStack_14 == 0x413)) ||
-                      ((*_piStack_14 == 0x116 || (*_piStack_14 == 0x216)))) {
-                tbc_call((const void *)tbc_fn_e6fed, &uStack_38,unaff_SS);
-                iVar4 = *(int *)(uintptr_t)(0x1ae0);
-                if (iVar4 == -0xff2) {
+              else if ((((*frame_ptr_1 == 0x213) || (*frame_ptr_1 == 0x113)) ||
+                       (*frame_ptr_1 == 0x413)) ||
+                      ((*frame_ptr_1 == 0x116 || (*frame_ptr_1 == 0x216)))) {
+                tbc_call((const void *)ex_trig_head_e6fed, &slot_7,seg_ss);
+                idx = *(int *)(uintptr_t)(0x1ae0);
+                if (idx == -0xff2) {
                   *(uint16_t *)(uintptr_t)(0x1b3a) = *(uint16_t *)(uintptr_t)(0x178);
                 }
-                else if (iVar4 == -0xff1) {
+                else if (idx == -0xff1) {
                   *(uint16_t *)(uintptr_t)(0x1b3c) = *(uint16_t *)(uintptr_t)(0x17a);
                 }
-                else if (iVar4 == -0xff0) {
+                else if (idx == -0xff0) {
                   *(uint16_t *)(uintptr_t)(0x1b3e) = *(uint16_t *)(uintptr_t)(0x17c);
                 }
-                else if (iVar4 == -0xfef) {
+                else if (idx == -0xfef) {
                   *(uint16_t *)(uintptr_t)(0x1b40) = *(uint16_t *)(uintptr_t)(0x17e);
                 }
-                else if (iVar4 == -0xfee) {
+                else if (idx == -0xfee) {
                   *(uint16_t *)(uintptr_t)(0x1b42) = *(uint16_t *)(uintptr_t)(0x180);
                 }
-                for (uStack_34 = 0; uStack_34 < 8; uStack_34 = uStack_34 + 1) {
-                  *(uint16_t *)(uintptr_t)(uStack_34 * 6 + 0x1a64) = 0x30;
+                for (slot_5 = 0; slot_5 < 8; slot_5 = slot_5 + 1) {
+                  *(uint16_t *)(uintptr_t)(slot_5 * 6 + 0x1a64) = 0x30;
                 }
-                for (uStack_32 = uStack_38; uStack_32 <= uStack_36; uStack_32 = uStack_32 + 1) {
-                  if (*(int *)(uintptr_t)(uStack_32 * 2 + 0x24) != 0) {
-                    tbc_call((const void *)tbc_fn_e7073, (int *)(uintptr_t)(_piStack_14),(int)(uintptr_t)((uint32_t)(uintptr_t)_piStack_14 >> 0x10));
-                    tbc_call((const void *)tbc_fn_e6f57, uStack_32);
+                for (slot_4 = slot_7; slot_4 <= slot_6; slot_4 = slot_4 + 1) {
+                  if (*(int *)(uintptr_t)(slot_4 * 2 + 0x24) != 0) {
+                    tbc_call((const void *)ex_trig_head_e7073, (int *)(uintptr_t)(frame_ptr_1),(int)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr_1 >> 0x10));
+                    tbc_call((const void *)ex_trig_head_e6f57, slot_4);
                   }
                 }
               }
-              else if (*_piStack_14 == 0x416) {
-                tbc_call((const void *)tbc_fn_e6fed, 0x1b48,unaff_DS);
+              else if (*frame_ptr_1 == 0x416) {
+                tbc_call((const void *)ex_trig_head_e6fed, 0x1b48,seg_ds);
                 *(uint16_t *)(uintptr_t)(0x1b46) = *(uint16_t *)(uintptr_t)(0x1b48);
-                uStack_30 = 0x816;
-                uStack_2e = 1;
-                uStack_2d = 0x42;
-                pcStack_3c = (char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b88);
-                _pcStack_40 = (char *)CONCAT22(unaff_SS,acStack_2c);
+                slot_3 = 0x816;
+                slot_2 = 1;
+                slot_1 = 0x42;
+                frame_ptr_2 = (char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b88);
+                frame_ptr = (char *)CONCAT22(seg_ss,frame_buf);
                 while( true ) {
-                  pcVar2 = pcStack_3c;
-                  pcVar1 = _pcStack_40;
-                  uVar5 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)_pcStack_40 >> 0x10);
-                  if (*pcStack_3c == '\0') break;
-                  _pcStack_40 = (char *)CONCAT22(uVar5,pcStack_40 + 1);
-                  pcStack_3c = (char *)CONCAT22(TBC_HI16(pcStack_3c),(char *)(uintptr_t)(pcStack_3c) + 1);
-                  *pcVar1 = *pcVar2;
+                  str_ptr_1 = frame_ptr_2;
+                  str_ptr = frame_ptr;
+                  val = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr >> 0x10);
+                  if (*frame_ptr_2 == '\0') break;
+                  frame_ptr = (char *)CONCAT22(val,frame_ptr_3 + 1);
+                  frame_ptr_2 = (char *)CONCAT22(TBC_HI16(frame_ptr_2),(char *)(uintptr_t)(frame_ptr_2) + 1);
+                  *str_ptr = *str_ptr_1;
                 }
                 if ((*(int *)(uintptr_t)(0x1b46) - *(int *)(uintptr_t)(0x1b48)) + 1U < 10) {
-                  cVar3 = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '1';
+                  ch = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '1';
                 }
                 else {
-                  cVar3 = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '8';
+                  ch = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '8';
                 }
-                _pcStack_40 = (char *)CONCAT22(uVar5,pcStack_40 + 1);
-                *pcVar1 = cVar3;
-                *_pcStack_40 = '\0';
-                tbc_call((const void *)tbc_diag_exec_send, &uStack_30,unaff_SS);
+                frame_ptr = (char *)CONCAT22(val,frame_ptr_3 + 1);
+                *str_ptr = ch;
+                *frame_ptr = '\0';
+                tbc_call((const void *)diag_exec_send_impl, &slot_3,seg_ss);
                 *(uint16_t *)(uintptr_t)(0x1b44) = 1;
                 *(uint16_t *)(uintptr_t)(0x1b4c) = 2;
               }
@@ -1029,77 +1029,77 @@ void tbc_fn_e62b9(void)
               if (*(int *)(uintptr_t)(0x1b4c) == 1) {
                 *(uint16_t *)(uintptr_t)(0x1b36) = 0;
               }
-              tbc_call((const void *)tbc_fn_e7073, 0x1ae6,unaff_DS);
-              tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
+              tbc_call((const void *)ex_trig_head_e7073, 0x1ae6,seg_ds);
+              tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
             }
           }
           else {
-            tbc_call((const void *)tbc_fn_e7073, 0x1ae6,unaff_DS);
-            tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
+            tbc_call((const void *)ex_trig_head_e7073, 0x1ae6,seg_ds);
+            tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b38));
           }
         }
         else if (*(int *)(uintptr_t)(0x1b4c) == 2) {
           if (*(int *)(uintptr_t)(*(int *)(uintptr_t)(0x1b46) * 2 + 0x24) == 0) {
             *(int *)(uintptr_t)(0x1b46) = *(int *)(uintptr_t)(0x1b46) + 1;
             if (*(uint16_t *)(uintptr_t)(0x1b4a) < *(uint16_t *)(uintptr_t)(0x1b46)) {
-              uStack_30 = 0x816;
-              uStack_2e = 2;
-              uStack_2d = 0;
-              tbc_call((const void *)tbc_diag_exec_send, &uStack_30,unaff_SS);
+              slot_3 = 0x816;
+              slot_2 = 2;
+              slot_1 = 0;
+              tbc_call((const void *)diag_exec_send_impl, &slot_3,seg_ss);
               *(uint16_t *)(uintptr_t)(0x1b4c) = 1;
             }
             else {
-              uStack_30 = 0x816;
-              uStack_2e = 1;
-              uStack_2d = 0x42;
-              pcStack_3c = (char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b88);
-              _pcStack_40 = (char *)CONCAT22(unaff_SS,acStack_2c);
+              slot_3 = 0x816;
+              slot_2 = 1;
+              slot_1 = 0x42;
+              frame_ptr_2 = (char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b88);
+              frame_ptr = (char *)CONCAT22(seg_ss,frame_buf);
               while( true ) {
-                pcVar2 = pcStack_3c;
-                pcVar1 = _pcStack_40;
-                uVar5 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)_pcStack_40 >> 0x10);
-                if (*pcStack_3c == '\0') break;
-                _pcStack_40 = (char *)CONCAT22(uVar5,pcStack_40 + 1);
-                pcStack_3c = (char *)CONCAT22(TBC_HI16(pcStack_3c),(char *)(uintptr_t)(pcStack_3c) + 1);
-                *pcVar1 = *pcVar2;
+                str_ptr_1 = frame_ptr_2;
+                str_ptr = frame_ptr;
+                val = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr >> 0x10);
+                if (*frame_ptr_2 == '\0') break;
+                frame_ptr = (char *)CONCAT22(val,frame_ptr_3 + 1);
+                frame_ptr_2 = (char *)CONCAT22(TBC_HI16(frame_ptr_2),(char *)(uintptr_t)(frame_ptr_2) + 1);
+                *str_ptr = *str_ptr_1;
               }
               if ((*(int *)(uintptr_t)(0x1b46) - *(int *)(uintptr_t)(0x1b48)) + 1U < 10) {
-                cVar3 = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '1';
+                ch = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '1';
               }
               else {
-                cVar3 = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '8';
+                ch = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '8';
               }
-              _pcStack_40 = (char *)CONCAT22(uVar5,pcStack_40 + 1);
-              *pcVar1 = cVar3;
-              *_pcStack_40 = '\0';
-              tbc_call((const void *)tbc_diag_exec_send, &uStack_30,unaff_SS);
+              frame_ptr = (char *)CONCAT22(val,frame_ptr_3 + 1);
+              *str_ptr = ch;
+              *frame_ptr = '\0';
+              tbc_call((const void *)diag_exec_send_impl, &slot_3,seg_ss);
             }
           }
           else {
             *(uint16_t *)(uintptr_t)(0x1b4c) = 0;
-            uStack_16 = 0x416;
-            tbc_call((const void *)tbc_fn_e7073, &uStack_16,unaff_SS);
-            tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b46));
+            slot = 0x416;
+            tbc_call((const void *)ex_trig_head_e7073, &slot,seg_ss);
+            tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b46));
           }
         }
         else if (*(int *)(uintptr_t)(0x1b4c) == 1) {
           *(uint16_t *)(uintptr_t)(0x1b44) = 0;
         }
         else {
-          tbc_call((const void *)tbc_fn_e7073, 0x1ae6,unaff_DS);
-          tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b46));
+          tbc_call((const void *)ex_trig_head_e7073, 0x1ae6,seg_ds);
+          tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b46));
         }
         *(uint16_t *)(uintptr_t)(0x1b30) = 0;
-        uVar6 = tbc_call((const void *)tbc_fn_ea3dc, (int)*(uint32_t *)(uintptr_t)(0x1b64),(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
-        uVar5 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-        iVar4 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-        *(uint16_t *)(uintptr_t)(iVar4 + 0xc0) = (int)(uintptr_t)uVar6;
-        *(uint16_t *)(uintptr_t)(iVar4 + 0xc2) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar6 >> 0x10);
-        uVar6 = tbc_call((const void *)tbc_fn_ea3dc, 0x1ae0,unaff_DS);
-        uVar5 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-        iVar4 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-        *(uint16_t *)(uintptr_t)(iVar4 + 0xc4) = (int)(uintptr_t)uVar6;
-        *(uint16_t *)(uintptr_t)(iVar4 + 0xc6) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar6 >> 0x10);
+        val_1 = tbc_call((const void *)crt_seg_to_phys20_upper, (int)*(uint32_t *)(uintptr_t)(0x1b64),(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
+        val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+        idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+        *(uint16_t *)(uintptr_t)(idx + 0xc0) = (int)(uintptr_t)val_1;
+        *(uint16_t *)(uintptr_t)(idx + 0xc2) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
+        val_1 = tbc_call((const void *)crt_seg_to_phys20_upper, 0x1ae0,seg_ds);
+        val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+        idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+        *(uint16_t *)(uintptr_t)(idx + 0xc4) = (int)(uintptr_t)val_1;
+        *(uint16_t *)(uintptr_t)(idx + 0xc6) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
         *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 200) = 10;
         *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xca) = 48999;
       }
@@ -1108,326 +1108,326 @@ void tbc_fn_e62b9(void)
   return;
 }
 
-/** @brief tbc_fn_e67de @ e609:074e (phys 0xE67DE, 0xE67DE..0xE6D1C, 1342 B) */
-void tbc_fn_e67de(void)
+/** @brief exec_ipc_upper_transport_e67de @ e609:074e (phys 0xE67DE, 0xE67DE..0xE6D1C, 1342 B) */
+void exec_ipc_upper_transport_e67de(void)
 {
-    uint16_t * puVar1 = 0;
-    uint32_t uVar2 = 0;
-    char * pcVar3 = 0;
-    char * pcVar4 = 0;
-    char cVar5 = 0;
-    int iVar6 = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    char * pcStack_38 = 0;
-    uint16_t uVar7 = 0;
-    char * pcStack_34 = 0;
-    int iStack_30 = 0;
-    int iStack_2e = 0;
-    int iStack_2c = 0;
-    uint16_t uStack_2a = 0;
-    uint16_t uStack_28 = 0;
-    uint16_t uStack_26 = 0;
-    uint8_t uStack_24 = 0;
-    uint8_t uStack_23 = 0;
-    char acStack_22 [22] = {0};
-    int iStack_c = 0;
-    uint16_t uStack_a = 0;
-    char * _pcStack_38 = 0;
-    (void)puVar1;
-    (void)uVar2;
-    (void)pcVar3;
-    (void)pcVar4;
-    (void)cVar5;
-    (void)iVar6;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)pcStack_38;
-    (void)uVar7;
-    (void)pcStack_34;
-    (void)iStack_30;
-    (void)iStack_2e;
-    (void)iStack_2c;
-    (void)uStack_2a;
-    (void)uStack_28;
-    (void)uStack_26;
-    (void)uStack_24;
-    (void)uStack_23;
-    (void)acStack_22;
-    (void)iStack_c;
-    (void)uStack_a;
-    (void)_pcStack_38;
-  iStack_2c = 0;
-  uStack_2a = ~*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0xf0) + 2);
-  if ((uStack_2a & 3) == 0) {
-    uStack_2a = ~*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0xf8) + 2);
-    if (uStack_2a == 0) {
-      uStack_2a = ~*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x138) + 2);
-      if ((uStack_2a & 0xff) == 0) {
-        iStack_2e = 0x1a;
-        iStack_30 = 4;
-        uStack_2a = uStack_2a >> 8;
+    uint16_t * word_ptr = 0;
+    uint32_t val = 0;
+    char * str_ptr = 0;
+    char * str_ptr_1 = 0;
+    char ch = 0;
+    int idx = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    char * frame_ptr_2 = 0;
+    uint16_t val_1 = 0;
+    char * frame_ptr_1 = 0;
+    int slot_2 = 0;
+    int slot_1 = 0;
+    int slot = 0;
+    uint16_t slot_8 = 0;
+    uint16_t slot_7 = 0;
+    uint16_t slot_6 = 0;
+    uint8_t slot_5 = 0;
+    uint8_t slot_4 = 0;
+    char frame_buf [22] = {0};
+    int slot_3 = 0;
+    uint16_t slot_9 = 0;
+    char * frame_ptr = 0;
+    (void)word_ptr;
+    (void)val;
+    (void)str_ptr;
+    (void)str_ptr_1;
+    (void)ch;
+    (void)idx;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)frame_ptr_2;
+    (void)val_1;
+    (void)frame_ptr_1;
+    (void)slot_2;
+    (void)slot_1;
+    (void)slot;
+    (void)slot_8;
+    (void)slot_7;
+    (void)slot_6;
+    (void)slot_5;
+    (void)slot_4;
+    (void)frame_buf;
+    (void)slot_3;
+    (void)slot_9;
+    (void)frame_ptr;
+  slot = 0;
+  slot_8 = ~*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0xf0) + 2);
+  if ((slot_8 & 3) == 0) {
+    slot_8 = ~*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0xf8) + 2);
+    if (slot_8 == 0) {
+      slot_8 = ~*(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x138) + 2);
+      if ((slot_8 & 0xff) == 0) {
+        slot_1 = 0x1a;
+        slot_2 = 4;
+        slot_8 = slot_8 >> 8;
       }
       else {
-        iStack_2e = 0x12;
-        iStack_30 = 3;
-        uStack_2a = uStack_2a & 0xff;
+        slot_1 = 0x12;
+        slot_2 = 3;
+        slot_8 = slot_8 & 0xff;
       }
     }
-    else if ((uStack_2a & 0xff) == 0) {
-      iStack_2e = 10;
-      iStack_30 = 2;
-      uStack_2a = uStack_2a >> 8;
+    else if ((slot_8 & 0xff) == 0) {
+      slot_1 = 10;
+      slot_2 = 2;
+      slot_8 = slot_8 >> 8;
     }
     else {
-      iStack_2e = 2;
-      iStack_30 = 1;
-      uStack_2a = uStack_2a & 0xff;
+      slot_1 = 2;
+      slot_2 = 1;
+      slot_8 = slot_8 & 0xff;
     }
   }
   else {
-    iStack_2e = 0;
-    iStack_30 = 0;
-    uStack_2a = uStack_2a & 3;
+    slot_1 = 0;
+    slot_2 = 0;
+    slot_8 = slot_8 & 3;
   }
-  if ((uStack_2a & 1) == 0) {
-    if ((uStack_2a & 2) == 0) {
-      if ((uStack_2a & 4) == 0) {
-        if ((uStack_2a & 8) == 0) {
-          if ((uStack_2a & 0x10) == 0) {
-            if ((uStack_2a & 0x20) == 0) {
-              if ((uStack_2a & 0x40) == 0) {
-                if ((uStack_2a & 0x80) != 0) {
-                  iStack_2e = iStack_2e + 7;
-                  iStack_2c = 7;
+  if ((slot_8 & 1) == 0) {
+    if ((slot_8 & 2) == 0) {
+      if ((slot_8 & 4) == 0) {
+        if ((slot_8 & 8) == 0) {
+          if ((slot_8 & 0x10) == 0) {
+            if ((slot_8 & 0x20) == 0) {
+              if ((slot_8 & 0x40) == 0) {
+                if ((slot_8 & 0x80) != 0) {
+                  slot_1 = slot_1 + 7;
+                  slot = 7;
                 }
               }
               else {
-                iStack_2e = iStack_2e + 6;
-                iStack_2c = 6;
+                slot_1 = slot_1 + 6;
+                slot = 6;
               }
             }
             else {
-              iStack_2e = iStack_2e + 5;
-              iStack_2c = 5;
+              slot_1 = slot_1 + 5;
+              slot = 5;
             }
           }
           else {
-            iStack_2e = iStack_2e + 4;
-            iStack_2c = 4;
+            slot_1 = slot_1 + 4;
+            slot = 4;
           }
         }
         else {
-          iStack_2e = iStack_2e + 3;
-          iStack_2c = 3;
+          slot_1 = slot_1 + 3;
+          slot = 3;
         }
       }
       else {
-        iStack_2e = iStack_2e + 2;
-        iStack_2c = 2;
+        slot_1 = slot_1 + 2;
+        slot = 2;
       }
     }
     else {
-      iStack_2e = iStack_2e + 1;
-      iStack_2c = 1;
+      slot_1 = slot_1 + 1;
+      slot = 1;
     }
   }
   else {
-    iStack_2c = 0;
+    slot = 0;
   }
-  if (iStack_30 == -1) {
-    tbc_call((const void *)tbc_fn_f04cc);
+  if (slot_2 == -1) {
+    tbc_call((const void *)diag_mon_monitor_dispatch_f04cc);
   }
-  if (*(int *)(uintptr_t)(iStack_2e * 2 + 0x24) == 0) {
+  if (*(int *)(uintptr_t)(slot_1 * 2 + 0x24) == 0) {
     *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x22) = 0x8000;
   }
   else {
-    uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-    tbc_call((const void *)tbc_fn_e7073, (int)(uintptr_t)uVar2 + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)uVar2 >> 0x10));
+    val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+    tbc_call((const void *)ex_trig_head_e7073, (int)(uintptr_t)val + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10));
     if (*(int *)(uintptr_t)(0x1b34) == 0) {
       if (*(int *)(uintptr_t)(0x1b36) == 0) {
         if (*(int *)(uintptr_t)(0x1b44) == 0) {
-          uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-          if ((*(int *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bc8) == 0x313) ||
-             (uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68), *(int *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bc8) == 0x316)
+          val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+          if ((*(int *)(uintptr_t)((int)(uintptr_t)val + 0x2bc8) == 0x313) ||
+             (val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68), *(int *)(uintptr_t)((int)(uintptr_t)val + 0x2bc8) == 0x316)
              ) {
-            uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-            if (*(int *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bc8) == 0x313) {
-              uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-              *(char *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcb) = (char)iStack_2c + '\x01';
-              uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-              *(uint8_t *)(uintptr_t)(iStack_2c * 6 + 0x1a60) = *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcb);
-              uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-              *(uint8_t *)(uintptr_t)(iStack_2c * 6 + 0x1a61) = *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcc);
-              uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-              *(uint8_t *)(uintptr_t)(iStack_2c * 6 + 0x1a62) = *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcd);
-              uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-              *(int *)(uintptr_t)(iStack_2c * 6 + 0x1a64) = (int)*(char *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bce);
+            val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+            if (*(int *)(uintptr_t)((int)(uintptr_t)val + 0x2bc8) == 0x313) {
+              val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+              *(char *)(uintptr_t)((int)(uintptr_t)val + 0x2bcb) = (char)slot + '\x01';
+              val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+              *(uint8_t *)(uintptr_t)(slot * 6 + 0x1a60) = *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bcb);
+              val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+              *(uint8_t *)(uintptr_t)(slot * 6 + 0x1a61) = *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bcc);
+              val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+              *(uint8_t *)(uintptr_t)(slot * 6 + 0x1a62) = *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bcd);
+              val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+              *(int *)(uintptr_t)(slot * 6 + 0x1a64) = (int)*(char *)(uintptr_t)((int)(uintptr_t)val + 0x2bce);
             }
-            iStack_30 = iStack_30 * 2;
-            if ((*(int *)(uintptr_t)(iStack_30 + 0x1b3a) != 0) &&
-               (*(int *)(uintptr_t)(iStack_30 + 0x1b3a) = *(int *)(uintptr_t)(iStack_30 + 0x1b3a) + -1,
-               *(int *)(uintptr_t)(iStack_30 + 0x1b3a) == 0)) {
-              for (uStack_28 = 0; uStack_28 < 8; uStack_28 = uStack_28 + 1) {
-                uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-                if ((*(int *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bc8) == 0x313) &&
-                   (*(int *)(uintptr_t)(uStack_28 * 6 + 0x1a64) != 0x30)) {
-                  uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcb) = *(uint8_t *)(uintptr_t)(uStack_28 * 6 + 0x1a60);
-                  uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcc) = *(uint8_t *)(uintptr_t)(uStack_28 * 6 + 0x1a61);
-                  uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bcd) = *(uint8_t *)(uintptr_t)(uStack_28 * 6 + 0x1a62);
-                  uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bce) = *(uint8_t *)(uintptr_t)(uStack_28 * 6 + 0x1a64);
+            slot_2 = slot_2 * 2;
+            if ((*(int *)(uintptr_t)(slot_2 + 0x1b3a) != 0) &&
+               (*(int *)(uintptr_t)(slot_2 + 0x1b3a) = *(int *)(uintptr_t)(slot_2 + 0x1b3a) + -1,
+               *(int *)(uintptr_t)(slot_2 + 0x1b3a) == 0)) {
+              for (slot_7 = 0; slot_7 < 8; slot_7 = slot_7 + 1) {
+                val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+                if ((*(int *)(uintptr_t)((int)(uintptr_t)val + 0x2bc8) == 0x313) &&
+                   (*(int *)(uintptr_t)(slot_7 * 6 + 0x1a64) != 0x30)) {
+                  val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bcb) = *(uint8_t *)(uintptr_t)(slot_7 * 6 + 0x1a60);
+                  val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bcc) = *(uint8_t *)(uintptr_t)(slot_7 * 6 + 0x1a61);
+                  val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bcd) = *(uint8_t *)(uintptr_t)(slot_7 * 6 + 0x1a62);
+                  val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+                  *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bce) = *(uint8_t *)(uintptr_t)(slot_7 * 6 + 0x1a64);
                   break;
                 }
               }
-              uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-              tbc_call((const void *)tbc_diag_exec_send, (int)(uintptr_t)uVar2 + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)uVar2 >> 0x10));
+              val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+              tbc_call((const void *)diag_exec_send_impl, (int)(uintptr_t)val + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10));
             }
           }
           else {
-            uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-            tbc_call((const void *)tbc_diag_exec_send, (int)(uintptr_t)uVar2 + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)uVar2 >> 0x10));
+            val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+            tbc_call((const void *)diag_exec_send_impl, (int)(uintptr_t)val + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10));
           }
         }
         else {
-          uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-          uStack_a = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)uVar2 >> 0x10);
-          iVar6 = (int)(uintptr_t)uVar2;
-          iStack_c = iVar6 + 0x2bc8;
-          if (*(char *)(uintptr_t)(iVar6 + 0x2bca) == '\x01') {
-            tbc_call((const void *)tbc_diag_exec_send, iStack_c,uStack_a);
+          val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+          slot_9 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10);
+          idx = (int)(uintptr_t)val;
+          slot_3 = idx + 0x2bc8;
+          if (*(char *)(uintptr_t)(idx + 0x2bca) == '\x01') {
+            tbc_call((const void *)diag_exec_send_impl, slot_3,slot_9);
           }
           else {
-            uStack_26 = 0x816;
-            tbc_call((const void *)tbc_fn_e7073, &uStack_26,unaff_SS);
-            tbc_call((const void *)tbc_fn_e6f57, *(uint16_t *)(uintptr_t)(0x1b46));
+            slot_6 = 0x816;
+            tbc_call((const void *)ex_trig_head_e7073, &slot_6,seg_ss);
+            tbc_call((const void *)ex_trig_head_e6f57, *(uint16_t *)(uintptr_t)(0x1b46));
             *(int *)(uintptr_t)(0x1b46) = *(int *)(uintptr_t)(0x1b46) + 1;
             if (*(uint16_t *)(uintptr_t)(0x1b4a) < *(uint16_t *)(uintptr_t)(0x1b46)) {
-              tbc_call((const void *)tbc_diag_exec_send, iStack_c,uStack_a);
+              tbc_call((const void *)diag_exec_send_impl, slot_3,slot_9);
               *(uint16_t *)(uintptr_t)(0x1b4c) = 1;
             }
             else {
-              uStack_26 = 0x816;
-              uStack_24 = 1;
-              uStack_23 = 0x42;
-              pcStack_34 = (char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b88);
-              _pcStack_38 = (char *)CONCAT22(unaff_SS,acStack_22);
+              slot_6 = 0x816;
+              slot_5 = 1;
+              slot_4 = 0x42;
+              frame_ptr_1 = (char *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1b88);
+              frame_ptr = (char *)CONCAT22(seg_ss,frame_buf);
               while( true ) {
-                pcVar4 = pcStack_34;
-                pcVar3 = _pcStack_38;
-                uVar7 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)_pcStack_38 >> 0x10);
-                if (*pcStack_34 == '\0') break;
-                _pcStack_38 = (char *)CONCAT22(uVar7,pcStack_38 + 1);
-                pcStack_34 = (char *)CONCAT22(TBC_HI16(pcStack_34),(char *)(uintptr_t)(pcStack_34) + 1);
-                *pcVar3 = *pcVar4;
+                str_ptr_1 = frame_ptr_1;
+                str_ptr = frame_ptr;
+                val_1 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)frame_ptr >> 0x10);
+                if (*frame_ptr_1 == '\0') break;
+                frame_ptr = (char *)CONCAT22(val_1,frame_ptr_2 + 1);
+                frame_ptr_1 = (char *)CONCAT22(TBC_HI16(frame_ptr_1),(char *)(uintptr_t)(frame_ptr_1) + 1);
+                *str_ptr = *str_ptr_1;
               }
               if ((*(int *)(uintptr_t)(0x1b46) - *(int *)(uintptr_t)(0x1b48)) + 1U < 10) {
-                cVar5 = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '1';
+                ch = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '1';
               }
               else {
-                cVar5 = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '8';
+                ch = ((char)*(uint16_t *)(uintptr_t)(0x1b46) - (char)*(uint16_t *)(uintptr_t)(0x1b48)) + '8';
               }
-              _pcStack_38 = (char *)CONCAT22(uVar7,pcStack_38 + 1);
-              *pcVar3 = cVar5;
-              *_pcStack_38 = '\0';
-              tbc_call((const void *)tbc_diag_exec_send, &uStack_26,unaff_SS);
+              frame_ptr = (char *)CONCAT22(val_1,frame_ptr_2 + 1);
+              *str_ptr = ch;
+              *frame_ptr = '\0';
+              tbc_call((const void *)diag_exec_send_impl, &slot_6,seg_ss);
               *(uint16_t *)(uintptr_t)(0x1b4c) = 2;
             }
           }
         }
       }
       else {
-        uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-        if ((*(int *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bc8) == 0x2fc) &&
-           (uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68),
-           (*(uint16_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bca) & 0xff) == 2)) {
+        val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+        if ((*(int *)(uintptr_t)((int)(uintptr_t)val + 0x2bc8) == 0x2fc) &&
+           (val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68),
+           (*(uint16_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bca) & 0xff) == 2)) {
           *(uint16_t *)(uintptr_t)(0x1b4c) = 1;
         }
-        uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-        tbc_call((const void *)tbc_diag_exec_send, (int)(uintptr_t)uVar2 + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)uVar2 >> 0x10));
+        val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+        tbc_call((const void *)diag_exec_send_impl, (int)(uintptr_t)val + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10));
       }
     }
     else {
-      uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-      if ((*(int *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bc8) == 0x316) &&
-         (uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68),
-         (*(uint16_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2bca) & 0xff) == 2)) {
+      val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+      if ((*(int *)(uintptr_t)((int)(uintptr_t)val + 0x2bc8) == 0x316) &&
+         (val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68),
+         (*(uint16_t *)(uintptr_t)((int)(uintptr_t)val + 0x2bca) & 0xff) == 2)) {
         *(uint16_t *)(uintptr_t)(0x1b34) = 0;
       }
-      uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-      tbc_call((const void *)tbc_diag_exec_send, (int)(uintptr_t)uVar2 + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)uVar2 >> 0x10));
+      val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+      tbc_call((const void *)diag_exec_send_impl, (int)(uintptr_t)val + 0x2bc8,(int)(uintptr_t)((uint32_t)(uintptr_t)val >> 0x10));
     }
-    uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-    *(uint8_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2ba6) = 0;
-    uVar2 = *(uint32_t *)(uintptr_t)(iStack_2e * 4 + 0x68);
-    puVar1 = (uint16_t *)(uintptr_t)((int)(uintptr_t)uVar2 + 0x2ba2);
-    *puVar1 = *puVar1 & 0xfbff;
+    val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+    *(uint8_t *)(uintptr_t)((int)(uintptr_t)val + 0x2ba6) = 0;
+    val = *(uint32_t *)(uintptr_t)(slot_1 * 4 + 0x68);
+    word_ptr = (uint16_t *)(uintptr_t)((int)(uintptr_t)val + 0x2ba2);
+    *word_ptr = *word_ptr & 0xfbff;
     *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x22) = 0x8000;
   }
   return;
 }
 
-/** @brief tbc_fn_e6d1d @ e000:6d1d (phys 0xE6D1D, 0xE6D1D..0xE6D32, 22 B) */
-void tbc_fn_e6d1d(void)
+/** @brief exec_ipc_upper_transport_e6d1d @ e000:6d1d (phys 0xE6D1D, 0xE6D1D..0xE6D32, 22 B) */
+void exec_ipc_upper_transport_e6d1d(void)
 {
-    uint16_t unaff_DS = 0;
-    (void)unaff_DS;
+    uint16_t seg_ds = 0;
+    (void)seg_ds;
   *(uint16_t *)(uintptr_t)(0x1a) = 1;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0x22) = 0x8000;
   return;
 }
 
-/** @brief tbc_diag_exec_init @ e000:6d33 (phys 0xE6D33, 0xE6D33..0xE6F56, 548 B) */
-void tbc_diag_exec_init(uint16_t param_1)
+/** @brief diag_exec_init_impl @ e000:6d33 (phys 0xE6D33, 0xE6D33..0xE6F56, 548 B) */
+void diag_exec_init_impl(uint16_t arg0)
 {
-    int iVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    uint32_t uVar3 = 0;
-    int iStack_12 = 0;
-    uint16_t local_10 = 0;
-    uint16_t local_e = 0;
-    uint16_t uStack_c = 0;
-    uint16_t uStack_a = 0;
-    (void)param_1;
-    (void)iVar1;
-    (void)uVar2;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)uVar3;
-    (void)iStack_12;
-    (void)local_10;
-    (void)local_e;
-    (void)uStack_c;
-    (void)uStack_a;
-  *(uint16_t *)(uintptr_t)(0x1b32) = param_1;
-  uStack_a = *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x1e);
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    uint32_t val_1 = 0;
+    int slot = 0;
+    uint16_t tmp_var = 0;
+    uint16_t tmp_var_1 = 0;
+    uint16_t slot_2 = 0;
+    uint16_t slot_1 = 0;
+    (void)arg0;
+    (void)idx;
+    (void)val;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)val_1;
+    (void)slot;
+    (void)tmp_var;
+    (void)tmp_var_1;
+    (void)slot_2;
+    (void)slot_1;
+  *(uint16_t *)(uintptr_t)(0x1b32) = arg0;
+  slot_1 = *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x1e);
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xda) = 4;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xd8) = 0;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b5c) + 0x10) = 0;
   *(uint16_t *)(uintptr_t)(0x1b30) = 2;
-  uVar2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
-  iVar1 = (int)*(uint32_t *)(uintptr_t)(0x1b50);
-  *(uint16_t *)(uintptr_t)(iVar1 + 0x28) = 0x5b;
-  *(uint16_t *)(uintptr_t)(iVar1 + 0x2a) = 0xf06b;
-  tbc_call((const void *)tbc_fn_ead41, 4);
-  uStack_a = 0;
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b50);
+  *(uint16_t *)(uintptr_t)(idx + 0x28) = 0x5b;
+  *(uint16_t *)(uintptr_t)(idx + 0x2a) = 0xf06b;
+  tbc_call((const void *)ex_menu_plot_ead41, 4);
+  slot_1 = 0;
   *(uint16_t *)(uintptr_t)(0x1b30) = 0;
   *(uint16_t *)(uintptr_t)(0x20) = 0;
-  uVar3 = tbc_call((const void *)tbc_fn_ea3dc, (int)*(uint32_t *)(uintptr_t)(0x1b64),(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
-  uVar2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar1 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar1 + 0xc0) = (int)(uintptr_t)uVar3;
-  *(uint16_t *)(uintptr_t)(iVar1 + 0xc2) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar3 >> 0x10);
-  uVar3 = tbc_call((const void *)tbc_fn_ea3dc, 0x1ae0,unaff_DS);
-  uVar2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
-  iVar1 = (int)*(uint32_t *)(uintptr_t)(0x1b60);
-  *(uint16_t *)(uintptr_t)(iVar1 + 0xc4) = (int)(uintptr_t)uVar3;
-  *(uint16_t *)(uintptr_t)(iVar1 + 0xc6) = (int)(uintptr_t)((uint32_t)(uintptr_t)uVar3 >> 0x10);
+  val_1 = tbc_call((const void *)crt_seg_to_phys20_upper, (int)*(uint32_t *)(uintptr_t)(0x1b64),(int)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b64) >> 0x10));
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xc0) = (int)(uintptr_t)val_1;
+  *(uint16_t *)(uintptr_t)(idx + 0xc2) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
+  val_1 = tbc_call((const void *)crt_seg_to_phys20_upper, 0x1ae0,seg_ds);
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b60) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b60);
+  *(uint16_t *)(uintptr_t)(idx + 0xc4) = (int)(uintptr_t)val_1;
+  *(uint16_t *)(uintptr_t)(idx + 0xc6) = (int)(uintptr_t)((uint32_t)(uintptr_t)val_1 >> 0x10);
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 200) = 10;
   *(uint16_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1b60) + 0xca) = 48999;
   *(uint16_t *)(uintptr_t)(0x1b34) = 0;
@@ -1439,42 +1439,42 @@ void tbc_diag_exec_init(uint16_t param_1)
   *(uint16_t *)(uintptr_t)(0x1b3e) = 0;
   *(uint16_t *)(uintptr_t)(0x1b40) = 0;
   *(uint16_t *)(uintptr_t)(0x1b42) = 0;
-  for (uStack_a = 0; uStack_a < 5; uStack_a = uStack_a + 1) {
-    iStack_12 = 0;
-    if (uStack_a == 0) {
-      tbc_call((const void *)tbc_fn_e6fed, &local_e,unaff_SS);
+  for (slot_1 = 0; slot_1 < 5; slot_1 = slot_1 + 1) {
+    slot = 0;
+    if (slot_1 == 0) {
+      tbc_call((const void *)ex_trig_head_e6fed, &tmp_var_1,seg_ss);
     }
-    else if (uStack_a == 1) {
-      tbc_call((const void *)tbc_fn_e6fed, &local_e,unaff_SS);
+    else if (slot_1 == 1) {
+      tbc_call((const void *)ex_trig_head_e6fed, &tmp_var_1,seg_ss);
     }
-    else if (uStack_a == 2) {
-      tbc_call((const void *)tbc_fn_e6fed, &local_e,unaff_SS);
+    else if (slot_1 == 2) {
+      tbc_call((const void *)ex_trig_head_e6fed, &tmp_var_1,seg_ss);
     }
-    else if (uStack_a == 3) {
-      tbc_call((const void *)tbc_fn_e6fed, &local_e,unaff_SS);
+    else if (slot_1 == 3) {
+      tbc_call((const void *)ex_trig_head_e6fed, &tmp_var_1,seg_ss);
     }
-    else if (uStack_a == 4) {
-      tbc_call((const void *)tbc_fn_e6fed, &local_e,unaff_SS);
+    else if (slot_1 == 4) {
+      tbc_call((const void *)ex_trig_head_e6fed, &tmp_var_1,seg_ss);
     }
-    for (; local_e <= local_10; local_e = local_e + 1) {
-      if (*(int *)(uintptr_t)(local_e * 2 + 0x24) != 0) {
-        tbc_call((const void *)tbc_fn_e6f57, local_e);
-        uStack_c = *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(local_e * 4 + 0xf0);
-        iStack_12 = iStack_12 + 1;
+    for (; tmp_var_1 <= tmp_var; tmp_var_1 = tmp_var_1 + 1) {
+      if (*(int *)(uintptr_t)(tmp_var_1 * 2 + 0x24) != 0) {
+        tbc_call((const void *)ex_trig_head_e6f57, tmp_var_1);
+        slot_2 = *(uint16_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(tmp_var_1 * 4 + 0xf0);
+        slot = slot + 1;
       }
     }
-    *(int *)(uintptr_t)(uStack_a * 2 + 0x178) = iStack_12;
+    *(int *)(uintptr_t)(slot_1 * 2 + 0x178) = slot;
   }
-  tbc_call((const void *)tbc_fn_ead60, 0x40);
-  uVar2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
-  iVar1 = (int)*(uint32_t *)(uintptr_t)(0x1b50);
-  *(uint16_t *)(uintptr_t)(iVar1 + 0x38) = 0x6c;
-  *(uint16_t *)(uintptr_t)(iVar1 + 0x3a) = 0xf06b;
-  tbc_call((const void *)tbc_fn_ead41, 0x40);
-  uVar2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
-  iVar1 = (int)*(uint32_t *)(uintptr_t)(0x1b50);
-  *(uint16_t *)(uintptr_t)(iVar1 + 0x3c) = 0x7d;
-  *(uint16_t *)(uintptr_t)(iVar1 + 0x3e) = 0xf06b;
+  tbc_call((const void *)diag_mask_irq_upper, 0x40);
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b50);
+  *(uint16_t *)(uintptr_t)(idx + 0x38) = 0x6c;
+  *(uint16_t *)(uintptr_t)(idx + 0x3a) = 0xf06b;
+  tbc_call((const void *)ex_menu_plot_ead41, 0x40);
+  val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
+  idx = (int)*(uint32_t *)(uintptr_t)(0x1b50);
+  *(uint16_t *)(uintptr_t)(idx + 0x3c) = 0x7d;
+  *(uint16_t *)(uintptr_t)(idx + 0x3e) = 0xf06b;
   return;
 }
 

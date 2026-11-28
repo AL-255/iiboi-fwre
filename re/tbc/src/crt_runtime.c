@@ -178,2074 +178,2074 @@ void ic86_delay_ms(uint16_t ms)
  * COMPLETE DECOMPILED MODULE FUNCTIONS (Ghidra 11.4.2 + 80186 Real-Mode)
  * ============================================================================ */
 
-/** @brief tbc_ic86_strlen_lower @ c000:0c00 (phys 0xC0C00, 0xC0C00..0xC0C27, 40 B) */
-char * tbc_ic86_strlen_lower(uint16_t param_1,char *param_2)
+/** @brief crt_strlen_far @ c000:0c00 (phys 0xC0C00, 0xC0C00..0xC0C27, 40 B) */
+char * crt_strlen_far(uint16_t arg0,char *arg1)
 {
-    char * pcVar1 = 0;
-    char * pcVar2 = 0;
-    char * pcVar3 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)pcVar1;
-    (void)pcVar2;
-    (void)pcVar3;
-  pcVar3 = (char *)(uintptr_t)(param_2);
+    char * str_ptr = 0;
+    char * str_ptr_1 = 0;
+    char * str_ptr_2 = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)str_ptr;
+    (void)str_ptr_1;
+    (void)str_ptr_2;
+  str_ptr_2 = (char *)(uintptr_t)(arg1);
   do {
-    pcVar2 = param_2;
-    pcVar1 = (char *)(uintptr_t)(param_2) + 1;
-    param_2 = (char *)CONCAT22(TBC_HI16(param_2),pcVar1);
-  } while (*pcVar2 != '\0');
-  return pcVar1 + (-1 - (int)(uintptr_t)pcVar3);
+    str_ptr_1 = arg1;
+    str_ptr = (char *)(uintptr_t)(arg1) + 1;
+    arg1 = (char *)CONCAT22(TBC_HI16(arg1),str_ptr);
+  } while (*str_ptr_1 != '\0');
+  return str_ptr + (-1 - (int)(uintptr_t)str_ptr_2);
 }
 
-/** @brief tbc_fn_c0c28 @ c000:0c28 (phys 0xC0C28, 0xC0C28..0xC0C49, 34 B) */
-void tbc_fn_c0c28(char *param_1,char *param_2)
+/** @brief crt_strcpy_far @ c000:0c28 (phys 0xC0C28, 0xC0C28..0xC0C49, 34 B) */
+void crt_strcpy_far(char *arg0,char *arg1)
 {
-    char cVar1 = 0;
-    char * pcVar2 = 0;
-    char * pcVar3 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)cVar1;
-    (void)pcVar2;
-    (void)pcVar3;
+    char ch = 0;
+    char * str_ptr = 0;
+    char * str_ptr_1 = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)ch;
+    (void)str_ptr;
+    (void)str_ptr_1;
   do {
-    pcVar3 = param_2;
-    pcVar2 = param_1;
-    param_1 = (char *)CONCAT22(TBC_HI16(param_1),(char *)(uintptr_t)(param_1) + 1);
-    param_2 = (char *)CONCAT22(TBC_HI16(param_2),(char *)(uintptr_t)(param_2) + 1);
-    cVar1 = *pcVar3;
-    *pcVar2 = cVar1;
-  } while (cVar1 != '\0');
+    str_ptr_1 = arg1;
+    str_ptr = arg0;
+    arg0 = (char *)CONCAT22(TBC_HI16(arg0),(char *)(uintptr_t)(arg0) + 1);
+    arg1 = (char *)CONCAT22(TBC_HI16(arg1),(char *)(uintptr_t)(arg1) + 1);
+    ch = *str_ptr_1;
+    *str_ptr = ch;
+  } while (ch != '\0');
   return;
 }
 
-/** @brief tbc_fn_c0c4a @ c000:0c4a (phys 0xC0C4A, 0xC0C4A..0xC0C80, 55 B) */
-int tbc_fn_c0c4a(uint8_t *param_1,uint8_t *param_2)
+/** @brief crt_strncpy_far @ c000:0c4a (phys 0xC0C4A, 0xC0C4A..0xC0C80, 55 B) */
+int crt_strncpy_far(uint8_t *arg0,uint8_t *arg1)
 {
-    (void)param_1;
-    (void)param_2;
+    (void)arg0;
+    (void)arg1;
   while( true ) {
-    if ((*param_1 != *param_2) || (*param_1 == 0)) break;
-    param_1 = (uint8_t *)CONCAT22(TBC_HI16(param_1),(uint8_t *)(uintptr_t)(param_1) + 1);
-    param_2 = (uint8_t *)CONCAT22(TBC_HI16(param_2),(uint8_t *)(uintptr_t)(param_2) + 1);
+    if ((*arg0 != *arg1) || (*arg0 == 0)) break;
+    arg0 = (uint8_t *)CONCAT22(TBC_HI16(arg0),(uint8_t *)(uintptr_t)(arg0) + 1);
+    arg1 = (uint8_t *)CONCAT22(TBC_HI16(arg1),(uint8_t *)(uintptr_t)(arg1) + 1);
   }
-  return (uint16_t)*param_1 - (uint16_t)*param_2;
+  return (uint16_t)*arg0 - (uint16_t)*arg1;
 }
 
-/** @brief tbc_fn_c0c82 @ c000:0c82 (phys 0xC0C82, 0xC0C82..0xC0CB2, 49 B) */
-void tbc_fn_c0c82(uint16_t param_1,char *param_2,char *param_3)
+/** @brief crt_strcmp_far @ c000:0c82 (phys 0xC0C82, 0xC0C82..0xC0CB2, 49 B) */
+void crt_strcmp_far(uint16_t arg0,char *arg1,char *arg2)
 {
-    char cVar1 = 0;
-    char * pcVar2 = 0;
-    char * pcVar3 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)param_3;
-    (void)cVar1;
-    (void)pcVar2;
-    (void)pcVar3;
-  while (*param_2 != '\0') {
-    param_2 = (char *)CONCAT22(TBC_HI16(param_2),(char *)(uintptr_t)(param_2) + 1);
+    char ch = 0;
+    char * str_ptr = 0;
+    char * str_ptr_1 = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)arg2;
+    (void)ch;
+    (void)str_ptr;
+    (void)str_ptr_1;
+  while (*arg1 != '\0') {
+    arg1 = (char *)CONCAT22(TBC_HI16(arg1),(char *)(uintptr_t)(arg1) + 1);
   }
   do {
-    pcVar3 = param_3;
-    pcVar2 = param_2;
-    param_2 = (char *)CONCAT22(TBC_HI16(param_2),(char *)(uintptr_t)(param_2) + 1);
-    param_3 = (char *)CONCAT22(TBC_HI16(param_3),(char *)(uintptr_t)(param_3) + 1);
-    cVar1 = *pcVar3;
-    *pcVar2 = cVar1;
-  } while (cVar1 != '\0');
+    str_ptr_1 = arg2;
+    str_ptr = arg1;
+    arg1 = (char *)CONCAT22(TBC_HI16(arg1),(char *)(uintptr_t)(arg1) + 1);
+    arg2 = (char *)CONCAT22(TBC_HI16(arg2),(char *)(uintptr_t)(arg2) + 1);
+    ch = *str_ptr_1;
+    *str_ptr = ch;
+  } while (ch != '\0');
   return;
 }
 
-/** @brief tbc_ic86_memcpy_lower @ c000:0cb4 (phys 0xC0CB4, 0xC0CB4..0xC0CD2, 31 B) */
-void tbc_ic86_memcpy_lower(uint8_t *param_1,uint8_t *param_2,int param_3)
+/** @brief crt_memcpy_far @ c000:0cb4 (phys 0xC0CB4, 0xC0CB4..0xC0CD2, 31 B) */
+void crt_memcpy_far(uint8_t *arg0,uint8_t *arg1,int arg2)
 {
-    uint8_t * puVar1 = 0;
-    uint8_t * puVar2 = 0;
-    uint8_t * puVar3 = 0;
-    uint8_t * puVar4 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)param_3;
-    (void)puVar1;
-    (void)puVar2;
-    (void)puVar3;
-    (void)puVar4;
-  puVar3 = (uint8_t *)(uintptr_t)(param_1);
-  puVar4 = (uint8_t *)(uintptr_t)(param_2);
-  for (; param_3 != 0; param_3 = param_3 + -1) {
-    puVar2 = puVar4;
-    puVar4 = puVar4 + 1;
-    puVar1 = puVar3;
-    puVar3 = puVar3 + 1;
-    *puVar2 = *puVar1;
+    uint8_t * word_ptr = 0;
+    uint8_t * word_ptr_1 = 0;
+    uint8_t * word_ptr_2 = 0;
+    uint8_t * word_ptr_3 = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)arg2;
+    (void)word_ptr;
+    (void)word_ptr_1;
+    (void)word_ptr_2;
+    (void)word_ptr_3;
+  word_ptr_2 = (uint8_t *)(uintptr_t)(arg0);
+  word_ptr_3 = (uint8_t *)(uintptr_t)(arg1);
+  for (; arg2 != 0; arg2 = arg2 + -1) {
+    word_ptr_1 = word_ptr_3;
+    word_ptr_3 = word_ptr_3 + 1;
+    word_ptr = word_ptr_2;
+    word_ptr_2 = word_ptr_2 + 1;
+    *word_ptr_1 = *word_ptr;
   }
   return;
 }
 
-/** @brief tbc_fn_c0cd3 @ c000:0cd3 (phys 0xC0CD3, 0xC0CD3..0xC0CE1, 15 B) */
-uint32_t tbc_fn_c0cd3(uint16_t param_1,int param_2)
+/** @brief crt_lower_str_mem_c0cd3 @ c000:0cd3 (phys 0xC0CD3, 0xC0CD3..0xC0CE1, 15 B) */
+uint32_t crt_lower_str_mem_c0cd3(uint16_t arg0,int arg1)
 {
-    uint16_t in_AX = 0;
-    int in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22(in_DX + param_2 + (uint16_t)(uintptr_t)CARRY2(in_AX,param_1),in_AX + param_1);
+    uint16_t reg_ax = 0;
+    int reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22(reg_dx + arg1 + (uint16_t)(uintptr_t)CARRY2(reg_ax,arg0),reg_ax + arg0);
 }
 
-/** @brief tbc_fn_c0ce2 @ c000:0ce2 (phys 0xC0CE2, 0xC0CE2..0xC0CF0, 15 B) */
-uint32_t tbc_fn_c0ce2(uint16_t param_1,uint16_t param_2)
+/** @brief crt_lower_str_mem_c0ce2 @ c000:0ce2 (phys 0xC0CE2, 0xC0CE2..0xC0CF0, 15 B) */
+uint32_t crt_lower_str_mem_c0ce2(uint16_t arg0,uint16_t arg1)
 {
-    uint16_t in_AX = 0;
-    uint16_t in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22(in_DX & param_2,in_AX & param_1);
+    uint16_t reg_ax = 0;
+    uint16_t reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22(reg_dx & arg1,reg_ax & arg0);
 }
 
-/** @brief tbc_fn_c0cf1 @ c000:0cf1 (phys 0xC0CF1, 0xC0CF1..0xC0D13, 35 B) */
-void tbc_fn_c0cf1(void)
+/** @brief crt_noop_stub @ c000:0cf1 (phys 0xC0CF1, 0xC0CF1..0xC0D13, 35 B) */
+void crt_noop_stub(void)
 {
   return;
 }
 
-/** @brief tbc_fn_c0d1b @ c000:0d1b (phys 0xC0D1B, 0xC0D1B..0xC0D64, 74 B) */
-int tbc_fn_c0d1b(int param_1,uint16_t param_2)
+/** @brief crt_lower_math32_c0d1b @ c000:0d1b (phys 0xC0D1B, 0xC0D1B..0xC0D64, 74 B) */
+int crt_lower_math32_c0d1b(int arg0,uint16_t arg1)
 {
-    int iVar1 = 0;
-    uint16_t in_DX = 0;
-    uint16_t uVar2 = 0;
-    bool bVar3 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)iVar1;
-    (void)in_DX;
-    (void)uVar2;
-    (void)bVar3;
-  uVar2 = in_DX ^ param_2;
-  if ((int)(uintptr_t)param_2 < 0) {
-    bVar3 = param_1 != 0;
-    param_1 = -param_1;
-    param_2 = -(uint16_t)(uintptr_t)bVar3 - param_2;
+    int idx = 0;
+    uint16_t reg_dx = 0;
+    uint16_t val = 0;
+    bool flag = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)idx;
+    (void)reg_dx;
+    (void)val;
+    (void)flag;
+  val = reg_dx ^ arg1;
+  if ((int)(uintptr_t)arg1 < 0) {
+    flag = arg0 != 0;
+    arg0 = -arg0;
+    arg1 = -(uint16_t)(uintptr_t)flag - arg1;
   }
-  iVar1 = tbc_call((const void *)tbc_fn_c0e3c, param_1,param_2);
-  if ((int)(uintptr_t)uVar2 < 0) {
-    iVar1 = -iVar1;
+  idx = tbc_call((const void *)crt_uldiv_32, arg0,arg1);
+  if ((int)(uintptr_t)val < 0) {
+    idx = -idx;
   }
-  return iVar1;
+  return idx;
 }
 
-/** @brief tbc_fn_c0daa @ c000:0daa (phys 0xC0DAA, 0xC0DAA..0xC0DDA, 49 B) */
-uint32_t tbc_fn_c0daa(uint16_t param_1,int param_2)
+/** @brief crt_lrem_signed @ c000:0daa (phys 0xC0DAA, 0xC0DAA..0xC0DDA, 49 B) */
+uint32_t crt_lrem_signed(uint16_t arg0,int arg1)
 {
-    uint16_t in_AX = 0;
-    int in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22((int)(uintptr_t)((uint32_t)(uintptr_t)in_AX * (uint32_t)(uintptr_t)param_1 >> 0x10) + param_2 * in_AX + param_1 * in_DX,
-                  (int)(uintptr_t)((uint32_t)(uintptr_t)in_AX * (uint32_t)(uintptr_t)param_1));
+    uint16_t reg_ax = 0;
+    int reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22((int)(uintptr_t)((uint32_t)(uintptr_t)reg_ax * (uint32_t)(uintptr_t)arg0 >> 0x10) + arg1 * reg_ax + arg0 * reg_dx,
+                  (int)(uintptr_t)((uint32_t)(uintptr_t)reg_ax * (uint32_t)(uintptr_t)arg0));
 }
 
-/** @brief tbc_fn_c0ddb @ c000:0ddb (phys 0xC0DDB, 0xC0DDB..0xC0DE9, 15 B) */
-uint32_t tbc_fn_c0ddb(uint16_t param_1,uint16_t param_2)
+/** @brief crt_lower_math32_c0ddb @ c000:0ddb (phys 0xC0DDB, 0xC0DDB..0xC0DE9, 15 B) */
+uint32_t crt_lower_math32_c0ddb(uint16_t arg0,uint16_t arg1)
 {
-    uint16_t in_AX = 0;
-    uint16_t in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22(in_DX | param_2,in_AX | param_1);
+    uint16_t reg_ax = 0;
+    uint16_t reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22(reg_dx | arg1,reg_ax | arg0);
 }
 
-/** @brief tbc_fn_c0dea @ c000:0dea (phys 0xC0DEA, 0xC0DEA..0xC0E02, 25 B) */
-void tbc_fn_c0dea(int param_1)
+/** @brief crt_lower_math32_c0dea @ c000:0dea (phys 0xC0DEA, 0xC0DEA..0xC0E02, 25 B) */
+void crt_lower_math32_c0dea(int arg0)
 {
-    (void)param_1;
-  if (0 < param_1) {
+    (void)arg0;
+  if (0 < arg0) {
     do {
-      param_1 = param_1 + -1;
-    } while (param_1 != 0);
+      arg0 = arg0 + -1;
+    } while (arg0 != 0);
   }
   return;
 }
 
-/** @brief tbc_fn_c0e03 @ c000:0e03 (phys 0xC0E03, 0xC0E03..0xC0E1B, 25 B) */
-void tbc_fn_c0e03(int param_1)
+/** @brief crt_lower_math32_c0e03 @ c000:0e03 (phys 0xC0E03, 0xC0E03..0xC0E1B, 25 B) */
+void crt_lower_math32_c0e03(int arg0)
 {
-    (void)param_1;
-  if (0 < param_1) {
+    (void)arg0;
+  if (0 < arg0) {
     do {
-      param_1 = param_1 + -1;
-    } while (param_1 != 0);
+      arg0 = arg0 + -1;
+    } while (arg0 != 0);
   }
   return;
 }
 
-/** @brief tbc_fn_c0e1c @ c000:0e1c (phys 0xC0E1C, 0xC0E1C..0xC0E2A, 15 B) */
-uint32_t tbc_fn_c0e1c(uint16_t param_1,int param_2)
+/** @brief crt_lower_math32_c0e1c @ c000:0e1c (phys 0xC0E1C, 0xC0E1C..0xC0E2A, 15 B) */
+uint32_t crt_lower_math32_c0e1c(uint16_t arg0,int arg1)
 {
-    uint16_t in_AX = 0;
-    int in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22((in_DX - param_2) - (uint16_t)(uintptr_t)(in_AX < param_1),in_AX - param_1);
+    uint16_t reg_ax = 0;
+    int reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22((reg_dx - arg1) - (uint16_t)(uintptr_t)(reg_ax < arg0),reg_ax - arg0);
 }
 
-/** @brief tbc_fn_c0e2b @ c000:0e2b (phys 0xC0E2B, 0xC0E2B..0xC0E3B, 17 B) */
-void tbc_fn_c0e2b(void)
+/** @brief crt_lower_math32_c0e2b @ c000:0e2b (phys 0xC0E2B, 0xC0E2B..0xC0E3B, 17 B) */
+void crt_lower_math32_c0e2b(void)
 {
   return;
 }
 
-/** @brief tbc_fn_c0e3c @ c000:0e3c (phys 0xC0E3C, 0xC0E3C..0xC0E64, 41 B) */
-uint32_t tbc_fn_c0e3c(uint16_t param_1,uint16_t param_2)
+/** @brief crt_uldiv_32 @ c000:0e3c (phys 0xC0E3C, 0xC0E3C..0xC0E64, 41 B) */
+uint32_t crt_uldiv_32(uint16_t arg0,uint16_t arg1)
 {
-    (void)param_1;
-    (void)param_2;
-  tbc_call((const void *)tbc_fn_c0e8e);
-  return CONCAT22(param_2,param_1);
+    (void)arg0;
+    (void)arg1;
+  tbc_call((const void *)crt_lower_math32_c0e8e);
+  return CONCAT22(arg1,arg0);
 }
 
-/** @brief tbc_fn_c0e65 @ c000:0e65 (phys 0xC0E65, 0xC0E65..0xC0E8D, 41 B) */
-uint32_t tbc_fn_c0e65(uint16_t param_1,uint16_t param_2,uint16_t param_3)
+/** @brief crt_lower_math32_c0e65 @ c000:0e65 (phys 0xC0E65, 0xC0E65..0xC0E8D, 41 B) */
+uint32_t crt_lower_math32_c0e65(uint16_t arg0,uint16_t arg1,uint16_t arg2)
 {
-    (void)param_1;
-    (void)param_2;
-    (void)param_3;
-  func_0x000c0e94();
-  return CONCAT22(param_3,param_2);
+    (void)arg0;
+    (void)arg1;
+    (void)arg2;
+  crt_lower_div_helper_c0e94();
+  return CONCAT22(arg2,arg1);
 }
 
-/** @brief tbc_fn_c0e8e @ c000:0e8e (phys 0xC0E8E, 0xC0E8E..0xC0F0F, 123 B) */
-uint32_t tbc_fn_c0e8e(void)
+/** @brief crt_lower_math32_c0e8e @ c000:0e8e (phys 0xC0E8E, 0xC0E8E..0xC0F0F, 123 B) */
+uint32_t crt_lower_math32_c0e8e(void)
 {
-    uint16_t uVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t in_AX = 0;
-    uint16_t uVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint16_t in_DX = 0;
-    uint16_t uVar5 = 0;
-    uint16_t uVar6 = 0;
-    int iVar7 = 0;
-    uint16_t uVar8 = 0;
-    int unaff_DI = 0;
-    uint16_t uVar9 = 0;
-    uint16_t unaff_ES = 0;
-    bool bVar10 = 0;
-    bool bVar11 = 0;
-    (void)uVar1;
-    (void)uVar2;
-    (void)in_AX;
-    (void)uVar3;
-    (void)uVar4;
-    (void)in_DX;
-    (void)uVar5;
-    (void)uVar6;
-    (void)iVar7;
-    (void)uVar8;
-    (void)unaff_DI;
-    (void)uVar9;
-    (void)unaff_ES;
-    (void)bVar10;
-    (void)bVar11;
-  uVar4 = *(uint16_t *)(uintptr_t)(unaff_DI + -4);
-  if ((uVar4 != *(uint16_t *)(uintptr_t)(unaff_DI + -2)) || (uVar4 != 0)) {
-    uVar6 = *(uint16_t *)(uintptr_t)(unaff_DI + -6);
-    uVar3 = *(uint16_t *)(uintptr_t)(unaff_DI + -8);
-    uVar9 = 0;
-    uVar8 = 0;
-    iVar7 = 0;
-    uVar5 = *(uint16_t *)(uintptr_t)(unaff_DI + -2);
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    uint16_t reg_ax = 0;
+    uint16_t val_2 = 0;
+    uint16_t val_3 = 0;
+    uint16_t reg_dx = 0;
+    uint16_t val_4 = 0;
+    uint16_t val_5 = 0;
+    int idx = 0;
+    uint16_t val_6 = 0;
+    int saved_di = 0;
+    uint16_t val_7 = 0;
+    uint16_t seg_es = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    (void)val;
+    (void)val_1;
+    (void)reg_ax;
+    (void)val_2;
+    (void)val_3;
+    (void)reg_dx;
+    (void)val_4;
+    (void)val_5;
+    (void)idx;
+    (void)val_6;
+    (void)saved_di;
+    (void)val_7;
+    (void)seg_es;
+    (void)flag;
+    (void)flag_1;
+  val_3 = *(uint16_t *)(uintptr_t)(saved_di + -4);
+  if ((val_3 != *(uint16_t *)(uintptr_t)(saved_di + -2)) || (val_3 != 0)) {
+    val_5 = *(uint16_t *)(uintptr_t)(saved_di + -6);
+    val_2 = *(uint16_t *)(uintptr_t)(saved_di + -8);
+    val_7 = 0;
+    val_6 = 0;
+    idx = 0;
+    val_4 = *(uint16_t *)(uintptr_t)(saved_di + -2);
     while( true ) {
-      if ((int)(uintptr_t)uVar4 < 0) break;
-      iVar7 = iVar7 + 1;
-      uVar4 = uVar4 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar5 < 0);
-      uVar5 = uVar5 << 1;
+      if ((int)(uintptr_t)val_3 < 0) break;
+      idx = idx + 1;
+      val_3 = val_3 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)val_4 < 0);
+      val_4 = val_4 << 1;
     }
-    uVar4 = uVar4 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar4 < 0) << 0xf;
-    uVar5 = uVar5 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar5 < 0 != 0) << 0xf;
+    val_3 = val_3 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)val_3 < 0) << 0xf;
+    val_4 = val_4 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)val_4 < 0 != 0) << 0xf;
     do {
-      bVar10 = uVar6 < uVar5;
-      uVar6 = uVar6 - uVar5;
-      uVar1 = (uint16_t)(uintptr_t)bVar10;
-      bVar10 = uVar4 <= uVar3;
-      uVar2 = uVar3 - uVar4;
-      uVar3 = uVar2 - uVar1;
-      if (!bVar10 || uVar1 > uVar2) {
-        bVar11 = CARRY2(uVar6,uVar5);
-        uVar6 = uVar6 + uVar5;
-        uVar3 = uVar3 + uVar4 + (uint16_t)(uintptr_t)bVar11;
+      flag = val_5 < val_4;
+      val_5 = val_5 - val_4;
+      val = (uint16_t)(uintptr_t)flag;
+      flag = val_3 <= val_2;
+      val_1 = val_2 - val_3;
+      val_2 = val_1 - val;
+      if (!flag || val > val_1) {
+        flag_1 = CARRY2(val_5,val_4);
+        val_5 = val_5 + val_4;
+        val_2 = val_2 + val_3 + (uint16_t)(uintptr_t)flag_1;
       }
-      bVar11 = (int)(uintptr_t)uVar8 < 0;
-      uVar8 = uVar8 << 1 | (uint16_t)(uintptr_t)(bVar10 && uVar1 <= uVar2);
-      uVar9 = uVar9 << 1 | (uint16_t)(uintptr_t)bVar11;
-      uVar1 = uVar4 & 1;
-      uVar4 = uVar4 >> 1;
-      uVar5 = uVar5 >> 1 | (uint16_t)(uintptr_t)(uVar1 != 0) << 0xf;
-      bVar10 = 0 < iVar7;
-      iVar7 = iVar7 + -1;
-    } while (bVar10);
-    *(uint16_t *)(uintptr_t)(unaff_DI + -6) = uVar8;
-    *(uint16_t *)(uintptr_t)(unaff_DI + -8) = uVar9;
+      flag_1 = (int)(uintptr_t)val_6 < 0;
+      val_6 = val_6 << 1 | (uint16_t)(uintptr_t)(flag && val <= val_1);
+      val_7 = val_7 << 1 | (uint16_t)(uintptr_t)flag_1;
+      val = val_3 & 1;
+      val_3 = val_3 >> 1;
+      val_4 = val_4 >> 1 | (uint16_t)(uintptr_t)(val != 0) << 0xf;
+      flag = 0 < idx;
+      idx = idx + -1;
+    } while (flag);
+    *(uint16_t *)(uintptr_t)(saved_di + -6) = val_6;
+    *(uint16_t *)(uintptr_t)(saved_di + -8) = val_7;
   }
-  return CONCAT22(in_DX,in_AX);
+  return CONCAT22(reg_dx,reg_ax);
 }
 
-/** @brief tbc_fn_c0f10 @ c000:0f10 (phys 0xC0F10, 0xC0F10..0xC0F28, 25 B) */
-void tbc_fn_c0f10(int param_1)
+/** @brief crt_lower_math32_c0f10 @ c000:0f10 (phys 0xC0F10, 0xC0F10..0xC0F28, 25 B) */
+void crt_lower_math32_c0f10(int arg0)
 {
-    (void)param_1;
-  if (0 < param_1) {
+    (void)arg0;
+  if (0 < arg0) {
     do {
-      param_1 = param_1 + -1;
-    } while (param_1 != 0);
+      arg0 = arg0 + -1;
+    } while (arg0 != 0);
   }
   return;
 }
 
-/** @brief tbc_fn_c0f29 @ c000:0f29 (phys 0xC0F29, 0xC0F29..0xC0F3D, 21 B) */
-int tbc_fn_c0f29(void)
+/** @brief crt_lower_rtos_call_c0f29 @ c000:0f29 (phys 0xC0F29, 0xC0F29..0xC0F3D, 21 B) */
+int crt_lower_rtos_call_c0f29(void)
 {
-    tbc_fn_t * pcVar1 = 0;
-    char cVar2 = 0;
-    (void)pcVar1;
-    (void)cVar2;
-  pcVar1 = (tbc_fn_t *)TBC_SWI(0x1f);
-  cVar2 = (*pcVar1)();
-  return (int)(uintptr_t)cVar2;
+    tbc_fn_t * str_ptr = 0;
+    char ch = 0;
+    (void)str_ptr;
+    (void)ch;
+  str_ptr = (tbc_fn_t *)TBC_SWI(0x1f);
+  ch = (*str_ptr)();
+  return (int)(uintptr_t)ch;
 }
 
-/** @brief tbc_fn_c0f3e @ c000:0f3e (phys 0xC0F3E, 0xC0F3E..0xC0F52, 21 B) */
-int tbc_fn_c0f3e(void)
+/** @brief crt_lower_rtos_call_c0f3e @ c000:0f3e (phys 0xC0F3E, 0xC0F3E..0xC0F52, 21 B) */
+int crt_lower_rtos_call_c0f3e(void)
 {
-    tbc_fn_t * pcVar1 = 0;
-    char cVar2 = 0;
-    (void)pcVar1;
-    (void)cVar2;
-  pcVar1 = (tbc_fn_t *)TBC_SWI(0x1f);
-  cVar2 = (*pcVar1)();
-  return (int)(uintptr_t)cVar2;
+    tbc_fn_t * str_ptr = 0;
+    char ch = 0;
+    (void)str_ptr;
+    (void)ch;
+  str_ptr = (tbc_fn_t *)TBC_SWI(0x1f);
+  ch = (*str_ptr)();
+  return (int)(uintptr_t)ch;
 }
 
-/** @brief tbc_fn_c0f53 @ c000:0f53 (phys 0xC0F53, 0xC0F53..0xC0F67, 21 B) */
-int tbc_fn_c0f53(void)
+/** @brief crt_lower_rtos_call_c0f53 @ c000:0f53 (phys 0xC0F53, 0xC0F53..0xC0F67, 21 B) */
+int crt_lower_rtos_call_c0f53(void)
 {
-    tbc_fn_t * pcVar1 = 0;
-    char cVar2 = 0;
-    (void)pcVar1;
-    (void)cVar2;
-  pcVar1 = (tbc_fn_t *)TBC_SWI(0x1f);
-  cVar2 = (*pcVar1)();
-  return (int)(uintptr_t)cVar2;
+    tbc_fn_t * str_ptr = 0;
+    char ch = 0;
+    (void)str_ptr;
+    (void)ch;
+  str_ptr = (tbc_fn_t *)TBC_SWI(0x1f);
+  ch = (*str_ptr)();
+  return (int)(uintptr_t)ch;
 }
 
-/** @brief tbc_fn_c5ba9 @ c000:5ba9 (phys 0xC5BA9, 0xC5BA9..0xC5C15, 109 B) */
-void tbc_fn_c5ba9(int *param_1)
+/** @brief crt_copy_init_data_lower @ c000:5ba9 (phys 0xC5BA9, 0xC5BA9..0xC5C15, 109 B) */
+void crt_copy_init_data_lower(int *arg0)
 {
-    int iVar1 = 0;
-    int * piVar2 = 0;
-    int iVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint8_t * puStack_10 = 0;
-    uint8_t * uStack_c = 0;
-    (void)param_1;
-    (void)iVar1;
-    (void)piVar2;
-    (void)iVar3;
-    (void)uVar4;
-    (void)puStack_10;
-    (void)uStack_c;
-  while (iVar1 = *param_1, iVar1 != 0) {
-    uVar4 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)param_1 >> 0x10);
-    piVar2 = (int *)(uintptr_t)(param_1);
-    puStack_10 = *(uint8_t **)(uintptr_t)(piVar2 + 1);
-    uStack_c = (int *)CONCAT22(uVar4,piVar2 + 3);
-    iVar3 = iVar1;
-    while (iVar3 != 0) {
-      *puStack_10 = (char)*uStack_c;
-      puStack_10 = (uint8_t *)CONCAT22(TBC_HI16(puStack_10),(uint8_t *)(uintptr_t)(puStack_10) + 1);
-      uStack_c = (int *)CONCAT22(TBC_HI16(uStack_c),(int *)(uintptr_t)((int)(uintptr_t)(int *)(uintptr_t)(uStack_c) + 1));
-      iVar3 = iVar3 + -1;
+    int idx = 0;
+    int * int_ptr = 0;
+    int idx_1 = 0;
+    uint16_t val = 0;
+    uint8_t * frame_ptr = 0;
+    uint8_t * slot = 0;
+    (void)arg0;
+    (void)idx;
+    (void)int_ptr;
+    (void)idx_1;
+    (void)val;
+    (void)frame_ptr;
+    (void)slot;
+  while (idx = *arg0, idx != 0) {
+    val = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)arg0 >> 0x10);
+    int_ptr = (int *)(uintptr_t)(arg0);
+    frame_ptr = *(uint8_t **)(uintptr_t)(int_ptr + 1);
+    slot = (int *)CONCAT22(val,int_ptr + 3);
+    idx_1 = idx;
+    while (idx_1 != 0) {
+      *frame_ptr = (char)*slot;
+      frame_ptr = (uint8_t *)CONCAT22(TBC_HI16(frame_ptr),(uint8_t *)(uintptr_t)(frame_ptr) + 1);
+      slot = (int *)CONCAT22(TBC_HI16(slot),(int *)(uintptr_t)((int)(uintptr_t)(int *)(uintptr_t)(slot) + 1));
+      idx_1 = idx_1 + -1;
     }
-    param_1 = (int *)CONCAT22(uVar4,(int *)(uintptr_t)((int)(uintptr_t)piVar2 + (iVar1 + 1U & 0xfffe) + 6));
+    arg0 = (int *)CONCAT22(val,(int *)(uintptr_t)((int)(uintptr_t)int_ptr + (idx + 1U & 0xfffe) + 6));
   }
   return;
 }
 
-/** @brief tbc_fn_eade2 @ e000:ade2 (phys 0xEADE2, 0xEADE2..0xEADF0, 15 B) */
-uint32_t tbc_fn_eade2(uint16_t param_1,int param_2)
+/** @brief crt_upper_fmt_str_eade2 @ e000:ade2 (phys 0xEADE2, 0xEADE2..0xEADF0, 15 B) */
+uint32_t crt_upper_fmt_str_eade2(uint16_t arg0,int arg1)
 {
-    uint16_t in_AX = 0;
-    int in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22(in_DX + param_2 + (uint16_t)(uintptr_t)CARRY2(in_AX,param_1),in_AX + param_1);
+    uint16_t reg_ax = 0;
+    int reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22(reg_dx + arg1 + (uint16_t)(uintptr_t)CARRY2(reg_ax,arg0),reg_ax + arg0);
 }
 
-/** @brief tbc_fn_eadf1 @ e000:adf1 (phys 0xEADF1, 0xEADF1..0xEADFF, 15 B) */
-uint32_t tbc_fn_eadf1(uint16_t param_1,uint16_t param_2)
+/** @brief crt_upper_fmt_str_eadf1 @ e000:adf1 (phys 0xEADF1, 0xEADF1..0xEADFF, 15 B) */
+uint32_t crt_upper_fmt_str_eadf1(uint16_t arg0,uint16_t arg1)
 {
-    uint16_t in_AX = 0;
-    uint16_t in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22(in_DX & param_2,in_AX & param_1);
+    uint16_t reg_ax = 0;
+    uint16_t reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22(reg_dx & arg1,reg_ax & arg0);
 }
 
-/** @brief tbc_fn_eae00 @ e000:ae00 (phys 0xEAE00, 0xEAE00..0xEAE22, 35 B) */
-void tbc_fn_eae00(void)
+/** @brief crt_upper_fmt_str_eae00 @ e000:ae00 (phys 0xEAE00, 0xEAE00..0xEAE22, 35 B) */
+void crt_upper_fmt_str_eae00(void)
 {
   return;
 }
 
-/** @brief tbc_fn_eae23 @ e000:ae23 (phys 0xEAE23, 0xEAE23..0xEAE29, 7 B) */
-void tbc_fn_eae23(void)
+/** @brief crt_upper_fmt_str_eae23 @ e000:ae23 (phys 0xEAE23, 0xEAE23..0xEAE29, 7 B) */
+void crt_upper_fmt_str_eae23(void)
 {
   return;
 }
 
-/** @brief tbc_fn_eae2a @ e000:ae2a (phys 0xEAE2A, 0xEAE2A..0xEAE73, 74 B) */
-int tbc_fn_eae2a(int param_1,uint16_t param_2)
+/** @brief crt_upper_fmt_str_eae2a @ e000:ae2a (phys 0xEAE2A, 0xEAE2A..0xEAE73, 74 B) */
+int crt_upper_fmt_str_eae2a(int arg0,uint16_t arg1)
 {
-    int iVar1 = 0;
-    uint16_t in_DX = 0;
-    uint16_t uVar2 = 0;
-    bool bVar3 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)iVar1;
-    (void)in_DX;
-    (void)uVar2;
-    (void)bVar3;
-  uVar2 = in_DX ^ param_2;
-  if ((int)(uintptr_t)param_2 < 0) {
-    bVar3 = param_1 != 0;
-    param_1 = -param_1;
-    param_2 = -(uint16_t)(uintptr_t)bVar3 - param_2;
+    int idx = 0;
+    uint16_t reg_dx = 0;
+    uint16_t val = 0;
+    bool flag = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)idx;
+    (void)reg_dx;
+    (void)val;
+    (void)flag;
+  val = reg_dx ^ arg1;
+  if ((int)(uintptr_t)arg1 < 0) {
+    flag = arg0 != 0;
+    arg0 = -arg0;
+    arg1 = -(uint16_t)(uintptr_t)flag - arg1;
   }
-  iVar1 = tbc_call((const void *)tbc_fn_eaf06, param_1,param_2);
-  if ((int)(uintptr_t)uVar2 < 0) {
-    iVar1 = -iVar1;
+  idx = tbc_call((const void *)crt_upper_fmt_str_eaf06, arg0,arg1);
+  if ((int)(uintptr_t)val < 0) {
+    idx = -idx;
   }
-  return iVar1;
+  return idx;
 }
 
-/** @brief tbc_fn_eae74 @ e000:ae74 (phys 0xEAE74, 0xEAE74..0xEAEA4, 49 B) */
-uint32_t tbc_fn_eae74(uint16_t param_1,int param_2)
+/** @brief crt_upper_fmt_str_eae74 @ e000:ae74 (phys 0xEAE74, 0xEAE74..0xEAEA4, 49 B) */
+uint32_t crt_upper_fmt_str_eae74(uint16_t arg0,int arg1)
 {
-    uint16_t in_AX = 0;
-    int in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22((int)(uintptr_t)((uint32_t)(uintptr_t)in_AX * (uint32_t)(uintptr_t)param_1 >> 0x10) + param_2 * in_AX + param_1 * in_DX,
-                  (int)(uintptr_t)((uint32_t)(uintptr_t)in_AX * (uint32_t)(uintptr_t)param_1));
+    uint16_t reg_ax = 0;
+    int reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22((int)(uintptr_t)((uint32_t)(uintptr_t)reg_ax * (uint32_t)(uintptr_t)arg0 >> 0x10) + arg1 * reg_ax + arg0 * reg_dx,
+                  (int)(uintptr_t)((uint32_t)(uintptr_t)reg_ax * (uint32_t)(uintptr_t)arg0));
 }
 
-/** @brief tbc_fn_eaea5 @ e000:aea5 (phys 0xEAEA5, 0xEAEA5..0xEAEB3, 15 B) */
-uint32_t tbc_fn_eaea5(uint16_t param_1,uint16_t param_2)
+/** @brief crt_upper_fmt_str_eaea5 @ e000:aea5 (phys 0xEAEA5, 0xEAEA5..0xEAEB3, 15 B) */
+uint32_t crt_upper_fmt_str_eaea5(uint16_t arg0,uint16_t arg1)
 {
-    uint16_t in_AX = 0;
-    uint16_t in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22(in_DX | param_2,in_AX | param_1);
+    uint16_t reg_ax = 0;
+    uint16_t reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22(reg_dx | arg1,reg_ax | arg0);
 }
 
-/** @brief tbc_fn_eaeb4 @ e000:aeb4 (phys 0xEAEB4, 0xEAEB4..0xEAECC, 25 B) */
-void tbc_fn_eaeb4(int param_1)
+/** @brief crt_upper_fmt_str_eaeb4 @ e000:aeb4 (phys 0xEAEB4, 0xEAEB4..0xEAECC, 25 B) */
+void crt_upper_fmt_str_eaeb4(int arg0)
 {
-    (void)param_1;
-  if (0 < param_1) {
+    (void)arg0;
+  if (0 < arg0) {
     do {
-      param_1 = param_1 + -1;
-    } while (param_1 != 0);
+      arg0 = arg0 + -1;
+    } while (arg0 != 0);
   }
   return;
 }
 
-/** @brief tbc_fn_eaecd @ e000:aecd (phys 0xEAECD, 0xEAECD..0xEAEE5, 25 B) */
-void tbc_fn_eaecd(int param_1)
+/** @brief crt_upper_fmt_str_eaecd @ e000:aecd (phys 0xEAECD, 0xEAECD..0xEAEE5, 25 B) */
+void crt_upper_fmt_str_eaecd(int arg0)
 {
-    (void)param_1;
-  if (0 < param_1) {
+    (void)arg0;
+  if (0 < arg0) {
     do {
-      param_1 = param_1 + -1;
-    } while (param_1 != 0);
+      arg0 = arg0 + -1;
+    } while (arg0 != 0);
   }
   return;
 }
 
-/** @brief tbc_fn_eaee6 @ e000:aee6 (phys 0xEAEE6, 0xEAEE6..0xEAEF4, 15 B) */
-uint32_t tbc_fn_eaee6(uint16_t param_1,int param_2)
+/** @brief crt_upper_fmt_str_eaee6 @ e000:aee6 (phys 0xEAEE6, 0xEAEE6..0xEAEF4, 15 B) */
+uint32_t crt_upper_fmt_str_eaee6(uint16_t arg0,int arg1)
 {
-    uint16_t in_AX = 0;
-    int in_DX = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)in_AX;
-    (void)in_DX;
-  return CONCAT22((in_DX - param_2) - (uint16_t)(uintptr_t)(in_AX < param_1),in_AX - param_1);
+    uint16_t reg_ax = 0;
+    int reg_dx = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)reg_ax;
+    (void)reg_dx;
+  return CONCAT22((reg_dx - arg1) - (uint16_t)(uintptr_t)(reg_ax < arg0),reg_ax - arg0);
 }
 
-/** @brief tbc_fn_eaef5 @ e000:aef5 (phys 0xEAEF5, 0xEAEF5..0xEAF05, 17 B) */
-void tbc_fn_eaef5(void)
+/** @brief crt_upper_fmt_str_eaef5 @ e000:aef5 (phys 0xEAEF5, 0xEAEF5..0xEAF05, 17 B) */
+void crt_upper_fmt_str_eaef5(void)
 {
   return;
 }
 
-/** @brief tbc_fn_eaf06 @ e000:af06 (phys 0xEAF06, 0xEAF06..0xEAF2E, 41 B) */
-uint32_t tbc_fn_eaf06(uint16_t param_1,uint16_t param_2)
+/** @brief crt_upper_fmt_str_eaf06 @ e000:af06 (phys 0xEAF06, 0xEAF06..0xEAF2E, 41 B) */
+uint32_t crt_upper_fmt_str_eaf06(uint16_t arg0,uint16_t arg1)
 {
-    (void)param_1;
-    (void)param_2;
-  tbc_call((const void *)tbc_fn_eaf58);
-  return CONCAT22(param_2,param_1);
+    (void)arg0;
+    (void)arg1;
+  tbc_call((const void *)crt_upper_fmt_str_eaf58);
+  return CONCAT22(arg1,arg0);
 }
 
-/** @brief tbc_fn_eaf2f @ e000:af2f (phys 0xEAF2F, 0xEAF2F..0xEAF57, 41 B) */
-uint32_t tbc_fn_eaf2f(uint16_t param_1,uint16_t param_2)
+/** @brief crt_upper_fmt_str_eaf2f @ e000:af2f (phys 0xEAF2F, 0xEAF2F..0xEAF57, 41 B) */
+uint32_t crt_upper_fmt_str_eaf2f(uint16_t arg0,uint16_t arg1)
 {
-    (void)param_1;
-    (void)param_2;
-  tbc_call((const void *)tbc_fn_eaf5e);
-  return CONCAT22(param_2,param_1);
+    (void)arg0;
+    (void)arg1;
+  tbc_call((const void *)crt_upper_fmt_str_eaf5e);
+  return CONCAT22(arg1,arg0);
 }
 
-/** @brief tbc_fn_eaf58 @ e000:af58 (phys 0xEAF58, 0xEAF58..0xEAF5C, 5 B) */
-uint32_t tbc_fn_eaf58(void)
+/** @brief crt_upper_fmt_str_eaf58 @ e000:af58 (phys 0xEAF58, 0xEAF58..0xEAF5C, 5 B) */
+uint32_t crt_upper_fmt_str_eaf58(void)
 {
-    uint16_t uVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t in_AX = 0;
-    uint16_t uVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint16_t in_DX = 0;
-    uint16_t uVar5 = 0;
-    uint16_t uVar6 = 0;
-    int iVar7 = 0;
-    uint16_t uVar8 = 0;
-    int unaff_DI = 0;
-    uint16_t uVar9 = 0;
-    uint16_t unaff_ES = 0;
-    bool bVar10 = 0;
-    bool bVar11 = 0;
-    (void)uVar1;
-    (void)uVar2;
-    (void)in_AX;
-    (void)uVar3;
-    (void)uVar4;
-    (void)in_DX;
-    (void)uVar5;
-    (void)uVar6;
-    (void)iVar7;
-    (void)uVar8;
-    (void)unaff_DI;
-    (void)uVar9;
-    (void)unaff_ES;
-    (void)bVar10;
-    (void)bVar11;
-  uVar4 = *(uint16_t *)(uintptr_t)(unaff_DI + -4);
-  if ((uVar4 != *(uint16_t *)(uintptr_t)(unaff_DI + -2)) || (uVar4 != 0)) {
-    uVar6 = *(uint16_t *)(uintptr_t)(unaff_DI + -6);
-    uVar3 = *(uint16_t *)(uintptr_t)(unaff_DI + -8);
-    uVar9 = 0;
-    uVar8 = 0;
-    iVar7 = 0;
-    uVar5 = *(uint16_t *)(uintptr_t)(unaff_DI + -2);
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    uint16_t reg_ax = 0;
+    uint16_t val_2 = 0;
+    uint16_t val_3 = 0;
+    uint16_t reg_dx = 0;
+    uint16_t val_4 = 0;
+    uint16_t val_5 = 0;
+    int idx = 0;
+    uint16_t val_6 = 0;
+    int saved_di = 0;
+    uint16_t val_7 = 0;
+    uint16_t seg_es = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    (void)val;
+    (void)val_1;
+    (void)reg_ax;
+    (void)val_2;
+    (void)val_3;
+    (void)reg_dx;
+    (void)val_4;
+    (void)val_5;
+    (void)idx;
+    (void)val_6;
+    (void)saved_di;
+    (void)val_7;
+    (void)seg_es;
+    (void)flag;
+    (void)flag_1;
+  val_3 = *(uint16_t *)(uintptr_t)(saved_di + -4);
+  if ((val_3 != *(uint16_t *)(uintptr_t)(saved_di + -2)) || (val_3 != 0)) {
+    val_5 = *(uint16_t *)(uintptr_t)(saved_di + -6);
+    val_2 = *(uint16_t *)(uintptr_t)(saved_di + -8);
+    val_7 = 0;
+    val_6 = 0;
+    idx = 0;
+    val_4 = *(uint16_t *)(uintptr_t)(saved_di + -2);
     while( true ) {
-      if ((int)(uintptr_t)uVar4 < 0) break;
-      iVar7 = iVar7 + 1;
-      uVar4 = uVar4 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar5 < 0);
-      uVar5 = uVar5 << 1;
+      if ((int)(uintptr_t)val_3 < 0) break;
+      idx = idx + 1;
+      val_3 = val_3 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)val_4 < 0);
+      val_4 = val_4 << 1;
     }
-    uVar4 = uVar4 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar4 < 0) << 0xf;
-    uVar5 = uVar5 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar5 < 0 != 0) << 0xf;
+    val_3 = val_3 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)val_3 < 0) << 0xf;
+    val_4 = val_4 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)val_4 < 0 != 0) << 0xf;
     do {
-      bVar10 = uVar6 < uVar5;
-      uVar6 = uVar6 - uVar5;
-      uVar1 = (uint16_t)(uintptr_t)bVar10;
-      bVar10 = uVar4 <= uVar3;
-      uVar2 = uVar3 - uVar4;
-      uVar3 = uVar2 - uVar1;
-      if (!bVar10 || uVar1 > uVar2) {
-        bVar11 = CARRY2(uVar6,uVar5);
-        uVar6 = uVar6 + uVar5;
-        uVar3 = uVar3 + uVar4 + (uint16_t)(uintptr_t)bVar11;
+      flag = val_5 < val_4;
+      val_5 = val_5 - val_4;
+      val = (uint16_t)(uintptr_t)flag;
+      flag = val_3 <= val_2;
+      val_1 = val_2 - val_3;
+      val_2 = val_1 - val;
+      if (!flag || val > val_1) {
+        flag_1 = CARRY2(val_5,val_4);
+        val_5 = val_5 + val_4;
+        val_2 = val_2 + val_3 + (uint16_t)(uintptr_t)flag_1;
       }
-      bVar11 = (int)(uintptr_t)uVar8 < 0;
-      uVar8 = uVar8 << 1 | (uint16_t)(uintptr_t)(bVar10 && uVar1 <= uVar2);
-      uVar9 = uVar9 << 1 | (uint16_t)(uintptr_t)bVar11;
-      uVar1 = uVar4 & 1;
-      uVar4 = uVar4 >> 1;
-      uVar5 = uVar5 >> 1 | (uint16_t)(uintptr_t)(uVar1 != 0) << 0xf;
-      bVar10 = 0 < iVar7;
-      iVar7 = iVar7 + -1;
-    } while (bVar10);
-    *(uint16_t *)(uintptr_t)(unaff_DI + -6) = uVar8;
-    *(uint16_t *)(uintptr_t)(unaff_DI + -8) = uVar9;
+      flag_1 = (int)(uintptr_t)val_6 < 0;
+      val_6 = val_6 << 1 | (uint16_t)(uintptr_t)(flag && val <= val_1);
+      val_7 = val_7 << 1 | (uint16_t)(uintptr_t)flag_1;
+      val = val_3 & 1;
+      val_3 = val_3 >> 1;
+      val_4 = val_4 >> 1 | (uint16_t)(uintptr_t)(val != 0) << 0xf;
+      flag = 0 < idx;
+      idx = idx + -1;
+    } while (flag);
+    *(uint16_t *)(uintptr_t)(saved_di + -6) = val_6;
+    *(uint16_t *)(uintptr_t)(saved_di + -8) = val_7;
   }
-  return CONCAT22(in_DX,in_AX);
+  return CONCAT22(reg_dx,reg_ax);
 }
 
-/** @brief tbc_fn_eaf5e @ e000:af5e (phys 0xEAF5E, 0xEAF5E..0xEAFD9, 122 B) */
-uint32_t tbc_fn_eaf5e(void)
+/** @brief crt_upper_fmt_str_eaf5e @ e000:af5e (phys 0xEAF5E, 0xEAF5E..0xEAFD9, 122 B) */
+uint32_t crt_upper_fmt_str_eaf5e(void)
 {
-    uint16_t uVar1 = 0;
-    uint16_t in_AX = 0;
-    uint16_t uVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t in_DX = 0;
-    uint16_t uVar4 = 0;
-    uint16_t uVar5 = 0;
-    int iVar6 = 0;
-    int unaff_DI = 0;
-    uint16_t unaff_ES = 0;
-    bool bVar7 = 0;
-    bool bVar8 = 0;
-    (void)uVar1;
-    (void)in_AX;
-    (void)uVar2;
-    (void)uVar3;
-    (void)in_DX;
-    (void)uVar4;
-    (void)uVar5;
-    (void)iVar6;
-    (void)unaff_DI;
-    (void)unaff_ES;
-    (void)bVar7;
-    (void)bVar8;
-  uVar3 = *(uint16_t *)(uintptr_t)(unaff_DI + -4);
-  if ((uVar3 != *(uint16_t *)(uintptr_t)(unaff_DI + -2)) || (uVar3 != 0)) {
-    uVar5 = *(uint16_t *)(uintptr_t)(unaff_DI + -6);
-    uVar2 = *(uint16_t *)(uintptr_t)(unaff_DI + -8);
-    iVar6 = 0;
-    uVar4 = *(uint16_t *)(uintptr_t)(unaff_DI + -2);
+    uint16_t val = 0;
+    uint16_t reg_ax = 0;
+    uint16_t val_1 = 0;
+    uint16_t val_2 = 0;
+    uint16_t reg_dx = 0;
+    uint16_t val_3 = 0;
+    uint16_t val_4 = 0;
+    int idx = 0;
+    int saved_di = 0;
+    uint16_t seg_es = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    (void)val;
+    (void)reg_ax;
+    (void)val_1;
+    (void)val_2;
+    (void)reg_dx;
+    (void)val_3;
+    (void)val_4;
+    (void)idx;
+    (void)saved_di;
+    (void)seg_es;
+    (void)flag;
+    (void)flag_1;
+  val_2 = *(uint16_t *)(uintptr_t)(saved_di + -4);
+  if ((val_2 != *(uint16_t *)(uintptr_t)(saved_di + -2)) || (val_2 != 0)) {
+    val_4 = *(uint16_t *)(uintptr_t)(saved_di + -6);
+    val_1 = *(uint16_t *)(uintptr_t)(saved_di + -8);
+    idx = 0;
+    val_3 = *(uint16_t *)(uintptr_t)(saved_di + -2);
     while( true ) {
-      if ((int)(uintptr_t)uVar3 < 0) break;
-      iVar6 = iVar6 + 1;
-      uVar3 = uVar3 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar4 < 0);
-      uVar4 = uVar4 << 1;
+      if ((int)(uintptr_t)val_2 < 0) break;
+      idx = idx + 1;
+      val_2 = val_2 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)val_3 < 0);
+      val_3 = val_3 << 1;
     }
-    uVar3 = uVar3 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar3 < 0) << 0xf;
-    uVar4 = uVar4 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar4 < 0 != 0) << 0xf;
+    val_2 = val_2 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)val_2 < 0) << 0xf;
+    val_3 = val_3 & 0x7fff | (uint16_t)(uintptr_t)((int)(uintptr_t)val_3 < 0 != 0) << 0xf;
     do {
-      bVar7 = uVar5 < uVar4;
-      uVar5 = uVar5 - uVar4;
-      bVar8 = uVar2 < uVar3;
-      uVar1 = uVar2 - uVar3;
-      uVar2 = uVar1 - bVar7;
-      if (bVar8 || uVar1 < bVar7) {
-        bVar7 = CARRY2(uVar5,uVar4);
-        uVar5 = uVar5 + uVar4;
-        uVar2 = uVar2 + uVar3 + (uint16_t)(uintptr_t)bVar7;
+      flag = val_4 < val_3;
+      val_4 = val_4 - val_3;
+      flag_1 = val_1 < val_2;
+      val = val_1 - val_2;
+      val_1 = val - flag;
+      if (flag_1 || val < flag) {
+        flag = CARRY2(val_4,val_3);
+        val_4 = val_4 + val_3;
+        val_1 = val_1 + val_2 + (uint16_t)(uintptr_t)flag;
       }
-      uVar1 = uVar3 & 1;
-      uVar3 = uVar3 >> 1;
-      uVar4 = uVar4 >> 1 | (uint16_t)(uintptr_t)(uVar1 != 0) << 0xf;
-      bVar7 = 0 < iVar6;
-      iVar6 = iVar6 + -1;
-    } while (bVar7);
-    *(uint16_t *)(uintptr_t)(unaff_DI + -6) = uVar5;
-    *(uint16_t *)(uintptr_t)(unaff_DI + -8) = uVar2;
+      val = val_2 & 1;
+      val_2 = val_2 >> 1;
+      val_3 = val_3 >> 1 | (uint16_t)(uintptr_t)(val != 0) << 0xf;
+      flag = 0 < idx;
+      idx = idx + -1;
+    } while (flag);
+    *(uint16_t *)(uintptr_t)(saved_di + -6) = val_4;
+    *(uint16_t *)(uintptr_t)(saved_di + -8) = val_1;
   }
-  return CONCAT22(in_DX,in_AX);
+  return CONCAT22(reg_dx,reg_ax);
 }
 
-/** @brief tbc_fn_eafda @ e000:afda (phys 0xEAFDA, 0xEAFDA..0xEAFF2, 25 B) */
-void tbc_fn_eafda(int param_1)
+/** @brief crt_upper_fmt_str_eafda @ e000:afda (phys 0xEAFDA, 0xEAFDA..0xEAFF2, 25 B) */
+void crt_upper_fmt_str_eafda(int arg0)
 {
-    (void)param_1;
-  if (0 < param_1) {
+    (void)arg0;
+  if (0 < arg0) {
     do {
-      param_1 = param_1 + -1;
-    } while (param_1 != 0);
+      arg0 = arg0 + -1;
+    } while (arg0 != 0);
   }
   return;
 }
 
-/** @brief tbc_fn_eaff3 @ e000:aff3 (phys 0xEAFF3, 0xEAFF3..0xEB01D, 43 B) */
-void tbc_fn_eaff3(uint16_t param_1,uint16_t param_2)
+/** @brief crt_upper_fmt_str_eaff3 @ e000:aff3 (phys 0xEAFF3, 0xEAFF3..0xEB01D, 43 B) */
+void crt_upper_fmt_str_eaff3(uint16_t arg0,uint16_t arg1)
 {
-    (void)param_1;
-    (void)param_2;
-  tbc_call((const void *)tbc_fn_eb01e, param_1,param_2);
+    (void)arg0;
+    (void)arg1;
+  tbc_call((const void *)crt_upper_fmt_str_eb01e, arg0,arg1);
   return;
 }
 
-/** @brief tbc_fn_eb01e @ e000:b01e (phys 0xEB01E, 0xEB01E..0xEB071, 84 B) */
-void tbc_fn_eb01e(void)
+/** @brief crt_upper_fmt_str_eb01e @ e000:b01e (phys 0xEB01E, 0xEB01E..0xEB071, 84 B) */
+void crt_upper_fmt_str_eb01e(void)
 {
-    uint16_t uVar1 = 0;
-    int iVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint8_t bVar5 = 0;
-    int iVar4 = 0;
-    uint8_t bVar6 = 0;
-    uint16_t uVar7 = 0;
-    uint8_t * unaff_SI = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar8 = 0;
-    bool bVar9 = 0;
-    (void)uVar1;
-    (void)iVar2;
-    (void)uVar3;
-    (void)bVar5;
-    (void)iVar4;
-    (void)bVar6;
-    (void)uVar7;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_DS;
-    (void)bVar8;
-    (void)bVar9;
-  bVar5 = *unaff_SI << 1;
-  uVar3 = *(int *)(uintptr_t)(unaff_SI + 1) << 1;
-  uVar7 = uVar3 | (int)(uintptr_t)((uint16_t)*unaff_SI << 8) < 0;
-  iVar2 = (uint8_t)(unaff_SI[3] << 1 | *(int *)(uintptr_t)(unaff_SI + 1) < 0) - 0x7f;
-  iVar4 = (uint16_t)(uintptr_t)bVar5 << 8;
-  if (iVar2 == -0x7f) {
-    iVar2 = -0x3ff;
+    uint16_t val = 0;
+    int idx = 0;
+    uint16_t val_1 = 0;
+    uint8_t flag = 0;
+    int idx_1 = 0;
+    uint8_t flag_1 = 0;
+    uint16_t val_2 = 0;
+    uint8_t * saved_si = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ds = 0;
+    bool flag_2 = 0;
+    bool flag_3 = 0;
+    (void)val;
+    (void)idx;
+    (void)val_1;
+    (void)flag;
+    (void)idx_1;
+    (void)flag_1;
+    (void)val_2;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ds;
+    (void)flag_2;
+    (void)flag_3;
+  flag = *saved_si << 1;
+  val_1 = *(int *)(uintptr_t)(saved_si + 1) << 1;
+  val_2 = val_1 | (int)(uintptr_t)((uint16_t)*saved_si << 8) < 0;
+  idx = (uint8_t)(saved_si[3] << 1 | *(int *)(uintptr_t)(saved_si + 1) < 0) - 0x7f;
+  idx_1 = (uint16_t)(uintptr_t)flag << 8;
+  if (idx == -0x7f) {
+    idx = -0x3ff;
   }
-  else if (iVar2 == 0x80) {
-    iVar2 = 0x400;
-    iVar4 = CONCAT11(bVar5,(char)(uVar3 >> 8));
+  else if (idx == 0x80) {
+    idx = 0x400;
+    idx_1 = CONCAT11(flag,(char)(val_1 >> 8));
   }
-  uVar3 = iVar2 + 0x3ff;
-  iVar2 = 4;
+  val_1 = idx + 0x3ff;
+  idx = 4;
   do {
-    bVar8 = iVar4 < 0;
-    bVar5 = (uint8_t)iVar4;
-    bVar6 = (char)((uint16_t)(uintptr_t)iVar4 >> 8) << 1;
-    iVar4 = CONCAT11(bVar6,bVar5);
-    bVar9 = (int)(uintptr_t)uVar7 < 0;
-    uVar7 = uVar7 << 1 | (uint16_t)(uintptr_t)bVar8;
-    uVar1 = uVar3 << 1;
-    uVar3 = uVar1 | bVar9;
-    iVar2 = iVar2 + -1;
-  } while (iVar2 != 0);
-  unaff_DI[3] = uVar1 & 0x7fff | (uint16_t)(uintptr_t)bVar9 | (uint16_t)(uintptr_t)((char)unaff_SI[3] < '\0') << 0xf;
-  unaff_DI[2] = uVar7;
-  *(uint8_t *)(uintptr_t)((int)(uintptr_t)unaff_DI + 3) = bVar6 | bVar5;
-  *(uint8_t *)(uintptr_t)(unaff_DI + 1) = bVar5;
-  *unaff_DI = CONCAT11(bVar5,bVar5);
+    flag_2 = idx_1 < 0;
+    flag = (uint8_t)idx_1;
+    flag_1 = (char)((uint16_t)(uintptr_t)idx_1 >> 8) << 1;
+    idx_1 = CONCAT11(flag_1,flag);
+    flag_3 = (int)(uintptr_t)val_2 < 0;
+    val_2 = val_2 << 1 | (uint16_t)(uintptr_t)flag_2;
+    val = val_1 << 1;
+    val_1 = val | flag_3;
+    idx = idx + -1;
+  } while (idx != 0);
+  saved_di[3] = val & 0x7fff | (uint16_t)(uintptr_t)flag_3 | (uint16_t)(uintptr_t)((char)saved_si[3] < '\0') << 0xf;
+  saved_di[2] = val_2;
+  *(uint8_t *)(uintptr_t)((int)(uintptr_t)saved_di + 3) = flag_1 | flag;
+  *(uint8_t *)(uintptr_t)(saved_di + 1) = flag;
+  *saved_di = CONCAT11(flag,flag);
   return;
 }
 
-/** @brief tbc_fn_eb072 @ e000:b072 (phys 0xEB072, 0xEB072..0xEB097, 38 B) */
-void tbc_fn_eb072(void)
+/** @brief crt_upper_math32_eb072 @ e000:b072 (phys 0xEB072, 0xEB072..0xEB097, 38 B) */
+void crt_upper_math32_eb072(void)
 {
-  tbc_call((const void *)tbc_fn_eb098);
+  tbc_call((const void *)crt_upper_math32_eb098);
   return;
 }
 
-/** @brief tbc_fn_eb098 @ e000:b098 (phys 0xEB098, 0xEB098..0xEB0E7, 80 B) */
-void tbc_fn_eb098(void)
+/** @brief crt_upper_math32_eb098 @ e000:b098 (phys 0xEB098, 0xEB098..0xEB0E7, 80 B) */
+void crt_upper_math32_eb098(void)
 {
-    uint16_t in_AX = 0;
-    uint16_t uVar1 = 0;
-    int iVar2 = 0;
-    uint16_t in_DX = 0;
-    uint16_t uVar3 = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar4 = 0;
-    bool bVar5 = 0;
-    (void)in_AX;
-    (void)uVar1;
-    (void)iVar2;
-    (void)in_DX;
-    (void)uVar3;
-    (void)unaff_DI;
-    (void)unaff_DS;
-    (void)bVar4;
-    (void)bVar5;
-  uVar3 = in_AX | in_DX;
-  if (uVar3 != 0) {
-    uVar3 = 0x41f;
-    bVar5 = in_DX == 0;
-    uVar1 = in_AX;
-    if ((int)(uintptr_t)in_DX < 0) {
-      uVar3 = 0xc1f;
-      uVar1 = -in_AX;
-      in_DX = (~in_DX + 1) - (uint16_t)(uintptr_t)(in_AX != 0);
-      bVar5 = in_DX == 0;
+    uint16_t reg_ax = 0;
+    uint16_t val = 0;
+    int idx = 0;
+    uint16_t reg_dx = 0;
+    uint16_t val_1 = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ds = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    (void)reg_ax;
+    (void)val;
+    (void)idx;
+    (void)reg_dx;
+    (void)val_1;
+    (void)saved_di;
+    (void)seg_ds;
+    (void)flag;
+    (void)flag_1;
+  val_1 = reg_ax | reg_dx;
+  if (val_1 != 0) {
+    val_1 = 0x41f;
+    flag_1 = reg_dx == 0;
+    val = reg_ax;
+    if ((int)(uintptr_t)reg_dx < 0) {
+      val_1 = 0xc1f;
+      val = -reg_ax;
+      reg_dx = (~reg_dx + 1) - (uint16_t)(uintptr_t)(reg_ax != 0);
+      flag_1 = reg_dx == 0;
     }
-    in_AX = uVar1;
-    if (bVar5) {
-      in_AX = 0;
-      uVar3 = uVar3 - 0x10;
-      in_DX = uVar1;
+    reg_ax = val;
+    if (flag_1) {
+      reg_ax = 0;
+      val_1 = val_1 - 0x10;
+      reg_dx = val;
     }
-    if ((char)(in_DX >> 8) == '\0') {
-      in_DX = CONCAT11((char)in_DX,(char)(in_AX >> 8));
-      in_AX = in_AX << 8;
-      uVar3 = uVar3 - 8;
+    if ((char)(reg_dx >> 8) == '\0') {
+      reg_dx = CONCAT11((char)reg_dx,(char)(reg_ax >> 8));
+      reg_ax = reg_ax << 8;
+      val_1 = val_1 - 8;
     }
     do {
-      uVar3 = uVar3 - 1;
-      bVar5 = (int)(uintptr_t)in_AX < 0;
-      in_AX = in_AX << 1;
-      bVar4 = -1 < (int)(uintptr_t)in_DX;
-      in_DX = in_DX << 1 | (uint16_t)(uintptr_t)bVar5;
-    } while (bVar4);
-    iVar2 = 4;
+      val_1 = val_1 - 1;
+      flag_1 = (int)(uintptr_t)reg_ax < 0;
+      reg_ax = reg_ax << 1;
+      flag = -1 < (int)(uintptr_t)reg_dx;
+      reg_dx = reg_dx << 1 | (uint16_t)(uintptr_t)flag_1;
+    } while (flag);
+    idx = 4;
     do {
-      bVar5 = (int)(uintptr_t)in_AX < 0;
-      in_AX = in_AX << 1;
-      bVar4 = (int)(uintptr_t)in_DX < 0;
-      in_DX = in_DX << 1 | (uint16_t)(uintptr_t)bVar5;
-      uVar3 = uVar3 << 1 | (uint16_t)(uintptr_t)bVar4;
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
+      flag_1 = (int)(uintptr_t)reg_ax < 0;
+      reg_ax = reg_ax << 1;
+      flag = (int)(uintptr_t)reg_dx < 0;
+      reg_dx = reg_dx << 1 | (uint16_t)(uintptr_t)flag_1;
+      val_1 = val_1 << 1 | (uint16_t)(uintptr_t)flag;
+      idx = idx + -1;
+    } while (idx != 0);
   }
-  unaff_DI[3] = uVar3;
-  unaff_DI[2] = in_DX;
-  unaff_DI[1] = in_AX;
-  *unaff_DI = 0;
+  saved_di[3] = val_1;
+  saved_di[2] = reg_dx;
+  saved_di[1] = reg_ax;
+  *saved_di = 0;
   return;
 }
 
-/** @brief tbc_fn_eb0e8 @ e000:b0e8 (phys 0xEB0E8, 0xEB0E8..0xEB105, 30 B) */
-void tbc_fn_eb0e8(void)
+/** @brief crt_upper_math32_eb0e8 @ e000:b0e8 (phys 0xEB0E8, 0xEB0E8..0xEB105, 30 B) */
+void crt_upper_math32_eb0e8(void)
 {
-  tbc_call((const void *)tbc_fn_eb106);
+  tbc_call((const void *)crt_upper_math32_eb106);
   return;
 }
 
-/** @brief tbc_fn_eb106 @ e000:b106 (phys 0xEB106, 0xEB106..0xEB1B2, 173 B) */
-void tbc_fn_eb106(void)
+/** @brief crt_upper_math32_eb106 @ e000:b106 (phys 0xEB106, 0xEB106..0xEB1B2, 173 B) */
+void crt_upper_math32_eb106(void)
 {
-    uint8_t bVar1 = 0;
-    int iVar2 = 0;
-    int in_BX = 0;
-    int unaff_SI = 0;
-    int unaff_DI = 0;
-    uint16_t unaff_DS = 0;
-    (void)bVar1;
-    (void)iVar2;
-    (void)in_BX;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_DS;
-  iVar2 = tbc_call((const void *)tbc_fn_eb3a6);
-  if (iVar2 == 0x400) {
-    bVar1 = *(uint8_t *)(uintptr_t)(unaff_SI + 6);
+    uint8_t flag = 0;
+    int idx = 0;
+    int reg_bx = 0;
+    int saved_si = 0;
+    int saved_di = 0;
+    uint16_t seg_ds = 0;
+    (void)flag;
+    (void)idx;
+    (void)reg_bx;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ds;
+  idx = tbc_call((const void *)crt_upper_math32_eb3a6);
+  if (idx == 0x400) {
+    flag = *(uint8_t *)(uintptr_t)(saved_si + 6);
   }
   else {
-    if (in_BX != 0x400) {
-      if ((in_BX != -0x3ff) && (iVar2 != -0x3ff)) {
-        tbc_call((const void *)tbc_fn_eb1d8);
-        tbc_call((const void *)tbc_fn_eb1b3);
-        tbc_call((const void *)tbc_fn_eb1b3);
-        tbc_call((const void *)tbc_fn_eb1b3);
-        tbc_call((const void *)tbc_fn_eb1b3);
-        tbc_call((const void *)tbc_fn_eb3c6);
+    if (reg_bx != 0x400) {
+      if ((reg_bx != -0x3ff) && (idx != -0x3ff)) {
+        tbc_call((const void *)crt_upper_math32_eb1d8);
+        tbc_call((const void *)crt_upper_math32_eb1b3);
+        tbc_call((const void *)crt_upper_math32_eb1b3);
+        tbc_call((const void *)crt_upper_math32_eb1b3);
+        tbc_call((const void *)crt_upper_math32_eb1b3);
+        tbc_call((const void *)crt_upper_math32_eb3c6);
         return;
       }
-      tbc_call((const void *)tbc_fn_eb456);
+      tbc_call((const void *)crt_upper_math32_eb456);
       return;
     }
-    bVar1 = *(uint8_t *)(uintptr_t)(unaff_DI + 6);
-    in_BX = iVar2;
+    flag = *(uint8_t *)(uintptr_t)(saved_di + 6);
+    reg_bx = idx;
   }
-  if (((bVar1 & 0xf) == 0) && (in_BX != -0x3ff)) {
-    tbc_call((const void *)tbc_fn_eb42c);
+  if (((flag & 0xf) == 0) && (reg_bx != -0x3ff)) {
+    tbc_call((const void *)crt_upper_math32_eb42c);
     return;
   }
-  tbc_call((const void *)tbc_fn_eb44d);
+  tbc_call((const void *)crt_upper_math32_eb44d);
   return;
 }
 
-/** @brief tbc_fn_eb1b3 @ e000:b1b3 (phys 0xEB1B3, 0xEB1B3..0xEB1D7, 37 B) */
-void tbc_fn_eb1b3(void)
+/** @brief crt_upper_math32_eb1b3 @ e000:b1b3 (phys 0xEB1B3, 0xEB1B3..0xEB1D7, 37 B) */
+void crt_upper_math32_eb1b3(void)
 {
-    uint16_t * puVar1 = 0;
-    int * piVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t uVar4 = 0;
-    long lVar5 = 0;
-    uint16_t uVar6 = 0;
-    uint16_t in_CX = 0;
-    uint16_t uVar7 = 0;
-    int unaff_BP = 0;
-    int iVar8 = 0;
-    int unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    (void)puVar1;
-    (void)piVar2;
-    (void)uVar3;
-    (void)uVar4;
-    (void)lVar5;
-    (void)uVar6;
-    (void)in_CX;
-    (void)uVar7;
-    (void)unaff_BP;
-    (void)iVar8;
-    (void)unaff_DI;
-    (void)unaff_SS;
-  iVar8 = 0x10;
+    uint16_t * word_ptr = 0;
+    int * int_ptr = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    long val32 = 0;
+    uint16_t val_2 = 0;
+    uint16_t reg_cx = 0;
+    uint16_t val_3 = 0;
+    int saved_bp = 0;
+    int idx = 0;
+    int saved_di = 0;
+    uint16_t seg_ss = 0;
+    (void)word_ptr;
+    (void)int_ptr;
+    (void)val;
+    (void)val_1;
+    (void)val32;
+    (void)val_2;
+    (void)reg_cx;
+    (void)val_3;
+    (void)saved_bp;
+    (void)idx;
+    (void)saved_di;
+    (void)seg_ss;
+  idx = 0x10;
   do {
-    lVar5 = (uint32_t)*(uint16_t *)(uintptr_t)(unaff_BP + unaff_DI) * (uint32_t)(uintptr_t)in_CX;
-    uVar7 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)lVar5 >> 0x10);
-    uVar6 = (uint16_t)(uintptr_t)lVar5;
-    puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + iVar8);
-    uVar3 = *puVar1;
-    *puVar1 = *puVar1 + uVar6;
-    puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + iVar8 + 2);
-    uVar6 = (uint16_t)(uintptr_t)CARRY2(uVar3,uVar6);
-    uVar3 = *puVar1;
-    uVar4 = *puVar1 + uVar7;
-    *puVar1 = uVar4 + uVar6;
-    if (CARRY2(uVar3,uVar7) || CARRY2(uVar4,uVar6)) {
-      piVar2 = (int *)(uintptr_t)(unaff_BP + iVar8 + 4);
-      *piVar2 = *piVar2 + 1;
-      if (*piVar2 == 0) {
-        piVar2 = (int *)(uintptr_t)(unaff_BP + iVar8 + 6);
-        *piVar2 = *piVar2 + 1;
-        if (*piVar2 == 0) {
-          piVar2 = (int *)(uintptr_t)(unaff_BP + iVar8 + 8);
-          *piVar2 = *piVar2 + 1;
+    val32 = (uint32_t)*(uint16_t *)(uintptr_t)(saved_bp + saved_di) * (uint32_t)(uintptr_t)reg_cx;
+    val_3 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)val32 >> 0x10);
+    val_2 = (uint16_t)(uintptr_t)val32;
+    word_ptr = (uint16_t *)(uintptr_t)(saved_bp + idx);
+    val = *word_ptr;
+    *word_ptr = *word_ptr + val_2;
+    word_ptr = (uint16_t *)(uintptr_t)(saved_bp + idx + 2);
+    val_2 = (uint16_t)(uintptr_t)CARRY2(val,val_2);
+    val = *word_ptr;
+    val_1 = *word_ptr + val_3;
+    *word_ptr = val_1 + val_2;
+    if (CARRY2(val,val_3) || CARRY2(val_1,val_2)) {
+      int_ptr = (int *)(uintptr_t)(saved_bp + idx + 4);
+      *int_ptr = *int_ptr + 1;
+      if (*int_ptr == 0) {
+        int_ptr = (int *)(uintptr_t)(saved_bp + idx + 6);
+        *int_ptr = *int_ptr + 1;
+        if (*int_ptr == 0) {
+          int_ptr = (int *)(uintptr_t)(saved_bp + idx + 8);
+          *int_ptr = *int_ptr + 1;
         }
       }
     }
-    iVar8 = iVar8 + 2;
-    unaff_DI = unaff_DI + 2;
-  } while (unaff_DI != 0xc);
+    idx = idx + 2;
+    saved_di = saved_di + 2;
+  } while (saved_di != 0xc);
   return;
 }
 
-/** @brief tbc_fn_eb1d8 @ e000:b1d8 (phys 0xEB1D8, 0xEB1D8..0xEB208, 48 B) */
-void tbc_fn_eb1d8(void)
+/** @brief crt_upper_math32_eb1d8 @ e000:b1d8 (phys 0xEB1D8, 0xEB1D8..0xEB208, 48 B) */
+void crt_upper_math32_eb1d8(void)
 {
-    uint16_t uVar1 = 0;
-    char cVar2 = 0;
-    int iVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint8_t * in_BX = 0;
-    uint16_t uVar5 = 0;
-    uint16_t * unaff_BP = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar6 = 0;
-    bool bVar7 = 0;
-    (void)uVar1;
-    (void)cVar2;
-    (void)iVar3;
-    (void)uVar4;
-    (void)in_BX;
-    (void)uVar5;
-    (void)unaff_BP;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)bVar6;
-    (void)bVar7;
-  uVar4 = *(uint16_t *)(uintptr_t)(in_BX + 1);
-  uVar5 = *(uint16_t *)(uintptr_t)(in_BX + 3);
-  iVar3 = CONCAT11(*in_BX,3);
-  uVar1 = *(uint16_t *)(uintptr_t)(in_BX + 5) | 0x1000;
+    uint16_t val = 0;
+    char ch = 0;
+    int idx = 0;
+    uint16_t val_1 = 0;
+    uint8_t * reg_bx = 0;
+    uint16_t val_2 = 0;
+    uint16_t * saved_bp = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    (void)val;
+    (void)ch;
+    (void)idx;
+    (void)val_1;
+    (void)reg_bx;
+    (void)val_2;
+    (void)saved_bp;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)flag;
+    (void)flag_1;
+  val_1 = *(uint16_t *)(uintptr_t)(reg_bx + 1);
+  val_2 = *(uint16_t *)(uintptr_t)(reg_bx + 3);
+  idx = CONCAT11(*reg_bx,3);
+  val = *(uint16_t *)(uintptr_t)(reg_bx + 5) | 0x1000;
   do {
-    bVar6 = (int)(uintptr_t)uVar4 < 0;
-    uVar4 = uVar4 << 1 | (uint16_t)(uintptr_t)(iVar3 < 0);
-    bVar7 = (int)(uintptr_t)uVar5 < 0;
-    uVar5 = uVar5 << 1 | (uint16_t)(uintptr_t)bVar6;
-    uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)bVar7;
-    cVar2 = (char)iVar3 + -1;
-    iVar3 = CONCAT11((char)((uint16_t)(uintptr_t)iVar3 >> 8) << 1,cVar2);
-  } while (cVar2 != '\0');
-  unaff_BP[5] = uVar1;
-  unaff_BP[4] = uVar5;
-  unaff_BP[3] = uVar4;
-  unaff_BP[2] = iVar3;
-  unaff_BP[1] = 0;
-  *unaff_BP = 0;
+    flag = (int)(uintptr_t)val_1 < 0;
+    val_1 = val_1 << 1 | (uint16_t)(uintptr_t)(idx < 0);
+    flag_1 = (int)(uintptr_t)val_2 < 0;
+    val_2 = val_2 << 1 | (uint16_t)(uintptr_t)flag;
+    val = val << 1 | (uint16_t)(uintptr_t)flag_1;
+    ch = (char)idx + -1;
+    idx = CONCAT11((char)((uint16_t)(uintptr_t)idx >> 8) << 1,ch);
+  } while (ch != '\0');
+  saved_bp[5] = val;
+  saved_bp[4] = val_2;
+  saved_bp[3] = val_1;
+  saved_bp[2] = idx;
+  saved_bp[1] = 0;
+  *saved_bp = 0;
   return;
 }
 
-/** @brief tbc_fn_eb209 @ e000:b209 (phys 0xEB209, 0xEB209..0xEB226, 30 B) */
-void tbc_fn_eb209(void)
+/** @brief crt_upper_math32_eb209 @ e000:b209 (phys 0xEB209, 0xEB209..0xEB226, 30 B) */
+void crt_upper_math32_eb209(void)
 {
-  tbc_call((const void *)tbc_fn_eb227);
+  tbc_call((const void *)crt_upper_math32_eb227);
   return;
 }
 
-/** @brief tbc_fn_eb227 @ e000:b227 (phys 0xEB227, 0xEB227..0xEB3A5, 382 B) */
-uint16_t tbc_fn_eb227(void)
+/** @brief crt_upper_math32_eb227 @ e000:b227 (phys 0xEB227, 0xEB227..0xEB3A5, 382 B) */
+uint16_t crt_upper_math32_eb227(void)
 {
-    uint16_t uVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t in_CX = 0;
-    char cVar5 = 0;
-    uint16_t uVar4 = 0;
-    uint16_t uVar6 = 0;
-    int iVar7 = 0;
-    uint16_t in_BX = 0;
-    uint16_t uVar8 = 0;
-    uint16_t * unaff_SI = 0;
-    uint16_t * puVar9 = 0;
-    uint16_t uVar10 = 0;
-    uint16_t uVar11 = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar12 = 0;
-    bool bVar13 = 0;
-    uint8_t uStack_a = 0;
-    uint8_t uStack_9 = 0;
-    uint8_t uStack_8 = 0;
-    uint8_t uStack_7 = 0;
-    uint8_t uStack_6 = 0;
-    (void)uVar1;
-    (void)uVar2;
-    (void)uVar3;
-    (void)in_CX;
-    (void)cVar5;
-    (void)uVar4;
-    (void)uVar6;
-    (void)iVar7;
-    (void)in_BX;
-    (void)uVar8;
-    (void)unaff_SI;
-    (void)puVar9;
-    (void)uVar10;
-    (void)uVar11;
-    (void)unaff_DI;
-    (void)unaff_DS;
-    (void)bVar12;
-    (void)bVar13;
-    (void)uStack_a;
-    (void)uStack_9;
-    (void)uStack_8;
-    (void)uStack_7;
-    (void)uStack_6;
-  uVar2 = tbc_call((const void *)tbc_fn_eb3a6);
-  cVar5 = (char)((uint16_t)(uintptr_t)in_CX >> 8);
-  if (uVar2 == 0x400) {
-    if (((unaff_SI[3] & 0xf) == 0) &&
-       ((in_BX != 0x400 || (((unaff_DI[3] & 0xf) == 0 && (cVar5 == (char)in_CX)))))) {
-LAB_e000_b254:
-      uVar2 = tbc_call((const void *)tbc_fn_eb42c);
-      return uVar2;
+    uint16_t val = 0;
+    uint16_t val_3 = 0;
+    uint16_t val_4 = 0;
+    uint16_t reg_cx = 0;
+    char ch = 0;
+    uint16_t val_5 = 0;
+    uint16_t val_6 = 0;
+    int idx = 0;
+    uint16_t reg_bx = 0;
+    uint16_t val_7 = 0;
+    uint16_t * saved_si = 0;
+    uint16_t * word_ptr = 0;
+    uint16_t val_1 = 0;
+    uint16_t val_2 = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ds = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    uint8_t slot_4 = 0;
+    uint8_t slot_3 = 0;
+    uint8_t slot_2 = 0;
+    uint8_t slot_1 = 0;
+    uint8_t slot = 0;
+    (void)val;
+    (void)val_3;
+    (void)val_4;
+    (void)reg_cx;
+    (void)ch;
+    (void)val_5;
+    (void)val_6;
+    (void)idx;
+    (void)reg_bx;
+    (void)val_7;
+    (void)saved_si;
+    (void)word_ptr;
+    (void)val_1;
+    (void)val_2;
+    (void)saved_di;
+    (void)seg_ds;
+    (void)flag;
+    (void)flag_1;
+    (void)slot_4;
+    (void)slot_3;
+    (void)slot_2;
+    (void)slot_1;
+    (void)slot;
+  val_3 = tbc_call((const void *)crt_upper_math32_eb3a6);
+  ch = (char)((uint16_t)(uintptr_t)reg_cx >> 8);
+  if (val_3 == 0x400) {
+    if (((saved_si[3] & 0xf) == 0) &&
+       ((reg_bx != 0x400 || (((saved_di[3] & 0xf) == 0 && (ch == (char)reg_cx)))))) {
+lbl:
+      val_3 = tbc_call((const void *)crt_upper_math32_eb42c);
+      return val_3;
     }
   }
   else {
-    if (in_BX != 0x400) {
-      if (uVar2 != 0xfc01) {
-        if (in_BX != 0xfc01) {
-          uVar10 = uVar2;
-          puVar9 = unaff_SI;
-          if ((int)(uintptr_t)uVar2 < (int)(uintptr_t)in_BX) {
-            in_CX = CONCAT11((char)in_CX,cVar5);
-            uVar10 = in_BX;
-            in_BX = uVar2;
-            puVar9 = unaff_DI;
-            unaff_DI = unaff_SI;
+    if (reg_bx != 0x400) {
+      if (val_3 != 0xfc01) {
+        if (reg_bx != 0xfc01) {
+          val_1 = val_3;
+          word_ptr = saved_si;
+          if ((int)(uintptr_t)val_3 < (int)(uintptr_t)reg_bx) {
+            reg_cx = CONCAT11((char)reg_cx,ch);
+            val_1 = reg_bx;
+            reg_bx = val_3;
+            word_ptr = saved_di;
+            saved_di = saved_si;
           }
-          uStack_7 = (uint8_t)puVar9[2];
-          uStack_6 = (uint8_t)(puVar9[2] >> 8);
-          uStack_9 = (uint8_t)puVar9[1];
-          uStack_8 = (uint8_t)(puVar9[1] >> 8);
-          uVar2 = *puVar9;
-          uStack_a = (uint8_t)(uVar2 >> 8);
-          if (uVar10 - in_BX < 0x36) {
-            uVar3 = *(uint16_t *)(uintptr_t)((int)(uintptr_t)unaff_DI + 5) & 0xfff | 0x1000;
-            uVar8 = *(uint16_t *)(uintptr_t)((int)(uintptr_t)unaff_DI + 3);
-            uVar4 = *(uint16_t *)(uintptr_t)((int)(uintptr_t)unaff_DI + 1);
-            uVar6 = (uint16_t)(uintptr_t)(uint8_t)*unaff_DI << 8;
-            uVar10 = uVar10 - in_BX;
-            while (7 < uVar10) {
-              uVar6 = CONCAT11((char)uVar4,(char)(uVar6 >> 8));
-              uVar4 = CONCAT11((char)uVar8,(char)(uVar4 >> 8));
-              uVar8 = CONCAT11((char)uVar3,(char)(uVar8 >> 8));
-              uVar3 = uVar3 >> 8;
-              uVar10 = uVar10 - 8;
+          slot_1 = (uint8_t)word_ptr[2];
+          slot = (uint8_t)(word_ptr[2] >> 8);
+          slot_3 = (uint8_t)word_ptr[1];
+          slot_2 = (uint8_t)(word_ptr[1] >> 8);
+          val_3 = *word_ptr;
+          slot_4 = (uint8_t)(val_3 >> 8);
+          if (val_1 - reg_bx < 0x36) {
+            val_4 = *(uint16_t *)(uintptr_t)((int)(uintptr_t)saved_di + 5) & 0xfff | 0x1000;
+            val_7 = *(uint16_t *)(uintptr_t)((int)(uintptr_t)saved_di + 3);
+            val_5 = *(uint16_t *)(uintptr_t)((int)(uintptr_t)saved_di + 1);
+            val_6 = (uint16_t)(uintptr_t)(uint8_t)*saved_di << 8;
+            val_1 = val_1 - reg_bx;
+            while (7 < val_1) {
+              val_6 = CONCAT11((char)val_5,(char)(val_6 >> 8));
+              val_5 = CONCAT11((char)val_7,(char)(val_5 >> 8));
+              val_7 = CONCAT11((char)val_4,(char)(val_7 >> 8));
+              val_4 = val_4 >> 8;
+              val_1 = val_1 - 8;
             }
-            for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-              uVar1 = uVar3 & 1;
-              uVar3 = uVar3 >> 1;
-              uVar11 = uVar8 & 1;
-              uVar8 = uVar8 >> 1 | (uint16_t)(uintptr_t)(uVar1 != 0) << 0xf;
-              uVar1 = uVar4 & 1;
-              uVar4 = uVar4 >> 1 | (uint16_t)(uintptr_t)(uVar11 != 0) << 0xf;
-              uVar6 = uVar6 >> 1 | (uint16_t)(uintptr_t)(uVar1 != 0) << 0xf;
+            for (; val_1 != 0; val_1 = val_1 - 1) {
+              val = val_4 & 1;
+              val_4 = val_4 >> 1;
+              val_2 = val_7 & 1;
+              val_7 = val_7 >> 1 | (uint16_t)(uintptr_t)(val != 0) << 0xf;
+              val = val_5 & 1;
+              val_5 = val_5 >> 1 | (uint16_t)(uintptr_t)(val_2 != 0) << 0xf;
+              val_6 = val_6 >> 1 | (uint16_t)(uintptr_t)(val != 0) << 0xf;
             }
-            if ((char)in_CX != (char)((uint16_t)(uintptr_t)in_CX >> 8)) {
-              uVar11 = 0x36;
-              iVar7 = uVar6 + (uVar2 & 0xff) * -0x100;
-              uVar2 = (uint16_t)(uintptr_t)(uVar6 < uVar2 << 8);
-              uVar10 = uVar4 - CONCAT11(uStack_9,uStack_a);
-              uVar6 = uVar10 - uVar2;
-              uVar2 = (uint16_t)(uintptr_t)(uVar4 < CONCAT11(uStack_9,uStack_a) || uVar10 < uVar2);
-              uVar10 = uVar8 - CONCAT11(uStack_7,uStack_8);
-              uVar4 = uVar10 - uVar2;
-              uVar2 = (uint16_t)(uintptr_t)(uVar8 < CONCAT11(uStack_7,uStack_8) || uVar10 < uVar2);
-              uVar10 = uVar3 - (CONCAT11((uint8_t)puVar9[3],uStack_6) & 0xfff | 0x1000);
-              uVar8 = uVar10 - uVar2;
-              if (uVar3 < (CONCAT11((uint8_t)puVar9[3],uStack_6) & 0xfff | 0x1000) || uVar10 < uVar2) {
-                uVar3 = ~uVar4;
-                uVar10 = ~uVar6;
-                bVar12 = iVar7 != 0;
-                iVar7 = -iVar7;
-                uVar2 = uVar10 + 1;
-                uVar6 = uVar2 - bVar12;
-                uVar2 = (uint16_t)(uintptr_t)(uVar10 != 0xffff || uVar2 < bVar12);
-                uVar10 = uVar3 + 1;
-                uVar4 = uVar10 - uVar2;
-                uVar8 = (~uVar8 + 1) - (uint16_t)(uintptr_t)(uVar3 != 0xffff || uVar10 < uVar2);
+            if ((char)reg_cx != (char)((uint16_t)(uintptr_t)reg_cx >> 8)) {
+              val_2 = 0x36;
+              idx = val_6 + (val_3 & 0xff) * -0x100;
+              val_3 = (uint16_t)(uintptr_t)(val_6 < val_3 << 8);
+              val_1 = val_5 - CONCAT11(slot_3,slot_4);
+              val_6 = val_1 - val_3;
+              val_3 = (uint16_t)(uintptr_t)(val_5 < CONCAT11(slot_3,slot_4) || val_1 < val_3);
+              val_1 = val_7 - CONCAT11(slot_1,slot_2);
+              val_5 = val_1 - val_3;
+              val_3 = (uint16_t)(uintptr_t)(val_7 < CONCAT11(slot_1,slot_2) || val_1 < val_3);
+              val_1 = val_4 - (CONCAT11((uint8_t)word_ptr[3],slot) & 0xfff | 0x1000);
+              val_7 = val_1 - val_3;
+              if (val_4 < (CONCAT11((uint8_t)word_ptr[3],slot) & 0xfff | 0x1000) || val_1 < val_3) {
+                val_4 = ~val_5;
+                val_1 = ~val_6;
+                flag = idx != 0;
+                idx = -idx;
+                val_3 = val_1 + 1;
+                val_6 = val_3 - flag;
+                val_3 = (uint16_t)(uintptr_t)(val_1 != 0xffff || val_3 < flag);
+                val_1 = val_4 + 1;
+                val_5 = val_1 - val_3;
+                val_7 = (~val_7 + 1) - (uint16_t)(uintptr_t)(val_4 != 0xffff || val_1 < val_3);
               }
-              while ((uVar8 & 0x1fe0) == 0) {
-                uVar8 = CONCAT11((char)uVar8,(char)(uVar4 >> 8));
-                uVar4 = CONCAT11((char)uVar4,(char)(uVar6 >> 8));
-                uVar6 = CONCAT11((char)uVar6,(char)((uint16_t)(uintptr_t)iVar7 >> 8));
-                iVar7 = iVar7 << 8;
-                bVar12 = uVar11 < 8;
-                uVar11 = uVar11 - 8;
-                if (bVar12) {
-                  uVar2 = tbc_call((const void *)tbc_fn_eb456);
-                  return uVar2;
+              while ((val_7 & 0x1fe0) == 0) {
+                val_7 = CONCAT11((char)val_7,(char)(val_5 >> 8));
+                val_5 = CONCAT11((char)val_5,(char)(val_6 >> 8));
+                val_6 = CONCAT11((char)val_6,(char)((uint16_t)(uintptr_t)idx >> 8));
+                idx = idx << 8;
+                flag = val_2 < 8;
+                val_2 = val_2 - 8;
+                if (flag) {
+                  val_3 = tbc_call((const void *)crt_upper_math32_eb456);
+                  return val_3;
                 }
               }
-              for (; (uVar8 & 0x1000) == 0; uVar8 = uVar8 << 1 | (uint16_t)(uintptr_t)bVar12) {
-                bVar12 = iVar7 < 0;
-                iVar7 = iVar7 << 1;
-                bVar13 = (int)(uintptr_t)uVar6 < 0;
-                uVar6 = uVar6 << 1 | (uint16_t)(uintptr_t)bVar12;
-                bVar12 = (int)(uintptr_t)uVar4 < 0;
-                uVar4 = uVar4 << 1 | (uint16_t)(uintptr_t)bVar13;
+              for (; (val_7 & 0x1000) == 0; val_7 = val_7 << 1 | (uint16_t)(uintptr_t)flag) {
+                flag = idx < 0;
+                idx = idx << 1;
+                flag_1 = (int)(uintptr_t)val_6 < 0;
+                val_6 = val_6 << 1 | (uint16_t)(uintptr_t)flag;
+                flag = (int)(uintptr_t)val_5 < 0;
+                val_5 = val_5 << 1 | (uint16_t)(uintptr_t)flag_1;
               }
             }
           }
-          uVar2 = tbc_call((const void *)tbc_fn_eb3c6);
-          return uVar2;
+          val_3 = tbc_call((const void *)crt_upper_math32_eb3c6);
+          return val_3;
         }
-        uVar2 = unaff_SI[3];
-        uVar10 = unaff_SI[2];
-        uVar8 = unaff_SI[1];
-        uVar4 = *unaff_SI;
-        unaff_DI[3] = uVar2;
-        unaff_DI[2] = uVar10;
-        unaff_DI[1] = uVar8;
-        *unaff_DI = uVar4;
+        val_3 = saved_si[3];
+        val_1 = saved_si[2];
+        val_7 = saved_si[1];
+        val_5 = *saved_si;
+        saved_di[3] = val_3;
+        saved_di[2] = val_1;
+        saved_di[1] = val_7;
+        *saved_di = val_5;
       }
-      return uVar2 & 0xff00;
+      return val_3 & 0xff00;
     }
-    if ((unaff_DI[3] & 0xf) == 0) goto LAB_e000_b254;
+    if ((saved_di[3] & 0xf) == 0) goto lbl;
   }
-  uVar2 = tbc_call((const void *)tbc_fn_eb44d);
-  return uVar2;
+  val_3 = tbc_call((const void *)crt_upper_math32_eb44d);
+  return val_3;
 }
 
-/** @brief tbc_fn_eb3a6 @ e000:b3a6 (phys 0xEB3A6, 0xEB3A6..0xEB3C5, 32 B) */
-uint32_t tbc_fn_eb3a6(void)
+/** @brief crt_upper_math32_eb3a6 @ e000:b3a6 (phys 0xEB3A6, 0xEB3A6..0xEB3C5, 32 B) */
+uint32_t crt_upper_math32_eb3a6(void)
 {
-    int unaff_SI = 0;
-    uint16_t unaff_DS = 0;
-    (void)unaff_SI;
-    (void)unaff_DS;
-  return CONCAT22((int)*(uint16_t *)(uintptr_t)(unaff_SI + 6) >> 0xf,(*(uint16_t *)(uintptr_t)(unaff_SI + 6) >> 4 & 0x7ff) - 0x3ff
+    int saved_si = 0;
+    uint16_t seg_ds = 0;
+    (void)saved_si;
+    (void)seg_ds;
+  return CONCAT22((int)*(uint16_t *)(uintptr_t)(saved_si + 6) >> 0xf,(*(uint16_t *)(uintptr_t)(saved_si + 6) >> 4 & 0x7ff) - 0x3ff
                  );
 }
 
-/** @brief tbc_fn_eb3c6 @ e000:b3c6 (phys 0xEB3C6, 0xEB3C6..0xEB42A, 99 B) */
-uint16_t tbc_fn_eb3c6(void)
+/** @brief crt_upper_math32_eb3c6 @ e000:b3c6 (phys 0xEB3C6, 0xEB3C6..0xEB42A, 99 B) */
+uint16_t crt_upper_math32_eb3c6(void)
 {
-    uint16_t * puVar1 = 0;
-    int * piVar2 = 0;
-    uint8_t * pbVar3 = 0;
-    uint8_t bVar4 = 0;
-    int iVar5 = 0;
-    uint16_t uVar6 = 0;
-    uint16_t uVar7 = 0;
-    uint16_t uVar8 = 0;
-    int unaff_BP = 0;
-    uint16_t * unaff_SI = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    (void)puVar1;
-    (void)piVar2;
-    (void)pbVar3;
-    (void)bVar4;
-    (void)iVar5;
-    (void)uVar6;
-    (void)uVar7;
-    (void)uVar8;
-    (void)unaff_BP;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_SS;
-    (void)unaff_DS;
-  puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + 0x12);
-  uVar8 = *puVar1;
-  *puVar1 = *puVar1 + 0x80;
-  if (0xff7f < uVar8) {
-    piVar2 = (int *)(uintptr_t)(unaff_BP + 0x14);
-    *piVar2 = *piVar2 + 1;
-    if (*piVar2 == 0) {
-      piVar2 = (int *)(uintptr_t)(unaff_BP + 0x16);
-      *piVar2 = *piVar2 + 1;
-      if ((*piVar2 == 0) &&
-         (*(int *)(uintptr_t)(unaff_BP + 0x18) = *(int *)(uintptr_t)(unaff_BP + 0x18) + 1,
-         (*(uint8_t *)(uintptr_t)(unaff_BP + 0x19) & 0x20) != 0)) {
-        *(int *)(uintptr_t)(unaff_BP + 0x1a) = *(int *)(uintptr_t)(unaff_BP + 0x1a) + 1;
-        *(uint8_t *)(uintptr_t)(unaff_BP + 0x19) = 0x10;
+    uint16_t * word_ptr = 0;
+    int * int_ptr = 0;
+    uint8_t * byte_ptr = 0;
+    uint8_t flag = 0;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    uint16_t val_2 = 0;
+    int saved_bp = 0;
+    uint16_t * saved_si = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    (void)word_ptr;
+    (void)int_ptr;
+    (void)byte_ptr;
+    (void)flag;
+    (void)idx;
+    (void)val;
+    (void)val_1;
+    (void)val_2;
+    (void)saved_bp;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ss;
+    (void)seg_ds;
+  word_ptr = (uint16_t *)(uintptr_t)(saved_bp + 0x12);
+  val_2 = *word_ptr;
+  *word_ptr = *word_ptr + 0x80;
+  if (0xff7f < val_2) {
+    int_ptr = (int *)(uintptr_t)(saved_bp + 0x14);
+    *int_ptr = *int_ptr + 1;
+    if (*int_ptr == 0) {
+      int_ptr = (int *)(uintptr_t)(saved_bp + 0x16);
+      *int_ptr = *int_ptr + 1;
+      if ((*int_ptr == 0) &&
+         (*(int *)(uintptr_t)(saved_bp + 0x18) = *(int *)(uintptr_t)(saved_bp + 0x18) + 1,
+         (*(uint8_t *)(uintptr_t)(saved_bp + 0x19) & 0x20) != 0)) {
+        *(int *)(uintptr_t)(saved_bp + 0x1a) = *(int *)(uintptr_t)(saved_bp + 0x1a) + 1;
+        *(uint8_t *)(uintptr_t)(saved_bp + 0x19) = 0x10;
       }
     }
   }
-  iVar5 = *(int *)(uintptr_t)(unaff_BP + 0x1a);
-  if (iVar5 < -0x3fe) {
-    uVar8 = tbc_call((const void *)tbc_fn_eb45c);
-    return uVar8;
+  idx = *(int *)(uintptr_t)(saved_bp + 0x1a);
+  if (idx < -0x3fe) {
+    val_2 = tbc_call((const void *)crt_upper_math32_eb45c);
+    return val_2;
   }
-  if (0x3ff < iVar5) {
-    uVar8 = tbc_call((const void *)tbc_fn_eb42c);
-    return uVar8;
+  if (0x3ff < idx) {
+    val_2 = tbc_call((const void *)crt_upper_math32_eb42c);
+    return val_2;
   }
-  if (*(char *)(uintptr_t)(unaff_BP + 0xf) != '\0') {
-    unaff_DI = unaff_SI;
+  if (*(char *)(uintptr_t)(saved_bp + 0xf) != '\0') {
+    saved_di = saved_si;
   }
-  uVar8 = (iVar5 + 0x3ff) * 0x20;
-  pbVar3 = (uint8_t *)(uintptr_t)(unaff_BP + 0x1c);
-  bVar4 = *pbVar3;
-  *pbVar3 = *pbVar3 >> 1 | (bVar4 & 1) << 7;
-  unaff_DI[3] = CONCAT11((uint8_t)(uVar8 >> 9) | (uint8_t)(((uint16_t)(uintptr_t)(bVar4 & 1) << 0xf) >> 8),
-                         (uint8_t)(uVar8 >> 1) ^ *(uint8_t *)(uintptr_t)(unaff_BP + 0x19)) ^ 0x10;
-  uVar8 = *(uint16_t *)(uintptr_t)(unaff_BP + 0x17);
-  uVar6 = *(uint16_t *)(uintptr_t)(unaff_BP + 0x15);
-  uVar7 = *(uint16_t *)(uintptr_t)(unaff_BP + 0x13);
-  unaff_DI[2] = uVar8;
-  unaff_DI[1] = uVar6;
-  *unaff_DI = uVar7;
-  return uVar8 & 0xff00;
+  val_2 = (idx + 0x3ff) * 0x20;
+  byte_ptr = (uint8_t *)(uintptr_t)(saved_bp + 0x1c);
+  flag = *byte_ptr;
+  *byte_ptr = *byte_ptr >> 1 | (flag & 1) << 7;
+  saved_di[3] = CONCAT11((uint8_t)(val_2 >> 9) | (uint8_t)(((uint16_t)(uintptr_t)(flag & 1) << 0xf) >> 8),
+                         (uint8_t)(val_2 >> 1) ^ *(uint8_t *)(uintptr_t)(saved_bp + 0x19)) ^ 0x10;
+  val_2 = *(uint16_t *)(uintptr_t)(saved_bp + 0x17);
+  val = *(uint16_t *)(uintptr_t)(saved_bp + 0x15);
+  val_1 = *(uint16_t *)(uintptr_t)(saved_bp + 0x13);
+  saved_di[2] = val_2;
+  saved_di[1] = val;
+  *saved_di = val_1;
+  return val_2 & 0xff00;
 }
 
-/** @brief tbc_fn_eb42c @ e000:b42c (phys 0xEB42C, 0xEB42C..0xEB44C, 33 B) */
-uint8_t tbc_fn_eb42c(void)
+/** @brief crt_upper_math32_eb42c @ e000:b42c (phys 0xEB42C, 0xEB42C..0xEB44C, 33 B) */
+uint8_t crt_upper_math32_eb42c(void)
 {
-    int unaff_BP = 0;
-    uint16_t * unaff_SI = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    (void)unaff_BP;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_SS;
-    (void)unaff_DS;
-  if (*(char *)(uintptr_t)(unaff_BP + 0xf) != '\0') {
-    unaff_DI = unaff_SI;
+    int saved_bp = 0;
+    uint16_t * saved_si = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    (void)saved_bp;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ss;
+    (void)seg_ds;
+  if (*(char *)(uintptr_t)(saved_bp + 0xf) != '\0') {
+    saved_di = saved_si;
   }
-  unaff_DI[3] = CONCAT11(*(uint8_t *)(uintptr_t)(unaff_BP + 0x1c) | 0x7f,0xf0);
-  unaff_DI[2] = 0;
-  unaff_DI[1] = 0;
-  *unaff_DI = 0;
+  saved_di[3] = CONCAT11(*(uint8_t *)(uintptr_t)(saved_bp + 0x1c) | 0x7f,0xf0);
+  saved_di[2] = 0;
+  saved_di[1] = 0;
+  *saved_di = 0;
   return 2;
 }
 
-/** @brief tbc_fn_eb44d @ e000:b44d (phys 0xEB44D, 0xEB44D..0xEB455, 9 B) */
-uint8_t tbc_fn_eb44d(void)
+/** @brief crt_upper_math32_eb44d @ e000:b44d (phys 0xEB44D, 0xEB44D..0xEB455, 9 B) */
+uint8_t crt_upper_math32_eb44d(void)
 {
-    int unaff_BP = 0;
-    uint16_t * unaff_SI = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    (void)unaff_BP;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_SS;
-    (void)unaff_DS;
-  if (*(char *)(uintptr_t)(unaff_BP + 0xf) != '\0') {
-    unaff_DI = unaff_SI;
+    int saved_bp = 0;
+    uint16_t * saved_si = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    (void)saved_bp;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ss;
+    (void)seg_ds;
+  if (*(char *)(uintptr_t)(saved_bp + 0xf) != '\0') {
+    saved_di = saved_si;
   }
-  unaff_DI[3] = 0xffff;
-  unaff_DI[2] = 0xffff;
-  unaff_DI[1] = 0xffff;
-  *unaff_DI = 0xffff;
+  saved_di[3] = 0xffff;
+  saved_di[2] = 0xffff;
+  saved_di[1] = 0xffff;
+  *saved_di = 0xffff;
   return 3;
 }
 
-/** @brief tbc_fn_eb456 @ e000:b456 (phys 0xEB456, 0xEB456..0xEB45B, 6 B) */
-uint8_t tbc_fn_eb456(void)
+/** @brief crt_upper_math32_eb456 @ e000:b456 (phys 0xEB456, 0xEB456..0xEB45B, 6 B) */
+uint8_t crt_upper_math32_eb456(void)
 {
-    int unaff_BP = 0;
-    uint16_t * unaff_SI = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    (void)unaff_BP;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_SS;
-    (void)unaff_DS;
-  if (*(char *)(uintptr_t)(unaff_BP + 0xf) != '\0') {
-    unaff_DI = unaff_SI;
+    int saved_bp = 0;
+    uint16_t * saved_si = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    (void)saved_bp;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ss;
+    (void)seg_ds;
+  if (*(char *)(uintptr_t)(saved_bp + 0xf) != '\0') {
+    saved_di = saved_si;
   }
-  unaff_DI[3] = 0;
-  unaff_DI[2] = 0;
-  unaff_DI[1] = 0;
-  *unaff_DI = 0;
+  saved_di[3] = 0;
+  saved_di[2] = 0;
+  saved_di[1] = 0;
+  *saved_di = 0;
   return 0;
 }
 
-/** @brief tbc_fn_eb45c @ e000:b45c (phys 0xEB45C, 0xEB45C..0xEB45F, 4 B) */
-uint8_t tbc_fn_eb45c(void)
+/** @brief crt_upper_math32_eb45c @ e000:b45c (phys 0xEB45C, 0xEB45C..0xEB45F, 4 B) */
+uint8_t crt_upper_math32_eb45c(void)
 {
-    int unaff_BP = 0;
-    uint16_t * unaff_SI = 0;
-    uint16_t * unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    (void)unaff_BP;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_SS;
-    (void)unaff_DS;
-  if (*(char *)(uintptr_t)(unaff_BP + 0xf) != '\0') {
-    unaff_DI = unaff_SI;
+    int saved_bp = 0;
+    uint16_t * saved_si = 0;
+    uint16_t * saved_di = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    (void)saved_bp;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ss;
+    (void)seg_ds;
+  if (*(char *)(uintptr_t)(saved_bp + 0xf) != '\0') {
+    saved_di = saved_si;
   }
-  unaff_DI[3] = 0;
-  unaff_DI[2] = 0;
-  unaff_DI[1] = 0;
-  *unaff_DI = 0;
+  saved_di[3] = 0;
+  saved_di[2] = 0;
+  saved_di[1] = 0;
+  *saved_di = 0;
   return 1;
 }
 
-/** @brief tbc_fn_eb460 @ e000:b460 (phys 0xEB460, 0xEB460..0xEB481, 34 B) */
-uint32_t tbc_fn_eb460(void)
+/** @brief crt_upper_math32_eb460 @ e000:b460 (phys 0xEB460, 0xEB460..0xEB481, 34 B) */
+uint32_t crt_upper_math32_eb460(void)
 {
-    uint16_t uStack_10 = 0;
-    uint16_t uStack_e = 0;
-    (void)uStack_10;
-    (void)uStack_e;
-  tbc_call((const void *)tbc_fn_eb482);
-  return CONCAT22(uStack_e,uStack_10);
+    uint16_t slot = 0;
+    uint16_t slot_1 = 0;
+    (void)slot;
+    (void)slot_1;
+  tbc_call((const void *)crt_upper_math32_eb482);
+  return CONCAT22(slot_1,slot);
 }
 
-/** @brief tbc_fn_eb482 @ e000:b482 (phys 0xEB482, 0xEB482..0xEB499, 24 B) */
-void tbc_fn_eb482(void)
+/** @brief crt_upper_math32_eb482 @ e000:b482 (phys 0xEB482, 0xEB482..0xEB499, 24 B) */
+void crt_upper_math32_eb482(void)
 {
-    bool bVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint8_t bVar4 = 0;
-    uint16_t uVar5 = 0;
-    int iVar6 = 0;
-    uint8_t bVar7 = 0;
-    uint16_t uVar8 = 0;
-    int unaff_SI = 0;
-    uint8_t * unaff_DI = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar9 = 0;
-    (void)bVar1;
-    (void)uVar2;
-    (void)uVar3;
-    (void)bVar4;
-    (void)uVar5;
-    (void)iVar6;
-    (void)bVar7;
-    (void)uVar8;
-    (void)unaff_SI;
-    (void)unaff_DI;
-    (void)unaff_DS;
-    (void)bVar9;
-  uVar5 = *(uint16_t *)(uintptr_t)(unaff_SI + 6) & 0x7fff;
-  uVar8 = *(uint16_t *)(uintptr_t)(unaff_SI + 4);
-  bVar7 = *(uint8_t *)(uintptr_t)(unaff_SI + 3);
-  iVar6 = 4;
+    bool flag = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    uint8_t flag_1 = 0;
+    uint16_t val_2 = 0;
+    int idx = 0;
+    uint8_t flag_2 = 0;
+    uint16_t val_3 = 0;
+    int saved_si = 0;
+    uint8_t * saved_di = 0;
+    uint16_t seg_ds = 0;
+    bool flag_3 = 0;
+    (void)flag;
+    (void)val;
+    (void)val_1;
+    (void)flag_1;
+    (void)val_2;
+    (void)idx;
+    (void)flag_2;
+    (void)val_3;
+    (void)saved_si;
+    (void)saved_di;
+    (void)seg_ds;
+    (void)flag_3;
+  val_2 = *(uint16_t *)(uintptr_t)(saved_si + 6) & 0x7fff;
+  val_3 = *(uint16_t *)(uintptr_t)(saved_si + 4);
+  flag_2 = *(uint8_t *)(uintptr_t)(saved_si + 3);
+  idx = 4;
   do {
-    uVar3 = uVar5 & 1;
-    uVar5 = uVar5 >> 1;
-    uVar2 = uVar8 & 1;
-    uVar8 = uVar8 >> 1 | (uint16_t)(uintptr_t)(uVar3 != 0) << 0xf;
-    bVar7 = bVar7 >> 1 | (uVar2 != 0) << 7;
-    iVar6 = iVar6 + -1;
-  } while (iVar6 != 0);
-  iVar6 = uVar5 - 0x3ff;
-  if (iVar6 == 0x400) {
-LAB_e000_b4cf:
-    iVar6 = 0x80;
+    val_1 = val_2 & 1;
+    val_2 = val_2 >> 1;
+    val = val_3 & 1;
+    val_3 = val_3 >> 1 | (uint16_t)(uintptr_t)(val_1 != 0) << 0xf;
+    flag_2 = flag_2 >> 1 | (val != 0) << 7;
+    idx = idx + -1;
+  } while (idx != 0);
+  idx = val_2 - 0x3ff;
+  if (idx == 0x400) {
+lbl_1:
+    idx = 0x80;
   }
   else {
-    if (iVar6 != -0x3ff) {
-      bVar9 = 0xfe < bVar7;
-      bVar7 = bVar7 + 1;
-      bVar1 = CARRY2(uVar8,(uint16_t)(uintptr_t)bVar9);
-      uVar8 = uVar8 + bVar9;
-      iVar6 = iVar6 + (uint16_t)(uintptr_t)bVar1;
-      if (0x7f < iVar6) {
-        uVar8 = 0;
-        bVar7 = 0;
-        goto LAB_e000_b4cf;
+    if (idx != -0x3ff) {
+      flag_3 = 0xfe < flag_2;
+      flag_2 = flag_2 + 1;
+      flag = CARRY2(val_3,(uint16_t)(uintptr_t)flag_3);
+      val_3 = val_3 + flag_3;
+      idx = idx + (uint16_t)(uintptr_t)flag;
+      if (0x7f < idx) {
+        val_3 = 0;
+        flag_2 = 0;
+        goto lbl_1;
       }
-      if (-0x7f < iVar6) goto LAB_e000_b4bc;
-      uVar8 = 0;
-      bVar7 = 0;
+      if (-0x7f < idx) goto lbl;
+      val_3 = 0;
+      flag_2 = 0;
     }
-    iVar6 = 0x81;
+    idx = 0x81;
   }
-LAB_e000_b4bc:
-  bVar4 = (char)iVar6 + 0x7f;
-  unaff_DI[3] = bVar4 >> 1 | ((int)*(uint16_t *)(uintptr_t)(unaff_SI + 6) < 0) << 7;
-  *(uint16_t *)(uintptr_t)(unaff_DI + 1) = uVar8 >> 1 | (uint16_t)(uintptr_t)((bVar4 & 1) != 0) << 0xf;
-  *unaff_DI = bVar7 >> 1 | ((uVar8 & 1) != 0) << 7;
+lbl:
+  flag_1 = (char)idx + 0x7f;
+  saved_di[3] = flag_1 >> 1 | ((int)*(uint16_t *)(uintptr_t)(saved_si + 6) < 0) << 7;
+  *(uint16_t *)(uintptr_t)(saved_di + 1) = val_3 >> 1 | (uint16_t)(uintptr_t)((flag_1 & 1) != 0) << 0xf;
+  *saved_di = flag_2 >> 1 | ((val_3 & 1) != 0) << 7;
   return;
 }
 
-/** @brief tbc_fn_eb49a @ de00:d49a (phys 0xEB49A, 0xEB49A..0xEB4E4, 75 B) */
-void tbc_fn_eb49a(void)
+/** @brief crt_upper_math32_eb49a @ de00:d49a (phys 0xEB49A, 0xEB49A..0xEB4E4, 75 B) */
+void crt_upper_math32_eb49a(void)
 {
-    bool bVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint8_t bVar4 = 0;
-    uint16_t in_AX = 0;
-    int iVar5 = 0;
-    int in_CX = 0;
-    char in_DL = 0;
-    uint8_t in_DH = 0;
-    uint16_t in_BX = 0;
-    uint8_t * unaff_DI = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar6 = 0;
-    (void)bVar1;
-    (void)uVar2;
-    (void)uVar3;
-    (void)bVar4;
-    (void)in_AX;
-    (void)iVar5;
-    (void)in_CX;
-    (void)in_DL;
-    (void)in_DH;
-    (void)in_BX;
-    (void)unaff_DI;
-    (void)unaff_DS;
-    (void)bVar6;
-  while (in_CX = in_CX + -1, in_CX != 0) {
-    uVar3 = in_AX & 1;
-    in_AX = in_AX >> 1;
-    uVar2 = in_BX & 1;
-    in_BX = in_BX >> 1 | (uint16_t)(uintptr_t)(uVar3 != 0) << 0xf;
-    in_DH = in_DH >> 1 | (uVar2 != 0) << 7;
+    bool flag = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    uint8_t flag_1 = 0;
+    uint16_t reg_ax = 0;
+    int idx = 0;
+    int reg_cx = 0;
+    char reg_dl = 0;
+    uint8_t reg_dh = 0;
+    uint16_t reg_bx = 0;
+    uint8_t * saved_di = 0;
+    uint16_t seg_ds = 0;
+    bool flag_2 = 0;
+    (void)flag;
+    (void)val;
+    (void)val_1;
+    (void)flag_1;
+    (void)reg_ax;
+    (void)idx;
+    (void)reg_cx;
+    (void)reg_dl;
+    (void)reg_dh;
+    (void)reg_bx;
+    (void)saved_di;
+    (void)seg_ds;
+    (void)flag_2;
+  while (reg_cx = reg_cx + -1, reg_cx != 0) {
+    val_1 = reg_ax & 1;
+    reg_ax = reg_ax >> 1;
+    val = reg_bx & 1;
+    reg_bx = reg_bx >> 1 | (uint16_t)(uintptr_t)(val_1 != 0) << 0xf;
+    reg_dh = reg_dh >> 1 | (val != 0) << 7;
   }
-  iVar5 = in_AX - 0x3ff;
-  if (iVar5 == 0x400) {
-LAB_e000_b4cf:
-    iVar5 = 0x80;
+  idx = reg_ax - 0x3ff;
+  if (idx == 0x400) {
+lbl_1:
+    idx = 0x80;
   }
   else {
-    if (iVar5 != -0x3ff) {
-      bVar6 = 0xfe < in_DH;
-      in_DH = in_DH + 1;
-      bVar1 = CARRY2(in_BX,(uint16_t)(uintptr_t)bVar6);
-      in_BX = in_BX + bVar6;
-      iVar5 = iVar5 + (uint16_t)(uintptr_t)bVar1;
-      if (0x7f < iVar5) {
-        in_BX = 0;
-        in_DH = 0;
-        goto LAB_e000_b4cf;
+    if (idx != -0x3ff) {
+      flag_2 = 0xfe < reg_dh;
+      reg_dh = reg_dh + 1;
+      flag = CARRY2(reg_bx,(uint16_t)(uintptr_t)flag_2);
+      reg_bx = reg_bx + flag_2;
+      idx = idx + (uint16_t)(uintptr_t)flag;
+      if (0x7f < idx) {
+        reg_bx = 0;
+        reg_dh = 0;
+        goto lbl_1;
       }
-      if (-0x7f < iVar5) goto LAB_e000_b4bc;
-      in_BX = 0;
-      in_DH = 0;
+      if (-0x7f < idx) goto lbl;
+      reg_bx = 0;
+      reg_dh = 0;
     }
-    iVar5 = 0x81;
+    idx = 0x81;
   }
-LAB_e000_b4bc:
-  bVar4 = (char)iVar5 + 0x7f;
-  unaff_DI[3] = bVar4 >> 1 | in_DL << 7;
-  *(uint16_t *)(uintptr_t)(unaff_DI + 1) = in_BX >> 1 | (uint16_t)(uintptr_t)((bVar4 & 1) != 0) << 0xf;
-  *unaff_DI = in_DH >> 1 | ((in_BX & 1) != 0) << 7;
+lbl:
+  flag_1 = (char)idx + 0x7f;
+  saved_di[3] = flag_1 >> 1 | reg_dl << 7;
+  *(uint16_t *)(uintptr_t)(saved_di + 1) = reg_bx >> 1 | (uint16_t)(uintptr_t)((flag_1 & 1) != 0) << 0xf;
+  *saved_di = reg_dh >> 1 | ((reg_bx & 1) != 0) << 7;
   return;
 }
 
-/** @brief tbc_fn_eb4e5 @ e000:b4e5 (phys 0xEB4E5, 0xEB4E5..0xEB506, 34 B) */
-void tbc_fn_eb4e5(void)
+/** @brief crt_upper_math32_eb4e5 @ e000:b4e5 (phys 0xEB4E5, 0xEB4E5..0xEB506, 34 B) */
+void crt_upper_math32_eb4e5(void)
 {
-  tbc_call((const void *)tbc_fn_eb227);
+  tbc_call((const void *)crt_upper_math32_eb227);
   return;
 }
 
-/** @brief tbc_fn_eb507 @ e000:b507 (phys 0xEB507, 0xEB507..0xEB524, 30 B) */
-void tbc_fn_eb507(void)
+/** @brief crt_upper_math32_eb507 @ e000:b507 (phys 0xEB507, 0xEB507..0xEB524, 30 B) */
+void crt_upper_math32_eb507(void)
 {
-  tbc_call((const void *)tbc_fn_eb525);
+  tbc_call((const void *)crt_upper_math32_eb525);
   return;
 }
 
-/** @brief tbc_fn_eb525 @ e000:b525 (phys 0xEB525, 0xEB525..0xEB668, 315 B) */
-void tbc_fn_eb525(void)
+/** @brief crt_upper_math32_eb525 @ e000:b525 (phys 0xEB525, 0xEB525..0xEB668, 315 B) */
+void crt_upper_math32_eb525(void)
 {
-    uint8_t bVar1 = 0;
-    uint16_t in_CX = 0;
-    int in_BX = 0;
-    int unaff_SI = 0;
-    int iVar2 = 0;
-    int unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar3 = 0;
-    bool bVar4 = 0;
+    uint8_t flag = 0;
+    uint16_t reg_cx = 0;
+    int reg_bx = 0;
+    int saved_si = 0;
+    int idx = 0;
+    int saved_di = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    bool flag_1 = 0;
+    bool flag_2 = 0;
     uint16_t uStackY_1e = 0;
     int in_stack_0000ffe4 = 0;
     int in_stack_0000ffe6 = 0;
-    uint16_t uVar5 = 0;
+    uint16_t val = 0;
     int in_stack_0000ffe8 = 0;
-    uint16_t uVar6 = 0;
+    uint16_t val_1 = 0;
     int in_stack_0000ffea = 0;
-    uint16_t uVar7 = 0;
+    uint16_t val_2 = 0;
     int in_stack_0000ffec = 0;
-    uint16_t uVar8 = 0;
-    uint16_t uStack_12 = 0;
-    uint8_t uStack_f = 0;
-    uint16_t uStack_e = 0;
-    int iStack_c = 0;
-    uint16_t uStack_a = 0;
-    uint16_t uStack_8 = 0;
-    uint16_t uStack_6 = 0;
-    int iStack_4 = 0;
-    uint8_t bStack_2 = 0;
-    (void)bVar1;
-    (void)in_CX;
-    (void)in_BX;
-    (void)unaff_SI;
-    (void)iVar2;
-    (void)unaff_DI;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)bVar3;
-    (void)bVar4;
+    uint16_t val_3 = 0;
+    uint16_t slot_3 = 0;
+    uint8_t slot_8 = 0;
+    uint16_t slot_7 = 0;
+    int slot_2 = 0;
+    uint16_t slot_6 = 0;
+    uint16_t slot_5 = 0;
+    uint16_t slot_4 = 0;
+    int slot_1 = 0;
+    uint8_t slot = 0;
+    (void)flag;
+    (void)reg_cx;
+    (void)reg_bx;
+    (void)saved_si;
+    (void)idx;
+    (void)saved_di;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)flag_1;
+    (void)flag_2;
     (void)uStackY_1e;
     (void)in_stack_0000ffe4;
     (void)in_stack_0000ffe6;
-    (void)uVar5;
+    (void)val;
     (void)in_stack_0000ffe8;
-    (void)uVar6;
+    (void)val_1;
     (void)in_stack_0000ffea;
-    (void)uVar7;
+    (void)val_2;
     (void)in_stack_0000ffec;
-    (void)uVar8;
-    (void)uStack_12;
-    (void)uStack_f;
-    (void)uStack_e;
-    (void)iStack_c;
-    (void)uStack_a;
-    (void)uStack_8;
-    (void)uStack_6;
-    (void)iStack_4;
-    (void)bStack_2;
-  uStack_f = 1;
-  iStack_4 = tbc_call((const void *)tbc_fn_eb3a6);
-  bStack_2 = (uint8_t)((uint16_t)(uintptr_t)in_CX >> 8) ^ (uint8_t)in_CX;
-  if (iStack_4 == 0x400) {
-    if (((*(uint8_t *)(uintptr_t)(unaff_DI + 6) & 0xf) == 0) && (in_BX != 0x400)) {
-      if (in_BX != -0x3ff) {
-        tbc_call((const void *)tbc_fn_eb45c);
+    (void)val_3;
+    (void)slot_3;
+    (void)slot_8;
+    (void)slot_7;
+    (void)slot_2;
+    (void)slot_6;
+    (void)slot_5;
+    (void)slot_4;
+    (void)slot_1;
+    (void)slot;
+  slot_8 = 1;
+  slot_1 = tbc_call((const void *)crt_upper_math32_eb3a6);
+  slot = (uint8_t)((uint16_t)(uintptr_t)reg_cx >> 8) ^ (uint8_t)reg_cx;
+  if (slot_1 == 0x400) {
+    if (((*(uint8_t *)(uintptr_t)(saved_di + 6) & 0xf) == 0) && (reg_bx != 0x400)) {
+      if (reg_bx != -0x3ff) {
+        tbc_call((const void *)crt_upper_math32_eb45c);
         return;
       }
-LAB_e000_b57a:
-      tbc_call((const void *)tbc_fn_eb456);
+lbl_2:
+      tbc_call((const void *)crt_upper_math32_eb456);
       return;
     }
   }
   else {
-    if (iStack_4 == -0x3ff) {
-      if (in_BX == -0x3ff) goto LAB_e000_b574;
-      if (in_BX != 0x400) goto LAB_e000_b577;
-      bVar1 = *(uint8_t *)(uintptr_t)(unaff_SI + 6);
+    if (slot_1 == -0x3ff) {
+      if (reg_bx == -0x3ff) goto lbl;
+      if (reg_bx != 0x400) goto lbl_1;
+      flag = *(uint8_t *)(uintptr_t)(saved_si + 6);
     }
     else {
-      if (in_BX != 0x400) {
-        if (in_BX != -0x3ff) {
-          iStack_4 = in_BX - iStack_4;
-          tbc_call((const void *)tbc_fn_eb669);
-          tbc_call((const void *)tbc_fn_eb69a);
-          iVar2 = -10;
-          bVar3 = 0xfffe < ~uStackY_1e;
+      if (reg_bx != 0x400) {
+        if (reg_bx != -0x3ff) {
+          slot_1 = reg_bx - slot_1;
+          tbc_call((const void *)crt_upper_math32_eb669);
+          tbc_call((const void *)crt_upper_math32_eb69a);
+          idx = -10;
+          flag_1 = 0xfffe < ~uStackY_1e;
           do {
-            uVar5 = (uint16_t)(uintptr_t)bVar3;
-            bVar3 = CARRY2(~*(uint16_t *)(uintptr_t)((int)(uintptr_t)&uStack_12 + iVar2),uVar5);
-            *(int *)(uintptr_t)((int)(uintptr_t)&uStack_12 + iVar2) = ~*(uint16_t *)(uintptr_t)((int)(uintptr_t)&uStack_12 + iVar2) + uVar5;
-            iVar2 = iVar2 + 2;
-          } while (iVar2 != 0);
-          tbc_call((const void *)tbc_fn_eb69a);
-          iVar2 = in_stack_0000ffe4 << 1;
-          uVar5 = in_stack_0000ffe6 << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffe4 < 0);
-          uVar6 = in_stack_0000ffe8 << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffe6 < 0);
-          uVar7 = in_stack_0000ffea << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffe8 < 0);
-          uVar8 = in_stack_0000ffec << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffea < 0);
-          uStack_e = 0;
-          iStack_c = 0;
-          uStack_a = 0;
-          uStack_8 = 0;
-          uStack_6 = 0;
-          tbc_call((const void *)tbc_fn_eb6c1);
-          tbc_call((const void *)tbc_fn_eb6c1);
-          tbc_call((const void *)tbc_fn_eb6c1);
-          tbc_call((const void *)tbc_fn_eb6c1);
-          if ((uStack_6 & 0x1000) == 0) {
-            iStack_4 = iStack_4 + -1;
-            bVar3 = iStack_c < 0;
-            iStack_c = iStack_c << 1;
-            bVar4 = (int)(uintptr_t)uStack_a < 0;
-            uStack_a = uStack_a << 1 | (uint16_t)(uintptr_t)bVar3;
-            bVar3 = (int)(uintptr_t)uStack_8 < 0;
-            uStack_8 = uStack_8 << 1 | (uint16_t)(uintptr_t)bVar4;
-            uStack_6 = uStack_6 << 1 | (uint16_t)(uintptr_t)bVar3;
+            val = (uint16_t)(uintptr_t)flag_1;
+            flag_1 = CARRY2(~*(uint16_t *)(uintptr_t)((int)(uintptr_t)&slot_3 + idx),val);
+            *(int *)(uintptr_t)((int)(uintptr_t)&slot_3 + idx) = ~*(uint16_t *)(uintptr_t)((int)(uintptr_t)&slot_3 + idx) + val;
+            idx = idx + 2;
+          } while (idx != 0);
+          tbc_call((const void *)crt_upper_math32_eb69a);
+          idx = in_stack_0000ffe4 << 1;
+          val = in_stack_0000ffe6 << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffe4 < 0);
+          val_1 = in_stack_0000ffe8 << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffe6 < 0);
+          val_2 = in_stack_0000ffea << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffe8 < 0);
+          val_3 = in_stack_0000ffec << 1 | (uint16_t)(uintptr_t)(in_stack_0000ffea < 0);
+          slot_7 = 0;
+          slot_2 = 0;
+          slot_6 = 0;
+          slot_5 = 0;
+          slot_4 = 0;
+          tbc_call((const void *)crt_upper_math32_eb6c1);
+          tbc_call((const void *)crt_upper_math32_eb6c1);
+          tbc_call((const void *)crt_upper_math32_eb6c1);
+          tbc_call((const void *)crt_upper_math32_eb6c1);
+          if ((slot_4 & 0x1000) == 0) {
+            slot_1 = slot_1 + -1;
+            flag_1 = slot_2 < 0;
+            slot_2 = slot_2 << 1;
+            flag_2 = (int)(uintptr_t)slot_6 < 0;
+            slot_6 = slot_6 << 1 | (uint16_t)(uintptr_t)flag_1;
+            flag_1 = (int)(uintptr_t)slot_5 < 0;
+            slot_5 = slot_5 << 1 | (uint16_t)(uintptr_t)flag_2;
+            slot_4 = slot_4 << 1 | (uint16_t)(uintptr_t)flag_1;
           }
-          tbc_call((const void *)tbc_fn_eb3c6, iVar2,uVar5,uVar6,uVar7,uVar8);
+          tbc_call((const void *)crt_upper_math32_eb3c6, idx,val,val_1,val_2,val_3);
           return;
         }
-        goto LAB_e000_b57a;
+        goto lbl_2;
       }
-      bVar1 = *(uint8_t *)(uintptr_t)(unaff_SI + 6);
+      flag = *(uint8_t *)(uintptr_t)(saved_si + 6);
     }
-    if ((bVar1 & 0xf) == 0) {
-LAB_e000_b577:
-      tbc_call((const void *)tbc_fn_eb42c);
+    if ((flag & 0xf) == 0) {
+lbl_1:
+      tbc_call((const void *)crt_upper_math32_eb42c);
       return;
     }
   }
-LAB_e000_b574:
-  tbc_call((const void *)tbc_fn_eb44d);
+lbl:
+  tbc_call((const void *)crt_upper_math32_eb44d);
   return;
 }
 
-/** @brief tbc_fn_eb669 @ e000:b669 (phys 0xEB669, 0xEB669..0xEB699, 49 B) */
-void tbc_fn_eb669(void)
+/** @brief crt_upper_math32_eb669 @ e000:b669 (phys 0xEB669, 0xEB669..0xEB699, 49 B) */
+void crt_upper_math32_eb669(void)
 {
-    uint16_t uVar1 = 0;
-    char cVar2 = 0;
-    int iVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint8_t * in_BX = 0;
-    uint16_t uVar5 = 0;
-    uint16_t * unaff_BP = 0;
-    uint16_t unaff_SS = 0;
-    uint16_t unaff_DS = 0;
-    bool bVar6 = 0;
-    bool bVar7 = 0;
-    (void)uVar1;
-    (void)cVar2;
-    (void)iVar3;
-    (void)uVar4;
-    (void)in_BX;
-    (void)uVar5;
-    (void)unaff_BP;
-    (void)unaff_SS;
-    (void)unaff_DS;
-    (void)bVar6;
-    (void)bVar7;
-  uVar4 = *(uint16_t *)(uintptr_t)(in_BX + 1);
-  uVar5 = *(uint16_t *)(uintptr_t)(in_BX + 3);
-  iVar3 = CONCAT11(*in_BX,3);
-  uVar1 = *(uint16_t *)(uintptr_t)(in_BX + 5) | 0x1000;
+    uint16_t val = 0;
+    char ch = 0;
+    int idx = 0;
+    uint16_t val_1 = 0;
+    uint8_t * reg_bx = 0;
+    uint16_t val_2 = 0;
+    uint16_t * saved_bp = 0;
+    uint16_t seg_ss = 0;
+    uint16_t seg_ds = 0;
+    bool flag = 0;
+    bool flag_1 = 0;
+    (void)val;
+    (void)ch;
+    (void)idx;
+    (void)val_1;
+    (void)reg_bx;
+    (void)val_2;
+    (void)saved_bp;
+    (void)seg_ss;
+    (void)seg_ds;
+    (void)flag;
+    (void)flag_1;
+  val_1 = *(uint16_t *)(uintptr_t)(reg_bx + 1);
+  val_2 = *(uint16_t *)(uintptr_t)(reg_bx + 3);
+  idx = CONCAT11(*reg_bx,3);
+  val = *(uint16_t *)(uintptr_t)(reg_bx + 5) | 0x1000;
   do {
-    bVar6 = (int)(uintptr_t)uVar4 < 0;
-    uVar4 = uVar4 << 1 | (uint16_t)(uintptr_t)(iVar3 < 0);
-    bVar7 = (int)(uintptr_t)uVar5 < 0;
-    uVar5 = uVar5 << 1 | (uint16_t)(uintptr_t)bVar6;
-    uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)bVar7;
-    cVar2 = (char)iVar3 + -1;
-    iVar3 = CONCAT11((char)((uint16_t)(uintptr_t)iVar3 >> 8) << 1,cVar2);
-  } while (cVar2 != '\0');
-  unaff_BP[5] = uVar1;
-  unaff_BP[4] = uVar5;
-  unaff_BP[3] = uVar4;
-  unaff_BP[2] = iVar3;
-  unaff_BP[1] = 0;
-  *unaff_BP = 0;
+    flag = (int)(uintptr_t)val_1 < 0;
+    val_1 = val_1 << 1 | (uint16_t)(uintptr_t)(idx < 0);
+    flag_1 = (int)(uintptr_t)val_2 < 0;
+    val_2 = val_2 << 1 | (uint16_t)(uintptr_t)flag;
+    val = val << 1 | (uint16_t)(uintptr_t)flag_1;
+    ch = (char)idx + -1;
+    idx = CONCAT11((char)((uint16_t)(uintptr_t)idx >> 8) << 1,ch);
+  } while (ch != '\0');
+  saved_bp[5] = val;
+  saved_bp[4] = val_2;
+  saved_bp[3] = val_1;
+  saved_bp[2] = idx;
+  saved_bp[1] = 0;
+  *saved_bp = 0;
   return;
 }
 
-/** @brief tbc_fn_eb69a @ e000:b69a (phys 0xEB69A, 0xEB69A..0xEB6C0, 39 B) */
-void tbc_fn_eb69a(void)
+/** @brief crt_upper_math32_eb69a @ e000:b69a (phys 0xEB69A, 0xEB69A..0xEB6C0, 39 B) */
+void crt_upper_math32_eb69a(void)
 {
-    uint16_t * puVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t uVar3 = 0;
-    long lVar4 = 0;
-    long lVar5 = 0;
-    uint16_t uVar6 = 0;
-    uint16_t uVar7 = 0;
-    uint16_t uVar8 = 0;
-    uint16_t in_CX = 0;
-    uint16_t uVar9 = 0;
-    uint16_t in_BX = 0;
-    int unaff_BP = 0;
-    int iVar10 = 0;
-    uint16_t unaff_SS = 0;
-    (void)puVar1;
-    (void)uVar2;
-    (void)uVar3;
-    (void)lVar4;
-    (void)lVar5;
-    (void)uVar6;
-    (void)uVar7;
-    (void)uVar8;
-    (void)in_CX;
-    (void)uVar9;
-    (void)in_BX;
-    (void)unaff_BP;
-    (void)iVar10;
-    (void)unaff_SS;
-  iVar10 = -8;
+    uint16_t * word_ptr = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    long val32 = 0;
+    long val32_1 = 0;
+    uint16_t val_2 = 0;
+    uint16_t val_3 = 0;
+    uint16_t val_4 = 0;
+    uint16_t reg_cx = 0;
+    uint16_t val_5 = 0;
+    uint16_t reg_bx = 0;
+    int saved_bp = 0;
+    int idx = 0;
+    uint16_t seg_ss = 0;
+    (void)word_ptr;
+    (void)val;
+    (void)val_1;
+    (void)val32;
+    (void)val32_1;
+    (void)val_2;
+    (void)val_3;
+    (void)val_4;
+    (void)reg_cx;
+    (void)val_5;
+    (void)reg_bx;
+    (void)saved_bp;
+    (void)idx;
+    (void)seg_ss;
+  idx = -8;
   do {
-    lVar4 = (uint32_t)*(uint16_t *)(uintptr_t)(unaff_BP + iVar10 + 0xc) * (uint32_t)(uintptr_t)in_CX;
-    uVar6 = (uint16_t)(uintptr_t)lVar4;
-    lVar5 = (uint32_t)*(uint16_t *)(uintptr_t)(unaff_BP + iVar10 + 0xc) * (uint32_t)(uintptr_t)in_BX;
-    uVar9 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)lVar5 >> 0x10);
-    uVar7 = (uint16_t)(uintptr_t)lVar5;
-    puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + iVar10 + 8);
-    uVar2 = *puVar1;
-    *puVar1 = *puVar1 + uVar7;
-    uVar7 = (uint16_t)(uintptr_t)CARRY2(uVar2,uVar7);
-    uVar3 = uVar6 + uVar9;
-    uVar8 = uVar3 + uVar7;
-    puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + iVar10 + 10);
-    uVar2 = *puVar1;
-    *puVar1 = *puVar1 + uVar8;
-    *(int *)(uintptr_t)(unaff_BP + iVar10 + 0xc) =
-         (int)(uintptr_t)((uint32_t)(uintptr_t)lVar4 >> 0x10) + (uint16_t)(uintptr_t)(CARRY2(uVar6,uVar9) || CARRY2(uVar3,uVar7)) +
-         (uint16_t)(uintptr_t)CARRY2(uVar2,uVar8);
-    iVar10 = iVar10 + 2;
-  } while (iVar10 != 0);
+    val32 = (uint32_t)*(uint16_t *)(uintptr_t)(saved_bp + idx + 0xc) * (uint32_t)(uintptr_t)reg_cx;
+    val_2 = (uint16_t)(uintptr_t)val32;
+    val32_1 = (uint32_t)*(uint16_t *)(uintptr_t)(saved_bp + idx + 0xc) * (uint32_t)(uintptr_t)reg_bx;
+    val_5 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)val32_1 >> 0x10);
+    val_3 = (uint16_t)(uintptr_t)val32_1;
+    word_ptr = (uint16_t *)(uintptr_t)(saved_bp + idx + 8);
+    val = *word_ptr;
+    *word_ptr = *word_ptr + val_3;
+    val_3 = (uint16_t)(uintptr_t)CARRY2(val,val_3);
+    val_1 = val_2 + val_5;
+    val_4 = val_1 + val_3;
+    word_ptr = (uint16_t *)(uintptr_t)(saved_bp + idx + 10);
+    val = *word_ptr;
+    *word_ptr = *word_ptr + val_4;
+    *(int *)(uintptr_t)(saved_bp + idx + 0xc) =
+         (int)(uintptr_t)((uint32_t)(uintptr_t)val32 >> 0x10) + (uint16_t)(uintptr_t)(CARRY2(val_2,val_5) || CARRY2(val_1,val_3)) +
+         (uint16_t)(uintptr_t)CARRY2(val,val_4);
+    idx = idx + 2;
+  } while (idx != 0);
   return;
 }
 
-/** @brief tbc_fn_eb6c1 @ e000:b6c1 (phys 0xEB6C1, 0xEB6C1..0xEB6E5, 37 B) */
-void tbc_fn_eb6c1(void)
+/** @brief crt_upper_math32_eb6c1 @ e000:b6c1 (phys 0xEB6C1, 0xEB6C1..0xEB6E5, 37 B) */
+void crt_upper_math32_eb6c1(void)
 {
-    uint16_t * puVar1 = 0;
-    int * piVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t uVar4 = 0;
-    long lVar5 = 0;
-    uint16_t uVar6 = 0;
-    uint16_t in_CX = 0;
-    uint16_t uVar7 = 0;
-    int unaff_BP = 0;
-    int iVar8 = 0;
-    int unaff_DI = 0;
-    uint16_t unaff_SS = 0;
-    (void)puVar1;
-    (void)piVar2;
-    (void)uVar3;
-    (void)uVar4;
-    (void)lVar5;
-    (void)uVar6;
-    (void)in_CX;
-    (void)uVar7;
-    (void)unaff_BP;
-    (void)iVar8;
-    (void)unaff_DI;
-    (void)unaff_SS;
-  iVar8 = 0x10;
+    uint16_t * word_ptr = 0;
+    int * int_ptr = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    long val32 = 0;
+    uint16_t val_2 = 0;
+    uint16_t reg_cx = 0;
+    uint16_t val_3 = 0;
+    int saved_bp = 0;
+    int idx = 0;
+    int saved_di = 0;
+    uint16_t seg_ss = 0;
+    (void)word_ptr;
+    (void)int_ptr;
+    (void)val;
+    (void)val_1;
+    (void)val32;
+    (void)val_2;
+    (void)reg_cx;
+    (void)val_3;
+    (void)saved_bp;
+    (void)idx;
+    (void)saved_di;
+    (void)seg_ss;
+  idx = 0x10;
   do {
-    lVar5 = (uint32_t)*(uint16_t *)(uintptr_t)(unaff_BP + unaff_DI) * (uint32_t)(uintptr_t)in_CX;
-    uVar7 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)lVar5 >> 0x10);
-    uVar6 = (uint16_t)(uintptr_t)lVar5;
-    puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + iVar8);
-    uVar3 = *puVar1;
-    *puVar1 = *puVar1 + uVar6;
-    puVar1 = (uint16_t *)(uintptr_t)(unaff_BP + iVar8 + 2);
-    uVar6 = (uint16_t)(uintptr_t)CARRY2(uVar3,uVar6);
-    uVar3 = *puVar1;
-    uVar4 = *puVar1 + uVar7;
-    *puVar1 = uVar4 + uVar6;
-    if (CARRY2(uVar3,uVar7) || CARRY2(uVar4,uVar6)) {
-      piVar2 = (int *)(uintptr_t)(unaff_BP + iVar8 + 4);
-      *piVar2 = *piVar2 + 1;
-      if (*piVar2 == 0) {
-        piVar2 = (int *)(uintptr_t)(unaff_BP + iVar8 + 6);
-        *piVar2 = *piVar2 + 1;
-        if (*piVar2 == 0) {
-          piVar2 = (int *)(uintptr_t)(unaff_BP + iVar8 + 8);
-          *piVar2 = *piVar2 + 1;
+    val32 = (uint32_t)*(uint16_t *)(uintptr_t)(saved_bp + saved_di) * (uint32_t)(uintptr_t)reg_cx;
+    val_3 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)val32 >> 0x10);
+    val_2 = (uint16_t)(uintptr_t)val32;
+    word_ptr = (uint16_t *)(uintptr_t)(saved_bp + idx);
+    val = *word_ptr;
+    *word_ptr = *word_ptr + val_2;
+    word_ptr = (uint16_t *)(uintptr_t)(saved_bp + idx + 2);
+    val_2 = (uint16_t)(uintptr_t)CARRY2(val,val_2);
+    val = *word_ptr;
+    val_1 = *word_ptr + val_3;
+    *word_ptr = val_1 + val_2;
+    if (CARRY2(val,val_3) || CARRY2(val_1,val_2)) {
+      int_ptr = (int *)(uintptr_t)(saved_bp + idx + 4);
+      *int_ptr = *int_ptr + 1;
+      if (*int_ptr == 0) {
+        int_ptr = (int *)(uintptr_t)(saved_bp + idx + 6);
+        *int_ptr = *int_ptr + 1;
+        if (*int_ptr == 0) {
+          int_ptr = (int *)(uintptr_t)(saved_bp + idx + 8);
+          *int_ptr = *int_ptr + 1;
         }
       }
     }
-    iVar8 = iVar8 + 2;
-    unaff_DI = unaff_DI + 2;
-  } while (unaff_DI != 0xc);
+    idx = idx + 2;
+    saved_di = saved_di + 2;
+  } while (saved_di != 0xc);
   return;
 }
 
-/** @brief tbc_fn_eb6e6 @ e000:b6e6 (phys 0xEB6E6, 0xEB6E6..0xEB758, 113 B) */
-uint32_t tbc_fn_eb6e6(void)
+/** @brief crt_upper_math32_eb6e6 @ e000:b6e6 (phys 0xEB6E6, 0xEB6E6..0xEB758, 113 B) */
+uint32_t crt_upper_math32_eb6e6(void)
 {
-    char * pcVar1 = 0;
-    uint8_t * pbVar2 = 0;
-    char * pcVar3 = 0;
-    uint8_t * pbVar4 = 0;
-    uint16_t uVar5 = 0;
-    int iVar6 = 0;
-    uint16_t uVar7 = 0;
-    char * pcVar8 = 0;
-    uint8_t * pbVar9 = 0;
-    char * pcVar10 = 0;
-    uint8_t * pbVar11 = 0;
-    uint16_t unaff_SS = 0;
-    bool bVar12 = 0;
-    uint8_t in_ZF = 0;
+    char * str_ptr = 0;
+    uint8_t * byte_ptr_1 = 0;
+    char * str_ptr_2 = 0;
+    uint8_t * byte_ptr_2 = 0;
+    uint16_t val = 0;
+    int idx = 0;
+    uint16_t val_1 = 0;
+    char * str_ptr_3 = 0;
+    uint8_t * byte_ptr_3 = 0;
+    char * str_ptr_1 = 0;
+    uint8_t * byte_ptr = 0;
+    uint16_t seg_ss = 0;
+    bool flag = 0;
+    uint8_t zero_flag = 0;
     uint16_t in_stack_0000000a = 0;
     uint16_t in_stack_00000012 = 0;
-    uint8_t stack0x000c = 0;
-    uint8_t stack0x0004 = 0;
-    uint8_t stack0x0012 = 0;
-    uint8_t stack0x000a = 0;
-    (void)pcVar1;
-    (void)pbVar2;
-    (void)pcVar3;
-    (void)pbVar4;
-    (void)uVar5;
-    (void)iVar6;
-    (void)uVar7;
-    (void)pcVar8;
-    (void)pbVar9;
-    (void)pcVar10;
-    (void)pbVar11;
-    (void)unaff_SS;
-    (void)bVar12;
-    (void)in_ZF;
+    uint8_t sp_slot_2 = 0;
+    uint8_t sp_slot = 0;
+    uint8_t sp_slot_3 = 0;
+    uint8_t sp_slot_1 = 0;
+    (void)str_ptr;
+    (void)byte_ptr_1;
+    (void)str_ptr_2;
+    (void)byte_ptr_2;
+    (void)val;
+    (void)idx;
+    (void)val_1;
+    (void)str_ptr_3;
+    (void)byte_ptr_3;
+    (void)str_ptr_1;
+    (void)byte_ptr;
+    (void)seg_ss;
+    (void)flag;
+    (void)zero_flag;
     (void)in_stack_0000000a;
     (void)in_stack_00000012;
-    (void)stack0x000c;
-    (void)stack0x0004;
-    (void)stack0x0012;
-    (void)stack0x000a;
-  pcVar8 = &stack0x000c;
-  pcVar10 = &stack0x0004;
-  iVar6 = 8;
+    (void)sp_slot_2;
+    (void)sp_slot;
+    (void)sp_slot_3;
+    (void)sp_slot_1;
+  str_ptr_3 = &sp_slot_2;
+  str_ptr_1 = &sp_slot;
+  idx = 8;
   do {
-    if (iVar6 == 0) break;
-    iVar6 = iVar6 + -1;
-    pcVar3 = pcVar10;
-    pcVar10 = pcVar10 + 1;
-    pcVar1 = pcVar8;
-    pcVar8 = pcVar8 + 1;
-    in_ZF = *pcVar1 == *pcVar3;
-  } while ((bool)in_ZF);
-  if (((bool)in_ZF) || (((in_stack_00000012 | in_stack_0000000a) & 0x7ff0) == 0)) {
-    uVar5 = 0;
-    uVar7 = 0;
-    goto LAB_e000_b74c;
+    if (idx == 0) break;
+    idx = idx + -1;
+    str_ptr_2 = str_ptr_1;
+    str_ptr_1 = str_ptr_1 + 1;
+    str_ptr = str_ptr_3;
+    str_ptr_3 = str_ptr_3 + 1;
+    zero_flag = *str_ptr == *str_ptr_2;
+  } while ((bool)zero_flag);
+  if (((bool)zero_flag) || (((in_stack_00000012 | in_stack_0000000a) & 0x7ff0) == 0)) {
+    val = 0;
+    val_1 = 0;
+    goto lbl_2;
   }
   if ((char)(TBC_HI8(in_stack_00000012) ^ TBC_HI8(in_stack_0000000a)) < '\0') {
     if (-1 < (int)(uintptr_t)in_stack_0000000a) {
-      if (-1 >= (int)(uintptr_t)in_stack_0000000a) goto LAB_e000_b72a;
-      goto LAB_e000_b740;
+      if (-1 >= (int)(uintptr_t)in_stack_0000000a) goto lbl;
+      goto lbl_1;
     }
   }
   else {
-LAB_e000_b72a:
-    bVar12 = false;
-    pbVar9 = (uint8_t *)(uintptr_t)((int)(uintptr_t)&stack0x0012 + 1);
-    pbVar11 = (uint8_t *)(uintptr_t)((int)(uintptr_t)&stack0x000a + 1);
+lbl:
+    flag = false;
+    byte_ptr_3 = (uint8_t *)(uintptr_t)((int)(uintptr_t)&sp_slot_3 + 1);
+    byte_ptr = (uint8_t *)(uintptr_t)((int)(uintptr_t)&sp_slot_1 + 1);
     if ((int)(uintptr_t)in_stack_0000000a < 0) {
-      pbVar9 = (uint8_t *)(uintptr_t)((int)(uintptr_t)&stack0x000a + 1);
-      pbVar11 = (uint8_t *)(uintptr_t)((int)(uintptr_t)&stack0x0012 + 1);
+      byte_ptr_3 = (uint8_t *)(uintptr_t)((int)(uintptr_t)&sp_slot_1 + 1);
+      byte_ptr = (uint8_t *)(uintptr_t)((int)(uintptr_t)&sp_slot_3 + 1);
     }
-    iVar6 = 8;
+    idx = 8;
     do {
-      if (iVar6 == 0) break;
-      iVar6 = iVar6 + -1;
-      pbVar4 = pbVar11;
-      pbVar11 = pbVar11 + -1;
-      pbVar2 = pbVar9;
-      pbVar9 = pbVar9 + -1;
-      bVar12 = *pbVar2 < *pbVar4;
-    } while (*pbVar2 == *pbVar4);
-    if (bVar12) {
-LAB_e000_b740:
-      uVar5 = 0xffff;
-      uVar7 = 0xffff;
-      goto LAB_e000_b74c;
+      if (idx == 0) break;
+      idx = idx + -1;
+      byte_ptr_2 = byte_ptr;
+      byte_ptr = byte_ptr + -1;
+      byte_ptr_1 = byte_ptr_3;
+      byte_ptr_3 = byte_ptr_3 + -1;
+      flag = *byte_ptr_1 < *byte_ptr_2;
+    } while (*byte_ptr_1 == *byte_ptr_2);
+    if (flag) {
+lbl_1:
+      val = 0xffff;
+      val_1 = 0xffff;
+      goto lbl_2;
     }
   }
-  uVar5 = 1;
-  uVar7 = 0;
-LAB_e000_b74c:
-  return CONCAT22(uVar7,uVar5);
+  val = 1;
+  val_1 = 0;
+lbl_2:
+  return CONCAT22(val_1,val);
 }
 
-/** @brief tbc_fn_eb759 @ e000:b759 (phys 0xEB759, 0xEB759..0xEB773, 27 B) */
-void tbc_fn_eb759(void)
+/** @brief crt_upper_math32_eb759 @ e000:b759 (phys 0xEB759, 0xEB759..0xEB773, 27 B) */
+void crt_upper_math32_eb759(void)
 {
-  tbc_call((const void *)tbc_fn_eb774);
+  tbc_call((const void *)crt_upper_math32_eb774);
   return;
 }
 
-/** @brief tbc_fn_eb774 @ e000:b774 (phys 0xEB774, 0xEB774..0xEB7F8, 133 B) */
-uint32_t tbc_fn_eb774(void)
+/** @brief crt_upper_math32_eb774 @ e000:b774 (phys 0xEB774, 0xEB774..0xEB7F8, 133 B) */
+uint32_t crt_upper_math32_eb774(void)
 {
-    int iVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t uVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint8_t bVar5 = 0;
-    uint16_t uVar6 = 0;
-    uint16_t uVar7 = 0;
-    char cVar8 = 0;
-    char cVar9 = 0;
-    int iVar10 = 0;
-    int unaff_SI = 0;
-    uint16_t unaff_DS = 0;
-    uint8_t bVar11 = 0;
-    bool bVar12 = 0;
-    (void)iVar1;
-    (void)uVar2;
-    (void)uVar3;
-    (void)uVar4;
-    (void)bVar5;
-    (void)uVar6;
-    (void)uVar7;
-    (void)cVar8;
-    (void)cVar9;
-    (void)iVar10;
-    (void)unaff_SI;
-    (void)unaff_DS;
-    (void)bVar11;
-    (void)bVar12;
-  iVar1 = *(int *)(uintptr_t)(unaff_SI + 6);
-  iVar10 = ((uint16_t)(uintptr_t)(iVar1 << 1) >> 5) - 0x3ff;
-  if (iVar10 < 0) {
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t val_1 = 0;
+    uint16_t val_2 = 0;
+    uint8_t flag_2 = 0;
+    uint16_t val_3 = 0;
+    uint16_t val_4 = 0;
+    char ch = 0;
+    char ch_1 = 0;
+    int idx_1 = 0;
+    int saved_si = 0;
+    uint16_t seg_ds = 0;
+    uint8_t flag = 0;
+    bool flag_1 = 0;
+    (void)idx;
+    (void)val;
+    (void)val_1;
+    (void)val_2;
+    (void)flag_2;
+    (void)val_3;
+    (void)val_4;
+    (void)ch;
+    (void)ch_1;
+    (void)idx_1;
+    (void)saved_si;
+    (void)seg_ds;
+    (void)flag;
+    (void)flag_1;
+  idx = *(int *)(uintptr_t)(saved_si + 6);
+  idx_1 = ((uint16_t)(uintptr_t)(idx << 1) >> 5) - 0x3ff;
+  if (idx_1 < 0) {
     return 0;
   }
-  if (0x1e < iVar10) {
-    uVar7 = 0x7fff;
-    uVar4 = 0xffff;
-    if (iVar1 < 0) {
-      uVar4 = 0;
-      uVar7 = 0x8000;
+  if (0x1e < idx_1) {
+    val_4 = 0x7fff;
+    val_2 = 0xffff;
+    if (idx < 0) {
+      val_2 = 0;
+      val_4 = 0x8000;
     }
-    return CONCAT22(uVar7,uVar4);
+    return CONCAT22(val_4,val_2);
   }
-  bVar5 = *(uint8_t *)(uintptr_t)(unaff_SI + 6) & 0xf | 0x10;
-  uVar6 = *(uint16_t *)(uintptr_t)(unaff_SI + 4);
-  uVar3 = *(uint16_t *)(uintptr_t)(unaff_SI + 2);
-  cVar9 = (char)iVar10 + -0x24;
-  while (cVar8 = cVar9 + '\b', cVar8 == '\0' || SCARRY1(cVar9,'\b') != cVar8 < '\0') {
-    uVar3 = CONCAT11((char)uVar6,(char)(uVar3 >> 8));
-    uVar6 = CONCAT11(bVar5,(char)(uVar6 >> 8));
-    bVar5 = 0;
-    cVar9 = cVar8;
+  flag_2 = *(uint8_t *)(uintptr_t)(saved_si + 6) & 0xf | 0x10;
+  val_3 = *(uint16_t *)(uintptr_t)(saved_si + 4);
+  val_1 = *(uint16_t *)(uintptr_t)(saved_si + 2);
+  ch_1 = (char)idx_1 + -0x24;
+  while (ch = ch_1 + '\b', ch == '\0' || SCARRY1(ch_1,'\b') != ch < '\0') {
+    val_1 = CONCAT11((char)val_3,(char)(val_1 >> 8));
+    val_3 = CONCAT11(flag_2,(char)(val_3 >> 8));
+    flag_2 = 0;
+    ch_1 = ch;
   }
-  for (; cVar9 != '\0'; cVar9 = cVar9 + '\x01') {
-    bVar11 = bVar5 & 1;
-    bVar5 = bVar5 >> 1;
-    uVar2 = uVar6 & 1;
-    uVar6 = uVar6 >> 1 | (uint16_t)(uintptr_t)bVar11 << 0xf;
-    uVar3 = uVar3 >> 1 | (uint16_t)(uintptr_t)(uVar2 != 0) << 0xf;
+  for (; ch_1 != '\0'; ch_1 = ch_1 + '\x01') {
+    flag = flag_2 & 1;
+    flag_2 = flag_2 >> 1;
+    val = val_3 & 1;
+    val_3 = val_3 >> 1 | (uint16_t)(uintptr_t)flag << 0xf;
+    val_1 = val_1 >> 1 | (uint16_t)(uintptr_t)(val != 0) << 0xf;
   }
-  if (iVar1 < 0) {
-    bVar12 = uVar3 != 0;
-    uVar3 = -uVar3;
-    uVar6 = (~uVar6 + 1) - (uint16_t)(uintptr_t)bVar12;
+  if (idx < 0) {
+    flag_1 = val_1 != 0;
+    val_1 = -val_1;
+    val_3 = (~val_3 + 1) - (uint16_t)(uintptr_t)flag_1;
   }
-  return CONCAT22(uVar6,uVar3);
+  return CONCAT22(val_3,val_1);
 }
 
-/** @brief tbc_fn_eb7f9 @ e000:b7f9 (phys 0xEB7F9, 0xEB7F9..0xEB81F, 39 B) */
-void tbc_fn_eb7f9(void)
+/** @brief crt_upper_math32_eb7f9 @ e000:b7f9 (phys 0xEB7F9, 0xEB7F9..0xEB81F, 39 B) */
+void crt_upper_math32_eb7f9(void)
 {
-  tbc_call((const void *)tbc_fn_eb01e);
-  tbc_call((const void *)tbc_fn_eb774);
+  tbc_call((const void *)crt_upper_fmt_str_eb01e);
+  tbc_call((const void *)crt_upper_math32_eb774);
   return;
 }
 
-/** @brief tbc_fn_eb820 @ e000:b820 (phys 0xEB820, 0xEB820..0xEB8AE, 143 B) */
-void tbc_fn_eb820(uint8_t param_1)
+/** @brief crt_upper_hw_io_eb820 @ e000:b820 (phys 0xEB820, 0xEB820..0xEB8AE, 143 B) */
+void crt_upper_hw_io_eb820(uint8_t arg0)
 {
-    uint16_t unaff_DS = 0;
-    uint16_t uStack_a = 0;
-    (void)param_1;
-    (void)unaff_DS;
-    (void)uStack_a;
+    uint16_t seg_ds = 0;
+    uint16_t slot = 0;
+    (void)arg0;
+    (void)seg_ds;
+    (void)slot;
   if (*(int *)(uintptr_t)(0x1a26) != 0) {
-    tbc_call((const void *)tbc_fn_ead60, 0x20);
+    tbc_call((const void *)diag_mask_irq_upper, 0x20);
     if (((*(uint16_t *)(uintptr_t)(0x15dc) & 1) == 0) && ((*(uint16_t *)(uintptr_t)(0x15dc) >> 1 & 1) != 0)) {
-      *(uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1bcc) = param_1;
+      *(uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1bcc) = arg0;
       *(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) | 1;
-      tbc_call((const void *)tbc_fn_ead41, 0x20);
+      tbc_call((const void *)ex_menu_plot_ead41, 0x20);
     }
     else {
-      uStack_a = *(int *)(uintptr_t)(0x15e4) + 1;
-      if (0x3ff < uStack_a) {
-        uStack_a = 0;
+      slot = *(int *)(uintptr_t)(0x15e4) + 1;
+      if (0x3ff < slot) {
+        slot = 0;
       }
-      while (uStack_a == *(uint16_t *)(uintptr_t)(0x15e2)) {
-        tbc_call((const void *)tbc_fn_ead41, 0x20);
-        tbc_call((const void *)tbc_fn_ead60, 0x20);
+      while (slot == *(uint16_t *)(uintptr_t)(0x15e2)) {
+        tbc_call((const void *)ex_menu_plot_ead41, 0x20);
+        tbc_call((const void *)diag_mask_irq_upper, 0x20);
       }
-      *(uint8_t *)(uintptr_t)(*(int *)(uintptr_t)(0x15e4) + 0x1626) = param_1;
-      *(uint16_t *)(uintptr_t)(0x15e4) = uStack_a;
-      tbc_call((const void *)tbc_fn_ead41, 0x20);
+      *(uint8_t *)(uintptr_t)(*(int *)(uintptr_t)(0x15e4) + 0x1626) = arg0;
+      *(uint16_t *)(uintptr_t)(0x15e4) = slot;
+      tbc_call((const void *)ex_menu_plot_ead41, 0x20);
     }
   }
   return;
 }
 
-/** @brief tbc_fn_eb8af @ e000:b8af (phys 0xEB8AF, 0xEB8AF..0xEB90C, 94 B) */
-uint8_t tbc_fn_eb8af(void)
+/** @brief crt_upper_hw_io_eb8af @ e000:b8af (phys 0xEB8AF, 0xEB8AF..0xEB90C, 94 B) */
+uint8_t crt_upper_hw_io_eb8af(void)
 {
-    int iVar1 = 0;
-    uint8_t uVar2 = 0;
-    uint16_t unaff_DS = 0;
-    (void)iVar1;
-    (void)uVar2;
-    (void)unaff_DS;
+    int idx = 0;
+    uint8_t val = 0;
+    uint16_t seg_ds = 0;
+    (void)idx;
+    (void)val;
+    (void)seg_ds;
   if (*(int *)(uintptr_t)(0x1a26) == 0) {
-    uVar2 = 0x30;
+    val = 0x30;
   }
   else {
-    tbc_call((const void *)tbc_fn_ead60, 0x20);
+    tbc_call((const void *)diag_mask_irq_upper, 0x20);
     while (*(int *)(uintptr_t)(0x15de) == *(int *)(uintptr_t)(0x15e0)) {
-      tbc_call((const void *)tbc_fn_ead41, 0x20);
-      tbc_call((const void *)tbc_fn_ead60, 0x20);
+      tbc_call((const void *)ex_menu_plot_ead41, 0x20);
+      tbc_call((const void *)diag_mask_irq_upper, 0x20);
     }
-    iVar1 = *(int *)(uintptr_t)(0x15de);
+    idx = *(int *)(uintptr_t)(0x15de);
     *(int *)(uintptr_t)(0x15de) = *(int *)(uintptr_t)(0x15de) + 1;
-    uVar2 = *(uint8_t *)(uintptr_t)(iVar1 + 0x15e6);
+    val = *(uint8_t *)(uintptr_t)(idx + 0x15e6);
     if (0x3f < *(int *)(uintptr_t)(0x15de)) {
       *(uint16_t *)(uintptr_t)(0x15de) = 0;
     }
-    tbc_call((const void *)tbc_fn_ead41, 0x20);
+    tbc_call((const void *)ex_menu_plot_ead41, 0x20);
   }
-  return uVar2;
+  return val;
 }
 
-/** @brief tbc_fn_eb90d @ e000:b90d (phys 0xEB90D, 0xEB90D..0xEB9F0, 228 B) */
-void tbc_fn_eb90d(void)
+/** @brief crt_upper_hw_io_eb90d @ e000:b90d (phys 0xEB90D, 0xEB90D..0xEB9F0, 228 B) */
+void crt_upper_hw_io_eb90d(void)
 {
-    int iVar1 = 0;
-    uint16_t uVar2 = 0;
-    uint16_t unaff_DS = 0;
-    uint16_t uStack_a = 0;
-    (void)iVar1;
-    (void)uVar2;
-    (void)unaff_DS;
-    (void)uStack_a;
+    int idx = 0;
+    uint16_t val = 0;
+    uint16_t seg_ds = 0;
+    uint16_t slot = 0;
+    (void)idx;
+    (void)val;
+    (void)seg_ds;
+    (void)slot;
   *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 6) = 0x55;
   *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 8) = 0xaa;
   if ((*(char *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 6) == 'U') &&
@@ -2257,7 +2257,7 @@ void tbc_fn_eb90d(void)
     *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 6) = 3;
     *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 8) = 0xb;
     *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 2) = 3;
-    for (uStack_a = 0; uStack_a < 5; uStack_a = uStack_a + 1) {
+    for (slot = 0; slot < 5; slot = slot + 1) {
     }
     *(uint16_t *)(uintptr_t)(0x15e0) = 0;
     *(uint16_t *)(uintptr_t)(0x15de) = 0;
@@ -2265,11 +2265,11 @@ void tbc_fn_eb90d(void)
     *(uint16_t *)(uintptr_t)(0x15e2) = 0;
     *(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) & 0xfffe;
     *(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) | 2;
-    uVar2 = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
-    iVar1 = (int)*(uint32_t *)(uintptr_t)(0x1b50);
-    *(uint16_t *)(uintptr_t)(iVar1 + 0x34) = 0x9a;
-    *(uint16_t *)(uintptr_t)(iVar1 + 0x36) = 0xf06b;
-    tbc_call((const void *)tbc_fn_ead41, 0x20);
+    val = (uint16_t)(uintptr_t)((uint32_t)*(uint32_t *)(uintptr_t)(0x1b50) >> 0x10);
+    idx = (int)*(uint32_t *)(uintptr_t)(0x1b50);
+    *(uint16_t *)(uintptr_t)(idx + 0x34) = 0x9a;
+    *(uint16_t *)(uintptr_t)(idx + 0x36) = 0xf06b;
+    tbc_call((const void *)ex_menu_plot_ead41, 0x20);
   }
   else {
     *(uint16_t *)(uintptr_t)(0x1a26) = 0;
@@ -2277,49 +2277,49 @@ void tbc_fn_eb90d(void)
   return;
 }
 
-/** @brief tbc_fn_eb9f1 @ e000:b9f1 (phys 0xEB9F1, 0xEB9F1..0xEBAC1, 209 B) */
-void tbc_fn_eb9f1(void)
+/** @brief crt_upper_hw_io_eb9f1 @ e000:b9f1 (phys 0xEB9F1, 0xEB9F1..0xEBAC1, 209 B) */
+void crt_upper_hw_io_eb9f1(void)
 {
-    int iVar1 = 0;
-    uint8_t * puVar2 = 0;
-    uint8_t bVar3 = 0;
-    uint16_t unaff_DS = 0;
-    uint16_t uStack_c = 0;
-    uint8_t uStack_a = 0;
-    (void)iVar1;
-    (void)puVar2;
-    (void)bVar3;
-    (void)unaff_DS;
-    (void)uStack_c;
-    (void)uStack_a;
-  uStack_a = *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 4);
-  if ((uStack_a & 4) == 4) {
-    bVar3 = *(uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1bcc) & 0x7f;
-    if (bVar3 == 0x13) {
+    int idx = 0;
+    uint8_t * word_ptr = 0;
+    uint8_t flag = 0;
+    uint16_t seg_ds = 0;
+    uint16_t slot_1 = 0;
+    uint8_t slot = 0;
+    (void)idx;
+    (void)word_ptr;
+    (void)flag;
+    (void)seg_ds;
+    (void)slot_1;
+    (void)slot;
+  slot = *(uint8_t *)(uintptr_t)((int)*(uint32_t *)(uintptr_t)(0x1bcc) + 4);
+  if ((slot & 4) == 4) {
+    flag = *(uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1bcc) & 0x7f;
+    if (flag == 0x13) {
       *(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) & 0xfffd;
     }
-    else if (bVar3 == 0x11) {
+    else if (flag == 0x11) {
       *(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) | 2;
-      uStack_a = 2;
+      slot = 2;
     }
     else {
-      uStack_c = *(int *)(uintptr_t)(0x15e0) + 1;
-      if (0x3f < uStack_c) {
-        uStack_c = 0;
+      slot_1 = *(int *)(uintptr_t)(0x15e0) + 1;
+      if (0x3f < slot_1) {
+        slot_1 = 0;
       }
-      if (uStack_c != *(int *)(uintptr_t)(0x15de)) {
-        *(uint8_t *)(uintptr_t)(*(int *)(uintptr_t)(0x15e0) + 0x15e6) = bVar3;
-        *(int *)(uintptr_t)(0x15e0) = uStack_c;
+      if (slot_1 != *(int *)(uintptr_t)(0x15de)) {
+        *(uint8_t *)(uintptr_t)(*(int *)(uintptr_t)(0x15e0) + 0x15e6) = flag;
+        *(int *)(uintptr_t)(0x15e0) = slot_1;
       }
     }
   }
-  if ((((uStack_a & 2) == 2) &&
+  if ((((slot & 2) == 2) &&
       (*(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) & 0xfffe, *(int *)(uintptr_t)(0x15e4) != *(int *)(uintptr_t)(0x15e2))) &&
      ((*(uint16_t *)(uintptr_t)(0x15dc) >> 1 & 1) != 0)) {
-    puVar2 = (uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1bcc);
-    iVar1 = *(int *)(uintptr_t)(0x15e2);
+    word_ptr = (uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)(0x1bcc);
+    idx = *(int *)(uintptr_t)(0x15e2);
     *(int *)(uintptr_t)(0x15e2) = *(int *)(uintptr_t)(0x15e2) + 1;
-    *puVar2 = *(uint8_t *)(uintptr_t)(iVar1 + 0x1626);
+    *word_ptr = *(uint8_t *)(uintptr_t)(idx + 0x1626);
     *(uint16_t *)(uintptr_t)(0x15dc) = *(uint16_t *)(uintptr_t)(0x15dc) | 1;
     if (0x3ff < *(int *)(uintptr_t)(0x15e2)) {
       *(uint16_t *)(uintptr_t)(0x15e2) = 0;
@@ -2329,156 +2329,156 @@ void tbc_fn_eb9f1(void)
   return;
 }
 
-/** @brief tbc_rom_copy_init_data_upper @ f000:0644 (phys 0xF0644, 0xF0644..0xF06B0, 109 B) */
-void tbc_rom_copy_init_data_upper(int *param_1)
+/** @brief crt_copy_init_data_upper @ f000:0644 (phys 0xF0644, 0xF0644..0xF06B0, 109 B) */
+void crt_copy_init_data_upper(int *arg0)
 {
-    int iVar1 = 0;
-    int * piVar2 = 0;
-    int iVar3 = 0;
-    uint16_t uVar4 = 0;
-    uint8_t * puStack_10 = 0;
-    uint8_t * uStack_c = 0;
-    (void)param_1;
-    (void)iVar1;
-    (void)piVar2;
-    (void)iVar3;
-    (void)uVar4;
-    (void)puStack_10;
-    (void)uStack_c;
-  while (iVar1 = *param_1, iVar1 != 0) {
-    uVar4 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)param_1 >> 0x10);
-    piVar2 = (int *)(uintptr_t)(param_1);
-    puStack_10 = *(uint8_t **)(uintptr_t)(piVar2 + 1);
-    uStack_c = (int *)CONCAT22(uVar4,piVar2 + 3);
-    iVar3 = iVar1;
-    while (iVar3 != 0) {
-      *puStack_10 = (char)*uStack_c;
-      puStack_10 = (uint8_t *)CONCAT22(TBC_HI16(puStack_10),(uint8_t *)(uintptr_t)(puStack_10) + 1);
-      uStack_c = (int *)CONCAT22(TBC_HI16(uStack_c),(int *)(uintptr_t)((int)(uintptr_t)(int *)(uintptr_t)(uStack_c) + 1));
-      iVar3 = iVar3 + -1;
+    int idx = 0;
+    int * int_ptr = 0;
+    int idx_1 = 0;
+    uint16_t val = 0;
+    uint8_t * frame_ptr = 0;
+    uint8_t * slot = 0;
+    (void)arg0;
+    (void)idx;
+    (void)int_ptr;
+    (void)idx_1;
+    (void)val;
+    (void)frame_ptr;
+    (void)slot;
+  while (idx = *arg0, idx != 0) {
+    val = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)arg0 >> 0x10);
+    int_ptr = (int *)(uintptr_t)(arg0);
+    frame_ptr = *(uint8_t **)(uintptr_t)(int_ptr + 1);
+    slot = (int *)CONCAT22(val,int_ptr + 3);
+    idx_1 = idx;
+    while (idx_1 != 0) {
+      *frame_ptr = (char)*slot;
+      frame_ptr = (uint8_t *)CONCAT22(TBC_HI16(frame_ptr),(uint8_t *)(uintptr_t)(frame_ptr) + 1);
+      slot = (int *)CONCAT22(TBC_HI16(slot),(int *)(uintptr_t)((int)(uintptr_t)(int *)(uintptr_t)(slot) + 1));
+      idx_1 = idx_1 + -1;
     }
-    param_1 = (int *)CONCAT22(uVar4,(int *)(uintptr_t)((int)(uintptr_t)piVar2 + (iVar1 + 1U & 0xfffe) + 6));
+    arg0 = (int *)CONCAT22(val,(int *)(uintptr_t)((int)(uintptr_t)int_ptr + (idx + 1U & 0xfffe) + 6));
   }
   return;
 }
 
-/** @brief tbc_fn_f075c @ f075:000c (phys 0xF075C, 0xF075C..0xF0773, 24 B) */
-void tbc_fn_f075c(void)
+/** @brief crt_upper_hw_io_f075c @ f075:000c (phys 0xF075C, 0xF075C..0xF0773, 24 B) */
+void crt_upper_hw_io_f075c(void)
 {
-    tbc_fn_t * pcVar1 = 0;
-    (void)pcVar1;
-  pcVar1 = (tbc_fn_t *)TBC_SWI(4);
-  (*pcVar1)();
-  pcVar1 = (tbc_fn_t *)TBC_SWI(3);
-  (*pcVar1)();
+    tbc_fn_t * str_ptr = 0;
+    (void)str_ptr;
+  str_ptr = (tbc_fn_t *)TBC_SWI(4);
+  (*str_ptr)();
+  str_ptr = (tbc_fn_t *)TBC_SWI(3);
+  (*str_ptr)();
   return;
 }
 
-/** @brief tbc_fn_f077a @ f000:077a (phys 0xF077A, 0xF077A..0xF079C, 35 B) */
-void tbc_fn_f077a(uint16_t *param_1,uint16_t param_2,uint16_t param_3,int param_4)
+/** @brief crt_timer2_gate_run_upper @ f000:077a (phys 0xF077A, 0xF077A..0xF079C, 35 B) */
+void crt_timer2_gate_run_upper(uint16_t *arg0,uint16_t arg1,uint16_t arg2,int arg3)
 {
-    (void)param_1;
-    (void)param_2;
-    (void)param_3;
-    (void)param_4;
-  *param_1 = param_2;
+    (void)arg0;
+    (void)arg1;
+    (void)arg2;
+    (void)arg3;
+  *arg0 = arg1;
   do {
-    param_4 = param_4 + -1;
-  } while (param_4 != 0);
-  *param_1 = param_3;
+    arg3 = arg3 + -1;
+  } while (arg3 != 0);
+  *arg0 = arg2;
   return;
 }
 
-/** @brief tbc_pipeline_shift_24bit @ f000:079d (phys 0xF079D, 0xF079D..0xF07EA, 78 B) */
-void tbc_pipeline_shift_24bit(uint16_t *param_1,int param_2,uint16_t *param_3)
+/** @brief crt_pipeline_shift_24bit_upper @ f000:079d (phys 0xF079D, 0xF079D..0xF07EA, 78 B) */
+void crt_pipeline_shift_24bit_upper(uint16_t *arg0,int arg1,uint16_t *arg2)
 {
-    uint16_t uVar1 = 0;
-    int iVar2 = 0;
-    uint16_t uVar3 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)param_3;
-    (void)uVar1;
-    (void)iVar2;
-    (void)uVar3;
-  uVar3 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)param_1 >> 0x10);
-  if (param_2 == 0x30) {
-    uVar1 = ((uint16_t *)(uintptr_t)(param_1))[2];
-    iVar2 = 0x10;
+    uint16_t val = 0;
+    int idx = 0;
+    uint16_t val_1 = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)arg2;
+    (void)val;
+    (void)idx;
+    (void)val_1;
+  val_1 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)arg0 >> 0x10);
+  if (arg1 == 0x30) {
+    val = ((uint16_t *)(uintptr_t)(arg0))[2];
+    idx = 0x10;
     do {
-      uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar1 < 0);
-      *param_3 = uVar1;
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
+      val = val << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)val < 0);
+      *arg2 = val;
+      idx = idx + -1;
+    } while (idx != 0);
   }
-  uVar1 = ((uint16_t *)(uintptr_t)(param_1))[1];
-  if (param_2 == 0x30) {
-    iVar2 = 0x10;
+  val = ((uint16_t *)(uintptr_t)(arg0))[1];
+  if (arg1 == 0x30) {
+    idx = 0x10;
   }
   else {
-    iVar2 = 8;
-    uVar1 = uVar1 << 8 | uVar1 >> 8;
+    idx = 8;
+    val = val << 8 | val >> 8;
   }
   do {
-    uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar1 < 0);
-    *param_3 = uVar1;
-    iVar2 = iVar2 + -1;
-  } while (iVar2 != 0);
-  uVar1 = *param_1;
-  iVar2 = 0x10;
+    val = val << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)val < 0);
+    *arg2 = val;
+    idx = idx + -1;
+  } while (idx != 0);
+  val = *arg0;
+  idx = 0x10;
   do {
-    uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)uVar1 < 0);
-    *param_3 = uVar1;
-    iVar2 = iVar2 + -1;
-  } while (iVar2 != 0);
+    val = val << 1 | (uint16_t)(uintptr_t)((int)(uintptr_t)val < 0);
+    *arg2 = val;
+    idx = idx + -1;
+  } while (idx != 0);
   return;
 }
 
-/** @brief tbc_fn_f07eb @ f000:07eb (phys 0xF07EB, 0xF07EB..0xF0843, 89 B) */
-void tbc_fn_f07eb(uint16_t *param_1,int param_2,uint16_t *param_3)
+/** @brief crt_upper_hw_io_f07eb @ f000:07eb (phys 0xF07EB, 0xF07EB..0xF0843, 89 B) */
+void crt_upper_hw_io_f07eb(uint16_t *arg0,int arg1,uint16_t *arg2)
 {
-    uint16_t in_AX = 0;
-    uint16_t uVar1 = 0;
-    int iVar2 = 0;
-    uint16_t * puVar3 = 0;
-    uint16_t uVar4 = 0;
-    (void)param_1;
-    (void)param_2;
-    (void)param_3;
-    (void)in_AX;
-    (void)uVar1;
-    (void)iVar2;
-    (void)puVar3;
-    (void)uVar4;
-  uVar4 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)param_1 >> 0x10);
-  puVar3 = (uint16_t *)(uintptr_t)(param_1);
-  puVar3[2] = 0;
-  if (param_2 == 0x30) {
-    iVar2 = 0x10;
+    uint16_t reg_ax = 0;
+    uint16_t val = 0;
+    int idx = 0;
+    uint16_t * word_ptr = 0;
+    uint16_t val_1 = 0;
+    (void)arg0;
+    (void)arg1;
+    (void)arg2;
+    (void)reg_ax;
+    (void)val;
+    (void)idx;
+    (void)word_ptr;
+    (void)val_1;
+  val_1 = (uint16_t)(uintptr_t)((uint32_t)(uintptr_t)arg0 >> 0x10);
+  word_ptr = (uint16_t *)(uintptr_t)(arg0);
+  word_ptr[2] = 0;
+  if (arg1 == 0x30) {
+    idx = 0x10;
     do {
-      in_AX = in_AX << 1 | (uint16_t)(uintptr_t)((*param_3 & 1) != 0);
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-    puVar3[2] = in_AX;
+      reg_ax = reg_ax << 1 | (uint16_t)(uintptr_t)((*arg2 & 1) != 0);
+      idx = idx + -1;
+    } while (idx != 0);
+    word_ptr[2] = reg_ax;
   }
-  uVar1 = 0;
-  if (param_2 == 0x30) {
-    iVar2 = 0x10;
+  val = 0;
+  if (arg1 == 0x30) {
+    idx = 0x10;
   }
   else {
-    iVar2 = 8;
+    idx = 8;
   }
   do {
-    uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)((*param_3 & 1) != 0);
-    iVar2 = iVar2 + -1;
-  } while (iVar2 != 0);
-  puVar3[1] = uVar1;
-  iVar2 = 0x10;
+    val = val << 1 | (uint16_t)(uintptr_t)((*arg2 & 1) != 0);
+    idx = idx + -1;
+  } while (idx != 0);
+  word_ptr[1] = val;
+  idx = 0x10;
   do {
-    uVar1 = uVar1 << 1 | (uint16_t)(uintptr_t)((*param_3 & 1) != 0);
-    iVar2 = iVar2 + -1;
-  } while (iVar2 != 0);
-  *param_1 = uVar1;
+    val = val << 1 | (uint16_t)(uintptr_t)((*arg2 & 1) != 0);
+    idx = idx + -1;
+  } while (idx != 0);
+  *arg0 = val;
   return;
 }
 

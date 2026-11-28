@@ -301,13 +301,13 @@ void dsy_draw_text_row(int16_t buf_off, const dsy_prim_t *prim, const sm_rect_t 
 void dsy_draw_glyph_run(int16_t buf_off, const dsy_prim_t *prim, const sm_rect_t *clip)
 {
     sm_rect_t r;
-    uint8_t local_glyphs[64];
+    uint8_t glyph_buf[64];
 
     memcpy_w(&r, &prim->bounds, 5);
     if (clip != (const sm_rect_t *)0) {
         SMUrectXrect(clip, &r, 1);
     }
-    memcpy_b(local_glyphs, prim->params, 32);
+    memcpy_b(glyph_buf, prim->params, 32);
 
     int16_t base_off = (int16_t)(buf_off + r.x_min * DSY_COL_STRIDE + (r.y_min / 8));
     int16_t w = (int16_t)(r.x_max - r.x_min);
@@ -316,9 +316,9 @@ void dsy_draw_glyph_run(int16_t buf_off, const dsy_prim_t *prim, const sm_rect_t
     for (int plane = 3; plane >= 0 && g_video_plane_ptrs[plane] != (void *)0; plane--) {
         uint8_t *dst = (uint8_t *)g_video_plane_ptrs[plane] + base_off;
         if (((r.flags >> plane) & 1U) != 0) {
-            asm_glyph_blit_or(dst, local_glyphs, w, h);
+            asm_glyph_blit_or(dst, glyph_buf, w, h);
         } else {
-            asm_glyph_blit_clear(dst, local_glyphs, w, h);
+            asm_glyph_blit_clear(dst, glyph_buf, w, h);
         }
     }
 }

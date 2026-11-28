@@ -244,12 +244,12 @@ void sm_menu_cmd(sm_msg_t *msg)
 /** E164:0A2D — Process scrolling text command (SM op 17 / 0x11, also used by ED7B credits) */
 void sm_scroll_text_cmd(sm_msg_t *msg)
 {
-    uint8_t local_buf[64];
+    uint8_t text_line_buf[64];
     uint16_t len = msg->payload[5];
     if (len > 48) {
         len = 48;
     }
-    memcpy_b(local_buf, &msg->payload[6], len);
+    memcpy_b(text_line_buf, &msg->payload[6], len);
     sm_draw_text_box(msg->param1, msg->param0, &msg->param2, (uint16_t)(len + 12));
 }
 

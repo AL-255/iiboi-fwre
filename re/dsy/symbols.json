@@ -1183,18 +1183,18 @@
       "physical": "0xE83BF",
       "segment": "0xE80F",
       "size": 39,
-      "name": "sub_E80F_02CF",
+      "name": "trace_bounds_helper_a",
       "source_file": "disasm/asm_blitters.asm",
-      "description": "Trace Plane waveform blit, erase & min/max bounds ASM"
+      "description": "Trace Plane bounds/offset helper A (ASM)"
     },
     {
       "address": "E80F:02F6",
       "physical": "0xE83E6",
       "segment": "0xE80F",
       "size": 37,
-      "name": "sub_E80F_02F6",
+      "name": "trace_bounds_helper_b",
       "source_file": "disasm/asm_blitters.asm",
-      "description": "Trace Plane waveform blit, erase & min/max bounds ASM"
+      "description": "Trace Plane bounds/offset helper B (ASM)"
     },
     {
       "address": "E841:0000",
@@ -1939,126 +1939,126 @@
       "physical": "0xF0B10",
       "segment": "0xF0B1",
       "size": 62,
-      "name": "sub_F0B1_0000",
+      "name": "diag_timing_send_res",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Send timing diagnostic result packet over IBCS"
     },
     {
       "address": "F0B1:003E",
       "physical": "0xF0B4E",
       "segment": "0xF0B1",
       "size": 68,
-      "name": "sub_F0B1_003E",
+      "name": "diag_timing_report",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Display timing diagnostic status and send result"
     },
     {
       "address": "F0B1:0120",
       "physical": "0xF0C30",
       "segment": "0xF0B1",
       "size": 97,
-      "name": "sub_F0B1_0120",
+      "name": "diag_probe_t0_a",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 0 VSync period probe A"
     },
     {
       "address": "F0B1:0181",
       "physical": "0xF0C91",
       "segment": "0xF0B1",
       "size": 176,
-      "name": "sub_F0B1_0181",
+      "name": "diag_probe_t0_b",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 0 VSync period probe B (polls CRTC status)"
     },
     {
       "address": "F0B1:0231",
       "physical": "0xF0D41",
       "segment": "0xF0B1",
       "size": 179,
-      "name": "sub_F0B1_0231",
+      "name": "diag_probe_ibcs_cmd",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "IBCS Command Port 0x0200 walking-1 probe"
     },
     {
       "address": "F0B1:02E4",
       "physical": "0xF0DF4",
       "segment": "0xF0B1",
       "size": 179,
-      "name": "sub_F0B1_02E4",
+      "name": "diag_probe_ibcs_alt",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "IBCS Alt Port 0x0202 walking-1 probe"
     },
     {
       "address": "F0B1:0397",
       "physical": "0xF0EA7",
       "segment": "0xF0B1",
       "size": 179,
-      "name": "sub_F0B1_0397",
+      "name": "diag_probe_ibcs_wfm",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "IBCS Waveform Port 0x0280 walking-1 probe"
     },
     {
       "address": "F0B1:044A",
       "physical": "0xF0F5A",
       "segment": "0xF0B1",
       "size": 207,
-      "name": "sub_F0B1_044A",
+      "name": "diag_probe_ibcs_sts",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "IBCS Status Port 0x0300 handshake probe"
     },
     {
       "address": "F0B1:0519",
       "physical": "0xF1029",
       "segment": "0xF0B1",
       "size": 97,
-      "name": "sub_F0B1_0519",
+      "name": "diag_probe_t0_hsync1",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 0 horizontal sync check 1"
     },
     {
       "address": "F0B1:057A",
       "physical": "0xF108A",
       "segment": "0xF0B1",
       "size": 97,
-      "name": "sub_F0B1_057A",
+      "name": "diag_probe_t0_hsync2",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 0 horizontal sync check 2"
     },
     {
       "address": "F0B1:05DB",
       "physical": "0xF10EB",
       "segment": "0xF0B1",
       "size": 97,
-      "name": "sub_F0B1_05DB",
+      "name": "diag_probe_t0_hsync3",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 0 horizontal sync check 3"
     },
     {
       "address": "F0B1:063C",
       "physical": "0xF114C",
       "segment": "0xF0B1",
       "size": 97,
-      "name": "sub_F0B1_063C",
+      "name": "diag_probe_t1_vblank1",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 1 vertical blank check 1"
     },
     {
       "address": "F0B1:069D",
       "physical": "0xF11AD",
       "segment": "0xF0B1",
       "size": 95,
-      "name": "sub_F0B1_069D",
+      "name": "diag_probe_t1_vblank2",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 1 vertical blank check 2"
     },
     {
       "address": "F0B1:06FC",
       "physical": "0xF120C",
       "segment": "0xF0B1",
       "size": 175,
-      "name": "sub_F0B1_06FC",
+      "name": "diag_probe_t1_vsync",
       "source_file": "src/diag_hw_tests.c",
-      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+      "description": "Timer 1 VSync edge lock check"
     },
     {
       "address": "F12C:0000",
@@ -2146,36 +2146,36 @@
       "physical": "0xF1890",
       "segment": "0xF149",
       "size": 35,
-      "name": "sub_F149_0400",
+      "name": "diag_rom_bank0_ok",
       "source_file": "src/diag_hw_tests.c",
-      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+      "description": "ROM bank 0 signature verification helper"
     },
     {
       "address": "F149:0423",
       "physical": "0xF18B3",
       "segment": "0xF149",
       "size": 35,
-      "name": "sub_F149_0423",
+      "name": "diag_rom_bank1_ok",
       "source_file": "src/diag_hw_tests.c",
-      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+      "description": "ROM bank 1 signature verification helper"
     },
     {
       "address": "F149:0446",
       "physical": "0xF18D6",
       "segment": "0xF149",
       "size": 35,
-      "name": "sub_F149_0446",
+      "name": "diag_rom_bank2_ok",
       "source_file": "src/diag_hw_tests.c",
-      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+      "description": "ROM bank 2 signature verification helper"
     },
     {
       "address": "F149:0469",
       "physical": "0xF18F9",
       "segment": "0xF149",
       "size": 35,
-      "name": "sub_F149_0469",
+      "name": "diag_rom_bank3_ok",
       "source_file": "src/diag_hw_tests.c",
-      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+      "description": "ROM bank 3 signature verification helper"
     },
     {
       "address": "F192:0000",
@@ -2209,54 +2209,54 @@
       "physical": "0xF19A1",
       "segment": "0xF192",
       "size": 97,
-      "name": "sub_F192_0081",
+      "name": "post_timer0_irq_check",
       "source_file": "src/diag_hw_tests.c",
-      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+      "description": "Timer 0 interrupt firing POST check"
     },
     {
       "address": "F192:00E2",
       "physical": "0xF1A02",
       "segment": "0xF192",
       "size": 203,
-      "name": "sub_F192_00E2",
+      "name": "post_timer0_reg_check",
       "source_file": "src/diag_hw_tests.c",
-      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+      "description": "Timer 0 register & count-up POST check"
     },
     {
       "address": "F192:01AD",
       "physical": "0xF1ACD",
       "segment": "0xF192",
       "size": 97,
-      "name": "sub_F192_01AD",
+      "name": "post_timer1_irq_check",
       "source_file": "src/diag_hw_tests.c",
-      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+      "description": "Timer 1 interrupt firing POST check"
     },
     {
       "address": "F192:020E",
       "physical": "0xF1B2E",
       "segment": "0xF192",
       "size": 203,
-      "name": "sub_F192_020E",
+      "name": "post_timer1_reg_check",
       "source_file": "src/diag_hw_tests.c",
-      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+      "description": "Timer 1 register & count-up POST check"
     },
     {
       "address": "F192:02D9",
       "physical": "0xF1BF9",
       "segment": "0xF192",
       "size": 81,
-      "name": "sub_F192_02D9",
+      "name": "post_timer2_irq_check",
       "source_file": "src/diag_hw_tests.c",
-      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+      "description": "Timer 2 interrupt firing POST check"
     },
     {
       "address": "F192:032A",
       "physical": "0xF1C4A",
       "segment": "0xF192",
       "size": 187,
-      "name": "sub_F192_032A",
+      "name": "post_timer2_reg_check",
       "source_file": "src/diag_hw_tests.c",
-      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+      "description": "Timer 2 register & count-up POST check"
     },
     {
       "address": "F1D2:0000",
@@ -2650,9 +2650,9 @@
       "physical": "0xF3DF1",
       "segment": "0xF3BF",
       "size": 54,
-      "name": "sub_F3BF_0201",
+      "name": "diag_asm_ctrl_poll",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic ISRs (crt0_and_isrs.asm), Fletcher-16, timer waits, CRC16"
+      "description": "Diagnostic DSY_CTRL1/2 port poll helper (ASM)"
     },
     {
       "address": "F3BF:0237",
@@ -2668,9 +2668,9 @@
       "physical": "0xF3E48",
       "segment": "0xF3BF",
       "size": 60,
-      "name": "sub_F3BF_0258",
+      "name": "diag_asm_crtc_status",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic ISRs (crt0_and_isrs.asm), Fletcher-16, timer waits, CRC16"
+      "description": "Diagnostic CRTC & IBCS status probe (ASM)"
     },
     {
       "address": "F3E9:0000",
@@ -2695,36 +2695,36 @@
       "physical": "0xF3F60",
       "segment": "0xF3F6",
       "size": 36,
-      "name": "sub_F3F6_0000",
+      "name": "diag_asm_io_stub_0",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 0 (ASM)"
     },
     {
       "address": "F3F6:0024",
       "physical": "0xF3F84",
       "segment": "0xF3F6",
       "size": 44,
-      "name": "sub_F3F6_0024",
+      "name": "diag_asm_io_stub_1",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 1 (ASM)"
     },
     {
       "address": "F3F6:0050",
       "physical": "0xF3FB0",
       "segment": "0xF3F6",
       "size": 39,
-      "name": "sub_F3F6_0050",
+      "name": "diag_asm_io_stub_2",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 2 (ASM)"
     },
     {
       "address": "F3F6:0077",
       "physical": "0xF3FD7",
       "segment": "0xF3F6",
       "size": 41,
-      "name": "sub_F3F6_0077",
+      "name": "diag_asm_io_stub_3",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 3 (ASM)"
     },
     {
       "address": "F3F6:00A0",
@@ -2740,45 +2740,45 @@
       "physical": "0xF4021",
       "segment": "0xF3F6",
       "size": 37,
-      "name": "sub_F3F6_00C1",
+      "name": "diag_asm_io_stub_4",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 4 (ASM)"
     },
     {
       "address": "F3F6:00E6",
       "physical": "0xF4046",
       "segment": "0xF3F6",
       "size": 28,
-      "name": "sub_F3F6_00E6",
+      "name": "diag_asm_io_stub_5",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 5 (ASM)"
     },
     {
       "address": "F3F6:0102",
       "physical": "0xF4062",
       "segment": "0xF3F6",
       "size": 47,
-      "name": "sub_F3F6_0102",
+      "name": "diag_asm_io_stub_6",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 6 (ASM)"
     },
     {
       "address": "F3F6:0131",
       "physical": "0xF4091",
       "segment": "0xF3F6",
       "size": 51,
-      "name": "sub_F3F6_0131",
+      "name": "diag_asm_io_stub_7",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 7 (ASM)"
     },
     {
       "address": "F3F6:0164",
       "physical": "0xF40C4",
       "segment": "0xF3F6",
       "size": 32,
-      "name": "sub_F3F6_0164",
+      "name": "diag_asm_io_stub_8",
       "source_file": "disasm/diag_asm.asm",
-      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+      "description": "Diagnostic low-level I/O stub 8 (ASM)"
     },
     {
       "address": "FFC0:0000",

@@ -73,7 +73,7 @@ uint16_t *hc_build_next_line(uint16_t *buf, int16_t pass);
 void      hardcopy_abort(void);
 
 /* ============================================================================
- * E558:0000 — hc_composite_trace_col (sub_E558_0000)
+ * E558:0000 — hc_composite_trace_col
  * ============================================================================ */
 void hc_composite_trace_col(void * const *planes, int16_t col_off_a, int16_t col_off_b,
                             int16_t trace_col, int16_t is_mono)
@@ -118,7 +118,7 @@ void hc_composite_trace_col(void * const *planes, int16_t col_off_a, int16_t col
 }
 
 /* ============================================================================
- * E558:02BB — hc_walk_vector_objs (sub_E558_02BB)
+ * E558:02BB — hc_walk_vector_objs
  * ============================================================================ */
 uint16_t hc_walk_vector_objs(void *z_root)
 {
@@ -141,7 +141,7 @@ uint16_t hc_walk_vector_objs(void *z_root)
 }
 
 /* ============================================================================
- * E558:03F1 — hc_emit_vector_cmd (sub_E558_03F1)
+ * E558:03F1 — hc_emit_vector_cmd
  * ============================================================================ */
 uint16_t hc_emit_vector_cmd(uint16_t *dst, const uint16_t *prim, uint16_t cmd_type)
 {
@@ -154,7 +154,7 @@ uint16_t hc_emit_vector_cmd(uint16_t *dst, const uint16_t *prim, uint16_t cmd_ty
 }
 
 /* ============================================================================
- * E558:071D — hc_format_text_cmd (sub_E558_071D)
+ * E558:071D — hc_format_text_cmd
  * ============================================================================ */
 uint16_t hc_format_text_cmd(uint8_t *dst, const uint8_t *src, uint16_t len)
 {
@@ -165,7 +165,7 @@ uint16_t hc_format_text_cmd(uint8_t *dst, const uint8_t *src, uint16_t len)
 }
 
 /* ============================================================================
- * E558:09F4 — hc_encode_primitive (sub_E558_09F4)
+ * E558:09F4 — hc_encode_primitive
  * ============================================================================ */
 uint16_t *hc_encode_primitive(void *arena, uint16_t *out, const uint16_t *prim,
                               uint16_t *pkt_hdr, uint16_t mode)
@@ -182,7 +182,7 @@ uint16_t *hc_encode_primitive(void *arena, uint16_t *out, const uint16_t *prim,
 }
 
 /* ============================================================================
- * E558:0C51 — hc_next_vector_packet (sub_E558_0C51)
+ * E558:0C51 — hc_next_vector_packet
  * ============================================================================ */
 uint16_t *hc_next_vector_packet(uint16_t *buf, const sm_rect_t *clip)
 {
@@ -245,7 +245,7 @@ void hardcopy_start(sm_msg_t *msg)
 }
 
 /* ============================================================================
- * E558:1176 — hc_build_next_line (sub_E558_1176)
+ * E558:1176 — hc_build_next_line
  * ============================================================================ */
 uint16_t *hc_build_next_line(uint16_t *buf, int16_t pass)
 {
@@ -355,7 +355,7 @@ void hardcopy_abort(void)
 }
 
 /* ============================================================================
- * E558:1700 — hc_rle_compress (sub_E558_1700)
+ * E558:1700 — hc_rle_compress
  * ============================================================================ */
 uint8_t *hc_rle_compress(uint16_t *dst_pkt, const uint16_t *src_pkt)
 {
@@ -391,7 +391,7 @@ uint8_t *hc_rle_compress(uint16_t *dst_pkt, const uint16_t *src_pkt)
 }
 
 /* ============================================================================
- * E558:176C — hc_extract_row_bits (sub_E558_176C)
+ * E558:176C — hc_extract_row_bits
  * ============================================================================ */
 void hc_extract_row_bits(uint8_t *dst, const uint8_t *src, uint8_t src_mask,
                          uint8_t dst_bit, int16_t count)
@@ -406,7 +406,7 @@ void hc_extract_row_bits(uint8_t *dst, const uint8_t *src, uint8_t src_mask,
 }
 
 /* ============================================================================
- * E558:17A3 — hc_unpack_col_bits (sub_E558_17A3)
+ * E558:17A3 — hc_unpack_col_bits
  * ============================================================================ */
 void hc_unpack_col_bits(uint8_t *dst, const uint16_t *src, uint8_t color_bit,
                         uint16_t pixel_count)
@@ -426,7 +426,7 @@ void hc_unpack_col_bits(uint8_t *dst, const uint16_t *src, uint8_t color_bit,
 }
 
 /* ============================================================================
- * E558:17D7 — hc_threshold_mono (sub_E558_17D7)
+ * E558:17D7 — hc_threshold_mono
  * ============================================================================ */
 void hc_threshold_mono(uint8_t *dst, const uint16_t *src, int16_t count)
 {
@@ -436,7 +436,7 @@ void hc_threshold_mono(uint8_t *dst, const uint16_t *src, int16_t count)
 }
 
 /* ============================================================================
- * E558:17FB — hc_normalize_trace_pairs (sub_E558_17FB)
+ * E558:17FB — hc_normalize_trace_pairs
  * ============================================================================ */
 void hc_normalize_trace_pairs(uint16_t *trace_base, int16_t cols, int16_t channels)
 {
@@ -459,7 +459,7 @@ void hc_normalize_trace_pairs(uint16_t *trace_base, int16_t cols, int16_t channe
 }
 
 /* ============================================================================
- * E558:185C — hc_or_words (sub_E558_185C)
+ * E558:185C — hc_or_words
  * ============================================================================ */
 void hc_or_words(uint16_t *dst, const uint16_t *src, int16_t words)
 {
@@ -469,7 +469,7 @@ void hc_or_words(uint16_t *dst, const uint16_t *src, int16_t words)
 }
 
 /* ============================================================================
- * E558:187D — hc_andnot_words (sub_E558_187D)
+ * E558:187D — hc_andnot_words
  * ============================================================================ */
 void hc_andnot_words(uint16_t *dst, const uint16_t *src, int16_t words)
 {

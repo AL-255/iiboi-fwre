@@ -183,7 +183,7 @@ void clip_remove_exception(sm_obj_t *obj)
 }
 
 /* ============================================================================
- * E006:04AF — clip_check_exceptions (sub_E006_04AF)
+ * E006:04AF — clip_check_exceptions
  * ============================================================================ */
 int16_t clip_check_exceptions(const sm_obj_t *obj, sm_rect_t *rect)
 {
@@ -255,7 +255,7 @@ void clip_validate_copy(int16_t buf_off, const sm_rect_t *rect, int16_t dir)
 }
 
 /* ============================================================================
- * E006:06E5 — clip_render_primitive (sub_E006_06E5)
+ * E006:06E5 — clip_render_primitive
  * ============================================================================ */
 void clip_render_primitive(int16_t buf_off, const sm_obj_t *obj,
                            prim_node_t *prim, sm_rect_t *clip, int16_t mode)
@@ -291,7 +291,7 @@ void clip_render_primitive(int16_t buf_off, const sm_obj_t *obj,
 }
 
 /* ============================================================================
- * E006:07CD — clip_redraw_below (sub_E006_07CD)
+ * E006:07CD — clip_redraw_below
  * ============================================================================ */
 sm_obj_t *clip_redraw_below(int16_t buf_off, sm_rect_t *clip,
                             sm_obj_t **list, int16_t count)
@@ -318,7 +318,7 @@ sm_obj_t *clip_redraw_below(int16_t buf_off, sm_rect_t *clip,
 }
 
 /* ============================================================================
- * E006:08B4 — clip_redraw_above (sub_E006_08B4)
+ * E006:08B4 — clip_redraw_above
  * ============================================================================ */
 sm_obj_t *clip_redraw_above(int16_t buf_off, sm_rect_t *clip,
                             sm_obj_t **list, int16_t count, int16_t force_draw)
@@ -356,7 +356,7 @@ sm_obj_t *clip_redraw_above(int16_t buf_off, sm_rect_t *clip,
 }
 
 /* ============================================================================
- * E006:0A40 — clip_erase_above (sub_E006_0A40)
+ * E006:0A40 — clip_erase_above
  * ============================================================================ */
 sm_obj_t *clip_erase_above(int16_t buf_off, sm_rect_t *clip,
                            sm_obj_t **list, int16_t count)
@@ -383,7 +383,7 @@ sm_obj_t *clip_erase_above(int16_t buf_off, sm_rect_t *clip,
 }
 
 /* ============================================================================
- * E006:0B15 — clip_upscan (sub_E006_0B15)
+ * E006:0B15 — clip_upscan
  * ============================================================================ */
 void clip_upscan(sm_rect_t *rect, sm_obj_t *start,
                  sm_obj_t **above_list, int16_t *above_cnt,
@@ -540,7 +540,7 @@ uint16_t clip_scan_refresh(sm_obj_t *obj, void *prim, sm_rect_t *rect, int16_t m
 }
 
 /* ============================================================================
- * E006:14D0 — clip_rect_test (sub_E006_14D0)
+ * E006:14D0 — clip_rect_test
  * ============================================================================ */
 uint16_t clip_rect_test(const sm_rect_t *a, const sm_rect_t *b, int16_t mode)
 {
@@ -567,7 +567,7 @@ uint16_t clip_rect_test(const sm_rect_t *a, const sm_rect_t *b, int16_t mode)
 }
 
 /* ============================================================================
- * E006:1578 — clip_bmc_register (sub_E006_1578)
+ * E006:1578 — clip_bmc_register
  * ============================================================================ */
 void clip_bmc_register(uint16_t bmc_id, uint16_t flags)
 {

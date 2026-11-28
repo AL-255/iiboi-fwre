@@ -113,33 +113,36 @@ static const uint8_t k_font5x7[96][5] = {
 };
 
 /* ============================================================================
- * Front-Panel Layout Geometry (Tektronix 11801)
+ * Front-Panel Layout Geometry (Authentic Tektronix 11801)
+ * Matches real Tektronix 11801 front panel:
+ *   - Left half (0..638): Portrait 448x564 CRT + MENUS/TOUCH PANEL column + 2 stacked rotary knobs
+ *   - Right half (642..1160): ACQUISITION/POWER top strip + 4 vertical plug-in bays + BNC/SMA jacks
  * ============================================================================ */
 
 typedef struct {
     const char *label;
+    const char *label2;      /* Optional 2nd line for tall Tektronix labels */
     const char *key_hint;
-    fp_rect_t   rect;
-    uint8_t     accent_r, accent_g, accent_b;
-    int         led_src; /* 0..7 = 8279 LED bit, 8..10 = fp_led_ctrl[0] bits 2..4 */
+    fp_rect_t   rect;        /* Tactile light-grey pushbutton rect */
+    fp_rect_t   lbl_rect;    /* Adjacent backlit indicator / label rect */
+    bool        top_label;   /* True for top-row horizontal buttons (label above) */
+    int         led_src;     /* 0..7 = 8279 LED bit, 8..10 = fp_led_ctrl[0] bits 2..4 */
 } fp_button_def_t;
 
 static const fp_button_def_t k_buttons[EXP_FP_NUM_BUTTONS] = {
-    /* Row 0: Major Menus */
-    { "WAVEFORM", "1",   { 788,  84, 108, 46 },  30, 118, 178, 0 },
-    { "TRIGGER",  "2",   { 906,  84, 108, 46 },  30, 118, 178, 1 },
-    { "MEASURE",  "3",   {1024,  84, 108, 46 },  30, 118, 178, 2 },
-    /* Row 1: System / Storage / Clear */
-    { "UTILITY",  "4",   { 788, 140, 108, 46 },  30, 118, 178, 3 },
-    { "STORE",    "5",   { 906, 140, 108, 46 },  30, 118, 178, 4 },
-    { "CLR MENU", "C",   {1024, 140, 108, 46 },  88, 104, 122, 5 },
-    /* Row 2: Quick Actions */
-    { "AUTOSET",  "A",   { 788, 196, 108, 46 }, 196, 134,  34, 6 },
-    { "HARDCOPY", "H",   { 906, 196, 108, 46 },  88, 104, 122, 7 },
-    { "RUN/STOP", "SPC", {1024, 196, 108, 46 },  44, 152,  96, 8 },
-    /* Row 3: Acquisition Mode */
-    { "SINGLE",   "S",   { 788, 252, 108, 46 },  88, 104, 122, 9 },
-    { "ENHANCED", "E",   { 906, 252, 108, 46 },  88, 104, 122, 10 }
+    /* Left column: MENUS (6 vertical buttons) + TOUCH PANEL (1 button) */
+    { "WAVEFORM", NULL,       "1",   { 578,  76, 44, 26 }, { 512,  79, 60, 20 }, false, 0 },
+    { "TRIGGER",  NULL,       "2",   { 578, 114, 44, 26 }, { 512, 117, 60, 20 }, false, 1 },
+    { "MEASURE",  NULL,       "3",   { 578, 152, 44, 26 }, { 512, 155, 60, 20 }, false, 2 },
+    { "UTILITY",  NULL,       "4",   { 578, 266, 44, 26 }, { 512, 269, 60, 20 }, false, 3 },
+    { "STORE/",   "RECALL",   "5",   { 578, 190, 44, 26 }, { 512, 193, 60, 20 }, false, 4 },
+    { "ON",       "OFF",      "C",   { 578, 336, 44, 26 }, { 518, 336, 46, 15 }, false, 5 },
+    /* Right top strip: ACQUISITION & quick-action buttons */
+    { "AUTOSET",  NULL,       "A",   { 794,  58, 44, 26 }, { 790,  40, 52, 14 }, true,  6 },
+    { "HARDCOPY", NULL,       "H",   { 866,  58, 44, 26 }, { 860,  40, 56, 14 }, true,  7 },
+    { "RUN",      "STOP",     "SPC", { 722,  58, 44, 26 }, { 664,  66, 48, 16 }, false, 8 },
+    { "SEQUENCE", "SETTING",  "S",   { 938,  58, 44, 26 }, { 932,  36, 56, 18 }, true,  9 },
+    { "ENHANCED", "ACCURACY", "E",   { 578, 228, 44, 26 }, { 512, 231, 60, 20 }, false, 10 }
 };
 
 typedef struct {
@@ -151,9 +154,9 @@ typedef struct {
 } fp_knob_def_t;
 
 static const fp_knob_def_t k_knobs[3] = {
-    { "KNOB 1",    "0x202C",  848, 398, 40, { 808, 452, 36, 22 }, { 852, 452, 36, 22 } },
-    { "KNOB 2",    "0x202E",  976, 398, 40, { 936, 452, 36, 22 }, { 980, 452, 36, 22 } },
-    { "INTENSITY", "CRT",    1088, 398, 28, {1056, 452, 30, 22 }, {1090, 452, 30, 22 } }
+    { "KNOB 1", "0x202C",  566, 446, 42, { 514, 480, 18, 16 }, { 600, 480, 18, 16 } },
+    { "KNOB 2", "0x202E",  566, 574, 42, { 514, 608, 18, 16 }, { 600, 608, 18, 16 } },
+    { "INTENS", "CRT",    1034,  60, 18, { 1004, 84, 24, 16 }, { 1040, 84, 24, 16 } }
 };
 
 /* ============================================================================
@@ -478,83 +481,113 @@ void front_panel_mouse_wheel(front_panel_state_t *fp, tek11801_t *m, int x, int 
 }
 
 /* ============================================================================
- * Software Front-Panel Renderer (1160x720 RGB24)
+ * Software Front-Panel Renderer (1160x720 RGB24 — Authentic Tektronix 11801)
  * ============================================================================ */
 
-static void draw_knob(uint8_t *buf, const fp_knob_def_t *k, float angle_rad,
-                      const char *val_str, bool dragging) {
-    /* Subtle shadow */
-    fill_circle(buf, k->cx + 3, k->cy + 4, k->radius + 2, 22, 28, 34);
-    /* Outer knurled bezel ring */
-    fill_circle(buf, k->cx, k->cy, k->radius + 2, 42, 50, 60);
-    for (int i = 0; i < 24; i++) {
-        float a = (float)i * (6.2831853f / 24.0f);
-        int kx = k->cx + (int)lroundf(cosf(a) * (float)(k->radius + 1));
-        int ky = k->cy + (int)lroundf(sinf(a) * (float)(k->radius + 1));
-        put_px(buf, kx, ky, 92, 106, 122);
+static void draw_tek_knob(uint8_t *buf, const fp_knob_def_t *k, float angle_rad,
+                          bool dragging, bool compact) {
+    /* Soft drop shadow on light-grey chassis */
+    fill_circle(buf, k->cx + 3, k->cy + 4, k->radius + 2, 118, 120, 117);
+    /* Outer dark bezel recess */
+    fill_circle(buf, k->cx, k->cy, k->radius + 2, 130, 132, 128);
+    /* Light-grey Tektronix knurled outer cylinder */
+    uint8_t base = dragging ? 208 : 196;
+    fill_circle(buf, k->cx, k->cy, k->radius, base, (uint8_t)(base + 1), (uint8_t)(base - 3));
+    int teeth = compact ? 16 : 32;
+    for (int i = 0; i < teeth; i++) {
+        float a = (float)i * (6.2831853f / (float)teeth);
+        int kx = k->cx + (int)lroundf(cosf(a) * (float)(k->radius - 1));
+        int ky = k->cy + (int)lroundf(sinf(a) * (float)(k->radius - 1));
+        put_px(buf, kx, ky, 142, 144, 140);
     }
-    /* Main knob body */
-    uint8_t body = dragging ? 78 : 64;
-    fill_circle(buf, k->cx, k->cy, k->radius - 2, body, (uint8_t)(body + 10), (uint8_t)(body + 20));
-    /* Recessed inner cap */
-    fill_circle(buf, k->cx, k->cy, k->radius - 11, 46, 55, 66);
-    draw_circle_ring(buf, k->cx, k->cy, k->radius - 11, 1, 104, 118, 134, 180);
+    /* Upper-left specular highlight rim */
+    draw_circle_ring(buf, k->cx, k->cy, k->radius - 2, 2, 220, 221, 217, 160);
+    /* Inner recessed cap (classic Tektronix 11801 dish) */
+    int inner_r = compact ? (k->radius - 5) : (k->radius - 8);
+    fill_circle(buf, k->cx, k->cy, inner_r, 182, 183, 179);
+    draw_circle_ring(buf, k->cx, k->cy, inner_r, 1, 136, 138, 134, 210);
+    if (!compact) {
+        fill_circle(buf, k->cx, k->cy, inner_r - 5, 190, 191, 187);
+        draw_circle_ring(buf, k->cx, k->cy, inner_r - 5, 1, 210, 211, 207, 170);
+    }
 
-    /* Rotating dial pointer */
-    int px = k->cx + (int)lroundf(cosf(angle_rad) * (float)(k->radius - 6));
-    int py = k->cy + (int)lroundf(sinf(angle_rad) * (float)(k->radius - 6));
-    int ix = k->cx + (int)lroundf(cosf(angle_rad) * 6.0f);
-    int iy = k->cy + (int)lroundf(sinf(angle_rad) * 6.0f);
-    draw_line(buf, ix, iy, px, py, 230, 245, 255, 2);
-    fill_circle(buf, px, py, 3, 64, 215, 255);
+    /* Rotating index dimple / pointer */
+    int pr = compact ? (k->radius - 6) : (k->radius - 13);
+    int px = k->cx + (int)lroundf(cosf(angle_rad) * (float)pr);
+    int py = k->cy + (int)lroundf(sinf(angle_rad) * (float)pr);
+    if (compact) {
+        draw_line(buf, k->cx, k->cy, px, py, 64, 68, 72, 1);
+    } else {
+        fill_circle(buf, px, py, 4, 146, 148, 144);
+        fill_circle(buf, px + 1, py + 1, 2, 112, 115, 112);
+    }
 
-    /* Labels above knob */
-    int lbl_x = k->cx - (int)strlen(k->label) * 3;
-    draw_text(buf, lbl_x, k->cy - k->radius - 24, k->label, 1, 215, 228, 240);
-    int tag_x = k->cx - (int)strlen(k->port_tag) * 3;
-    draw_text(buf, tag_x, k->cy - k->radius - 13, k->port_tag, 1, 125, 165, 195);
+    /* Subtle [-] / [+] step pads */
+    draw_bevel_rect(buf, k->dec_btn.x, k->dec_btn.y, k->dec_btn.w, k->dec_btn.h, 178, 180, 176, false);
+    draw_text(buf, k->dec_btn.x + k->dec_btn.w / 2 - 2, k->dec_btn.y + 4, "-", 1, 48, 52, 56);
+    draw_bevel_rect(buf, k->inc_btn.x, k->inc_btn.y, k->inc_btn.w, k->inc_btn.h, 178, 180, 176, false);
+    draw_text(buf, k->inc_btn.x + k->inc_btn.w / 2 - 2, k->inc_btn.y + 4, "+", 1, 48, 52, 56);
+}
 
-    /* [-] and [+] detent buttons below knob */
-    draw_bevel_rect(buf, k->dec_btn.x, k->dec_btn.y, k->dec_btn.w, k->dec_btn.h, 58, 70, 84, false);
-    draw_text(buf, k->dec_btn.x + k->dec_btn.w / 2 - 3, k->dec_btn.y + 7, "-", 1, 220, 232, 245);
-    draw_bevel_rect(buf, k->inc_btn.x, k->inc_btn.y, k->inc_btn.w, k->inc_btn.h, 58, 70, 84, false);
-    draw_text(buf, k->inc_btn.x + k->inc_btn.w / 2 - 3, k->inc_btn.y + 7, "+", 1, 220, 232, 245);
+static void draw_bnc_jack(uint8_t *buf, int cx, int cy, const char *top_lbl, const char *sub_lbl) {
+    if (top_lbl) {
+        int lx = cx - (int)strlen(top_lbl) * 3;
+        draw_text(buf, lx, cy - 36, top_lbl, 1, 44, 48, 52);
+    }
+    if (sub_lbl) {
+        int sx = cx - (int)strlen(sub_lbl) * 3;
+        draw_text(buf, sx, cy - 25, sub_lbl, 1, 72, 76, 80);
+    }
+    /* Hex nut / bezel shadow */
+    fill_circle(buf, cx + 2, cy + 2, 15, 118, 120, 116);
+    fill_circle(buf, cx, cy, 14, 166, 170, 174);
+    draw_circle_ring(buf, cx, cy, 14, 2, 214, 218, 222, 200);
+    /* Metallic BNC barrel + bayonet lugs */
+    fill_circle(buf, cx, cy, 10, 134, 138, 142);
+    fill_rect(buf, cx - 12, cy - 1, 3, 3, 204, 208, 212);
+    fill_rect(buf, cx + 10, cy - 1, 3, 3, 204, 208, 212);
+    /* White PTFE insulator + center pin */
+    fill_circle(buf, cx, cy, 6, 226, 228, 224);
+    fill_circle(buf, cx, cy, 2, 188, 158, 72);
+}
 
-    /* Value readout below buttons */
-    int vx = k->cx - (int)strlen(val_str) * 3;
-    draw_text(buf, vx, k->dec_btn.y + 28, val_str, 1, 110, 230, 195);
+static void draw_section_rule(uint8_t *buf, int x0, int x1, int y, const char *title) {
+    int tw = (int)strlen(title) * 6;
+    int mid = (x0 + x1) / 2;
+    int tx = mid - tw / 2;
+    fill_rect(buf, x0, y + 3, tx - x0 - 4, 1, 88, 92, 96);
+    fill_rect(buf, tx + tw + 3, y + 3, x1 - (tx + tw + 3), 1, 88, 92, 96);
+    draw_text(buf, tx, y, title, 1, 44, 48, 52);
 }
 
 void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m, uint8_t *rgb24) {
     if (!fp || !m || !rgb24) return;
 
-    /* 1. Classic Tektronix 11801 Blue-Grey Chassis Background */
-    fill_rect(rgb24, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 58, 70, 84);
-    draw_bevel_rect(rgb24, 4, 4, PANEL_WIDTH - 8, PANEL_HEIGHT - 8, 60, 72, 86, false);
+    /* 1. Classic Tektronix 11801 Warm Light-Grey / Putty Chassis */
+    fill_rect(rgb24, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 186, 187, 182);
+    /* Outer chassis dark trim */
+    draw_rect_outline(rgb24, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 64, 67, 70);
 
-    /* 2. Top Brand Header Strip */
-    fill_rect(rgb24, 8, 8, PANEL_WIDTH - 16, 36, 36, 45, 56);
-    fill_rect(rgb24, 8, 42, PANEL_WIDTH - 16, 3, 0, 146, 206); /* Tektronix cyan-blue stripe */
-    draw_text(rgb24, 24, 18, "TEKTRONIX", 2, 0, 186, 242);
-    draw_text(rgb24, 148, 18, "11801", 2, 235, 244, 252);
-    draw_text(rgb24, 230, 22, "DIGITAL SAMPLING OSCILLOSCOPE", 1, 175, 196, 214);
+    /* Left Display & Controls Half (proud bezel) */
+    draw_bevel_rect(rgb24, 6, 6, 630, 654, 192, 193, 188, false);
+    /* Vertical split seam between left display half and right plug-in mainframe half */
+    fill_rect(rgb24, 636, 6, 5, 654, 78, 82, 86);
+    /* Right Acquisition & Plug-In Mainframe Half */
+    draw_bevel_rect(rgb24, 641, 6, 513, 654, 186, 187, 182, false);
 
-    /* Power / System Health LEDs in top-right */
-    bool vrtx_ok = m->exp.reached_vrtx_go;
-    bool dsy_ok  = (m->dsy.diag_latch == 0x0300U) || m->dsy.reached_c_post;
-    draw_led(rgb24, 960, 26, 4, true, 48, 245, 130);
-    draw_text(rgb24, 970, 23, "PWR", 1, 190, 210, 225);
-    draw_led(rgb24, 1020, 26, 4, vrtx_ok, 48, 225, 255);
-    draw_text(rgb24, 1030, 23, "VRTX", 1, 190, 210, 225);
-    draw_led(rgb24, 1088, 26, 4, dsy_ok, 255, 205, 55);
-    draw_text(rgb24, 1098, 23, "DSY", 1, 190, 210, 225);
+    /* 2. Top-Left Tektronix 11801 Brand Nameplate Strip */
+    fill_rect(rgb24, 18, 14, 608, 32, 196, 197, 192);
+    draw_rect_outline(rgb24, 18, 14, 608, 32, 128, 130, 126);
+    draw_text(rgb24, 30, 23, "Tektronix", 2, 24, 122, 198);
+    draw_text(rgb24, 150, 23, "11801", 2, 42, 46, 50);
+    draw_text(rgb24, 224, 27, "DIGITAL SAMPLING OSCILLOSCOPE", 1, 56, 60, 64);
 
-    /* 3. Left: Recessed Tektronix CRT Bezel */
-    draw_bevel_rect(rgb24, 18, 52, PANEL_CRT_W + 40, PANEL_CRT_H + 36, 34, 41, 50, true);
-    draw_bevel_rect(rgb24, 28, 60, PANEL_CRT_W + 20, PANEL_CRT_H + 20, 20, 25, 31, true);
-    draw_rect_outline(rgb24, PANEL_CRT_X - 2, PANEL_CRT_Y - 2, PANEL_CRT_W + 4, PANEL_CRT_H + 4, 10, 14, 18);
+    /* 3. Left: Deep Recessed Portrait CRT Bezel & Live 448x564 Portrait CRT */
+    draw_bevel_rect(rgb24, 18, 52, PANEL_CRT_W + 36, PANEL_CRT_H + 30, 152, 154, 150, true);
+    draw_bevel_rect(rgb24, 26, 58, PANEL_CRT_W + 20, PANEL_CRT_H + 18, 28, 31, 34, true);
+    draw_rect_outline(rgb24, PANEL_CRT_X - 2, PANEL_CRT_Y - 2, PANEL_CRT_W + 4, PANEL_CRT_H + 4, 14, 16, 18);
 
-    /* Render live upright landscape 704x560 CRT into temporary buffer and blit */
+    /* Render live upright portrait 448x564 CRT (true 560:704 aspect ratio) */
     static uint8_t crt_rgb[PANEL_CRT_W * PANEL_CRT_H * 3];
     video_render_crt_landscape(&m->dsy, crt_rgb, PANEL_CRT_W, PANEL_CRT_H,
                                fp->crt_brightness, fp->show_graticule);
@@ -586,13 +619,19 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
         }
     }
 
-    /* Subtle touchscreen bezel label under CRT */
-    draw_text(rgb24, 38, PANEL_CRT_Y + PANEL_CRT_H + 6,
-              "TOUCHSCREEN CRT (11x22 IR MATRIX -> 8279 0x3300/IR4)", 1, 140, 165, 185);
+    /* 4. Middle Column: MENUS + TOUCH PANEL + Two Stacked Rotary Knobs */
+    /* MENUS framed recess */
+    draw_rect_outline(rgb24, 506, 54, 122, 250, 128, 130, 126);
+    draw_section_rule(rgb24, 512, 622, 58, "MENUS");
 
-    /* 4. Right Upper: 11 Front-Panel Pushbuttons + Live EXP LEDs */
-    draw_bevel_rect(rgb24, 774, 52, 370, 262, 46, 56, 68, true);
-    draw_text(rgb24, 788, 62, "MAJOR MENUS & ACQUISITION", 1, 178, 204, 224);
+    /* TOUCH PANEL framed recess */
+    draw_rect_outline(rgb24, 506, 312, 122, 68, 128, 130, 126);
+    draw_section_rule(rgb24, 512, 622, 316, "TOUCH PANEL");
+
+    /* Right Top Strip: ACQUISITION box + Power switch */
+    draw_rect_outline(rgb24, 654, 16, 124, 88, 128, 130, 126);
+    draw_section_rule(rgb24, 660, 772, 20, "ACQUISITION");
+    draw_rect_outline(rgb24, 648, 10, 498, 100, 148, 150, 146);
 
     uint8_t leds_8279 = board_exp_get_8279_leds(&m->exp);
     uint8_t led_ctrl0 = m->exp.fp_led_ctrl[0];
@@ -602,81 +641,152 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
         bool pressed = (fp->pressed_btn == i) || ((m->exp.fp_btn_mask & (1U << i)) != 0);
         bool hovered = (fp->hover_btn == i);
 
-        uint8_t br = pressed ? 44 : (hovered ? 76 : 64);
-        uint8_t bg = pressed ? 54 : (hovered ? 88 : 76);
-        uint8_t bb = pressed ? 66 : (hovered ? 102 : 90);
-        draw_bevel_rect(rgb24, b->rect.x, b->rect.y, b->rect.w, b->rect.h, br, bg, bb, pressed);
-
-        /* Top color accent bar */
-        fill_rect(rgb24, b->rect.x + 3, b->rect.y + 3, b->rect.w - 6, 4,
-                  b->accent_r, b->accent_g, b->accent_b);
-
-        /* Live LED driven by EXP 8279 Display RAM (0x3300) or 0x2038 */
+        /* Live backlit indicator driven by EXP 8279 Display RAM (0x3300) or 0x2038 */
         bool led_on = false;
         if (b->led_src < 8) {
             led_on = (leds_8279 & (1U << b->led_src)) != 0;
         } else {
             led_on = (led_ctrl0 & (1U << (b->led_src - 6))) != 0;
         }
-        draw_led(rgb24, b->rect.x + b->rect.w - 11, b->rect.y + 15, 3,
-                 led_on || pressed, 64, 255, 140);
+        /* TOUCH PANEL ON indicator is lit whenever touchscreen is ready */
+        if (i == 5) led_on = true;
 
-        /* Button text + keyboard shortcut */
-        int dy = pressed ? 1 : 0;
-        draw_text(rgb24, b->rect.x + 8, b->rect.y + 16 + dy, b->label, 1, 232, 240, 248);
-        char hint[12];
-        snprintf(hint, sizeof(hint), "[%s]", b->key_hint);
-        draw_text(rgb24, b->rect.x + 8, b->rect.y + 31 + dy, hint, 1, 148, 174, 196);
+        /* Recessed dark key well + tactile light-grey Tektronix button cap */
+        fill_rect(rgb24, b->rect.x - 2, b->rect.y - 2, b->rect.w + 4, b->rect.h + 4, 96, 98, 95);
+        uint8_t br = pressed ? 172 : (hovered ? 218 : 204);
+        uint8_t bg = pressed ? 173 : (hovered ? 219 : 205);
+        uint8_t bb = pressed ? 168 : (hovered ? 214 : 200);
+        draw_bevel_rect(rgb24, b->rect.x, b->rect.y, b->rect.w, b->rect.h, br, bg, bb, pressed);
+
+        /* Adjacent Tektronix label / backlit yellow-green status bar */
+        if (i == 5) {
+            /* TOUCH PANEL: backlit ON pill + OFF text */
+            if (led_on || pressed) {
+                fill_rect(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 214, 240, 62);
+                draw_rect_outline(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 138, 152, 52);
+            }
+            draw_text(rgb24, b->lbl_rect.x + 17, b->lbl_rect.y + 4, "ON", 1, 36, 40, 34);
+            draw_text(rgb24, b->lbl_rect.x + 14, b->lbl_rect.y + 20, "OFF", 1, 52, 56, 60);
+        } else if (i == 8) {
+            /* ACQUISITION: RUN above, backlit STOP pill below */
+            draw_text(rgb24, b->lbl_rect.x + 14, b->lbl_rect.y - 18, "RUN", 1, 44, 48, 52);
+            if (led_on || pressed || !m->exp.reached_vrtx_go) {
+                fill_rect(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 214, 240, 62);
+                draw_rect_outline(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 138, 152, 52);
+            }
+            draw_text(rgb24, b->lbl_rect.x + 12, b->lbl_rect.y + 4, "STOP", 1, 36, 40, 34);
+        } else if (b->top_label) {
+            /* Top horizontal buttons: centered label above button */
+            if (led_on || pressed) {
+                fill_rect(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 214, 240, 62);
+            }
+            int lx = b->rect.x + b->rect.w / 2 - (int)strlen(b->label) * 3;
+            if (b->label2) {
+                draw_text(rgb24, lx, b->lbl_rect.y + 1, b->label, 1, 42, 46, 50);
+                int lx2 = b->rect.x + b->rect.w / 2 - (int)strlen(b->label2) * 3;
+                draw_text(rgb24, lx2, b->lbl_rect.y + 10, b->label2, 1, 42, 46, 50);
+            } else {
+                draw_text(rgb24, lx, b->lbl_rect.y + 4, b->label, 1, 42, 46, 50);
+            }
+        } else {
+            /* Left MENUS buttons: label to left, backlit yellow-green when active */
+            if (led_on || pressed) {
+                fill_rect(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 214, 240, 62);
+                draw_rect_outline(rgb24, b->lbl_rect.x, b->lbl_rect.y, b->lbl_rect.w, b->lbl_rect.h, 138, 152, 52);
+            }
+            if (b->label2) {
+                int lx1 = b->lbl_rect.x + b->lbl_rect.w / 2 - (int)strlen(b->label) * 3;
+                int lx2 = b->lbl_rect.x + b->lbl_rect.w / 2 - (int)strlen(b->label2) * 3;
+                draw_text(rgb24, lx1, b->lbl_rect.y + 2, b->label, 1, 38, 42, 46);
+                draw_text(rgb24, lx2, b->lbl_rect.y + 11, b->label2, 1, 38, 42, 46);
+            } else {
+                int lx = b->lbl_rect.x + b->lbl_rect.w / 2 - (int)strlen(b->label) * 3;
+                draw_text(rgb24, lx, b->lbl_rect.y + 6, b->label, 1, 38, 42, 46);
+            }
+        }
     }
 
-    /* Graticule toggle indicator in empty 12th slot */
-    draw_bevel_rect(rgb24, 1024, 252, 108, 46, 52, 62, 74, true);
-    draw_text(rgb24, 1034, 262, "GRATICULE", 1, 175, 198, 218);
-    draw_text(rgb24, 1034, 278, fp->show_graticule ? "ON  [G]" : "OFF [G]", 1,
-              fp->show_graticule ? 96 : 150, fp->show_graticule ? 240 : 160, 175);
-
-    /* 5. Right Middle: Dual Rotary Encoders (0x202C/0x202E) + Intensity Knob */
-    draw_bevel_rect(rgb24, 774, 324, 370, 196, 46, 56, 68, true);
-    draw_text(rgb24, 788, 333, "ROTARY KNOBS (MOUSE WHEEL / DRAG / +/-)", 1, 178, 204, 224);
-
-    char kbuf0[16], kbuf1[16], kbuf2[16];
-    snprintf(kbuf0, sizeof(kbuf0), "0x%02X", m->exp.fp_enc[0] & 0x3FU);
-    snprintf(kbuf1, sizeof(kbuf1), "0x%02X", m->exp.fp_enc[1] & 0x3FU);
-    snprintf(kbuf2, sizeof(kbuf2), "%3u%%", (unsigned)((fp->crt_brightness * 100U) / 255U));
-
+    /* Two large stacked rotary knobs below TOUCH PANEL + compact CRT Intensity knob */
     float ang0 = -1.5707963f + ((float)(m->exp.fp_enc[0] & 0x3FU) / 64.0f) * 6.2831853f;
     float ang1 = -1.5707963f + ((float)(m->exp.fp_enc[1] & 0x3FU) / 64.0f) * 6.2831853f;
     float ang2 = -2.3561945f + ((float)fp->crt_brightness / 255.0f) * 4.7123889f;
 
-    draw_knob(rgb24, &k_knobs[0], ang0, kbuf0, fp->drag_knob == 0);
-    draw_knob(rgb24, &k_knobs[1], ang1, kbuf1, fp->drag_knob == 1);
-    draw_knob(rgb24, &k_knobs[2], ang2, kbuf2, fp->drag_knob == 2);
+    draw_tek_knob(rgb24, &k_knobs[0], ang0, fp->drag_knob == 0, false);
+    draw_tek_knob(rgb24, &k_knobs[1], ang1, fp->drag_knob == 1, false);
+    draw_text(rgb24, 1016, 26, "INTENS", 1, 44, 48, 52);
+    draw_tek_knob(rgb24, &k_knobs[2], ang2, fp->drag_knob == 2, true);
 
-    /* 6. Right Lower: 3 Sampling Head Plug-in Bays */
-    draw_bevel_rect(rgb24, 774, 530, 370, 114, 46, 56, 68, true);
-    draw_text(rgb24, 788, 539, "SAMPLING HEAD PLUG-IN BAYS", 1, 178, 204, 224);
+    /* Top-Right Power Switch & Green Power LED (matching real 11801) */
+    draw_bevel_rect(rgb24, 1082, 18, 60, 84, 152, 154, 150, true);
+    draw_led(rgb24, 1096, 36, 5, true, 90, 248, 120);
+    draw_text(rgb24, 1106, 33, "ON", 1, 42, 46, 50);
+    draw_text(rgb24, 1086, 86, "STANDBY", 1, 46, 50, 54);
+    /* Dark rocker switch */
+    fill_rect(rgb24, 1112, 42, 24, 38, 22, 24, 26);
+    draw_bevel_rect(rgb24, 1114, 44, 20, 17, 46, 50, 54, false);
+    draw_bevel_rect(rgb24, 1114, 61, 20, 17, 30, 33, 36, true);
 
-    static const char * const bay_names[3] = { "CH1/M1", "CH2/M2", "CH3/M3" };
-    static const char * const bay_heads[3] = { "SD-24",  "SD-26",  "SD-22"  };
-    for (int i = 0; i < 3; i++) {
-        int bx = 788 + i * 118;
-        int by = 554;
-        draw_bevel_rect(rgb24, bx, by, 108, 78, 34, 42, 52, true);
-        draw_text(rgb24, bx + 8, by + 8, bay_names[i], 1, 200, 218, 234);
-        draw_text(rgb24, bx + 8, by + 20, bay_heads[i], 1, 0, 192, 238);
-        /* Virtual metallic SMA connector */
-        fill_circle(rgb24, bx + 54, by + 52, 14, 150, 160, 172);
-        fill_circle(rgb24, bx + 54, by + 52, 9, 198, 172, 92);
-        fill_circle(rgb24, bx + 54, by + 52, 3, 28, 32, 38);
-        /* Bay status LED driven by EXP LED latches / ACQM */
-        bool bay_led = (i == 0) ? ((m->exp.fp_led_ctrl[1] & 0x80U) != 0 || m->acqm.reached_main)
-                     : (i == 1) ? ((m->exp.fp_led_ctrl[2] & 0x0EU) != 0)
-                     :            ((m->exp.diag_led & 0x40U) != 0);
-        draw_led(rgb24, bx + 92, by + 13, 3, bay_led, 60, 240, 130);
+    /* 5. Right Middle: Heavy-Framed 4-Bay Sampling-Head Plug-In Compartment */
+    fill_rect(rgb24, 650, 116, 496, 418, 34, 38, 42);
+    draw_bevel_rect(rgb24, 656, 122, 484, 406, 178, 179, 175, false);
+    draw_rect_outline(rgb24, 662, 128, 472, 394, 128, 130, 126);
+
+    static const char * const bay_top[4] = { "CH", "CH", "CH", "CH" };
+    static const char * const bay_n1[4]  = { "1",  "3",  "5",  "7"  };
+    static const char * const bay_n2[4]  = { "2",  "4",  "6",  "8"  };
+    for (int i = 0; i < 4; i++) {
+        int bx = 670 + i * 116;
+        int by = 148;
+        /* Vertical divider line between bays */
+        if (i > 0) {
+            fill_rect(rgb24, bx - 4, 136, 1, 378, 138, 140, 136);
+        }
+        /* CH 1/2 .. CH 7/8 labels on left of each vertical bay */
+        draw_text(rgb24, bx + 2, by + 112, bay_top[i], 1, 48, 52, 56);
+        draw_text(rgb24, bx + 5, by + 123, bay_n1[i],  1, 48, 52, 56);
+        draw_text(rgb24, bx + 2, by + 230, bay_top[i], 1, 48, 52, 56);
+        draw_text(rgb24, bx + 5, by + 241, bay_n2[i],  1, 48, 52, 56);
+
+        /* Chamfered light-grey plug-in bay collar */
+        int sx = bx + 22;
+        draw_bevel_rect(rgb24, sx, by, 80, 354, 198, 199, 195, false);
+        draw_bevel_rect(rgb24, sx + 8, by + 10, 64, 334, 152, 154, 150, true);
+        /* Deep dark-charcoal empty plug-in slot + backplane connector silhouette */
+        fill_rect(rgb24, sx + 14, by + 18, 52, 318, 22, 25, 28);
+        draw_rect_outline(rgb24, sx + 14, by + 18, 52, 318, 12, 14, 16);
+        /* Internal backplane multipin connector bar */
+        fill_rect(rgb24, sx + 22, by + 62, 18, 196, 36, 40, 44);
+        draw_rect_outline(rgb24, sx + 22, by + 62, 18, 196, 52, 56, 62);
+        for (int p = 0; p < 14; p++) {
+            fill_rect(rgb24, sx + 26, by + 72 + p * 13, 4, 4, 16, 18, 20);
+            fill_rect(rgb24, sx + 32, by + 72 + p * 13, 4, 4, 16, 18, 20);
+        }
     }
 
-    /* 7. Bottom Compact Telemetry & Controls Status Bar */
-    draw_bevel_rect(rgb24, 18, 654, PANEL_WIDTH - 36, 56, 18, 24, 32, true);
+    /* 6. Right Lower: Trigger Input, Internal Clock Output & Calibrator Strip */
+    draw_bevel_rect(rgb24, 650, 542, 496, 108, 178, 179, 175, true);
+    draw_rect_outline(rgb24, 720, 550, 96, 92, 134, 136, 132);
+    draw_bnc_jack(rgb24, 768, 608, "TRIGGER", "INPUT");
+    draw_rect_outline(rgb24, 822, 550, 114, 92, 134, 136, 132);
+    draw_bnc_jack(rgb24, 879, 608, "INTERNAL CLOCK", "OUTPUT");
+    draw_rect_outline(rgb24, 1004, 550, 126, 92, 134, 136, 132);
+    draw_bnc_jack(rgb24, 1067, 608, "CALIBRATOR", NULL);
+
+    /* Classic Tektronix serial number badge + VRTX/DSY/GRAT indicators */
+    fill_rect(rgb24, 660, 624, 52, 14, 92, 96, 94);
+    draw_text(rgb24, 665, 628, "B010131", 1, 224, 226, 220);
+
+    bool vrtx_ok = m->exp.reached_vrtx_go;
+    bool dsy_ok  = (m->dsy.diag_latch == 0x0300U) || m->dsy.reached_c_post;
+    draw_led(rgb24, 668, 566, 4, vrtx_ok, 48, 210, 255);
+    draw_text(rgb24, 678, 563, "VRTX", 1, 48, 52, 56);
+    draw_led(rgb24, 668, 584, 4, dsy_ok, 240, 190, 40);
+    draw_text(rgb24, 678, 581, "DSY", 1, 48, 52, 56);
+    draw_text(rgb24, 660, 602, fp->show_graticule ? "GRAT:ON" : "GRAT:OF", 1, 56, 62, 66);
+
+    /* 7. Bottom Compact Telemetry & Controls Status Strip */
+    fill_rect(rgb24, 6, 664, PANEL_WIDTH - 12, 50, 24, 28, 32);
+    draw_rect_outline(rgb24, 6, 664, PANEL_WIDTH - 12, 50, 56, 62, 68);
 
     char line1[160], line2[160];
     snprintf(line1, sizeof(line1),
@@ -699,8 +809,8 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
              "TOUCH:%-7s  KNOB1:%02X  KNOB2:%02X  8279_LED:%02X  BTN:%-8s  | KEYS: 1-5,C,A,H,SPC,S,E | [ ] ; ' Knobs | G Grat | ESC Quit",
              touch_str, m->exp.fp_enc[0] & 0x3FU, m->exp.fp_enc[1] & 0x3FU, leds_8279, btn_str);
 
-    draw_text(rgb24, 28, 666, line1, 1, 108, 242, 188);
-    draw_text(rgb24, 28, 686, line2, 1, 165, 198, 224);
+    draw_text(rgb24, 18, 675, line1, 1, 108, 242, 188);
+    draw_text(rgb24, 18, 694, line2, 1, 165, 198, 224);
 }
 
 int front_panel_dump_ppm(const front_panel_state_t *fp, const tek11801_t *m, const char *path) {
@@ -779,7 +889,7 @@ front_panel_sdl_t *front_panel_sdl_create(const char *title, int scale) {
     s->win = SDL_CreateWindow(title,
                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                               PANEL_WIDTH * scale, PANEL_HEIGHT * scale,
-                              SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+                              SDL_WINDOW_SHOWN);
     if (!s->win) {
         EMU_ERR("SDL2", "SDL_CreateWindow failed: %s", SDL_GetError());
         free(s);

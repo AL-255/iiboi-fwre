@@ -10,21 +10,21 @@
  * Tektronix 11801 Interactive Front-Panel GUI (Software RGB24 + Optional SDL2)
  *
  * Renders the full Tektronix 11801 Digital Sampling Oscilloscope front panel:
- *   - Recessed 704x560 landscape CRT (upright left-to-right, Color Map LUT + DAC)
+ *   - Recessed 448x564 portrait CRT (authentic 560:704 aspect ratio, Color Map LUT + DAC)
  *   - Working 11x22 infrared touchscreen (click/drag on CRT -> 8279 + Master IR4)
- *   - 11 tactile front-panel pushbuttons + live LEDs (8279 + 0x2038..0x203C + 0x8002)
- *   - 2 primary rotary encoders (0x202C/0x202E + Slave2 IR0) + CRT Intensity knob
- *   - 3 sampling-head plug-in bay indicators + live CPU/POST/input status bar
+ *   - 11 tactile front-panel pushbuttons + live backlit indicators (8279 + 0x2038..0x203C)
+ *   - 2 stacked primary rotary encoders (0x202C/0x202E + Slave2 IR0) + CRT Intensity knob
+ *   - 4 vertical sampling-head plug-in bays (CH1/2..CH7/8) + live CPU/POST/input status bar
  * ============================================================================ */
 
 #define PANEL_WIDTH   1160
 #define PANEL_HEIGHT  720
 
 /* CRT active viewport geometry within the 1160x720 front panel */
-#define PANEL_CRT_X   38
-#define PANEL_CRT_Y   68
-#define PANEL_CRT_W   VIDEO_CRT_W   /* 704 */
-#define PANEL_CRT_H   VIDEO_CRT_H   /* 560 */
+#define PANEL_CRT_X   36
+#define PANEL_CRT_Y   66
+#define PANEL_CRT_W   VIDEO_CRT_W   /* 448 */
+#define PANEL_CRT_H   VIDEO_CRT_H   /* 564 */
 
 typedef struct {
     int x, y, w, h;

@@ -132,8 +132,9 @@ typedef struct {
     uint8_t     aux_stat_3700[7]; /* Ports 0x3700, 0x3702..0x370C */
     uint16_t    aux_irq_stat;   /* Port 0x3720 (INT 0x3E / Slave2 IR6) */
     uint8_t     aux_irq_ctrl;   /* Port 0x3722 */
-    uint16_t    dsy_ipc_ctrl;   /* Port 0x0A00 */
-    uint16_t    dsy_ipc_ext[2]; /* Ports 0x0A20/0x0A22 */
+    uint16_t    dsy_ipc_ctrl;   /* Port 0x0A00: 82258 ADMA GMR */
+    uint16_t    adma_gcr;       /* Port 0x0A08: 82258 ADMA GCR (read/write register) */
+    uint16_t    dsy_ipc_ext[2]; /* Ports 0x0A20/0x0A22: 82258 ADMA CPR0L/H */
 
     /* Diagnostic / Boot milestone tracking */
     uint8_t     led_history[64];

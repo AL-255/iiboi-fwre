@@ -121,8 +121,8 @@ uint32_t video_render_crt_landscape(const board_dsy_t *dsy, uint8_t *rgb24,
     /* User brightness knob multiplier: [0.35 .. 1.20] in 8.8 fixed point */
     uint32_t bright_fp = 90U + ((uint32_t)user_brightness * 218U) / 255U;
 
-    /* Resample 560x704 upright native framebuffer into landscape dst_w x dst_h
-     * using max-preserving area sampling so thin 1-pixel text strokes stay crisp. */
+    /* Resample 560x704 upright native framebuffer into dst_w x dst_h (e.g. 448x564 portrait)
+     * using 2D max-preserving area sampling so thin 1-pixel strokes never drop. */
     for (int dy = 0; dy < dst_h; dy++) {
         int sy0 = (dy * VIDEO_HEIGHT) / dst_h;
         int sy1 = ((dy + 1) * VIDEO_HEIGHT + dst_h - 1) / dst_h;
@@ -130,34 +130,38 @@ uint32_t video_render_crt_landscape(const board_dsy_t *dsy, uint8_t *rgb24,
         if (sy1 > VIDEO_HEIGHT) sy1 = VIDEO_HEIGHT;
 
         /* Subtle CRT scanline modulation (very light so text remains razor sharp) */
-        uint32_t scan_fp = (dy & 1) ? 242U : 256U;
+        uint32_t scan_fp = (dy & 1) ? 246U : 256U;
 
         /* Subtle graticule horizontal division lines (8 vertical divisions) */
         bool grat_h = show_graticule && (dy == dst_h / 2 || (dy % (dst_h / 8)) == 0);
 
         for (int dx = 0; dx < dst_w; dx++) {
-            int sx = (dx * VIDEO_WIDTH) / dst_w;
-            if (sx >= VIDEO_WIDTH) sx = VIDEO_WIDTH - 1;
+            int sx0 = (dx * VIDEO_WIDTH) / dst_w;
+            int sx1 = ((dx + 1) * VIDEO_WIDTH + dst_w - 1) / dst_w;
+            if (sx1 <= sx0) sx1 = sx0 + 1;
+            if (sx1 > VIDEO_WIDTH) sx1 = VIDEO_WIDTH;
 
-            /* Peak-blend across vertical source span so 1px horizontal strokes never drop */
+            /* 2D peak-blend across source footprint so 1px horizontal & vertical strokes stay crisp */
             uint32_t r_max = 0, g_max = 0, b_max = 0;
             uint32_t r_sum = 0, g_sum = 0, b_sum = 0;
             uint32_t cnt = 0;
             for (int sy = sy0; sy < sy1; sy++) {
-                size_t sp = ((size_t)sy * VIDEO_WIDTH + (size_t)sx) * 3;
-                uint32_t sr = native_rgb[sp + 0];
-                uint32_t sg = native_rgb[sp + 1];
-                uint32_t sb = native_rgb[sp + 2];
-                if (sr > r_max) r_max = sr;
-                if (sg > g_max) g_max = sg;
-                if (sb > b_max) b_max = sb;
-                r_sum += sr; g_sum += sg; b_sum += sb;
-                cnt++;
+                for (int sx = sx0; sx < sx1; sx++) {
+                    size_t sp = ((size_t)sy * VIDEO_WIDTH + (size_t)sx) * 3;
+                    uint32_t sr = native_rgb[sp + 0];
+                    uint32_t sg = native_rgb[sp + 1];
+                    uint32_t sb = native_rgb[sp + 2];
+                    if (sr > r_max) r_max = sr;
+                    if (sg > g_max) g_max = sg;
+                    if (sb > b_max) b_max = sb;
+                    r_sum += sr; g_sum += sg; b_sum += sb;
+                    cnt++;
+                }
             }
-            /* 70% peak + 30% average gives crisp, legible phosphor text */
-            uint32_t r = (r_max * 7U + (r_sum / cnt) * 3U) / 10U;
-            uint32_t g = (g_max * 7U + (g_sum / cnt) * 3U) / 10U;
-            uint32_t b = (b_max * 7U + (b_sum / cnt) * 3U) / 10U;
+            /* 75% peak + 25% average gives crisp, legible phosphor text */
+            uint32_t r = (r_max * 3U + (r_sum / cnt)) / 4U;
+            uint32_t g = (g_max * 3U + (g_sum / cnt)) / 4U;
+            uint32_t b = (b_max * 3U + (b_sum / cnt)) / 4U;
 
             bool is_bg = (r <= 14U && g <= 18U && b <= 22U);
 
@@ -240,7 +244,7 @@ video_sdl_t *video_sdl_create(const char *title, int scale) {
     s->win = SDL_CreateWindow(title,
                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                               VIDEO_WIDTH * scale, VIDEO_HEIGHT * scale,
-                              SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+                              SDL_WINDOW_SHOWN);
     if (!s->win) {
         EMU_ERR("SDL2", "SDL_CreateWindow failed: %s", SDL_GetError());
         free(s);

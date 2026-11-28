@@ -360,14 +360,13 @@ static uint8_t exp_io_read8(void *ctx, uint16_t port) {
     case 0x0400: return pic_read_cmd(exp, 2);
     case 0x0402: return pic_read_data(exp, 2);
 
-    /* DSY IPC Bridge */
+    /* 82258 ADMA Controller (0x0A00=GMR, 0x0A08=GCR, 0x0A20/0x0A22=CPR0L/H) */
     case 0x0A00:
         return (uint8_t)(exp->dsy_ipc_ctrl & 0xFFU);
-    case 0x0A08: {
-        uint16_t v = 0;
-        if (exp->ipc) ipc_fifo_pop(&exp->ipc->dsy_to_exp, &v);
-        return (uint8_t)(v & 0xFFU);
-    }
+    case 0x0A08:
+        return (uint8_t)(exp->adma_gcr & 0xFFU);
+    case 0x0A09:
+        return (uint8_t)(exp->adma_gcr >> 8);
     case 0x0A20: return (uint8_t)(exp->dsy_ipc_ext[0] & 0xFFU);
     case 0x0A22: return (uint8_t)(exp->dsy_ipc_ext[1] & 0xFFU);
 
@@ -522,16 +521,15 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     case 0x0400: pic_write_cmd(exp, 2, val); return;
     case 0x0402: pic_write_data(exp, 2, val); return;
 
-    /* DSY IPC Bridge */
+    /* 82258 ADMA Controller (0x0A00=GMR, 0x0A08=GCR, 0x0A20/0x0A22=CPR0L/H) */
     case 0x0A00:
         exp->dsy_ipc_ctrl = (uint16_t)((exp->dsy_ipc_ctrl & 0xFF00U) | val);
         return;
     case 0x0A08:
-        if (exp->ipc) {
-            ipc_fifo_push(&exp->ipc->exp_to_dsy, (uint16_t)val);
-            exp->ipc->dsy_packets_to_dsy++;
-            exp->ipc->exp_irq_to_dsy = true;
-        }
+        exp->adma_gcr = (uint16_t)((exp->adma_gcr & 0xFF00U) | val);
+        return;
+    case 0x0A09:
+        exp->adma_gcr = (uint16_t)((exp->adma_gcr & 0x00FFU) | ((uint16_t)val << 8));
         return;
     case 0x0A20: exp->dsy_ipc_ext[0] = (uint16_t)((exp->dsy_ipc_ext[0] & 0xFF00U) | val); return;
     case 0x0A22: exp->dsy_ipc_ext[1] = (uint16_t)((exp->dsy_ipc_ext[1] & 0xFF00U) | val); return;
@@ -708,11 +706,7 @@ static uint16_t exp_io_read16(void *ctx, uint16_t port) {
 
     switch (port) {
     case 0x0A00: return exp->dsy_ipc_ctrl;
-    case 0x0A08: {
-        uint16_t v = 0;
-        if (exp->ipc) ipc_fifo_pop(&exp->ipc->dsy_to_exp, &v);
-        return v;
-    }
+    case 0x0A08: return exp->adma_gcr;
     case 0x0A20: return exp->dsy_ipc_ext[0];
     case 0x0A22: return exp->dsy_ipc_ext[1];
     case 0x1900: return exp->wca_mode;
@@ -735,13 +729,7 @@ static void exp_io_write16(void *ctx, uint16_t port, uint16_t val) {
 
     switch (port) {
     case 0x0A00: exp->dsy_ipc_ctrl = val; return;
-    case 0x0A08:
-        if (exp->ipc) {
-            ipc_fifo_push(&exp->ipc->exp_to_dsy, val);
-            exp->ipc->dsy_packets_to_dsy++;
-            exp->ipc->exp_irq_to_dsy = true;
-        }
-        return;
+    case 0x0A08: exp->adma_gcr = val; return;
     case 0x0A20: exp->dsy_ipc_ext[0] = val; return;
     case 0x0A22: exp->dsy_ipc_ext[1] = val; return;
     case 0x1900: exp->wca_mode = val; return;

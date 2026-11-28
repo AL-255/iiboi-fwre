@@ -198,6 +198,29 @@ static void test_integrated_4cpu(const char *fw_dir) {
     CHECK(m->exp.cpu.insn_count > 100000 && m->dsy.cpu.insn_count > 100000 &&
           m->tbc.cpu.insn_count > 100000 && m->acqm.cpu.insn_count > 50000,
           "All 4 CPUs executed concurrently in lockstep");
+    CHECK((m->dsy.diag_latch & 0xFF00U) != 0x0100U,
+          "DSY never hit DSY KERNEL FAILURE during 4-CPU boot (DIAG=0x%04X)", m->dsy.diag_latch);
+    free(m);
+
+    /* Regression test: EXP VRTX boot + DSY concurrent execution must NOT trigger DSY KERNEL FAILURE
+     * (verifies EXP 82258 ADMA GCR port 0x0A08 readback does not inject bogus words into exp_to_dsy). */
+    printf("\n--- Test 5b: EXP (VRTX) + DSY No-Kernel-Failure Regression ---\n");
+    m = (tek11801_t *)calloc(1, sizeof(*m));
+    tek11801_init(m, TEK_BOARD_EXP | TEK_BOARD_DSY);
+    tek11801_load_firmware(m, fw_dir);
+    tek11801_reset(m);
+    m->exp.diag_jumpers = 0x00U;
+    /* Direct 0x0A08 ADMA GCR readback check (post_test_dsy_ipc_reg) */
+    m->exp.cpu.io_write16(&m->exp, 0x0A08U, 0x7F01U);
+    uint16_t adma_rb = m->exp.cpu.io_read16(&m->exp, 0x0A08U);
+    CHECK(adma_rb == 0x7F01U && ipc_fifo_count(&m->ipc.exp_to_dsy) == 0,
+          "EXP port 0x0A08 (82258 ADMA GCR) reads back 0x%04X without polluting exp_to_dsy FIFO", adma_rb);
+    for (int i = 0; i < 8000; i++) {
+        tek11801_step_slice(m, 5000);
+    }
+    CHECK(m->exp.reached_vrtx_go, "EXP reached VRTX_GO alongside live DSY");
+    CHECK((m->dsy.diag_latch & 0xFF00U) != 0x0100U,
+          "DSY stayed healthy with EXP VRTX running (DIAG=0x%04X, no DSY KERNEL FAILURE)", m->dsy.diag_latch);
     free(m);
 }
 
@@ -214,19 +237,20 @@ static void test_front_panel_and_crt(const char *fw_dir) {
     }
 
     /* (a) Verify CRT upright orientation, plane compositing (BP1, BP2, Trace, LUT) & landscape render */
-    m->dsy.bitplane2[1] = 0x80U;                   /* col=0, row=0 -> BP2 bit 15 (MSB of LE word 0) */
-    m->dsy.traceplane[DSY_COL_STRIDE + 1] = 0x80U; /* col=1, row=0 -> Trace plane bit 15 */
+    m->dsy.bitplane2[1] = 0x80U;                       /* col=0, row=0 -> BP2 bit 15 (MSB of LE word 0) */
+    m->dsy.traceplane[4 * DSY_COL_STRIDE + 1] = 0x80U; /* col=4, row=0 -> Trace plane bit 15 */
     m->dsy.cmap_lut[1] = 0x0F80U;                  /* idx=2 (BP2): bright orange (R=255, G=136, B=0) */
     m->dsy.crt_intensity = 255;
 
-    uint8_t *crt_land = (uint8_t *)malloc((size_t)VIDEO_CRT_W * VIDEO_CRT_H * 3);
-    uint32_t crt_active = video_render_crt_landscape(&m->dsy, crt_land, VIDEO_CRT_W, VIDEO_CRT_H, 210, true);
-    CHECK(crt_active > 500, "CRT landscape 704x560 composited live DSY planes (%u active px)", crt_active);
+    uint8_t *crt_port = (uint8_t *)malloc((size_t)VIDEO_CRT_W * VIDEO_CRT_H * 3);
+    uint32_t crt_active = video_render_crt_landscape(&m->dsy, crt_port, VIDEO_CRT_W, VIDEO_CRT_H, 210, true);
+    CHECK(crt_active > 500, "CRT portrait %dx%d composited live DSY planes (%u active px)",
+          VIDEO_CRT_W, VIDEO_CRT_H, crt_active);
     /* Top-left pixel (col=0, row=0) should carry orange LUT color from BP2 */
-    CHECK(crt_land[0] > 150 && crt_land[1] > 60 && crt_land[2] < 30,
+    CHECK(crt_port[0] > 150 && crt_port[1] > 60 && crt_port[2] < 30,
           "CRT Color Map LUT applied to Bit Plane 2 (RGB=%u,%u,%u)",
-          crt_land[0], crt_land[1], crt_land[2]);
-    free(crt_land);
+          crt_port[0], crt_port[1], crt_port[2]);
+    free(crt_port);
 
     front_panel_state_t fp;
     front_panel_init(&fp);
@@ -259,13 +283,13 @@ static void test_front_panel_and_crt(const char *fw_dir) {
 
     /* (c) Front-panel button press -> 8279 sensor matrix active-low bit + Master IR4 */
     m->exp.pic[0].irr = 0;
-    /* Click WAVEFORM button (index 0, rect {788, 84, 108, 46}) */
-    front_panel_mouse_down(&fp, m, 820, 100);
+    /* Click WAVEFORM button (index 0, rect {578, 76, 44, 26}) */
+    front_panel_mouse_down(&fp, m, 600, 88);
     m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
     for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
     CHECK((sram[6] & 0x01U) == 0U && (m->exp.pic[0].irr & (1U << 4)) != 0,
           "Front-panel button 0 (WAVEFORM) cleared active-low 8279 bit 0x30 & raised Master IR4");
-    front_panel_mouse_up(&fp, m, 820, 100);
+    front_panel_mouse_up(&fp, m, 600, 88);
     m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
     for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
     CHECK((sram[6] & 0x01U) == 1U, "Front-panel button 0 release restored 8279 bit 0x30 = 1");
@@ -273,7 +297,7 @@ static void test_front_panel_and_crt(const char *fw_dir) {
     /* (d) Rotary knobs -> EXP 0x202C / 0x202E 6-bit encoder counters + Slave2 IR0 (INT 0x38) */
     m->exp.pic[2].irr = 0;
     uint8_t k0_before = m->exp.cpu.io_read8(&m->exp, 0x202CU);
-    front_panel_mouse_wheel(&fp, m, 848, 398, 3); /* Knob 1 +3 */
+    front_panel_mouse_wheel(&fp, m, 566, 446, 3); /* Knob 1 +3 */
     uint8_t k0_after = m->exp.cpu.io_read8(&m->exp, 0x202CU);
     CHECK(((k0_after - k0_before) & 0x3FU) == 3U && (m->exp.pic[2].irr & 0x01U) != 0,
           "Knob 1 wheel +3 updated port 0x202C (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",
@@ -281,7 +305,7 @@ static void test_front_panel_and_crt(const char *fw_dir) {
 
     m->exp.pic[2].irr = 0;
     uint8_t k1_before = m->exp.cpu.io_read8(&m->exp, 0x202EU);
-    front_panel_mouse_wheel(&fp, m, 976, 398, -2); /* Knob 2 -2 (6-bit wrap) */
+    front_panel_mouse_wheel(&fp, m, 566, 574, -2); /* Knob 2 -2 (6-bit wrap) */
     uint8_t k1_after = m->exp.cpu.io_read8(&m->exp, 0x202EU);
     CHECK(((k1_before - k1_after) & 0x3FU) == 2U && (m->exp.pic[2].irr & 0x01U) != 0,
           "Knob 2 wheel -2 wrapped port 0x202E (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",

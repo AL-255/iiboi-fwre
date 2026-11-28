@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C / Build artifacts
+*.o
+*.a
+*.so
+*.d
+emu/build/
+emu/tek11801
+emu/tek11801_emu
+emu/test_boot
+emu/*.ppm
+emu/*.png
+
+# Temporary / editor files
+/tmp/
+*.swp
+*.swo
+*~
+.DS_Store

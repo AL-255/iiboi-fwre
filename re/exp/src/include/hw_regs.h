@@ -63,51 +63,93 @@
 
 /* Interrupt Vector Numbers */
 #define INT_SYS_TICK_50HZ       0x22U   /* Master IR2: 8253 PIT Ch0 (20 ms) */
-#define INT_IPC_COMM            0x24U   /* Master IR4: Inter-Processor Comm */
-#define INT_CENTRONICS          0x26U   /* Master IR6: Hardcopy / Centronics */
+#define INT_IPC_COMM            0x24U   /* Master IR4: Intel 8279 Front Panel / IR Touch (A10 U103) */
+#define INT_8279_FP_TOUCH       0x24U   /* Alias: A10 U103 8279 keyboard/touch IRQ */
+#define INT_CENTRONICS          0x26U   /* Master IR6: Hardcopy / Centronics (8255A U430) */
 #define INT_SPURIOUS_IR7        0x27U   /* Master IR7: Spurious */
-#define INT_WCA_IRQ0            0x28U   /* Slave1 IR0: WCA DMA/Wave complete */
-#define INT_WCA_IRQ1            0x29U   /* Slave1 IR1: WCA Acquisition event */
-#define INT_WCA_IRQ2            0x2AU   /* Slave1 IR2: WCA Fast status */
-#define INT_DSY_IPC             0x2EU   /* Slave1 IR6: Display Subsystem IPC */
+#define INT_WCA_IRQ0            0x28U   /* Slave1 IR0: A15 MMU SAG Done (SMR 0x1860 bit 3) */
+#define INT_MMU_SAG_DONE        0x28U   /* Alias: A15 MMU U210 SAG transfer complete */
+#define INT_WCA_IRQ1            0x29U   /* Slave1 IR1: A15 MMU RAG Done (SMR 0x1860 bit 4) */
+#define INT_MMU_RAG_DONE        0x29U   /* Alias: A15 MMU U210 RAG / Digitizer complete */
+#define INT_WCA_IRQ2            0x2AU   /* Slave1 IR2: A15 MMU Display Talk Req (DTalk, SMR bit 2) */
+#define INT_MMU_DTALK           0x2AU   /* Alias: A15 MMU U210 DTalk (DSY->EXP request) */
+#define INT_DSY_IPC             0x2EU   /* Slave1 IR6: SAB82258A ADMA (A17 U800, 0x0A00..0x0A22) */
+#define INT_ADMA_82258          0x2EU   /* Alias: Siemens SAB82258A-1N ADMA IRQ */
 #define INT_FRONT_PANEL         0x38U   /* Slave2 IR0: Front Panel / Knobs / PIT Ch1 */
 #define INT_GPIB                0x3AU   /* Slave2 IR2: GPIB IEEE-488 (TMS9914A) */
-#define INT_RS232_DUART         0x3CU   /* Slave2 IR4: RS-232 SCN2681 DUART */
-#define INT_AUX_DIAG            0x3DU   /* Slave2 IR5: Aux / Diagnostic */
-#define INT_AUX_STATUS          0x3EU   /* Slave2 IR6: Aux / Button / Touch status */
+#define INT_RS232_DUART         0x3CU   /* Slave2 IR4: RS-232 SCN2681 DUART (Std) */
+#define INT_AUX_DIAG            0x3DU   /* Slave2 IR5: RS-232 SCN2681 DUART (Opt) / Aux Diag */
+#define INT_AUX_STATUS          0x3EU   /* Slave2 IR6: Intersil ICM7170 RTC (A14 U614, 0x3700..0x3722) */
+#define INT_RTC_ICM7170         0x3EU   /* Alias: A14 U614 ICM7170 RTC IRQ */
 #define INT_VRTX_SYSCALL        0x79U   /* Software: VRTX/86 Rev. 3.04 trap */
 #define INT_VRTX_CONFIG_PTR     0x80U   /* Pointer:  VRTX Config Table @ EFDB:00C8 */
 
 /* ============================================================================
- * 4. Display Subsystem / Inter-Processor Bus Interface (0x0A00..0x0A22)
+ * 4. Siemens SAB82258A-1N (Intel 82258) 4-Ch ADMA Controller (A17 U800, 0x0A00..0x0A22)
+ *    Confirmed via self-tests & manuals: 0x0A08 is the R/W General Control
+ *    Register (GCR), NOT a DSY FIFO data port. EXP<->DSY IPC flows through
+ *    the A15 MMU Gate Array U210 SAG/SMR registers (0x1840..0x1860).
  * ============================================================================ */
-#define IO_DSY_IPC_CTRL         0x0A00U /* 8/16-bit Display IPC control / IRQ ack */
-#define IO_DSY_IPC_DATA         0x0A08U /* 16-bit Display IPC data/status */
-#define IO_DSY_IPC_REG_A        0x0A0AU /* 8-bit Display IPC control A */
-#define IO_DSY_IPC_REG_C        0x0A0CU /* 8-bit Display IPC control C */
-#define IO_DSY_IPC_EXT0         0x0A20U /* 16-bit Display IPC extended reg 0 */
-#define IO_DSY_IPC_EXT1         0x0A22U /* 16-bit Display IPC extended reg 1 */
+#define IO_ADMA_GMR             0x0A00U /* 8-bit General Mode Register (GMR) */
+#define IO_ADMA_GCR             0x0A08U /* 16-bit R/W General Control Register (GCR) */
+#define IO_ADMA_GBR             0x0A0AU /* 8-bit General Burst Register (GBR) */
+#define IO_ADMA_GDR             0x0A0CU /* 8-bit General Delay Register (GDR) */
+#define IO_ADMA_CPR0L           0x0A20U /* 16-bit Ch0 Command Pointer Low */
+#define IO_ADMA_CPR0H           0x0A22U /* 16-bit Ch0 Command Pointer High */
+
+/* Legacy macro aliases retained for reconstructed C source compatibility */
+#define IO_DSY_IPC_CTRL         IO_ADMA_GMR
+#define IO_DSY_IPC_DATA         IO_ADMA_GCR
+#define IO_DSY_IPC_REG_A        IO_ADMA_GBR
+#define IO_DSY_IPC_REG_C        IO_ADMA_GDR
+#define IO_DSY_IPC_EXT0         IO_ADMA_CPR0L
+#define IO_DSY_IPC_EXT1         IO_ADMA_CPR0H
 
 /* ============================================================================
- * 5. Waveform Capture / Acquisition (WCA) & Adder/Compressor (0x1000..0x1980)
+ * 5. A16 Waveform Compressor/Adder (WCA) & A15 MMU Gate Array U210 (0x1000..0x1980)
  * ============================================================================ */
-#define IO_WCA_FIFO_BASE        0x1000U /* 16-bit WCA data/control ports 0x1000..0x1008 */
-#define IO_WCA_FIFO_CTRL        0x1002U
+#define IO_WCA_FIFO_BASE        0x1000U /* A16 U724 WCA Mode Latch (ports 0x1000..0x1008) */
+#define IO_WCA_MODE_LATCH       0x1000U /* Alias: A16 U724 WCA Mode Latch */
+#define WCA_MODE_TEST_ISOLATE   0x0004U /* Bit 2: 1 = WCA test/isolation mode (SAG stays local, isolated from DSY) */
+#define IO_WCA_FIFO_CTRL        0x1002U /* A16 U130D WCARST / control */
 #define IO_WCA_FIFO_ADDR        0x1004U
 #define IO_WCA_FIFO_LEN         0x1006U
 #define IO_WCA_FIFO_RESET       0x1008U /* Cleared to 0 during kernel init */
 
-#define IO_WCA_REG_BASE         0x1800U /* 16-bit WCA channel/adder regs 0x1800..0x181C */
-#define IO_WCA_CMD_REG          0x181CU
-#define IO_WCA_COMP_A           0x1840U /* WCA Compressor/Adder regs */
-#define IO_WCA_COMP_B           0x1842U
-#define IO_WCA_COMP_C           0x1846U
-#define IO_WCA_IRQ_CTRL         0x1860U /* WCA IRQ status/ack (bits 2,3,4; mask 0x63) */
+#define IO_WCA_REG_BASE         0x1800U /* 16-bit A15 MMU / WCA channel regs 0x1800..0x181C */
+#define IO_WCA_CMD_REG          0x181CU /* A15 MMU RAG 1 KiB block index in Waveform RAM */
+#define IO_MMU_RAG_BLK          0x181CU /* Alias: phys = 0x40000 + ((val & 0xFF) << 10) (e.g. 0x00FF -> 0x7FC00) for TBC->EXP RAG msg before SMR bit 4 + INT 0x29 */
+
+/* A15 MMU Gate Array U210 SAG (Send Address Generator) & SMR (0x1840..0x1860)
+ * Waveform RAM physical address for SAG word_idx:
+ *   phys = 0x40000 + (((MPR << 5) + (word_idx << 1)) & 0x3FFFE)
+ * within EXP Waveform RAM window 0x40000..0x7FFFF.
+ */
+#define IO_MMU_SAG_AC           0x1840U /* SAG Address Counter (AC) */
+#define IO_MMU_SAG_MLR          0x1842U /* SAG Message Length Register (MLR, word count) */
+#define IO_MMU_SAG_MPR          0x1846U /* SAG Message Pointer Register (MPR, 32-byte granule) */
+#define IO_MMU_SMR              0x1860U /* A15 U210 Status/Mode Register (SMR) */
+
+#define MMU_SMR_MODE_MASK       0x00E3U /* Mode configuration bits */
+#define MMU_SMR_STS_MASK        0x001CU /* W1C status / IRQ bits [4:2] */
+#define MMU_SMR_IRQ_DTALK       0x0004U /* Bit 2 (W1C): DTalk -> Slave1 IR2 (INT 0x2A) */
+#define MMU_SMR_IRQ_SAG_DONE    0x0008U /* Bit 3 (W1C): SAG Done -> Slave1 IR0 (INT 0x28) */
+#define MMU_SMR_IRQ_RAG_DONE    0x0010U /* Bit 4 (W1C): RAG Done -> Slave1 IR1 (INT 0x29) */
+#define MMU_SMR_CMD_SAG_WR_DSY  0x0200U /* Bit 9 (W): SAG Write Display command */
+#define MMU_SMR_CMD_SAG_RD_DSY  0x0400U /* Bit 10 (W): SAG Read Display command */
+#define MMU_SMR_CMD_SAG_WR_TBC  0x0800U /* Bit 11 (W): SAG Write TBC / Digitizer command */
+
+#define IO_WCA_COMP_A           IO_MMU_SAG_AC
+#define IO_WCA_COMP_B           IO_MMU_SAG_MLR
+#define IO_WCA_COMP_C           IO_MMU_SAG_MPR
+#define IO_WCA_IRQ_CTRL         IO_MMU_SMR
 #define IO_WCA_TIMING_0         0x1870U
 #define IO_WCA_TIMING_1         0x1874U
 #define IO_WCA_STATUS_HI        0x187EU
-#define IO_WCA_MODE_REG         0x1900U /* Initialized to 0x0005 at kernel boot */
-#define IO_SYS_MEM_CONFIG       0x1980U /* Bit 8 (0x0100): 1 = Expanded RAM (heap to 0x7F00) */
+#define IO_WCA_MODE_REG         0x1900U /* A15 U530 Diag/Bus Control Latch (init 0x0005 at boot) */
+#define IO_MMU_DIAG_CTRL        0x1900U /* Alias: A15 U530 External Bus / Diag Latch */
+#define MMU_DIAG_EXT_BUS_EN     0x0001U /* Bit 0: 1 = external bus enabled; 0 = isolated diag mode (SAG not forwarded to DSY) */
+#define IO_SYS_MEM_CONFIG       0x1980U /* A18 U832; Bit 8 (0x0100): 1 = Expanded RAM (heap to 0x7F00) */
 
 /* ============================================================================
  * 6. Front Panel / Rotary Encoders / Knobs Interface (0x2028..0x203C)
@@ -126,16 +168,31 @@
 #define IO_PIT_CH0              0x3100U /* Ch0: 50 Hz system tick (2 MHz / 40000) */
 #define IO_PIT_CH1              0x3102U /* Ch1: Front-panel / periodic timer */
 #define IO_PIT_CH2              0x3104U /* Ch2: Diagnostics / general timer */
-#define IO_PIT_CTRL             0x3106U /* 8253/8254 Mode/Command register */
-#define IO_PIT_IRQ_ACK          0x3200U /* Read/write to acknowledge PIT tick latch */
+#define IO_PIT_CTRL             0x3106U /* 8253/8254 Mode/Command register (Read-Back 0xD8 @ E1511) */
+#define IO_PIT_IRQ_ACK          0x3200U /* Read/write to ack PIT tick latch; bit 6 (U352B) gates DRAM refresh RAS (DIAGNSIG(L)) onto PIT Ch2 (0x3104) */
+#define PIT_CFG_DIAGNSIG_L      0x0040U /* Bit 6 of 0x3200 (U352B): gates DRAM refresh RAS onto 8254 PIT Ch2 */
 
-#define IO_8279_DATA            0x3300U /* Intel 8279 Keyboard/Display Data port */
-#define IO_8279_CMD_STAT        0x3302U /* Intel 8279 Command/Status port */
-#define IO_AUX_LATCH_3400       0x3400U /* 8-bit auxiliary output latch */
-#define IO_AUX_STAT_3700        0x3700U
-#define IO_AUX_STAT_3706        0x3706U
-#define IO_AUX_IRQ_STAT         0x3720U /* Read in INT 0x3E ISR (F74C:00AD) */
-#define IO_AUX_IRQ_CTRL         0x3722U
+#define IO_8279_DATA            0x3300U /* Intel 8279 Keyboard/Display/IR Touch Data port (A10 U103) */
+#define IO_8279_CMD_STAT        0x3302U /* Intel 8279 Command/Status port (A10 U103) */
+
+/* A9 IR Touchscreen 11x22 Beam Axis Mapping (decoded in F5F3:06D1 / 078E):
+ *   Horizontal X (560 px CRT width) : sensor bits 0x20..0x2A -> x = 0x2A - bit (0..10)
+ *   Vertical Y   (704 px CRT height): sensor bits 0x0A..0x1F -> y = 0x1F - bit (0..21)
+ *                                     (slot_e >= 0x12 = menu split)
+ */
+#define TOUCH_X_BIT_MIN         0x20U
+#define TOUCH_X_BIT_MAX         0x2AU
+#define TOUCH_X_BEAMS           11U
+#define TOUCH_Y_BIT_MIN         0x0AU
+#define TOUCH_Y_BIT_MAX         0x1FU
+#define TOUCH_Y_BEAMS           22U
+#define TOUCH_Y_MENU_SPLIT      0x12U
+
+#define IO_AUX_LATCH_3400       0x3400U /* 8-bit auxiliary output latch (A14 U700B IRDIS(L)) */
+#define IO_AUX_STAT_3700        0x3700U /* Intersil ICM7170 RTC (A14 U614): 1/100s */
+#define IO_AUX_STAT_3706        0x3706U /* Intersil ICM7170 RTC: seconds */
+#define IO_AUX_IRQ_STAT         0x3720U /* Intersil ICM7170 RTC ISR/Mask (read in INT 0x3E F74C:00AD) */
+#define IO_AUX_IRQ_CTRL         0x3722U /* Intersil ICM7170 RTC Command */
 #define IO_BEEPER_TONE          0x3800U /* 16-bit audible alarm / tone generator */
 #define IO_DIAG_JUMPERS         0x3900U /* Bits [1:0]: POST mode (0=bypass,1=loop,2=cont,3=norm) */
 

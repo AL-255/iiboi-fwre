@@ -40,8 +40,8 @@
 #define I186_IMASK          0xFF28  /* Interrupt Mask Register */
 #define I186_PRIMSK         0xFF2A  /* Priority Mask Register */
 #define I186_INSERV         0xFF2C
-#define I186_REQST          0xFF2E
-#define I186_INSTS          0xFF30
+#define I186_REQST          0xFF2E  /* Interrupt Request (bit 0 = TMR, driven by INSTS[2:0] != 0) */
+#define I186_INSTS          0xFF30  /* Interrupt Status (writing non-zero bits [2:0] drives REQST bit 0) */
 #define I186_TCUCON         0xFF32  /* Timer Interrupt Control */
 #define I186_DMA0CON        0xFF34  /* DMA0 Interrupt Control */
 #define I186_DMA1CON        0xFF36  /* DMA1 Interrupt Control */
@@ -97,15 +97,16 @@
 #define DSY_VID_PRIO        0x0008  /* Init: 0x00DF (Video Shifter / Priority) */
 #define DSY_VID_MASK        0x000C  /* Init: 0x00FF (0xFFFF in diag) */
 #define DSY_CTRL1           0x0010  /* Shadowed @ 00AE:0000; [2:0]=plane/DMA, bit6=mode */
-#define DSY_CTRL2           0x0012  /* Shadowed @ 00AE:0002; bit7=unblank, [2:0]=serial DAC */
+#define DSY_CTRL2           0x0012  /* Shadowed @ 00AE:0002; bit7=unblank, bit4=LOOPBACKEN(L), [2:0]=serial DAC */
 #define DSY_VID_REG1E       0x001E  /* Init: 0x0000 */
 
 #define DSY_CTRL1_MODE_BIT  0x40
-#define DSY_CTRL2_SDATA     0x01    /* Serial DAC/VRS data bit */
-#define DSY_CTRL2_SCLK      0x02    /* Serial DAC/VRS clock bit */
-#define DSY_CTRL2_STROBE    0x04    /* Serial DAC/VRS latch strobe */
-#define DSY_CTRL2_DIAG_EN   0x10    /* Self-test display enable */
-#define DSY_CTRL2_UNBLANK   0x80    /* Video unblank (1=visible, 0=blanked) */
+#define DSY_CTRL2_SDATA         0x01    /* Serial DAC/VRS data bit */
+#define DSY_CTRL2_SCLK          0x02    /* Serial DAC/VRS clock bit */
+#define DSY_CTRL2_STROBE        0x04    /* Serial DAC/VRS latch strobe */
+#define DSY_CTRL2_LOOPBACKEN_L  0x10    /* Active-low LOOPBACKEN(L): 0 loops DSY TX->RX locally (F327 self-test), 1 = normal EXP path */
+#define DSY_CTRL2_DIAG_EN       DSY_CTRL2_LOOPBACKEN_L /* Legacy alias */
+#define DSY_CTRL2_UNBLANK       0x80    /* Video unblank (1=visible, 0=blanked) */
 
 /* PCS1: MC6845 / HD6345 CRT Controller */
 #define CRTC_ADDR_STATUS    0x0080  /* Write: register index 0..13; Read: status */
@@ -138,10 +139,14 @@
 #define SEG_TRACE_DMA_BUF   0x78A0  /* 0x78A00: Waveform DMA staging buffer */
 #define SEG_TRACE_CTRL      0x7900  /* 0x79000: Trace plane control/metadata */
 
+/* Real 11801 mounts its 9" Panasonic M22JPT3GH CRT vertically (portrait
+ * 560x704 square pixels) with Cartesian Y-up bottom-to-top scanline order
+ * (fb_y = 703 - row, per 070-7041-00 p. 4-18).
+ */
 #define DSY_PLANE_WORDS     0x6900  /* 26,880 words = 53,760 bytes per bit plane */
 #define DSY_COL_STRIDE      0x0060  /* 96 bytes (768 bits) per vertical scan column */
-#define DSY_VISIBLE_COLS    560     /* 35 CRTC rows x 16 scanlines */
-#define DSY_VISIBLE_ROWS    704     /* 44 CRTC chars x 16 pixels */
+#define DSY_VISIBLE_COLS    560     /* Horizontal width: 35 CRTC rows x 16 scanlines */
+#define DSY_VISIBLE_ROWS    704     /* Vertical height:  44 CRTC chars x 16 pixels (fb_y = 703 - row) */
 #define DSY_TRACE_IDLE_WORD 0x1000  /* Sentinel value written to Trace Plane on clear */
 
 /* ============================================================================

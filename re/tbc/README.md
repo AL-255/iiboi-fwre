@@ -66,14 +66,14 @@ All TBC board peripherals are memory-mapped through `PCS0` (`3000:0000`) and `PC
 | Offset | Address | Access | Register Name | Description & Bitfields |
 |---|---|---|---|---|
 | `+0x00` | `0x30000` | R/W | `STROBE_LATCH_00` | Strobe/delay latch & dummy read target during gate trigger (`C2FFF`) |
-| `+0x10` | `0x30010` | R/W | `EXEC_CTRL_STS` | **Read**: bit 10 (`0x0400`) = Exec TX FIFO Ready; bit 12 (`0x1000`) = 10-bit Cal ADC Busy; bits `[7:0]` = loopback. **Write**: `0x000E` = start DMA1 TX, `0x000F` = commit TX message, `0x10/30/50/90` = POST loopback/reset. |
+| `+0x10` | `0x30010` | R/W | `EXEC_CTRL_STS` | **Read**: bit 9 (`0x0200`) = `RX_DRQ` (cleared by reading `0x38000`); bit 10 (`0x0400`) = `EXEC_TX_READY`; bit 11 (`0x0800`) = `TX_DRQ` (cleared by reading `0x3001E`); bit 12 (`0x1000`) = 10-bit Cal ADC Busy; bits `[7:0]` = loopback. **Write**: bit 4 (`0x0010`) = loopback mode (`1`=local POST loopback, `0`=live EXP↔TBC IBCS); bits `[6:5]` = loopback FIFO/DRQ reset strobes (`0x30`/`0x50` → `0x10`); live TX: `0x000E` (`TX_START`) → words to `0x38000..0x3BFFE` → `0x000F` (`TX_COMMIT`) + dummy write `0` to `0x38000`. |
 | `+0x12` | `0x30012` | W | `STROBE_ARM` | Written with `0x0003` to arm strobe/trigger hardware (`C2FFF`, `E4722`) |
 | `+0x14` | `0x30014` | R/W | `STROBE_GATE` | Write `0` to fire strobe gate; read to acknowledge/clear (`C2FFF`, `E4722`) |
-| `+0x16` | `0x30016` | R | `STROBE_STS` | Strobe / acquisition hardware status |
-| `+0x18` | `0x30018` | R/W | `CORCT_ADDR` | 8-bit Ramp Correction Table address (`0..255`, `EA352`) |
-| `+0x1A` | `0x3001A` | R/W | `DIAG_LEDS_INT3ACK` | **Write**: Active-low diagnostic LEDs (`~(id+0x20)` running, `~(id+0x60)` fail, `0x0043` operational). **Read**: Clears external `INT3` latch (`CA77:0439`). |
+| `+0x16` | `0x30016` | R | `STROBE_STS` | Strobe / acquisition hardware status; in loopback mode, read selects latched 13-bit word addr `A & 0x1FFF` for `0x38000` readback & asserts `DRQ0` (POST #5 & #7) |
+| `+0x18` | `0x30018` | R/W | `CORCT_ADDR` | 8-bit Ramp Correction Table address (`0..255`, `EA352`); in loopback mode, read selects latched 16-bit data for `0x38000` readback & asserts `DRQ0`+`DRQ1` (POST #5 & #6) |
+| `+0x1A` | `0x3001A` | R/W | `DIAG_LEDS_INT3ACK` | **Write**: Active-low diagnostic LEDs (`~(id+0x20)` running, `~(id+0x60)` fail, `0x0043` operational). **Read**: Clears external `INT3` (`GPSIG`) latch (`CA77:0439`). |
 | `+0x1C` | `0x3001C` | R/W | `STROBE_CTRL` | Strobe Gen & 24-bit Serial Pipeline Control: bits `[1:0]` mode (`1`=run, `2`=shift, `3`=load), bit 2 = clock/latch, bit 3 = serial data, bits `[9:8]` pipeline select (`0`=Dot Delay, `1`=Initial Dot Delay, `2`=Holdoff High), bit 14 (`0x4000`) = run enable, bit 15 (`0x8000`) = TDR/fast mode. |
-| `+0x1E` | `0x3001E` | R/W | `CORCT_DATA_DMA1ACK` | **Write**: 12-bit Ramp Correction Table data (`0x000..0xFFF`, `EA352`, `C2FFF`). **Read**: Acknowledges DMA1 / Exec TX interrupt (`CA77:02B1`). |
+| `+0x1E` | `0x3001E` | R/W | `CORCT_DATA_DMA1ACK` | **Write**: 12-bit Ramp Correction Table data (`0x000..0xFFF`, `EA352`, `C2FFF`). **Read**: Clears `DRQ1` / acknowledges DMA1 Exec TX interrupt (POST #5 & `CA77:02B1`). |
 | `+0x20` | `0x30020` | W | `TRIG_MUX_CTRL` | Trigger / VCO source multiplexer (`0x00`, `0x4C`, `0xFF`) |
 | `+0x22` | `0x30022` | R/W | `TIMEBASE_MODE` | Timebase & Strobe Mode Control (`0x600E` base mask, `0x6020..0x60A2`; bit 0 = ext/int source, bit 4 = slope/lead-trail, bit 7 = holdoff arm) |
 | `+0x24` | `0x30024` | W | `VCO_FINE_DAC` | 12-bit VCO Fine Frequency DAC (`0x000..0xFFF`, midscale `0x800`) |
@@ -85,7 +85,7 @@ All TBC board peripherals are memory-mapped through `PCS0` (`3000:0000`) and `PC
 | `+0x40` | `0x30040` | W | `CORCT_WR_STROBE` | Write `0` to latch Correction Table / Pipeline entry |
 | `+0x46` | `0x30046` | W | `HOLDOFF_RESET` | Write `0` to reset strobe/holdoff counter |
 | `+0x4A` | `0x3004A` | R/W | `PIPELINE_RD_STS` | Pipeline serial shift readback / diagnostic status (`ED44B`, `E57BF`) |
-| `+0x200..+0x2BC` | `0x30200..` | R/W | `MCU_ARB[0..33]` | Shared-memory arbiter control registers (Bank 0=`+0x200`, Bank 1=`+0x204`, MCU banks 2..33=`+0x240..+0x2BC` stride 4; group status at `+0x202`, `+0x242`, `+0x282`) |
+| `+0x200..+0x2BC` | `0x30200..` | R/W | `MCU_ARB[0..33]` | Shared-memory arbiter control registers: Bank 0 (`0x20000..0x23FFF`, 16 KiB) IS Main Acq (ACQM) dual-port RAM (mailbox `0x2BA2..0x2C47`); odd arbiter words (`0x30202`, `0x30206`…) are active-low MCU→TBC IRQ status (`0xFFFF`=idle). Writing `0x30200` raises ACQM IRQ; ACQM `0x6C10` clears `0x30202` bit 0 & raises TBC `INT2`; reading `0x30200` clears the latch. Bank 1=`+0x204`, MCU banks 2..33=`+0x240..+0x2BC` stride 4. |
 
 Additional pipeline/head registers reside in `RAM28` (`0x28000`):
 - `0x2F040` (`2800:7040`): Pipeline control (initialized to `0xFFEC` in `C6073`)
@@ -102,7 +102,7 @@ All TBC peripherals except the initial reset-time 80186 Chip-Select configuratio
 
 | Peripheral / IC Family | Board & U-Ref (Tek P/N) | Address / Port Range | IRQ / DMA Wiring | Firmware & Manual Evidence |
 |---|---|---|---|---|
-| **Intel `80186` CPU & Integrated PCB** (PIC, Timers 0–2, DMA 0–1, CSU) | A5 `U440` `<17>` (`670-9362-00`) | Reset I/O `0xFFA0..0xFFFE` → MMIO `0x37F00..0x37FFF` (`RELREG=0x337F`) | Vectors `0x08` (T0), `0x0A/0x0B` (DMA0/1), `0x0C..0x0F` (`INT0..3`), `0x12/0x13` (T1/T2) | Reset CSU (`boot_ffc0.asm`), IVT/PIC (`isrs_ca77.asm`), POST #0–3 (`diag` pp. 135, 140). |
+| **Intel `80186` CPU & Integrated PCB** (PIC, Timers 0–2, DMA 0–1, CSU) | A5 `U440` `<17>` (`670-9362-00`) | Reset I/O `0xFFA0..0xFFFE` → MMIO `0x37F00..0x37FFF` (`RELREG=0x337F`) | Vectors `0x08` (T0), `0x0A/0x0B` (DMA0/1), `0x0C..0x0F` (`INT0..3`), `0x12/0x13` (T1/T2) | Reset CSU (`boot_ffc0.asm`), IVT/PIC (`isrs_ca77.asm`), POST #0–3 (`diag` pp. 135, 140). POST #3 (`E733`) verifies: writing non-zero bits `[2:0]` to `INTSTS` (`0x30`) drives `REQST` (`0x2E`) bit 0 (`TMR`), `DIV`/`IDIV` `INT 0` pushes next-instruction `IP` (trap), and undefined opcode `0x63` raises `INT 6` (`#UD`). |
 | **4× `27512` UV-EPROMs** (256 KiB total) | A5 `U300`/`U310` (`160-4394/4385-05`), `U400`/`U410` (`160-4384/4386-05`) `<17>` | `0xC0000..0xDFFFF` (Lo), `0xE0000..0xFFFFF` (Hi) (`UMCS=0xC03C`) | Read-only 16-bit bus | Interleaved headers, tags `0xD8/0xD9` & `0xF8/0xF9`, Fletcher-16 (`diag` pp. 136–137, 379–386). |
 | **128 KiB Static RAM & Battery-Backed Calibration NVRAM** | A5 `U501`/`U510` (Lo `0x00000`), **`U500`/`U511`** (Hi `0x10000`, mounted in **2× Tek `119-2746-00` battery-backed CMOS SRAM SmartSockets**) `<17>` | `0x00000..0x1FFFF` (`LMCS=0x1FFC`); cal struct `0x1EFB0..0x1EFEF`; confidence words `0x1FFF0..0x1FFF6` (`5555/AAAA/1234/BCDE`) | DMA0 target / DMA1 source | `070-7041-00` p. 5-7 (`119-2746-00`: `MICROCKT SOCKET, W/BATTERY BACK UP & CONTROL FOR CMOS SRAMS`); `diag` pp. 388, 391 (`T133X Battery`). |
 

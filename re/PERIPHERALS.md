@@ -39,7 +39,7 @@ All findings cross-reference static firmware reverse engineering (`re/{exp,dsy,t
 | **A30** | Trigger Select | `671-0326-00` | AC/DC, ×1/×10, EXT/INT CLK relays & diode-bridge protection |
 
 Notable non-board active components (`070-7041-00` Sec. 5):
-- **CRT**: Panasonic `M22JPT3GH/M-ITC` (`154-0898-00`)
+- **CRT**: Panasonic `M22JPT3GH/M-ITC` (`154-0898-00`) — 9" monochrome CRT mounted **vertically** (portrait **560×704** square pixels, Cartesian Y-up bottom-to-top scanline order `fb_y = 703 - row` per `070-7041-00` p. 4-18)
 - **Rotary Encoders (2×)**: Alps `LA22661` (`311-2320-00`, incremental 50 PPR, 50 detent, quadrature)
 - **Backup Batteries**: Panasonic `BR-2/3A-E2P` 3.0 V 1200 mAh Lithium (`146-0055-00`: 2× on A29, 1× on A17, 1× on A14); plus 2× battery-backed CMOS SRAM SmartSockets (`119-2746-00`) on A5 TBC (`U500`, `U511`).
 
@@ -49,10 +49,13 @@ Notable non-board active components (`070-7041-00` Sec. 5):
 
 See [re/exp/README.md](file:///home/yukidama/github/iiboi-fwre/re/exp/README.md) for full firmware analysis.
 
-### Key Corrections from Service Manuals
-1. **`0x0A00..0x0A22` (`INT 0x2E`)**: Previously hypothesized as a custom "IBCS bridge"; confirmed to be the **Siemens `SAB82258A-1N` (Intel 82258 4-Channel Advanced DMA Controller, Tek `156-3821-00`, `U800` on A17)**.
-2. **`0x3700..0x3722` (`INT 0x3E`)**: Previously hypothesized as a "Touchscreen / Aux IRQ interface"; confirmed to be the **Intersil `ICM7170` Real-Time Clock (`U614` on A14 I/O)**. The **A9 Touch Panel** IR matrix actually interfaces through the **Intel 8279 (`U103` on A10)** at `0x3300`/`0x3302` (`INT 0x24`, Master IR4).
-3. **`0x1000..0x1980` (`INT 0x28/29/2A`)**: Confirmed to be the **A15 MMU Gate Array (`U210`)** + **A16 Waveform Compressor / Adder (WCA)** + **A18 Memory Config Readback (`U832` at `0x1980`)**.
+### Key Corrections & Self-Test Verified Facts
+1. **`0x0A00..0x0A22` (`INT 0x2E`)**: Previously hypothesized as a custom "IBCS bridge"; confirmed to be the **Siemens `SAB82258A-1N` (Intel 82258 4-Channel Advanced DMA Controller, Tek `156-3821-00`, `U800` on A17)**. `0x0A08` is the R/W General Control Register (GCR), **not** a DSY FIFO data port — EXP↔DSY IPC goes through the **A15 MMU Gate Array `U210` SAG/SMR (`0x1840..0x1860`)**.
+2. **`0x181C`, `0x1840..0x1860`, `0x1000`, `0x1900` (`INT 0x28/29/2A`)**: Confirmed to be the **A15 MMU Gate Array (`U210`)** + **A16 Waveform Compressor / Adder (WCA)** + **A18 Memory Config Readback (`U832` at `0x1980`)**:
+   - **SAG/RAG/SMR (`0x181C`, `0x1840..0x1860`)**: `0x181C` (`IO_WCA_CMD_REG`) holds the 1 KiB block index in EXP Waveform RAM (`phys = 0x40000 + ((val & 0xFF) << 10)`, e.g. `0x00FF` → `0x7FC00`) where incoming TBC→EXP RAG messages are written before asserting SMR bit 4 + Slave1 IR1 (`INT 0x29`). `0x1840` = SAG Address Counter (AC), `0x1842` = SAG Message Length Register (MLR, word count), `0x1846` = SAG Message Pointer Register (MPR, `phys = 0x40000 + (((MPR << 5) + (word_idx << 1)) & 0x3FFFE)` in EXP Waveform RAM `0x40000..0x7FFFF`). `0x1860` = Status/Mode Register (SMR): bits `0x00E3` mode, bits `0x001C` W1C status/IRQ (`bit 2` = DTalk → Slave1 IR2 `INT 0x2A`; `bit 3` = SAG Done → Slave1 IR0 `INT 0x28`; `bit 4` = RAG Done → Slave1 IR1 `INT 0x29`), write commands `0x0200` (SAG Write Display), `0x0400` (SAG Read Display), `0x0800` (SAG Write TBC/Digitizer).
+   - **WCA/MMU Diagnostic Isolation Gates**: `0x1000` (A16 `U724`) bit 2 = WCA test/isolation mode (when 1, SAG transfers stay local and are isolated from DSY); `0x1900` (A15 `U530`) bit 0 = external bus enable (when 0, isolated diagnostic mode — SAG transfers do not forward to DSY).
+3. **`0x3200` (`U352B`) & 8254 PIT Ch2 (`0x3104`)**: Bit 6 (`0x40`, `U352B`) of `0x3200` gates DRAM refresh RAS (`DIAGNSIG(L)`) onto Intel 8254 PIT Channel 2 (`0x3104`), read via 8254 Read-Back command `0xD8` (`E1511`).
+4. **`0x3700..0x3722` (`INT 0x3E`) & `0x3300`/`0x3302` (`INT 0x24`)**: `0x3700..0x3722` is the **Intersil `ICM7170` Real-Time Clock (`U614` on A14 I/O)**. The **A9 Touch Panel** 11×22 IR beam matrix interfaces through the **Intel 8279 (`U103` on A10)** at `0x3300`/`0x3302` (`INT 0x24`, Master IR4): sensor bits `0x20..0x2A` (11 beams, `0x2A - bit = 0..10`) are **Horizontal X** (560 px CRT width), and sensor bits `0x0A..0x1F` (22 beams, `0x1F - bit = 0..21`, `slot_e >= 0x12` = menu split) are **Vertical Y** (704 px CRT height, decoded at `F5F3:06D1`/`078E`).
 
 | Subsystem / Role | I/O / Mem Range | Board & U-Designator | Commercial P/N | Tektronix P/N | Status & Manual Citation |
 |---|---|---|---|---|---|
@@ -85,10 +88,11 @@ See [re/exp/README.md](file:///home/yukidama/github/iiboi-fwre/re/exp/README.md)
 
 See [re/dsy/README.md](file:///home/yukidama/github/iiboi-fwre/re/dsy/README.md) for full firmware analysis.
 
-### Key Corrections from Service Manuals
-1. **`0x0000..0x001E` (`PCS0`)**: Previously thought to be a custom "Video Timing Gate Array" + `DSY_CTRL1/2`; confirmed to be an **Intel `8256A` MUART (`U523` on A7 `<39>`)** providing both the diagnostic UART and two 8-bit GPIO ports (`P10..P17` at `0x0010` for waveform attributes; `P20..P27` at `0x0012` for serial bit-banging VRS Gate Array `U125` and CRT Intensity Register `U601`).
+### Key Corrections & Self-Test Verified Facts
+1. **`0x0000..0x001E` (`PCS0`)**: Previously thought to be a custom "Video Timing Gate Array" + `DSY_CTRL1/2`; confirmed to be an **Intel `8256A` MUART (`U523` on A7 `<39>`)** providing both the diagnostic UART and two 8-bit GPIO ports (`P10..P17` at `0x0010` for waveform attributes; `P20..P27` at `0x0012` for serial bit-banging VRS Gate Array `U125` and CRT Intensity Register `U601`, with **bit 4 `0x10` = `LOOPBACKEN(L)`** active-low local TX→RX loopback during `F327` self-test when `(val & 0x0010) == 0`).
 2. **Color Map LUT / Priority / Video Shifter Overlay**: Resides inside **VRS Generation & Control Custom Gate Array `U125`** (A7 `<42>`), not a separate commercial RAMDAC!
 3. **`MCS0` (`0x40000..0x4FFFF`)**: Confirmed by `070-7041-00` p. 4-17 to be the **3rd 64 KiB Bit Plane** (unutilized in the 2-plane monochrome 11801).
+4. **CRT Orientation & Scanline Order**: The 9" Panasonic `M22JPT3GH` CRT is mounted **vertically** (portrait **560×704** square pixels) with Cartesian Y-up bottom-to-top scanline order (`fb_y = 703 - row` per `070-7041-00` p. 4-18).
 
 | Subsystem / Role | I/O / Mem Range | Board & U-Designator | Commercial P/N | Status & Manual Citation |
 |---|---|---|---|---|
@@ -110,10 +114,10 @@ See [re/tbc/README.md](file:///home/yukidama/github/iiboi-fwre/re/tbc/README.md)
 
 | Subsystem / Role | Physical Address(es) | Board & U-Designator | Commercial / Tek P/N | Status & Manual Citation |
 |---|---|---|---|---|
-| **TBC CPU** | PCB `0x37F00..0x37FFF` | A5 `U440` `<17>` | Intel `80186` | **Confirmed** (`diag` pp. 135, 140) |
+| **TBC CPU** | PCB `0x37F00..0x37FFF` | A5 `U440` `<17>` | Intel `80186` | **Confirmed** (`diag` pp. 135, 140); POST #3 `E733` verifies `INTSTS` (`0x30`) bits `[2:0]` != 0 drives `REQST` (`0x2E`) bit 0 (`TMR`), `DIV`/`IDIV` `INT 0` pushes next-instruction `IP` (trap), and opcode `0x63` raises `INT 6` (`#UD`) |
 | **EPROMs (4× 64 KiB)** | `0xC0000..0xFFFFF` | A5 `U300`/`U310` (Lo), `U400`/`U410` (Hi) `<17>` | `27512` (`160-4394/4385/4384/4386-05`) | **Confirmed** (`diag` pp. 379–386) |
 | **128 KiB SRAM & Cal NVRAM** | `0x00000..0x1FFFF` (NVRAM `0x10000..0x1FFFF`) | A5 `U501`/`U510` (Lo), `U500`/`U511` (Hi, battery-backed) `<17>` | CMOS SRAM in 2× Tek `119-2746-00` battery SmartSockets | **Confirmed** (`070-7041-00` p. 5-7; `diag` pp. 388, 391) |
-| **MMU / Executive Parallel Interface** | `0x38000..0x3BFFF`, `0x30010`, `0x3001E` | A5 `U651` (Mode Reg), `U583`/`U680` (Data Port Latches), `U561`/`U661` (Transceivers), `U851A` (Status), `U480A`/`U491C` (DMA FF), `U760A` (`INT3`) `<19>` | Discrete TTL latches/buffers | **U-refs confirmed** (`diag` pp. 143–147, 313) |
+| **MMU / Executive Parallel Interface** | `0x38000..0x3BFFF`, `0x30010`, `0x30016`/`18`/`1A`/`1E` | A5 `U651` (Mode Reg), `U583`/`U680` (Data Port Latches), `U561`/`U661` (Transceivers), `U851A` (Status), `U480A`/`U491C` (DMA FF), `U760A` (`INT3`) `<19>` | Discrete TTL latches/buffers | **Self-test verified** (`diag` pp. 143–147, 313): `0x30010` bit 4=loopback, bits 5..6=loopback reset strobes, bit 9=`RX_DRQ` (clr on `0x38000` R), bit 10=`EXEC_TX_READY`, bit 11=`TX_DRQ` (clr on `0x3001E` R); live TX `0x000E`→words→`0x000F`+dummy `0` to `0x38000`; loopback `0x30016` R selects latched 13-bit addr+`DRQ0`, `0x30018` R selects latched data+`DRQ0`/`DRQ1`, `0x3001A` R clears `INT3` (`GPSIG`) |
 | **Slow Programmable Delay Gen (PDG)** | `PCS0` (`0x3001C`, `0x30040`, `0x3004A`) | A5 `U1250` `<21>` | Tektronix Custom CMOS IC (48-bit strobe/dot delay + 24-bit holdoff) | **Custom ASIC / U-ref confirmed** (`070-7041-00` p. 4-13; `diag` pp. 416, 429) |
 | **Fast Programmable Delay Gen (PDG)** | `PCS0` (`0x30012..0x30016`) | A5 `U1450` `<23>` | Tektronix Custom TECL IC (3× 6-bit high-speed counters) | **Custom ASIC / U-ref confirmed** (`070-7041-00` p. 4-13; `diag` pp. 409, 429) |
 | **PDG Control, Serial & Pipeline Regs** | `PCS0` (`0x3001C`, `0x30028`, `0x3002E`, `0x3004A`) | A5 `U1140`/`U1040` (PDG Ctrl), `U930`/`U940` (P→S), `U1041` (Serial Rd), `U941` (Holdoff), `U1161` (FINE), `U1160` (SLOPE), `U1061`/`U1060` (POS) `<21>/<23>` | Discrete / custom logic | **U-refs confirmed** (`diag` pp. 414–429) |
@@ -121,7 +125,7 @@ See [re/tbc/README.md](file:///home/yukidama/github/iiboi-fwre/re/tbc/README.md)
 | **VCO & Frequency Control DACs** | `0x30024`, `0x30026`, `0x30036` | A5 `U1330`/`U1430` (VCO), `U1220` (Dual 8-bit Coarse/TComp DAC), `U1121` (12-bit Fine DAC), `U1120` (12-bit Delay Adj DAC) `<23>` | Unspecified commercial DAC P/Ns | **U-refs confirmed** (`diag` pp. 408–409, 451) |
 | **Ramp / Trigger / Holdoff DACs & Cal ADC** | `0x3002C`, `0x30010[12]` | A5 `U1480` (12-bit Pos DAC), `U1280` (8-bit Slope DAC), `U1380` (8-bit Fine Interp MDAC) `<21>`; `U1570` (Main Delay Adj `<23>`); `U800` (Trig Level DAC), `U1230` (Var Holdoff DAC) `<22>`; `U750` (10-bit Diag ADC) + `U841` (Mux) `<18>` | Unspecified commercial DAC/ADC P/Ns | **U-refs confirmed** (`diag` pp. 408–409, 426–451) |
 | **Trigger & Mode Control Registers** | `0x30020`, `0x30022` | A5 `U850`/`U751` (Amode `<18>`), `U920`/`U1021` (Tgmode `<23>`) + A30 Trigger Select (`671-0326-00`) | Discrete latches + A30 relays/diodes | **U-refs confirmed** (`070-7041-00` pp. 4-44..45; `diag` pp. 404, 429) |
-| **34-Bank MCU A–D Shared Mem I/F** | `0x30200..0x302BC`, `0x20000..0x2FFFF`, `0x40000..0xBFFFF` | A5 `<20>` (TBC-ACQ Data Transceivers, Addr Buffers, Gated Strobe Control) | Discrete TTL / PAL arbiters | **Block confirmed** (`diag` pp. 472–490) |
+| **34-Bank MCU A–D Shared Mem I/F** | `0x30200..0x302BC`, `0x20000..0x2FFFF`, `0x40000..0xBFFFF` | A5 `<20>` (TBC-ACQ Data Transceivers, Addr Buffers, Gated Strobe Control) | Discrete TTL / PAL arbiters | **Self-test verified** (`diag` pp. 472–490): Bank 0 (`0x20000..0x23FFF`, 16 KiB) IS Main Acq (ACQM) dual-port RAM (mailbox `0x2BA2..0x2C47`); odd arbiter words (`0x30202`, `0x30206`…) are active-low MCU→TBC IRQ status (`0xFFFF`=idle); W `0x30200` raises ACQM IRQ, ACQM `0x6C10` clears `0x30202` bit 0 & raises TBC `INT2`, R `0x30200` clears latch |
 
 ---
 

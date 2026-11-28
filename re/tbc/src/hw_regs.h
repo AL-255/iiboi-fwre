@@ -57,8 +57,8 @@ typedef struct {
     volatile uint16_t imask;             /* 0x28: Interrupt Mask (1=masked; bit 4=INT0, bit 5=INT1) */
     volatile uint16_t primsk;            /* 0x2A: Priority Mask (7 = accept all priorities 0..7) */
     volatile uint16_t insrv;             /* 0x2C: In-Service register */
-    volatile uint16_t reqst;             /* 0x2E: Interrupt Request register */
-    volatile uint16_t intsts;            /* 0x30: Interrupt Status (Timer 0/1/2 pending bits) */
+    volatile uint16_t reqst;             /* 0x2E: Interrupt Request register (bit 0 = TMR, driven by intsts[2:0] != 0) */
+    volatile uint16_t intsts;            /* 0x30: Interrupt Status (bits [2:0] = T0..T2; writing non-zero drives reqst bit 0) */
     volatile uint16_t tcucon;            /* 0x32: Timer Control Unit interrupt control */
     volatile uint16_t dma0con;           /* 0x34: DMA Channel 0 interrupt control */
     volatile uint16_t dma1con;           /* 0x36: DMA Channel 1 interrupt control */
@@ -126,6 +126,14 @@ typedef struct {
 #define DMA_CON_EXEC_TX_DIAG    0xB687U  /* Mem->Mem, src inc, dst fixed, TC, no-INT, dst-sync, word, START */
 #define PCB_EOI_NONSPECIFIC     0x8000U
 
+/* Verified Intel 80186 PCB & Exception Semantics (proven by TBC POST #3 E733):
+ *   - Writing non-zero bits [2:0] to INTSTS (0x30) drives REQST (0x2E) bit 0 (TMR).
+ *   - DIV/IDIV INT 0 pushes next-instruction IP (trap semantics).
+ *   - Undefined opcode 0x63 raises INT 6 (#UD).
+ */
+#define PCB_REQST_TMR           0x0001U  /* REQST (0x2E) bit 0: Timer interrupt request */
+#define PCB_INTSTS_TMR_MASK     0x0007U  /* INTSTS (0x30) bits [2:0]: T0/T1/T2 pending */
+
 /* ============================================================================
  * TBC Board Memory-Mapped I/O Registers at 3000:0000 (0x30000, PCS0..PCS6)
  * ============================================================================ */
@@ -139,13 +147,17 @@ typedef struct {
 
     /* 0x10: Executive Interface & ADC Status/Control Register
      *   Read:
-     *     bit 10 (0x0400): EXEC_TX_READY — Executive TX FIFO ready for commit
+     *     bit  9 (0x0200): RX_DRQ        — DMA0 request status (cleared by reading 0x38000)
+     *     bit 10 (0x0400): EXEC_TX_READY — Executive TX FIFO ready / space available
+     *     bit 11 (0x0800): TX_DRQ        — DMA1 request status (cleared by reading 0x3001E)
      *     bit 12 (0x1000): ADC_BUSY      — Calibration/Sense 10-bit ADC busy (0=done)
      *     bits [7:0]     : Loopback / control readback
      *   Write:
-     *     0x000E         : Start DMA1 Executive TX transfer
-     *     0x000F         : Commit / end-of-message strobe to Executive FIFO
-     *     0x0010/30/50/90: Executive interface POST loopback & FIFO reset modes
+     *     bit  4 (0x0010): LOOPBACK_EN   — 1 = local POST loopback, 0 = live EXP<->TBC IBCS
+     *     bits [6:5]     : Loopback FIFO/DRQ latch reset strobes (0x30/0x50 -> 0x10)
+     *     0x000E         : TX_START — start live DMA1/word Executive TX to 0x38000..0x3BFFE
+     *     0x000F         : TX_COMMIT — commit TX message, followed by dummy write 0 to 0x38000
+     *                      (asserts TBC->EXP IRQ without pushing the dummy 0)
      */
     volatile uint16_t exec_ctrl_sts;     /* 0x10 */
 
@@ -155,18 +167,24 @@ typedef struct {
     /* 0x14: Strobe/Pipeline Gate & Reset (write 0 to fire/gate, read to clear) */
     volatile uint16_t strobe_gate;       /* 0x14 */
 
-    /* 0x16: Strobe / Acquisition Status */
+    /* 0x16: Strobe / Acquisition Status; in loopback mode (0x30010 bit 4 = 1),
+     *       read selects latched 13-bit word address (A & 0x1FFF) from last write
+     *       to 0x38000 + 2*A for 0x38000 readback and asserts DRQ0 (POST #5 & #7).
+     */
     volatile uint16_t strobe_sts;        /* 0x16 */
 
-    /* 0x18: Correction Table Address Register (0..255, 8-bit) */
+    /* 0x18: Correction Table Address Register (0..255, 8-bit); in loopback mode,
+     *       read selects latched 16-bit data for 0x38000 readback and asserts
+     *       DRQ0 + DRQ1 (POST #5 & #6).
+     */
     volatile uint16_t corct_addr;        /* 0x18 */
 
-    /* 0x1A: Diagnostic LEDs (Write, active-low) / INT3 Interrupt Ack (Read)
+    /* 0x1A: Diagnostic LEDs (Write, active-low) / INT3 (GPSIG) Interrupt Ack (Read)
      *   Write: ~((test_id + 0x20)) while POST test running;
      *          ~((test_id + 0x60)) on POST failure;
      *          0x0000 on handoff to Operational FW;
      *          0x0043 in normal operation.
-     *   Read:  Clears external INT3 latch (used in CA77:041B ISR_INT3).
+     *   Read:  Clears external INT3 (EXP GPSIG) latch (used in CA77:041B ISR_INT3).
      */
     volatile uint16_t diag_leds_int3ack; /* 0x1A */
 
@@ -184,7 +202,7 @@ typedef struct {
     volatile uint16_t strobe_ctrl;       /* 0x1C */
 
     /* 0x1E: Write = Correction Table Data / 12-bit Ramp DAC (0x000..0xFFF)
-     *       Read  = DMA1 / Executive TX Interrupt Acknowledge (ISR_DMA1 CA77:02B1)
+     *       Read  = Clears DRQ1 / Executive TX Interrupt Acknowledge (POST #5 & ISR_DMA1 CA77:02B1)
      */
     volatile uint16_t corct_data_dma1ack;/* 0x1E */
 
@@ -240,21 +258,33 @@ typedef struct {
     volatile uint16_t pipeline_rd_sts;   /* 0x4A */
 } tbc_pcs0_regs_t;
 
-/* PCS0 Status Bits */
-#define EXEC_CTRL_TX_READY      0x0400U
-#define EXEC_CTRL_ADC_BUSY      0x1000U
+/* PCS0 Status & Control Bits (0x30010 EXEC_CTRL_STS) */
+#define EXEC_CTRL_LOOPBACK_EN   0x0010U  /* Bit 4: 1=local POST loopback, 0=live EXP<->TBC IBCS */
+#define EXEC_CTRL_LB_RST0       0x0020U  /* Bit 5: Loopback FIFO/DRQ latch reset strobe */
+#define EXEC_CTRL_LB_RST1       0x0040U  /* Bit 6: Loopback FIFO/DRQ latch reset strobe */
+#define EXEC_CTRL_RX_DRQ        0x0200U  /* Bit 9: DMA0 request status (cleared by reading 0x38000) */
+#define EXEC_CTRL_TX_READY      0x0400U  /* Bit 10: TX FIFO space available */
+#define EXEC_CTRL_TX_DRQ        0x0800U  /* Bit 11: DMA1 request status (cleared by reading 0x3001E) */
+#define EXEC_CTRL_ADC_BUSY      0x1000U  /* Bit 12: 10-bit Cal ADC busy */
 #define EXEC_CTRL_CMD_TX_START  0x000EU
 #define EXEC_CTRL_CMD_TX_COMMIT 0x000FU
 
 /* PCS4/PCS5 MCU Shared-Memory Arbiter Registers at 3000:0200..3000:02FF
+ *   Bank 0 (0x20000..0x23FFF, 16 KiB) IS Main Acq (ACQM) dual-port RAM (mailbox 0x2BA2..0x2C47):
+ *     - Write 0x30200: raises ACQM IRQ
+ *     - ACQM write to 0x6C10: clears 0x30202 bit 0 and raises TBC INT2
+ *     - Read  0x30200: clears the latch (sets 0x30202 bit 0 back to 1)
+ *   Odd arbiter words (0x30202, 0x30206, 0x30242...) are active-low MCU->TBC IRQ status (0xFFFF = idle).
  *   Bank 0 (0x20000): 3000:0200
  *   Bank 1 (0x24000): 3000:0204
  *   Banks 2..33 (MCU A..D @ 0x40000+): 3000:0240 .. 3000:02BC (stride 4 bytes)
- *   MCU Group Status: 3000:0202, 3000:0242, 3000:0282 (stride 0x40 bytes)
+ *   MCU Group Status (active-low): 3000:0202, 3000:0242, 3000:0282 (stride 0x40 bytes)
  */
 #define TBC_ARB_BANK0_OFF       0x0200U
+#define TBC_ARB_BANK0_STS_OFF   0x0202U  /* Active-low MCU->TBC IRQ status (0xFFFF = idle; bit 0 = ACQM) */
 #define TBC_ARB_BANK1_OFF       0x0204U
 #define TBC_ARB_MCU_BASE_OFF    0x0240U  /* Bank i (2..33) -> 0x200 + (i + 14) * 4 */
+#define TBC_ARB_IRQ_IDLE        0xFFFFU  /* Odd arbiter status word when no MCU IRQ pending */
 
 /* Pipeline / Correction Table / Head Select Memory at 2800:0000 (0x28000) */
 #define TBC_RAM28_PIPE_CTRL_OFF 0x7040U  /* Written with 0xFFEC during init (C6073) */

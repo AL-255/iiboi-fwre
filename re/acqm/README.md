@@ -74,8 +74,8 @@ All MMIO accesses in C go through an identical 41-slot ROM pointer table (`Bank 
 | `0x6810` | `DIAG_LED_SWITCH_REG` | R/W | **Write**: 8 active-low diagnostic LEDs (`0xFA` ROM test, `0xF9` RAM test, `0xF8` Exec handshake, `0xF6` ROM fail halt, `0xF5` RAM fail scope-loop, `0xF3` handshake fail, `0xFB` test running, `0xFF` all off/pass). **Read**: Active-low board jumpers & head sense (bit 0 = bypass/normal jumper `$4213`, bit 1 = burn-in flag, bit 3 = burn-in loop jumper `$45D2`, bits 7:4 = sampling head presence sense). |
 | `0x6820` | `BOARD_CTRL_6820` | R/W | Auxiliary board/head control register. |
 | `0x6830` | `SYS_CTRL_BANK_REG` | R/W | System control & ROM banking: **bit 7** = ROM Bank Select (`0`=Bank 0, `1`=Bank 1), bit 5 = sys enable (set at reset), bit 4 = Ch B acq IRQ active, bit 3 = Ch A acq IRQ active, bit 2 = FPGA PROG/config mode (set at reset, cleared after bitstream load), bit 1 = cleared in burn-in mode. |
-| `0x6C00` | `EXEC_IRQ_ACK_REG` | W | Write `0x01` to acknowledge/clear incoming Executive IRQ (`Bank 0 0xAAAD`). |
-| `0x6C10` | `EXEC_INT_REG` | W | Write value to assert interrupt to Executive (80286) (`Bank 0 0xAEE0`). |
+| `0x6C00` | `EXEC_IRQ_ACK_REG` | W | Write `0x01` to acknowledge/clear incoming TBC/Executive IRQ (raised by TBC write to `0x30200`, `Bank 0 0xAAAD`). |
+| `0x6C10` | `EXEC_INT_REG` | W | Write value to clear TBC arbiter `0x30202` bit 0 (active-low) and assert TBC `INT2` (`Bank 0 0xAEE0`). |
 | `0x6C20` | `MEAS_CTRL_6C20` | W | Measurement system control register. |
 | `0x6C30` | `DOT_FILTER_SLOPE_REG` | W | Dot filter & transition slope register (shadowed in `$41D3`; 4 bits/ch: bit 3 = negative slope flag, bits 2:0 = `7 - filter_code`, `Bank 0 0xAEEB`). |
 | `0x6C40`, `0x6C50` | `STROBE_CTRL_*` | W | Acquisition strobe / timing control registers (`Bank 0 0xA1F2`). |

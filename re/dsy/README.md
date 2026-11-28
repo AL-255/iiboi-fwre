@@ -47,7 +47,7 @@ Configured immediately on reset at `FFC0:0008..0031` (see [boot_ffc0.asm](disasm
 |---|---|---|---|
 | `0x0000..0x000C`, `0x001E` | `PCS0` | Video Timing / Priority / Mask | Init sequence at `FFC0:0111` & `F38E:00DD`: `0x00=0x02`, `0x02=0x24`, `0x04=0x27,0xD1`, `0x08=0xDF`, `0x06=0x03`, `0x0C=0xFF`, `0x1E=0x00` |
 | `0x0010` | `PCS0` | `DSY_CTRL1` | Shadowed at `00AE:0000`. Bits `[2:0]` = waveform/trace DMA channel; bit `6` (`0x40`) = display mode (`SM_OP_SET_DISPLAY_MODE`) |
-| `0x0012` | `PCS0` | `DSY_CTRL2` | Shadowed at `00AE:0002`. Bit `7` (`0x80`) = CRT unblank; bit `4` (`0x10`) = diag display enable; bits `[2:0]` = serial shift interface (`bit0=SDATA`, `bit1=SCLK`, `bit2=STROBE`) for 24-bit boot config `0x053977` and 8-bit intensity DAC (`E91D:02D6`) |
+| `0x0012` | `PCS0` | `DSY_CTRL2` | Shadowed at `00AE:0002`. Bit `7` (`0x80`) = CRT unblank; **bit `4` (`0x10`) = `LOOPBACKEN(L)`** active-low local loopback enable (`(val & 0x0010) == 0` loops DSY TX back to DSY RX locally during `F327` self-test instead of sending to EXP); bits `[2:0]` = serial shift interface (`bit0=SDATA`, `bit1=SCLK`, `bit2=STROBE`) for 24-bit boot config `0x053977` and 8-bit intensity DAC (`E91D:02D6`) |
 | `0x0080` | `PCS1` | `CRTC_ADDR_STATUS` | MC6845/HD6345 CRTC index (write) / status (read: **bit 5 `0x20` = VSync**, polled by `wait_vsync` at `E6FC:00F6`) |
 | `0x0082` | `PCS1` | `CRTC_DATA` | MC6845/HD6345 CRTC data register |
 | `0x0100` / `0x0101` | `PCS2` | `DSY_DIAG_LATCH` | Diagnostic status/LED latch: `[15]` = scope probe trigger pulse, `[9:8]` = `0x01` fail / `0x02` running / `0x03` passed, `[7:0]` = inverted POST test code (`0xFF`, `0xFE`, ..., `0x00`) |
@@ -85,7 +85,7 @@ Cross-referenced against `070-7041-00` (Sec. 4, pp. 4-16..4-19; Sec. 5, p. 5-7) 
 
 ## 3. Video Hardware & Vertical-Scan CRT Geometry
 
-The Tektronix 11801 uses a **vertical-scan CRT** (portrait raster orientation rotated 90° relative to standard horizontal monitors) so that each scanline corresponds to a single horizontal time column of an oscilloscope waveform:
+The Tektronix 11801 mounts its 9" Panasonic `M22JPT3GH` CRT **vertically** (**portrait 560×704 square pixels**, vertical-scan raster rotated 90° relative to standard horizontal monitors) with **Cartesian Y-up bottom-to-top scanline order** (`fb_y = 703 - row` per `070-7041-00` p. 4-18) so that each scanline corresponds to a single horizontal time column of an oscilloscope waveform:
 
 - **CRTC Timing** (`FFC0:0069..0110`): `R0=0x37` (56 total), `R1=0x2C` (44 displayed × 16 px = **704 pixels**), `R4=0x24`, `R6=0x23` (35 displayed rows × 16 scanlines = **560 columns**), `R9=0x0F` (16 lines/row).
 - **Bit Planes 1 & 2** (`0x60000`, `0x50000`): Stride = `0x60` (96 bytes = 768 bits) per column × 560 columns = **53,760 bytes (`0x6900` words)** per plane.

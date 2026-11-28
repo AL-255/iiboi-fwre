@@ -80,8 +80,8 @@
 #define SYS_CTRL_BURNIN_BIT     0x02u /* Cleared in burn-in mode */
 
 /* --- Interrupts, Measurement Filter & Strobe Control (0x6C00..0x6C7F) --- */
-#define EXEC_IRQ_ACK_REG        (*(volatile uint8_t  *)0x6C00) /* W: Write 1 to clear incoming Executive IRQ */
-#define EXEC_INT_REG            (*(volatile uint8_t  *)0x6C10) /* W: Assert interrupt to Executive (80286) */
+#define EXEC_IRQ_ACK_REG        (*(volatile uint8_t  *)0x6C00) /* W: Write 1 to clear incoming TBC/Executive IRQ (raised by TBC write to 0x30200) */
+#define EXEC_INT_REG            (*(volatile uint8_t  *)0x6C10) /* W: Clears TBC arbiter 0x30202 bit 0 (active-low) & asserts TBC INT2 */
 #define MEAS_CTRL_6C20          (*(volatile uint8_t  *)0x6C20) /* W: Measurement control */
 #define DOT_FILTER_SLOPE_REG    (*(volatile uint8_t  *)0x6C30) /* W: Dot filter & slope (shadowed in $41D3) */
 #define STROBE_CTRL_6C40        (*(volatile uint8_t  *)0x6C40) /* W: Strobe control 0 */
@@ -110,7 +110,8 @@
 #define DAC_SIG_OFFS_B_TRIG     (*(volatile uint8_t  *)0x741B)
 
 /* =========================================================================
- * Dual-Port Shared RAM & Executive IPC Mailbox (0x2A5C .. 0x2C47)
+ * Dual-Port Shared RAM & Executive/TBC IPC Mailbox (0x2A5C .. 0x2C47)
+ * Mapped into TBC Bank 0 physical window 0x20000..0x23FFF (16 KiB).
  * ========================================================================= */
 
 typedef struct {

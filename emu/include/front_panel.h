@@ -34,6 +34,7 @@ typedef struct {
     /* Interactive UI state */
     uint8_t   crt_brightness;       /* 0..255 (default 210) */
     bool      show_graticule;       /* Toggleable faint CRT graticule */
+    bool      fast_mode;            /* Unthrottled full-speed execution toggle */
     int       hover_btn;            /* -1 or 0..10 */
     int       pressed_btn;          /* -1 or 0..10 (mouse hold) */
     int       drag_knob;            /* -1 = none, 0 = Knob 1, 1 = Knob 2, 2 = Intensity */
@@ -56,6 +57,7 @@ bool front_panel_crt_pixel_to_grid(int panel_x, int panel_y, int *out_row, int *
 int  front_panel_hit_button(int panel_x, int panel_y);
 int  front_panel_hit_knob(int panel_x, int panel_y);
 int  front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta);
+bool front_panel_hit_fast_mode(int panel_x, int panel_y);
 
 /* Feed synthetic pointer/wheel events into the front panel & live emulator hardware */
 void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y);

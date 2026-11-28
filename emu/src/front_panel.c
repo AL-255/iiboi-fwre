@@ -159,6 +159,9 @@ static const fp_knob_def_t k_knobs[3] = {
     { "INTENS", "CRT",    1034,  60, 18, { 1004, 84, 24, 16 }, { 1040, 84, 24, 16 } }
 };
 
+/* Emulator control button in bottom telemetry bar: toggle unthrottled Fast Mode */
+static const fp_rect_t k_fast_mode_rect = { 1042, 670, 104, 38 };
+
 /* ============================================================================
  * Software RGB24 Drawing Primitives
  * ============================================================================ */
@@ -372,6 +375,10 @@ int front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta) {
     return -1;
 }
 
+bool front_panel_hit_fast_mode(int panel_x, int panel_y) {
+    return pt_in_rect(panel_x, panel_y, k_fast_mode_rect);
+}
+
 static void apply_knob_delta(front_panel_state_t *fp, tek11801_t *m, int knob_idx, int delta) {
     if (delta == 0) return;
     if (knob_idx == 0 || knob_idx == 1) {
@@ -386,6 +393,12 @@ static void apply_knob_delta(front_panel_state_t *fp, tek11801_t *m, int knob_id
 
 void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y) {
     if (!fp || !m) return;
+
+    /* 0. Emulator Fast Mode toggle button (bottom status bar) */
+    if (front_panel_hit_fast_mode(x, y)) {
+        fp->fast_mode = !fp->fast_mode;
+        return;
+    }
 
     /* 1. CRT Touchscreen */
     int row = 0, col = 0;
@@ -806,11 +819,26 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
         snprintf(touch_str, sizeof(touch_str), "IDLE");
     }
     snprintf(line2, sizeof(line2),
-             "TOUCH:%-7s  KNOB1:%02X  KNOB2:%02X  8279_LED:%02X  BTN:%-8s  | KEYS: 1-5,C,A,H,SPC,S,E | [ ] ; ' Knobs | G Grat | ESC Quit",
+             "TOUCH:%-7s  KNOB1:%02X  KNOB2:%02X  8279_LED:%02X  BTN:%-8s | KEYS: 1-5,C,A,H,SPC,S,E | F Fast | G Grat | ESC",
              touch_str, m->exp.fp_enc[0] & 0x3FU, m->exp.fp_enc[1] & 0x3FU, leds_8279, btn_str);
 
     draw_text(rgb24, 18, 675, line1, 1, 108, 242, 188);
     draw_text(rgb24, 18, 694, line2, 1, 165, 198, 224);
+
+    /* Clickable FAST MODE toggle button on right side of bottom emulator bar */
+    if (fp->fast_mode) {
+        draw_bevel_rect(rgb24, k_fast_mode_rect.x, k_fast_mode_rect.y,
+                        k_fast_mode_rect.w, k_fast_mode_rect.h, 214, 178, 36, true);
+        draw_led(rgb24, k_fast_mode_rect.x + 12, k_fast_mode_rect.y + 19, 4, true, 90, 255, 120);
+        draw_text(rgb24, k_fast_mode_rect.x + 22, k_fast_mode_rect.y + 9,  "FAST MODE", 1, 24, 28, 20);
+        draw_text(rgb24, k_fast_mode_rect.x + 22, k_fast_mode_rect.y + 22, "ON  [F]",   1, 24, 28, 20);
+    } else {
+        draw_bevel_rect(rgb24, k_fast_mode_rect.x, k_fast_mode_rect.y,
+                        k_fast_mode_rect.w, k_fast_mode_rect.h, 46, 54, 62, false);
+        draw_led(rgb24, k_fast_mode_rect.x + 12, k_fast_mode_rect.y + 19, 4, false, 90, 255, 120);
+        draw_text(rgb24, k_fast_mode_rect.x + 22, k_fast_mode_rect.y + 9,  "FAST MODE", 1, 188, 204, 218);
+        draw_text(rgb24, k_fast_mode_rect.x + 22, k_fast_mode_rect.y + 22, "OFF [F]",   1, 132, 152, 168);
+    }
 }
 
 int front_panel_dump_ppm(const front_panel_state_t *fp, const tek11801_t *m, const char *path) {
@@ -923,6 +951,8 @@ bool front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11
                         board_exp_set_button(&m->exp, btn, true);
                     } else if (sym == SDLK_g) {
                         fp->show_graticule = !fp->show_graticule;
+                    } else if (sym == SDLK_f || sym == SDLK_TAB) {
+                        fp->fast_mode = !fp->fast_mode;
                     }
                 }
                 /* Knob keyboard shortcuts (allow repeat for smooth turning) */

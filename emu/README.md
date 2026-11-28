@@ -28,7 +28,7 @@ emu/
 │   ├── board_dsy.h        # Display Subsystem board
 │   ├── board_tbc.h        # Time Base Controller board
 │   ├── board_acqm.h       # Acquisition MPU board
-│   ├── video_out.h        # 560x704 upright CRT + 704x560 landscape CRT renderer
+│   ├── video_out.h        # 560x704 upright CRT + 448x564 portrait CRT renderer
 │   ├── front_panel.h      # Interactive 1160x720 Tektronix 11801 front-panel GUI
 │   └── machine.h          # Multi-processor machine glue
 ├── src/
@@ -80,7 +80,7 @@ make clean
 ```bash
 ./tek11801_emu --fw-dir ../firmware --boards all --acqm-bypass --exp-bypass --gui --scale 1
 ```
-Opens the interactive **1160×720 Tektronix 11801 Front-Panel GUI** featuring a recessed **704×560 landscape CRT** (upright left-to-right), working **11×22 infrared touchscreen**, **11 tactile pushbuttons with live LEDs**, **dual rotary knobs + CRT intensity knob**, **3 sampling-head bay indicators**, and a compact live CPU/POST/input status bar.
+Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI** modeled on the real hardware front panel, featuring a recessed **448×564 portrait CRT** (exact 560:704 aspect ratio of the vertically mounted 9" CRT), working **11×22 infrared touchscreen**, **11 tactile pushbuttons with backlit yellow-green indicators**, **2 stacked primary rotary knobs + CRT intensity knob**, **4 vertical sampling-head plug-in bays (`CH 1/2`..`CH 7/8`)**, BNC/SMA jacks, and a compact bottom telemetry bar with a clickable **`FAST MODE`** toggle.
 
 ### Headless Front-Panel Snapshot (No X11/Wayland Required)
 ```bash
@@ -97,6 +97,7 @@ Opens the interactive **1160×720 Tektronix 11801 Front-Panel GUI** featuring a 
 | **Front-Panel LEDs** | Live indicator dots | Driven by EXP 8279 Display RAM (`0x3300` cmd `0x90`, bit table `F5F3:10FA` `{0,1,2,3,4,7,5,6}`), `0x2038..0x203C` (`IO_FP_LED_CTRL_0..2`), and `0x8002` (`IO_DIAG_LED_PORT`) |
 | **Knob 1 / Knob 2** | Mouse wheel, click-drag, `[-]`/`[+]` buttons, or `[` / `]` and `;` / `'` | 6-bit wrap-around shaft encoders (`0..63`) at `0x202C` (`IO_FP_ENC_LO`) and `0x202E` (`IO_FP_ENC_HI`) + Slave2 PIC IR0 (`INT 0x38` -> `front_panel_knob_isr @ F736:0000`) |
 | **CRT Intensity / Graticule** | Intensity knob or `-` / `=`, `G` to toggle graticule | Scales DSY CRT phosphor brightness alongside `DSY_CTRL2` (`0x0012`) serial shift DAC & Color Map LUT (`0x0192..0x019E`); `Esc` quits |
+| **Fast Mode Toggle** | Click `FAST MODE` button in bottom bar, press `F` / `Tab`, or pass `--fast` | Normal mode paces execution to ~8 MHz real-time (~60 Hz `SDL_Delay`); Fast Mode disables throttling and runs all CPUs at full host speed |
 
 ### CLI Options
 | Flag | Description |
@@ -108,6 +109,7 @@ Opens the interactive **1160×720 Tektronix 11801 Front-Panel GUI** featuring a 
 | `--panel-dump <file>` | Software-render the full 1160×720 front panel + live CRT to a P6 PPM (works headlessly) |
 | `--gui`, `--sdl` | Open the interactive SDL2 Tektronix 11801 front-panel GUI (when built with SDL2) |
 | `--scale <N>` | Integer scaling factor for SDL2 window (default: `1`) |
+| `--fast` | Start the interactive GUI in unthrottled Fast Mode (full host CPU speed) |
 | `--rs232-cmd <str>` | Queue an ASCII command (e.g. `ID?`) into EXP SCN2681 RS-232 RX |
 | `--acqm-bypass` | Assert ACQM jumper bit 0 to bypass the Executive boot handshake |
 | `--exp-bypass` | Set EXP POST bypass jumper (`0x3900 = 0x00`) to boot directly into VRTX/86 |
@@ -116,7 +118,7 @@ Opens the interactive **1160×720 Tektronix 11801 Front-Panel GUI** featuring a 
 
 ## Verified Boot Milestones & Known Limits
 
-All 5 real glued ROMs in `firmware/` boot and execute under `make test` (**42/42 passing in <2s**):
+All 5 real glued ROMs in `firmware/` boot and execute under `make test` (**50/50 passing in <2s**):
 
 - **EXP (80286 + 80287)**:
   - Normal POST mode: Passes 14 consecutive POST stages (`0x1F`..`0x12`: 16-bit walking-1 RAM, BHE#/A0 byte-enable isolation, 192 KiB RAM march, system status `0x8040` / MMU bank mirror, Common + Bank 0 + Bank 1 ROM location & interleaved Fletcher-16 checksums, 8253 PIT Ch0 `INT 0x22` & Ch1 `INT 0x38`). Stops at POST `0x11` (board-level hardware expansion RAM/peripheral check).

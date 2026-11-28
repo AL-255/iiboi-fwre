@@ -311,7 +311,15 @@ static void test_front_panel_and_crt(const char *fw_dir) {
           "Knob 2 wheel -2 wrapped port 0x202E (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",
           k1_before, k1_after);
 
-    /* (e) Full 1160x720 front-panel headless software PPM render */
+    /* (e) Fast Mode toggle button in bottom emulator bar */
+    CHECK(!fp.fast_mode, "Fast Mode defaults to OFF (throttled ~8 MHz real-time pacing)");
+    CHECK(front_panel_hit_fast_mode(1095, 688), "Fast Mode button hit-test matched (1095, 688)");
+    front_panel_mouse_down(&fp, m, 1095, 688);
+    CHECK(fp.fast_mode, "Clicking Fast Mode button toggled fast_mode -> ON");
+    front_panel_mouse_down(&fp, m, 1095, 688);
+    CHECK(!fp.fast_mode, "Second click on Fast Mode button toggled fast_mode -> OFF");
+
+    /* (f) Full 1160x720 front-panel headless software PPM render */
     const char *panel_ppm = "/tmp/tek11801_panel_test.ppm";
     CHECK(front_panel_dump_ppm(&fp, m, panel_ppm) == 0,
           "Headless front-panel software render dumped %dx%d PPM", PANEL_WIDTH, PANEL_HEIGHT);

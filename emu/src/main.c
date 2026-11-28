@@ -6,6 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef HAVE_SDL2
+#include <SDL.h>
+#endif
+
 static void rs232_stdout_cb(void *ctx, uint8_t ch) {
     (void)ctx;
     fputc((int)ch, stdout);
@@ -24,6 +28,7 @@ static void print_usage(const char *prog) {
         "  --panel-dump <file>  Dump full 1160x720 front-panel + live CRT PPM (headless)\n"
         "  --gui, --sdl         Open interactive Tektronix 11801 SDL2 front-panel GUI\n"
         "  --scale <N>          SDL2 window integer scale (default: 1)\n"
+        "  --fast               Start GUI in unthrottled Fast Mode (full host CPU speed)\n"
         "  --rs232-cmd <str>    Queue ASCII command string into EXP RS-232 RX\n"
         "  --acqm-bypass        Set ACQM bypass-exec-handshake jumper (bit 0)\n"
         "  --exp-bypass         Set EXP POST bypass jumper (port 0x3900 = 0x00)\n"
@@ -51,6 +56,7 @@ int main(int argc, char **argv) {
     uint32_t boards = TEK_BOARD_ALL;
     uint64_t total_cycles = 50000000ULL;
     bool use_gui = false;
+    bool fast_mode = false;
     bool trace = false;
     bool acqm_bypass = false;
     bool exp_bypass = false;
@@ -73,6 +79,8 @@ int main(int argc, char **argv) {
             use_gui = true;
         } else if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc) {
             sdl_scale = atoi(argv[++i]);
+        } else if (strcmp(argv[i], "--fast") == 0) {
+            fast_mode = true;
         } else if (strcmp(argv[i], "--acqm-bypass") == 0) {
             acqm_bypass = true;
         } else if (strcmp(argv[i], "--exp-bypass") == 0) {
@@ -130,6 +138,7 @@ int main(int argc, char **argv) {
 
     front_panel_state_t fp;
     front_panel_init(&fp);
+    fp.fast_mode = fast_mode;
 
     front_panel_sdl_t *sdl = NULL;
     if (use_gui) {
@@ -141,15 +150,49 @@ int main(int argc, char **argv) {
 
     const int slice = 4000;
     uint64_t ran = 0;
-    uint64_t next_frame = 120000;
 
-    while (use_gui ? !front_panel_sdl_poll(sdl, &fp, m) : (ran < total_cycles)) {
-        tek11801_step_slice(m, slice);
-        ran += (uint64_t)slice;
-
-        if (sdl && ran >= next_frame) {
+    if (use_gui) {
+        /* Interactive GUI loop:
+         *  - Normal mode (!fp.fast_mode): paced to ~60 Hz (~133,333 cycles/frame = ~8 MHz real-time)
+         *    with SDL_Delay() throttling so hardware runs at realistic wall-clock speed.
+         *  - Fast mode (fp.fast_mode): disables throttling (no SDL_Delay) and runs continuous CPU
+         *    slices at 100% host speed for up to ~16 ms between CRT redraws & event polls.
+         */
+        while (!front_panel_sdl_poll(sdl, &fp, m)) {
+#ifdef HAVE_SDL2
+            uint32_t frame_start = SDL_GetTicks();
+            if (fp.fast_mode) {
+                /* Unthrottled full-speed execution: run slices continuously for ~16 ms per redraw */
+                do {
+                    tek11801_step_slice(m, slice);
+                    ran += (uint64_t)slice;
+                } while ((SDL_GetTicks() - frame_start) < 16U);
+            } else {
+                /* Realistic ~8 MHz hardware pacing (~133,333 cycles per 16.67 ms frame) */
+                const uint64_t frame_budget = 136000ULL;
+                uint64_t done = 0;
+                while (done < frame_budget) {
+                    tek11801_step_slice(m, slice);
+                    done += (uint64_t)slice;
+                    ran  += (uint64_t)slice;
+                }
+            }
             front_panel_sdl_present(sdl, &fp, m);
-            next_frame = ran + 120000;
+            if (!fp.fast_mode) {
+                uint32_t elapsed = SDL_GetTicks() - frame_start;
+                if (elapsed < 16U) {
+                    SDL_Delay(16U - elapsed);
+                }
+            }
+#else
+            tek11801_step_slice(m, slice);
+            ran += (uint64_t)slice;
+#endif
+        }
+    } else {
+        while (ran < total_cycles) {
+            tek11801_step_slice(m, slice);
+            ran += (uint64_t)slice;
         }
     }
 

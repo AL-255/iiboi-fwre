@@ -490,7 +490,7 @@
       "bank": 0,
       "bank_byte": "0x00",
       "target": "0xACF0",
-      "name": "bank0_fn_ACF0"
+      "name": "set_gain_stage_and_dac"
     },
     {
       "id": 15,
@@ -498,7 +498,7 @@
       "bank": 0,
       "bank_byte": "0x00",
       "target": "0xADFF",
-      "name": "bank0_fn_ADFF"
+      "name": "set_head_strobe_dac"
     },
     {
       "id": 16,
@@ -506,7 +506,7 @@
       "bank": 0,
       "bank_byte": "0x00",
       "target": "0xADAA",
-      "name": "bank0_fn_ADAA"
+      "name": "set_oscor_dac"
     },
     {
       "id": 17,
@@ -578,7 +578,7 @@
       "bank": 0,
       "bank_byte": "0x00",
       "target": "0xBFB7",
-      "name": "bank0_fn_BFB7"
+      "name": "cal_dispatch_part"
     },
     {
       "id": 26,
@@ -586,7 +586,7 @@
       "bank": 0,
       "bank_byte": "0x00",
       "target": "0xBD2A",
-      "name": "bank0_fn_BD2A"
+      "name": "cal_run_all_channels"
     },
     {
       "id": 27,
@@ -706,7 +706,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0x92C5",
-      "name": "bank1_fn_92C5"
+      "name": "get_diag_abort_flag"
     },
     {
       "id": 42,
@@ -714,7 +714,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBC5E",
-      "name": "bank1_fn_BC5E"
+      "name": "console_clear"
     },
     {
       "id": 43,
@@ -722,7 +722,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBA69",
-      "name": "bank1_fn_BA69"
+      "name": "console_flush"
     },
     {
       "id": 44,
@@ -730,7 +730,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBA45",
-      "name": "bank1_fn_BA45"
+      "name": "console_puts"
     },
     {
       "id": 45,
@@ -738,7 +738,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBCB1",
-      "name": "bank1_fn_BCB1"
+      "name": "console_prompt_choice"
     },
     {
       "id": 46,
@@ -746,7 +746,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBC23",
-      "name": "bank1_fn_BC23"
+      "name": "console_print_menu"
     },
     {
       "id": 47,
@@ -754,7 +754,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBA8A",
-      "name": "bank1_fn_BA8A"
+      "name": "console_printf_1"
     },
     {
       "id": 48,
@@ -762,7 +762,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBAA9",
-      "name": "bank1_fn_BAA9"
+      "name": "console_printf_2"
     },
     {
       "id": 49,
@@ -770,7 +770,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBAC8",
-      "name": "bank1_fn_BAC8"
+      "name": "console_printf_3"
     },
     {
       "id": 50,
@@ -778,7 +778,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xBAEE",
-      "name": "bank1_fn_BAEE"
+      "name": "console_printf_4"
     },
     {
       "id": 51,
@@ -786,7 +786,7 @@
       "bank": 1,
       "bank_byte": "0x80",
       "target": "0xDC18",
-      "name": "bank1_fn_DC18"
+      "name": "sprintf_b1"
     },
     {
       "id": 52,
@@ -1716,8 +1716,8 @@
     },
     {
       "addr": "0xBCCA",
-      "name": "b0_sub_BCCA",
-      "desc": "Bank 0 subroutine @ $BCCA"
+      "name": "refresh_diag_leds_atomic",
+      "desc": "Refresh diagnostic LEDs atomically during channel reset"
     },
     {
       "addr": "0xBD2A",
@@ -1726,28 +1726,28 @@
     },
     {
       "addr": "0xBD91",
-      "name": "b0_sub_BD91",
-      "desc": "Bank 0 subroutine @ $BD91"
+      "name": "cal_clear_ch_error",
+      "desc": "Clear calibration error state for channel `ch`"
     },
     {
       "addr": "0xBE40",
-      "name": "b0_sub_BE40",
-      "desc": "Bank 0 subroutine @ $BE40"
+      "name": "cal_init_ch_descriptor",
+      "desc": "Initialize calibration channel configuration descriptor"
     },
     {
       "addr": "0xBF0F",
-      "name": "b0_sub_BF0F",
-      "desc": "Bank 0 subroutine @ $BF0F"
+      "name": "cal_report_ch_error",
+      "desc": "Report calibration error code for channel `ch`"
     },
     {
       "addr": "0xBF3A",
-      "name": "b0_sub_BF3A",
-      "desc": "Bank 0 subroutine @ $BF3A"
+      "name": "cal_read_swapped_rail",
+      "desc": "Read and byte-swap calibration supply rail reference"
     },
     {
       "addr": "0xBF67",
-      "name": "b0_sub_BF67",
-      "desc": "Bank 0 subroutine @ $BF67"
+      "name": "cal_check_idle_state",
+      "desc": "Check background calibration idle state"
     },
     {
       "addr": "0xBFB7",
@@ -1756,8 +1756,8 @@
     },
     {
       "addr": "0xC370",
-      "name": "b0_sub_C370",
-      "desc": "Bank 0 subroutine @ $C370"
+      "name": "cal_part1_teardown",
+      "desc": "Teardown hardware state after Part 1 comparator cal"
     },
     {
       "addr": "0xC3EE",
@@ -1766,13 +1766,13 @@
     },
     {
       "addr": "0xC57E",
-      "name": "b0_sub_C57E",
-      "desc": "Bank 0 subroutine @ $C57E"
+      "name": "cal_part2_state_machine",
+      "desc": "Run Part 2 signal offset calibration state machine (10-way switch $C59C)"
     },
     {
       "addr": "0xCA13",
-      "name": "b0_sub_CA13",
-      "desc": "Bank 0 subroutine @ $CA13"
+      "name": "cal_part2_teardown",
+      "desc": "Teardown comparator & input mux after Part 2 signal offset cal"
     },
     {
       "addr": "0xCA71",
@@ -1781,13 +1781,13 @@
     },
     {
       "addr": "0xCCD3",
-      "name": "b0_sub_CCD3",
-      "desc": "Bank 0 subroutine @ $CCD3"
+      "name": "cal_part2_run_channel",
+      "desc": "Execute Part 2 x2/x20 signal offset calibration driver"
     },
     {
       "addr": "0xCF5A",
-      "name": "b0_sub_CF5A",
-      "desc": "Bank 0 subroutine @ $CF5A"
+      "name": "cal_part2_search_x20",
+      "desc": "Binary-search signal offset DAC null point for x20 stage"
     },
     {
       "addr": "0xD1C7",
@@ -1796,8 +1796,8 @@
     },
     {
       "addr": "0xD46D",
-      "name": "b0_sub_D46D",
-      "desc": "Bank 0 subroutine @ $D46D"
+      "name": "cal_part3_teardown",
+      "desc": "Teardown hardware after Part 3 offset-correction calibration"
     },
     {
       "addr": "0xD4C8",
@@ -1806,48 +1806,48 @@
     },
     {
       "addr": "0xD6B9",
-      "name": "b0_sub_D6B9",
-      "desc": "Bank 0 subroutine @ $D6B9"
+      "name": "cal_part3_run_channel",
+      "desc": "Execute Part 3 offset-correction calibration driver"
     },
     {
       "addr": "0xD7CE",
-      "name": "b0_sub_D7CE",
-      "desc": "Bank 0 subroutine @ $D7CE"
+      "name": "cal_part3_measure_stage",
+      "desc": "Measure offset-correction zero crossing for one gain stage"
     },
     {
       "addr": "0xD9F3",
-      "name": "b0_sub_D9F3",
-      "desc": "Bank 0 subroutine @ $D9F3"
+      "name": "cal_part4_run_channel",
+      "desc": "Execute Part 4 net gain calibration driver for channel `ch`"
     },
     {
       "addr": "0xDBE4",
-      "name": "b0_sub_DBE4",
-      "desc": "Bank 0 subroutine @ $DBE4"
+      "name": "cal_part4_teardown",
+      "desc": "Teardown hardware after Part 4 net gain calibration"
     },
     {
       "addr": "0xDC4F",
-      "name": "b0_sub_DC4F",
-      "desc": "Bank 0 subroutine @ $DC4F"
+      "name": "cal_part4_measure_x2_gain",
+      "desc": "Measure x2 attenuator gain ratio against +2V/-2V references"
     },
     {
       "addr": "0xDD5D",
-      "name": "b0_sub_DD5D",
-      "desc": "Bank 0 subroutine @ $DD5D"
+      "name": "cal_part4_measure_x20_gain",
+      "desc": "Measure x20 attenuator gain ratio against +16mV/GND references"
     },
     {
       "addr": "0xDE69",
-      "name": "b0_sub_DE69",
-      "desc": "Bank 0 subroutine @ $DE69"
+      "name": "cal_strobe_sample_hits",
+      "desc": "Strobe and accumulate comparator hits during calibration"
     },
     {
       "addr": "0xDED5",
-      "name": "b0_sub_DED5",
-      "desc": "Bank 0 subroutine @ $DED5"
+      "name": "cal_strobe_single",
+      "desc": "Single-shot comparator strobe sample"
     },
     {
       "addr": "0xDF38",
-      "name": "b0_sub_DF38",
-      "desc": "Bank 0 subroutine @ $DF38"
+      "name": "cal_wait_dac_settle",
+      "desc": "Calibration DAC settling busy-wait loop"
     },
     {
       "addr": "0xDF52",
@@ -1861,8 +1861,8 @@
     },
     {
       "addr": "0xDFEE",
-      "name": "b0_sub_DFEE",
-      "desc": "Bank 0 subroutine @ $DFEE"
+      "name": "eeprom_erase_word_helper",
+      "desc": "Microwire EEPROM erase-word sub-operation (internal to eeprom_write_word)"
     },
     {
       "addr": "0xE02C",
@@ -1901,8 +1901,8 @@
     },
     {
       "addr": "0xE301",
-      "name": "b0_sub_E301",
-      "desc": "Bank 0 subroutine @ $E301"
+      "name": "cal_ex_run_comp_ref",
+      "desc": "Run & print Part 1 Comparator Reference calibration from exerciser"
     },
     {
       "addr": "0xE3B0",
@@ -1911,8 +1911,8 @@
     },
     {
       "addr": "0xE40A",
-      "name": "b0_sub_E40A",
-      "desc": "Bank 0 subroutine @ $E40A"
+      "name": "cal_ex_run_sig_offset",
+      "desc": "Run & print Part 2 Signal Offset calibration from exerciser"
     },
     {
       "addr": "0xE4E0",
@@ -1921,8 +1921,8 @@
     },
     {
       "addr": "0xE507",
-      "name": "b0_sub_E507",
-      "desc": "Bank 0 subroutine @ $E507"
+      "name": "cal_ex_run_oscor",
+      "desc": "Run & print Part 3 Offset Correction calibration from exerciser"
     },
     {
       "addr": "0xE630",
@@ -1931,13 +1931,13 @@
     },
     {
       "addr": "0xE693",
-      "name": "b0_sub_E693",
-      "desc": "Bank 0 subroutine @ $E693"
+      "name": "cal_ex_run_gain",
+      "desc": "Run & print Part 4 Net Gain calibration from exerciser"
     },
     {
       "addr": "0xE804",
-      "name": "b0_sub_E804",
-      "desc": "Bank 0 subroutine @ $E804"
+      "name": "cal_short_poll_delay",
+      "desc": "Short comparator polling micro-delay"
     },
     {
       "addr": "0xE821",
@@ -2653,23 +2653,23 @@
     },
     {
       "addr": "0x8B04",
-      "name": "b1_sub_8B04",
-      "desc": "Bank 1 subroutine @ $8B04"
+      "name": "diag_write_comp_ref_dac",
+      "desc": "Program Ch A/B Comparator Reference DAC directly from Bank 1"
     },
     {
       "addr": "0x8B21",
-      "name": "b1_sub_8B21",
-      "desc": "Bank 1 subroutine @ $8B21"
+      "name": "diag_write_sig_offset_dac",
+      "desc": "Program Ch A/B Signal Offset DAC directly from Bank 1"
     },
     {
       "addr": "0x8B3E",
-      "name": "b1_sub_8B3E",
-      "desc": "Bank 1 subroutine @ $8B3E"
+      "name": "diag_clear_acq_and_wait",
+      "desc": "Wait for diagnostic measurement/acquisition strobe settle ($6C70)"
     },
     {
       "addr": "0x8B62",
-      "name": "b1_sub_8B62",
-      "desc": "Bank 1 subroutine @ $8B62"
+      "name": "diag_fatal_trap_wrapper",
+      "desc": "Bank 1 fatal trap wrapper called on uninitialized IPC slot"
     },
     {
       "addr": "0x8B66",
@@ -2708,8 +2708,8 @@
     },
     {
       "addr": "0x90DD",
-      "name": "b1_sub_90DD",
-      "desc": "Bank 1 subroutine @ $90DD"
+      "name": "diag_record_strlen",
+      "desc": "Compute byte length of diagnostic tree/FRU string record"
     },
     {
       "addr": "0x90E6",
@@ -2728,8 +2728,8 @@
     },
     {
       "addr": "0x92E7",
-      "name": "b1_sub_92E7",
-      "desc": "Bank 1 subroutine @ $92E7"
+      "name": "diag_send_status_code",
+      "desc": "Send diagnostic status/progress message to Executive"
     },
     {
       "addr": "0x9302",
@@ -2738,8 +2738,8 @@
     },
     {
       "addr": "0x9329",
-      "name": "b1_sub_9329",
-      "desc": "Bank 1 subroutine @ $9329"
+      "name": "diag_warm_restart",
+      "desc": "Warm-restart ACQM into selected diagnostic mode"
     },
     {
       "addr": "0x9343",
@@ -2773,8 +2773,8 @@
     },
     {
       "addr": "0x97BE",
-      "name": "b1_sub_97BE",
-      "desc": "Bank 1 subroutine @ $97BE"
+      "name": "diag_timer_mark_flag",
+      "desc": "Update timer self-test status scratchpad"
     },
     {
       "addr": "0x97DB",
@@ -2818,33 +2818,33 @@
     },
     {
       "addr": "0xA2B6",
-      "name": "b1_sub_A2B6",
-      "desc": "Bank 1 subroutine @ $A2B6"
+      "name": "diag_measure_dac_adc_step",
+      "desc": "Measure Diagnostic ADC response for DAC self-tests (Tests 9..12)"
     },
     {
       "addr": "0xA453",
-      "name": "b1_sub_A453",
-      "desc": "Bank 1 subroutine @ $A453"
+      "name": "diag_sigpath_strobe_burst",
+      "desc": "Trigger strobe burst and read acquired dot count for Signal Path test"
     },
     {
       "addr": "0xA4B5",
-      "name": "b1_sub_A4B5",
-      "desc": "Bank 1 subroutine @ $A4B5"
+      "name": "diag_short_delay",
+      "desc": "Short diagnostic hardware settling delay"
     },
     {
       "addr": "0xA4CF",
-      "name": "b1_sub_A4CF",
-      "desc": "Bank 1 subroutine @ $A4CF"
+      "name": "diag_ram_address_march",
+      "desc": "Run RAM address-uniqueness march check over [base, base+len)"
     },
     {
       "addr": "0xA56B",
-      "name": "b1_sub_A56B",
-      "desc": "Bank 1 subroutine @ $A56B"
+      "name": "diag_ram_data_walk",
+      "desc": "Run walking-1/0 RAM data bus test helper"
     },
     {
       "addr": "0xA58A",
-      "name": "b1_sub_A58A",
-      "desc": "Bank 1 subroutine @ $A58A"
+      "name": "diag_set_scratch_bit6",
+      "desc": "Set diagnostic bit flag in channel test scratchpad"
     },
     {
       "addr": "0xA593",
@@ -2898,38 +2898,38 @@
     },
     {
       "addr": "0xAF1D",
-      "name": "b1_sub_AF1D",
-      "desc": "Bank 1 subroutine @ $AF1D"
+      "name": "diag_filter_setup_and_check",
+      "desc": "Configure filter test input mux and verify transition count"
     },
     {
       "addr": "0xB0E7",
-      "name": "b1_sub_B0E7",
-      "desc": "Bank 1 subroutine @ $B0E7"
+      "name": "diag_filter_verify_pos_slope",
+      "desc": "Verify dot filter response at positive slope (Tests 25/26)"
     },
     {
       "addr": "0xB342",
-      "name": "b1_sub_B342",
-      "desc": "Bank 1 subroutine @ $B342"
+      "name": "diag_filter_verify_neg_slope",
+      "desc": "Verify dot filter response at negative slope & IRQ (Tests 25/26)"
     },
     {
       "addr": "0xB90D",
-      "name": "b1_sub_B90D",
-      "desc": "Bank 1 subroutine @ $B90D"
+      "name": "diag_filter_check_counter",
+      "desc": "Check measurement filter counter roll-over (Tests 25/26)"
     },
     {
       "addr": "0xB9DF",
-      "name": "b1_sub_B9DF",
-      "desc": "Bank 1 subroutine @ $B9DF"
+      "name": "diag_filter_poll_status",
+      "desc": "Poll comparator status bit during filter verification"
     },
     {
       "addr": "0xBA1A",
-      "name": "b1_sub_BA1A",
-      "desc": "Bank 1 subroutine @ $BA1A"
+      "name": "diag_disable_acq_irqs",
+      "desc": "Clear Ch A/B acquisition IRQ enable bits in $6830"
     },
     {
       "addr": "0xBA2A",
-      "name": "b1_sub_BA2A",
-      "desc": "Bank 1 subroutine @ $BA2A"
+      "name": "diag_enable_acq_irq",
+      "desc": "Arm Ch A/B acquisition IRQ enable bit in $6830 atomically"
     },
     {
       "addr": "0xBA45",
@@ -2963,23 +2963,23 @@
     },
     {
       "addr": "0xBB0A",
-      "name": "b1_sub_BB0A",
-      "desc": "Bank 1 subroutine @ $BB0A"
+      "name": "console_send_pkt1",
+      "desc": "Send 1-arg formatted console IPC packet"
     },
     {
       "addr": "0xBB40",
-      "name": "b1_sub_BB40",
-      "desc": "Bank 1 subroutine @ $BB40"
+      "name": "console_send_pkt2",
+      "desc": "Send 2-arg formatted console IPC packet"
     },
     {
       "addr": "0xBB76",
-      "name": "b1_sub_BB76",
-      "desc": "Bank 1 subroutine @ $BB76"
+      "name": "console_send_pkt3",
+      "desc": "Send 3-arg formatted console IPC packet"
     },
     {
       "addr": "0xBBEC",
-      "name": "b1_sub_BBEC",
-      "desc": "Bank 1 subroutine @ $BBEC"
+      "name": "console_send_pkt4",
+      "desc": "Send 4-arg formatted console IPC packet"
     },
     {
       "addr": "0xBC23",
@@ -2988,8 +2988,8 @@
     },
     {
       "addr": "0xBC46",
-      "name": "b1_sub_BC46",
-      "desc": "Bank 1 subroutine @ $BC46"
+      "name": "console_prompt_dac_value",
+      "desc": "Prompt numeric DAC value on diagnostic console"
     },
     {
       "addr": "0xBC5E",
@@ -2998,8 +2998,8 @@
     },
     {
       "addr": "0xBC85",
-      "name": "b1_sub_BC85",
-      "desc": "Bank 1 subroutine @ $BC85"
+      "name": "console_send_ms_lvl_result",
+      "desc": "Send Measurement Level Verification result packet to Executive"
     },
     {
       "addr": "0xBCB1",
@@ -3013,33 +3013,33 @@
     },
     {
       "addr": "0xBEDA",
-      "name": "b1_sub_BEDA",
-      "desc": "Bank 1 subroutine @ $BEDA"
+      "name": "ex_dac_comp_ref",
+      "desc": "DACs Exerciser: Comparator Reference A/B sub-menu"
     },
     {
       "addr": "0xC121",
-      "name": "b1_sub_C121",
-      "desc": "Bank 1 subroutine @ $C121"
+      "name": "ex_dac_sig_offset",
+      "desc": "DACs Exerciser: Signal Offset A/B sub-menu"
     },
     {
       "addr": "0xC2BA",
-      "name": "b1_sub_C2BA",
-      "desc": "Bank 1 subroutine @ $C2BA"
+      "name": "ex_dac_oscor",
+      "desc": "DACs Exerciser: Offset Correction (oscor) DAC sub-menu"
     },
     {
       "addr": "0xC3B9",
-      "name": "b1_sub_C3B9",
-      "desc": "Bank 1 subroutine @ $C3B9"
+      "name": "ex_dac_var_gain",
+      "desc": "DACs Exerciser: Variable Gain DAC sub-menu"
     },
     {
       "addr": "0xC4D6",
-      "name": "b1_sub_C4D6",
-      "desc": "Bank 1 subroutine @ $C4D6"
+      "name": "ex_dac_head_ctrl",
+      "desc": "DACs Exerciser: Sampling Head Control DACs ($7402/$7404/$7408/$741C)"
     },
     {
       "addr": "0xC611",
-      "name": "b1_sub_C611",
-      "desc": "Bank 1 subroutine @ $C611"
+      "name": "ex_dac_sh_bias",
+      "desc": "DACs Exerciser: Sampling Head Bias/Function DAC sub-menu"
     },
     {
       "addr": "0xC75A",
@@ -3048,13 +3048,13 @@
     },
     {
       "addr": "0xC7BA",
-      "name": "b1_sub_C7BA",
-      "desc": "Bank 1 subroutine @ $C7BA"
+      "name": "ex_meas_filter_slope",
+      "desc": "Meas Sys Exerciser: Dot Filter & Slope configuration sub-menu"
     },
     {
       "addr": "0xC8D0",
-      "name": "b1_sub_C8D0",
-      "desc": "Bank 1 subroutine @ $C8D0"
+      "name": "ex_meas_ref_level",
+      "desc": "Meas Sys Exerciser: Comparator Reference Level verification sub-menu"
     },
     {
       "addr": "0xCA80",
@@ -3063,8 +3063,8 @@
     },
     {
       "addr": "0xD087",
-      "name": "b1_sub_D087",
-      "desc": "Bank 1 subroutine @ $D087"
+      "name": "ex_ms_lvl_check_bounds",
+      "desc": "Ms Lvl Ver Exerciser: Check float measurement tolerance bounds"
     },
     {
       "addr": "0xD0AC",
@@ -3073,23 +3073,23 @@
     },
     {
       "addr": "0xD10C",
-      "name": "b1_sub_D10C",
-      "desc": "Bank 1 subroutine @ $D10C"
+      "name": "ex_reg_analog_board",
+      "desc": "Registers Exerciser: Analog Board MMIO interactive dump/write"
     },
     {
       "addr": "0xD20A",
-      "name": "b1_sub_D20A",
-      "desc": "Bank 1 subroutine @ $D20A"
+      "name": "ex_reg_analog_read_helper",
+      "desc": "Registers Exerciser: Analog Board register read helper ($7004/$7008/$7010)"
     },
     {
       "addr": "0xD22A",
-      "name": "b1_sub_D22A",
-      "desc": "Bank 1 subroutine @ $D22A"
+      "name": "ex_reg_mpu_board",
+      "desc": "Registers Exerciser: Acquisition MPU Board MMIO & EEPROM dump"
     },
     {
       "addr": "0xD30D",
-      "name": "b1_sub_D30D",
-      "desc": "Bank 1 subroutine @ $D30D"
+      "name": "ex_reg_mpu_read_helper",
+      "desc": "Registers Exerciser: Acquisition MPU Board register read helper ($6810/$6820/$6830)"
     },
     {
       "addr": "0xD37A",
@@ -3098,68 +3098,68 @@
     },
     {
       "addr": "0xD41E",
-      "name": "b1_sub_D41E",
-      "desc": "Bank 1 subroutine @ $D41E"
+      "name": "ex_sigpath_select_input",
+      "desc": "Signal Path Exerciser: Select input source (1..8)"
     },
     {
       "addr": "0xD46A",
-      "name": "b1_sub_D46A",
-      "desc": "Bank 1 subroutine @ $D46A"
+      "name": "ex_sigpath_set_gain",
+      "desc": "Signal Path Exerciser: Enter vertical gain in mV/div"
     },
     {
       "addr": "0xD4D2",
-      "name": "b1_sub_D4D2",
-      "desc": "Bank 1 subroutine @ $D4D2"
+      "name": "ex_sigpath_set_offset",
+      "desc": "Signal Path Exerciser: Enter signal offset in mV"
     },
     {
       "addr": "0xD532",
-      "name": "b1_sub_D532",
-      "desc": "Bank 1 subroutine @ $D532"
+      "name": "ex_sigpath_acquire_wfm",
+      "desc": "Signal Path Exerciser: Acquire waveform into normal or cal area"
     },
     {
       "addr": "0xD66E",
-      "name": "b1_sub_D66E",
-      "desc": "Bank 1 subroutine @ $D66E"
+      "name": "ex_sigpath_strobe_loop",
+      "desc": "Signal Path Exerciser: Continuous or one-shot strobing loop"
     },
     {
       "addr": "0xD749",
-      "name": "b1_sub_D749",
-      "desc": "Bank 1 subroutine @ $D749"
+      "name": "ex_sigpath_display_wfm_ram",
+      "desc": "Signal Path Exerciser: Display Normal/Cal waveform RAM area"
     },
     {
       "addr": "0xD7E1",
-      "name": "b1_sub_D7E1",
-      "desc": "Bank 1 subroutine @ $D7E1"
+      "name": "ex_sigpath_fill_wfm_ram",
+      "desc": "Signal Path Exerciser: Fill Normal/Cal waveform RAM area with hex byte"
     },
     {
       "addr": "0xD863",
-      "name": "b1_sub_D863",
-      "desc": "Bank 1 subroutine @ $D863"
+      "name": "doprnt_ecvt",
+      "desc": "ecvt() wrapper for %e/%g scientific float formatting in _doprnt"
     },
     {
       "addr": "0xD883",
-      "name": "b1_sub_D883",
-      "desc": "Bank 1 subroutine @ $D883"
+      "name": "doprnt_fcvt",
+      "desc": "fcvt() wrapper for %f fixed-point float formatting in _doprnt"
     },
     {
       "addr": "0xD8A2",
-      "name": "b1_sub_D8A2",
-      "desc": "Bank 1 subroutine @ $D8A2"
+      "name": "doprnt_float_to_dec",
+      "desc": "Core float-to-decimal converter (fcvt/ecvt backend for _doprnt)"
     },
     {
       "addr": "0xDB4A",
-      "name": "b1_sub_DB4A",
-      "desc": "Bank 1 subroutine @ $DB4A"
+      "name": "float_scale_pow10",
+      "desc": "Normalize IEEE-754 float exponent by powers of 10"
     },
     {
       "addr": "0xDB68",
-      "name": "b1_sub_DB68",
-      "desc": "Bank 1 subroutine @ $DB68"
+      "name": "float_extract_digits",
+      "desc": "Extract rounded decimal digit string from scaled float"
     },
     {
       "addr": "0xDBDB",
-      "name": "b1_sub_DBDB",
-      "desc": "Bank 1 subroutine @ $DBDB"
+      "name": "doprnt_format_uint",
+      "desc": "Format integer digit conversion helper for _doprnt (%d/%u/%x/%o)"
     },
     {
       "addr": "0xDC18",

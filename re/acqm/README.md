@@ -91,6 +91,39 @@ All MMIO accesses in C go through an identical 41-slot ROM pointer table (`Bank 
 
 ---
 
+## 4.1 Peripheral Chips in Memory Space (Known & Unknown)
+
+All ACQM peripherals are memory-mapped into the 6809's 64 KiB address space (no separate I/O space on MC6809). Every MMIO register is accessed through the 41-entry ROM pointer table (`Bank 0 $F336..$F387`, `Bank 1 $EE18..$EE69`), which covers 31 unique base addresses across 5 chip-select blocks (`0x6000`, `0x6800`, `0x6C00`, `0x7000`, `0x7400`).
+
+### Known Peripheral Chips & Memories
+
+| Chip / Family | Address Range | IRQ / Bus Wiring | Firmware Evidence |
+|---|---|---|---|
+| **Motorola MC6809** (8-bit MPU) | Full 16-bit bus (`0x0000..0xFFFF`), vectors `0xFFF0..0xFFFF` | `RESET` (`$82EF`), `NMI` (`$8156`), `IRQ` (`$8152`), `FIRQ` (`$814A`), `SWI` (`$8146`) | Native 6809 opcode set, `DP=0`, `S=$5FDF`, big-endian word/float ABI. |
+| **27512 EPROM** (`160-4288-05`, socket `A25U611`, 64 KiB) | `0x8000..0xFFFF` (2 × 32 KiB banks via `0x6830` bit 7) | Upper address line `A15` driven by `SYS_CTRL_BANK_REG` bit 7 | Tektronix header at Bank 0 `$8000..$802F` (Fletcher-16 `0xF622`, P/N `4288`, tag `0xF0`), verified by `calc_rom_fletcher16()` (`$8198`). |
+| **Xilinx XC2018 LCA FPGA** (Acquisition Logic Cell Array) | Config data write: `0x6000` (serial LSB-first); Config mode pin (`PROG`/init): `0x6830` bit 2 | Drives acquisition timing, waveform address/dot counters (`0x600C`/`0x600E`), Ch A/B done flags (`0x6000` bits 5:4) and IRQs (`0x6830` bits 4:3) | Embedded 2,250-byte (`18,000`-bit) XC2018 bitstream at Bank 0 `$F720..$FFE9` (`FF 04 20 BA FB 6E 6F 3F...`), shifted LSB-first by `load_fpga_bitstream()` (`$90EC`). |
+| **2× National Semiconductor NMC9306 / NMC9346** (Microwire Serial EEPROMs, inside Sampling Heads 1 & 2) | `0x6800..0x6803` (Head 1: CS/SK/DI/OE), `0x6804..0x6807` (Head 2: CS/SK/DI/OE); DO read via `0x6800` bit 0 (Head 1) / bit 1 (Head 2) | Bit-banged 4-wire Microwire interface through Acquisition Interconnect Board | Exact Microwire 9-bit command frames in `eeprom_read_word` (`0x0180|addr`, `$DF52`), `eeprom_write_word` (`0x0140|addr`, `$DF91`), `eeprom_ewen` (`0x9800`, `$E02C`), `eeprom_ewds` (`0x8000`, `$E04A`), plus DO busy polling (`$E150`). |
+| **Dual-Port Shared RAM & Private SRAM** (24 KiB contiguous) | `0x0000..0x2BA1` (Waveform + status + Head EEPROM cache), `0x2BA2..0x2C47` (Executive 80286 IPC Mailbox), `0x2C48..0x5FFF` (Private SRAM & stack) | Hardware dual-port busy semaphore readable on `0x6000` bit 7; Executive IRQ handshake via `0x6C00` (ack) & `0x6C10` (assert) | POST march tests (`$825A`) explicitly skip `0x2BA2..0x2C47` to preserve Executive boot handshake (`0x3412`/`0xDCFE`); `ipc_flush_status()` (`$9AC1`) polls `0x6000` bit 7 before writing `$2BA2`. |
+
+### Unknown / Custom / Unidentified Peripherals (`0x6000..0x7FFF`)
+
+Every remaining MMIO address accessed by the firmware whose exact discrete IC part number cannot be determined from ROM alone:
+
+| Address Range | Observed R/W & Bit Behavior | Functional Hypothesis |
+|---|---|---|
+| **`0x6000..0x600F`** (`$6000` R, `$6004` R/W, `$6008` R/W, `$600C`/`$600E` R16) | `$6000` R: bit 7=DPRAM busy, bit 6=Exec/TBC IRQ, bit 5=Ch A done, bit 4=Ch B done. `$6004` R/W: inverted 4-bit transition count per ch (`0x0F - n`). `$6008` R/W: bits 7:6=meas cfg, bits 5:4=Ch A/B strobe enable, bits 1:0=Ch A/B arm. `$600C/$600E` R16: 16-bit Ch A/B waveform dot counters. | **Acquisition Control & Counter Logic** — likely implemented inside the **Xilinx XC2018 FPGA** itself (post-configuration) plus discrete TTL bus transceivers on Board A25. |
+| **`0x6810`** (`DIAG_LED_SWITCH_REG`, R/W) | W: 8 active-low diagnostic LEDs (`0xFA`..`0xFF`). R: active-low board jumpers (bit 0=bypass Exec, bit 1=burn-in ack, bit 3=burn-in loop) and 4-bit sampling head presence sense (bits 7:4). | **Discrete 8-bit Output Latch (e.g. 74LS374/74HC273) + 8-bit Tri-State Input Buffer (e.g. 74LS244)** for A25 board LEDs, service jumpers, and head-sense lines. |
+| **`0x6820`** (`BOARD_CTRL_6820`, R/W) | 8-bit R/W auxiliary control byte (`ipc_cmd_1E_set_board_ctrl` `$AA93`, read in Registers exerciser `$D30D`). | **Unidentified Board Control Latch** on A25 MPU / Interconnect interface (auxiliary head/board enable bits). |
+| **`0x6830`** (`SYS_CTRL_BANK_REG`, R/W) | Bit 7=ROM Bank 1 select, bit 5=system enable, bit 4=Ch B acq IRQ enable, bit 3=Ch A acq IRQ enable, bit 2=XC2018 FPGA `PROG` config mode, bit 1=burn-in indicator. | **Custom System Control & Bank-Switch Register** (discrete flip-flop/PAL latch on Board A25, reset-initialized to `0x24` before RAM is tested). |
+| **`0x6C00`, `0x6C10`** (`EXEC_IRQ_ACK_REG`, `EXEC_INT_REG`, W) | Write `0x01` to `$6C00` clears incoming 80286 IRQ latch; write `0x01` to `$6C10` asserts outgoing IRQ to 80286 Executive. | **Dual-Port Interrupt Handshake Flip-Flops** (discrete set/clear latches bridging the 6809 and 80286 Executive bus). |
+| **`0x6C20`, `0x6C30`, `0x6C40`, `0x6C50`, `0x6C60`, `0x6C70`** (W) | `$6C20`: measurement control; `$6C30`: Ch A/B dot filter (`7-code`) + negative slope (bit 3) (shadowed in `$41D3`); `$6C40/$6C50`: strobe timing/pulse triggers; `$6C60/$6C70`: write `1` clears Ch B/A acquisition done latch. | **Strobe, Dot-Filter & Measurement Control Latches** (write-only decoded strobe/register bank on A25 / Acquisition Analog interface; possibly PAL-decoded or XC2018-fed). |
+| **`0x7000`, `0x700C`, `0x7010`** (`DIAG_ADC_*`, R/W) | `$700C` W: analog test-node mux select (0..7); `$7000` W `1`: start conversion, R: 8-bit conversion result; `$7010` R bit 0: end-of-conversion (`1`=ready). | **8-Bit Successive-Approximation Diagnostic ADC + 8:1 Analog Multiplexer** (e.g. ADC0804/ADC0809/AD7574-class IC + CD4051/DG508 mux on Acquisition Analog Board; exact part number unconfirmed from ROM). |
+| **`0x7004`, `0x7008`** (`INPUT_MUX_GAIN_REG`, `MISC_ANALOG_CTRL_REG`, R/W) | `$7004`: bits 5:3 = `7-sel` Ch A input mux, bits 2:0 = `7-sel` Ch B input mux (4 external inputs + `+2V`, `-2V`, `+16mV`, `GND`), bits 7:6 = x2/x20 attenuator stage. `$7008`: misc analog & calibration reference relay/switch control. | **Analog Front-End Input Multiplexer, Attenuator & Cal-Reference Switch Latches** (custom Tektronix analog hybrid / relay drivers on Acquisition Analog Board). |
+| **`0x7018`, `0x701A`** (`VAR_GAIN_DAC_A/B`, W16) | Big-endian 16-bit writes (`STD`) for Channel A (`$7018`) and Channel B (`$701A`) variable gain (12-bit effective range `0..0x0FFA` / mask `0x3FFF`). | **Dual 12-to-14-Bit Variable Gain DACs** (e.g. AD7541/DAC1210/AD7537-class parallel-loaded DAC latches on Acquisition Analog Board). |
+| **`0x7400..0x741C`** (`DAC_MUX_BASE`, `DAC_COMP_REF_*`, `DAC_SIG_OFFS_*`, W) | `$740D/$7411` (+2 trigger `$740F/$7413`): Ch A/B 16-bit Comparator Reference DACs; `$7415/$7419` (+2 trigger `$7417/$741B`): Ch A/B 16-bit Signal Offset DACs; `$7402/$7404/$7408/$741C`: 8-bit Sampling Head / Offset-Correction (oscor) / S&H function DAC strobes. | **Multiplexed DAC & Sample-and-Hold Analog Subsystem** (likely a shared precision 12/16-bit DAC with analog demux + S&H capacitors / latches for Comparator Ref, Signal Offset, Oscor, and Sampling Head control functions 1..5). |
+
+---
+
 ## 5. Interrupt & Vector Table (`0xFFF0..0xFFFF`, Mirrored in Both Banks)
 
 | Vector | Address | Handler Veneer | Bank 0 Target | Bank 1 Behavior | Purpose |

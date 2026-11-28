@@ -1,0 +1,2793 @@
+{
+  "subsystem": "DSY",
+  "instrument": "Tektronix 11801",
+  "cpu": "Intel 80186 (16-bit, Real Mode)",
+  "binary": "firmware/dsy_80186.bin",
+  "base_address": "0xE0000",
+  "size_bytes": 131072,
+  "reset_vector": "FFC0:0000",
+  "memory_map": [
+    {
+      "name": "SRAM",
+      "chip_select": "LMCS (0x00F8)",
+      "range": "0x00000..0x0FFFF",
+      "size": "64 KiB",
+      "purpose": "IVT, stacks (00B0:0500 / 00C0:0370), module globals, IBCS rings, heap"
+    },
+    {
+      "name": "MCS0",
+      "chip_select": "MMCS/MPCS",
+      "range": "0x40000..0x4FFFF",
+      "size": "64 KiB",
+      "purpose": "Mid-range memory bank 0"
+    },
+    {
+      "name": "BITPLANE2",
+      "chip_select": "MCS1",
+      "range": "0x50000..0x5FFFF",
+      "size": "64 KiB (53,760 active)",
+      "purpose": "Video Bit Plane 2 (560 x 96 bytes)"
+    },
+    {
+      "name": "BITPLANE1",
+      "chip_select": "MCS2",
+      "range": "0x60000..0x6FFFF",
+      "size": "64 KiB (53,760 active)",
+      "purpose": "Video Bit Plane 1 (560 x 96 bytes)"
+    },
+    {
+      "name": "TRACEPLANE",
+      "chip_select": "MCS3",
+      "range": "0x70000..0x7FFFF",
+      "size": "64 KiB",
+      "purpose": "Hardware Waveform Trace Plane (0x78A00 DMA staging, 0x79000 ctrl)"
+    },
+    {
+      "name": "EPROM",
+      "chip_select": "UMCS (0xC038)",
+      "range": "0xE0000..0xFFFFF",
+      "size": "128 KiB",
+      "purpose": "Interleaved U612 (160-5503-02 even) & U602 (160-5502-02 odd)"
+    }
+  ],
+  "io_ports": [
+    {
+      "port": "0x0000",
+      "cs": "PCS0",
+      "name": "DSY_VID_MODE",
+      "desc": "Video timing/mode register 0 (init 0x0002)"
+    },
+    {
+      "port": "0x0002",
+      "cs": "PCS0",
+      "name": "DSY_VID_TIMING2",
+      "desc": "Video timing register 2 (init 0x0024)"
+    },
+    {
+      "port": "0x0004",
+      "cs": "PCS0",
+      "name": "DSY_VID_ATTR",
+      "desc": "Video attribute/priority register (init 0x0027, 0x00D1)"
+    },
+    {
+      "port": "0x0006",
+      "cs": "PCS0",
+      "name": "DSY_VID_CTRL6",
+      "desc": "Video control register 6 (init 0x0003)"
+    },
+    {
+      "port": "0x0008",
+      "cs": "PCS0",
+      "name": "DSY_VID_PRIO",
+      "desc": "Video shifter/priority register (init 0x00DF)"
+    },
+    {
+      "port": "0x000C",
+      "cs": "PCS0",
+      "name": "DSY_VID_MASK",
+      "desc": "Video plane mask/enable (init 0x00FF / 0xFFFF)"
+    },
+    {
+      "port": "0x0010",
+      "cs": "PCS0",
+      "name": "DSY_CTRL1",
+      "desc": "Display Control 1 (shadow 00AE:0000; [2:0]=wfm ch, bit6=mode)"
+    },
+    {
+      "port": "0x0012",
+      "cs": "PCS0",
+      "name": "DSY_CTRL2",
+      "desc": "Display Control 2 (shadow 00AE:0002; bit7=unblank, [2:0]=serial DAC)"
+    },
+    {
+      "port": "0x001E",
+      "cs": "PCS0",
+      "name": "DSY_VID_REG1E",
+      "desc": "Video register 0x1E (init 0x0000)"
+    },
+    {
+      "port": "0x0080",
+      "cs": "PCS1",
+      "name": "CRTC_ADDR_STATUS",
+      "desc": "MC6845/HD6345 CRTC index (W) / status (R, bit5=VSync)"
+    },
+    {
+      "port": "0x0082",
+      "cs": "PCS1",
+      "name": "CRTC_DATA",
+      "desc": "MC6845/HD6345 CRTC register data (R/W)"
+    },
+    {
+      "port": "0x0100",
+      "cs": "PCS2",
+      "name": "DSY_DIAG_LATCH",
+      "desc": "Diagnostic status/LED latch ([15]=probe trig, [9:8]=state, [7:0]=~code)"
+    },
+    {
+      "port": "0x0192..0x019E",
+      "cs": "PCS3",
+      "name": "DSY_CMAP_LUT",
+      "desc": "Color Map / Palette LUT (7 16-bit entries, even ports)"
+    },
+    {
+      "port": "0x0200",
+      "cs": "PCS4",
+      "name": "IBCS_CMD_PORT",
+      "desc": "Executive IBCS Command Port (16-bit DMA0 RX / DMA1 TX)"
+    },
+    {
+      "port": "0x0202",
+      "cs": "PCS4",
+      "name": "IBCS_CMD_ALT_PORT",
+      "desc": "Executive IBCS Alternate/Waveform DMA0 Port"
+    },
+    {
+      "port": "0x0280",
+      "cs": "PCS5",
+      "name": "IBCS_WFM_PORT",
+      "desc": "Executive IBCS Waveform Port (16-bit word)"
+    },
+    {
+      "port": "0x0300",
+      "cs": "PCS6",
+      "name": "IBCS_STATUS_PORT",
+      "desc": "Executive IBCS DMA/Handshake Status Port"
+    },
+    {
+      "port": "0xFF00..0xFFFF",
+      "cs": "PCB",
+      "name": "I186_PCB",
+      "desc": "Intel 80186 Internal Peripheral Control Block (RELREG=0x20FF)"
+    }
+  ],
+  "functions": [
+    {
+      "address": "E006:0000",
+      "physical": "0xE0060",
+      "segment": "0xE006",
+      "size": 663,
+      "name": "clip_engine_init",
+      "source_file": "src/clip_engine.c",
+      "description": "Initialize clip/region/scan engine and clear tables"
+    },
+    {
+      "address": "E006:0297",
+      "physical": "0xE02F7",
+      "segment": "0xE006",
+      "size": 120,
+      "name": "clip_find_region",
+      "source_file": "src/clip_engine.c",
+      "description": "Locate clip/copy region descriptor"
+    },
+    {
+      "address": "E006:030F",
+      "physical": "0xE036F",
+      "segment": "0xE006",
+      "size": 257,
+      "name": "clip_add_exception",
+      "source_file": "src/clip_engine.c",
+      "description": "Insert clip exception (emits 'Clip Exception Overflow')"
+    },
+    {
+      "address": "E006:0410",
+      "physical": "0xE0470",
+      "segment": "0xE006",
+      "size": 159,
+      "name": "clip_remove_exception",
+      "source_file": "src/clip_engine.c",
+      "description": "Remove object from 8-entry clip exception list"
+    },
+    {
+      "address": "E006:04AF",
+      "physical": "0xE050F",
+      "segment": "0xE006",
+      "size": 255,
+      "name": "clip_check_exceptions",
+      "source_file": "src/clip_engine.c",
+      "description": "Clip/occlude rect against higher-priority exceptions"
+    },
+    {
+      "address": "E006:05AE",
+      "physical": "0xE060E",
+      "segment": "0xE006",
+      "size": 311,
+      "name": "clip_validate_copy",
+      "source_file": "src/clip_engine.c",
+      "description": "Validate copy region (emits 'Bad copy region')"
+    },
+    {
+      "address": "E006:06E5",
+      "physical": "0xE0745",
+      "segment": "0xE006",
+      "size": 232,
+      "name": "clip_render_primitive",
+      "source_file": "src/clip_engine.c",
+      "description": "Clip primitive to object/rect and call dsyuassert/dsyuremove"
+    },
+    {
+      "address": "E006:07CD",
+      "physical": "0xE082D",
+      "segment": "0xE006",
+      "size": 231,
+      "name": "clip_redraw_below",
+      "source_file": "src/clip_engine.c",
+      "description": "Redraw lower Z-order objects (bottom-to-top)"
+    },
+    {
+      "address": "E006:08B4",
+      "physical": "0xE0914",
+      "segment": "0xE006",
+      "size": 396,
+      "name": "clip_redraw_above",
+      "source_file": "src/clip_engine.c",
+      "description": "Redraw higher Z-order objects or restore from scratch"
+    },
+    {
+      "address": "E006:0A40",
+      "physical": "0xE0AA0",
+      "segment": "0xE006",
+      "size": 213,
+      "name": "clip_erase_above",
+      "source_file": "src/clip_engine.c",
+      "description": "Erase overlapping higher Z-order objects (top-to-bottom)"
+    },
+    {
+      "address": "E006:0B15",
+      "physical": "0xE0B75",
+      "segment": "0xE006",
+      "size": 384,
+      "name": "clip_upscan",
+      "source_file": "src/clip_engine.c",
+      "description": "Scan upward in Z-order for overlapping/erasable objects"
+    },
+    {
+      "address": "E006:0CDE",
+      "physical": "0xE0D3E",
+      "segment": "0xE006",
+      "size": 231,
+      "name": "clip_dnscan_check",
+      "source_file": "src/clip_engine.c",
+      "description": "Down-scan engine check (emits 'DnScan underrun error')"
+    },
+    {
+      "address": "E006:0DC5",
+      "physical": "0xE0E25",
+      "segment": "0xE006",
+      "size": 1582,
+      "name": "clip_scan_refresh",
+      "source_file": "src/clip_engine.c",
+      "description": "Execute full display scan/clip refresh"
+    },
+    {
+      "address": "E006:14D0",
+      "physical": "0xE1530",
+      "segment": "0xE006",
+      "size": 166,
+      "name": "clip_rect_test",
+      "source_file": "src/clip_engine.c",
+      "description": "Fast rectangle overlap/containment classifier (0x110F)"
+    },
+    {
+      "address": "E006:1578",
+      "physical": "0xE15D8",
+      "segment": "0xE006",
+      "size": 99,
+      "name": "clip_bmc_register",
+      "source_file": "src/clip_engine.c",
+      "description": "BMC (Bit-Map Controller) registration helper"
+    },
+    {
+      "address": "E164:0000",
+      "physical": "0xE1640",
+      "segment": "0xE164",
+      "size": 185,
+      "name": "sm_normalize_line_prim",
+      "source_file": "src/sm_objects.c",
+      "description": "Normalize line primitive endpoints & classify H/V/diagonal"
+    },
+    {
+      "address": "E164:00B9",
+      "physical": "0xE16F9",
+      "segment": "0xE164",
+      "size": 525,
+      "name": "SMUbuild_rastercmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Build raster command from string (emits 'SMUbuild_rastercmd: zero length string')"
+    },
+    {
+      "address": "E164:02C6",
+      "physical": "0xE1906",
+      "segment": "0xE164",
+      "size": 44,
+      "name": "sm_commit_planes",
+      "source_file": "src/sm_objects.c",
+      "description": "Commit Screen Manager plane updates (SM opcodes 6, 24)"
+    },
+    {
+      "address": "E164:033B",
+      "physical": "0xE197B",
+      "segment": "0xE164",
+      "size": 161,
+      "name": "sm_create_or_update_obj",
+      "source_file": "src/sm_objects.c",
+      "description": "Create/update Screen Manager object (SM opcodes 11, 12, 27, 38, 39)"
+    },
+    {
+      "address": "E164:0416",
+      "physical": "0xE1A56",
+      "segment": "0xE164",
+      "size": 208,
+      "name": "sm_raster_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Handle SM raster command (SM opcode 13)"
+    },
+    {
+      "address": "E164:05F5",
+      "physical": "0xE1C35",
+      "segment": "0xE164",
+      "size": 362,
+      "name": "sm_envelope_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Calculate waveform/icon envelope (SM opcode 14)"
+    },
+    {
+      "address": "E164:0781",
+      "physical": "0xE1DC1",
+      "segment": "0xE164",
+      "size": 224,
+      "name": "sm_icon_set_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Handle SM icon set command (SM opcode 15)"
+    },
+    {
+      "address": "E164:0861",
+      "physical": "0xE1EA1",
+      "segment": "0xE164",
+      "size": 123,
+      "name": "sm_label_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Handle SM label command (SM opcode 16)"
+    },
+    {
+      "address": "E164:08DC",
+      "physical": "0xE1F1C",
+      "segment": "0xE164",
+      "size": 337,
+      "name": "sm_menu_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Handle SM menu command (SM opcode 28)"
+    },
+    {
+      "address": "E164:0A2D",
+      "physical": "0xE206D",
+      "segment": "0xE164",
+      "size": 344,
+      "name": "sm_scroll_text_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Handle SM scrolling text command (SM opcode 17)"
+    },
+    {
+      "address": "E164:0B85",
+      "physical": "0xE21C5",
+      "segment": "0xE164",
+      "size": 558,
+      "name": "sm_refresh_region",
+      "source_file": "src/sm_objects.c",
+      "description": "Refresh SM display region (SM opcode 23)"
+    },
+    {
+      "address": "E164:0DB3",
+      "physical": "0xE23F3",
+      "segment": "0xE164",
+      "size": 165,
+      "name": "sm_redraw_all",
+      "source_file": "src/sm_objects.c",
+      "description": "Redraw all SM objects (SM opcodes 9, 10, 19)"
+    },
+    {
+      "address": "E164:0E58",
+      "physical": "0xE2498",
+      "segment": "0xE164",
+      "size": 102,
+      "name": "SM_bracket_SM_cmds",
+      "source_file": "src/sm_objects.c",
+      "description": "Bracket nested SM commands (SM opcode 37)"
+    },
+    {
+      "address": "E164:0EBE",
+      "physical": "0xE24FE",
+      "segment": "0xE164",
+      "size": 227,
+      "name": "sm_snapshot_cmd",
+      "source_file": "src/sm_objects.c",
+      "description": "Capture screen snapshot (SM opcode 8)"
+    },
+    {
+      "address": "E269:0000",
+      "physical": "0xE2690",
+      "segment": "0xE269",
+      "size": 79,
+      "name": "sm_graticule_op20",
+      "source_file": "src/sm_objects.c",
+      "description": "Screen Manager graticule/cursor command (SM opcode 20)"
+    },
+    {
+      "address": "E269:004F",
+      "physical": "0xE26DF",
+      "segment": "0xE269",
+      "size": 621,
+      "name": "sm_graticule_op21",
+      "source_file": "src/sm_objects.c",
+      "description": "Screen Manager graticule/cursor command (SM opcode 21)"
+    },
+    {
+      "address": "E2C8:0000",
+      "physical": "0xE2C80",
+      "segment": "0xE2C8",
+      "size": 74,
+      "name": "SM_dispatch",
+      "source_file": "src/sm_dispatch.c",
+      "description": "Top-level 39-opcode Screen Manager command dispatcher"
+    },
+    {
+      "address": "E2FE:0000",
+      "physical": "0xE2FE0",
+      "segment": "0xE2FE",
+      "size": 673,
+      "name": "sm_user_text_build",
+      "source_file": "src/sm_objects.c",
+      "description": "Validate & construct user text primitive"
+    },
+    {
+      "address": "E2FE:02A1",
+      "physical": "0xE3281",
+      "segment": "0xE2FE",
+      "size": 690,
+      "name": "sm_calc_bounds",
+      "source_file": "src/sm_objects.c",
+      "description": "Calculate & validate object bounding box"
+    },
+    {
+      "address": "E2FE:0553",
+      "physical": "0xE3533",
+      "segment": "0xE2FE",
+      "size": 1027,
+      "name": "sm_draw_text_box",
+      "source_file": "src/sm_objects.c",
+      "description": "Draw user text box and validate bounds ('Invalid USER TEXT:', 'SMUcalc bad bound')"
+    },
+    {
+      "address": "E398:0000",
+      "physical": "0xE3980",
+      "segment": "0xE398",
+      "size": 253,
+      "name": "SMUrectXrect",
+      "source_file": "src/sm_dispatch.c",
+      "description": "Rectangle intersection and clip-edge bitmask calculation"
+    },
+    {
+      "address": "E3C8:0000",
+      "physical": "0xE3C80",
+      "segment": "0xE3C8",
+      "size": 199,
+      "name": "snap_alloc_region",
+      "source_file": "src/sm_objects.c",
+      "description": "Allocate snapshot buffer (SM opcode 7; 'SnapShot too large')"
+    },
+    {
+      "address": "E3C8:00C7",
+      "physical": "0xE3D47",
+      "segment": "0xE3C8",
+      "size": 900,
+      "name": "snap_capture_rect",
+      "source_file": "src/sm_objects.c",
+      "description": "Capture rectangular screen snapshot into SRAM heap"
+    },
+    {
+      "address": "E3C8:044B",
+      "physical": "0xE40CB",
+      "segment": "0xE3C8",
+      "size": 209,
+      "name": "snap_find_slot",
+      "source_file": "src/sm_objects.c",
+      "description": "Locate snapshot descriptor slot by ID"
+    },
+    {
+      "address": "E3C8:051C",
+      "physical": "0xE419C",
+      "segment": "0xE3C8",
+      "size": 204,
+      "name": "snap_restore_region",
+      "source_file": "src/sm_objects.c",
+      "description": "Restore captured snapshot region to screen"
+    },
+    {
+      "address": "E3C8:05E8",
+      "physical": "0xE4268",
+      "segment": "0xE3C8",
+      "size": 329,
+      "name": "snap_invalidate_obj",
+      "source_file": "src/sm_objects.c",
+      "description": "Invalidate/delete SM object (SM opcode 19)"
+    },
+    {
+      "address": "E43F:0000",
+      "physical": "0xE43F0",
+      "segment": "0xE43F",
+      "size": 706,
+      "name": "yt_wfm_update",
+      "source_file": "src/yt_waveform.c",
+      "description": "Live YT waveform update (SM opcode 31; also called from IBCS ISR)"
+    },
+    {
+      "address": "E43F:02D4",
+      "physical": "0xE46C4",
+      "segment": "0xE43F",
+      "size": 989,
+      "name": "yt_wfm_define",
+      "source_file": "src/yt_waveform.c",
+      "description": "Define/register YT waveform (SM opcode 30)"
+    },
+    {
+      "address": "E43F:06B1",
+      "physical": "0xE4AA1",
+      "segment": "0xE43F",
+      "size": 191,
+      "name": "yt_draw_segment",
+      "source_file": "src/yt_waveform.c",
+      "description": "Clip and draw YT waveform segment"
+    },
+    {
+      "address": "E43F:07FE",
+      "physical": "0xE4BEE",
+      "segment": "0xE43F",
+      "size": 816,
+      "name": "yt_wfm_erase",
+      "source_file": "src/yt_waveform.c",
+      "description": "Erase YT waveform (SM opcode 29)"
+    },
+    {
+      "address": "E43F:0B2E",
+      "physical": "0xE4F1E",
+      "segment": "0xE43F",
+      "size": 291,
+      "name": "yt_erase_segment",
+      "source_file": "src/yt_waveform.c",
+      "description": "Erase YT waveform segment"
+    },
+    {
+      "address": "E43F:0C51",
+      "physical": "0xE5041",
+      "segment": "0xE43F",
+      "size": 329,
+      "name": "yt_clear_trace_plane",
+      "source_file": "src/yt_waveform.c",
+      "description": "Clear hardware Trace Plane (0x70000)"
+    },
+    {
+      "address": "E521:0000",
+      "physical": "0xE5210",
+      "segment": "0xE521",
+      "size": 150,
+      "name": "alloc_init",
+      "source_file": "src/yt_waveform.c",
+      "description": "Initialize linked-list heap allocator"
+    },
+    {
+      "address": "E521:0096",
+      "physical": "0xE52A6",
+      "segment": "0xE521",
+      "size": 188,
+      "name": "alloc_getmem",
+      "source_file": "src/yt_waveform.c",
+      "description": "Allocate block from SRAM heap ('alloc.getmem')"
+    },
+    {
+      "address": "E521:0152",
+      "physical": "0xE5362",
+      "segment": "0xE521",
+      "size": 186,
+      "name": "alloc_split_block",
+      "source_file": "src/yt_waveform.c",
+      "description": "Split free heap block"
+    },
+    {
+      "address": "E521:020C",
+      "physical": "0xE541C",
+      "segment": "0xE521",
+      "size": 336,
+      "name": "alloc_freemem",
+      "source_file": "src/yt_waveform.c",
+      "description": "Free and coalesce heap block(s)"
+    },
+    {
+      "address": "E558:0000",
+      "physical": "0xE5580",
+      "segment": "0xE558",
+      "size": 699,
+      "name": "hc_composite_trace_col",
+      "source_file": "src/hardcopy.c",
+      "description": "Composite Bit Planes + 8 Trace Plane channels for hardcopy"
+    },
+    {
+      "address": "E558:02BB",
+      "physical": "0xE583B",
+      "segment": "0xE558",
+      "size": 198,
+      "name": "hc_walk_vector_objs",
+      "source_file": "src/hardcopy.c",
+      "description": "Walk Z-order display list for vector hardcopy export"
+    },
+    {
+      "address": "E558:03F1",
+      "physical": "0xE5971",
+      "segment": "0xE558",
+      "size": 210,
+      "name": "hc_emit_vector_cmd",
+      "source_file": "src/hardcopy.c",
+      "description": "Emit vector/plotter command record"
+    },
+    {
+      "address": "E558:071D",
+      "physical": "0xE5C9D",
+      "segment": "0xE558",
+      "size": 727,
+      "name": "hc_format_text_cmd",
+      "source_file": "src/hardcopy.c",
+      "description": "Format text/label primitive for plotter output"
+    },
+    {
+      "address": "E558:09F4",
+      "physical": "0xE5F74",
+      "segment": "0xE558",
+      "size": 176,
+      "name": "hc_encode_primitive",
+      "source_file": "src/hardcopy.c",
+      "description": "Encode Screen Manager primitive into hardcopy buffer"
+    },
+    {
+      "address": "E558:0C51",
+      "physical": "0xE61D1",
+      "segment": "0xE558",
+      "size": 745,
+      "name": "hc_next_vector_packet",
+      "source_file": "src/hardcopy.c",
+      "description": "Build next vector hardcopy packet (format == 3)"
+    },
+    {
+      "address": "E558:0F3A",
+      "physical": "0xE64BA",
+      "segment": "0xE558",
+      "size": 474,
+      "name": "hardcopy_start",
+      "source_file": "src/hardcopy.c",
+      "description": "Start hardcopy/plotter capture (SM opcode 22)"
+    },
+    {
+      "address": "E558:1176",
+      "physical": "0xE66F6",
+      "segment": "0xE558",
+      "size": 776,
+      "name": "hc_build_next_line",
+      "source_file": "src/hardcopy.c",
+      "description": "Generate next raster scanline or vector hardcopy packet"
+    },
+    {
+      "address": "E558:147E",
+      "physical": "0xE69FE",
+      "segment": "0xE558",
+      "size": 156,
+      "name": "hardcopy_data",
+      "source_file": "src/hardcopy.c",
+      "description": "Process hardcopy data format (SM opcode 25; 'Invalid hardcopy dataformat')"
+    },
+    {
+      "address": "E558:15E7",
+      "physical": "0xE6B67",
+      "segment": "0xE558",
+      "size": 136,
+      "name": "hardcopy_abort",
+      "source_file": "src/hardcopy.c",
+      "description": "Abort hardcopy output (SM opcode 26)"
+    },
+    {
+      "address": "E558:1700",
+      "physical": "0xE6C80",
+      "segment": "0xE558",
+      "size": 108,
+      "name": "hc_rle_compress",
+      "source_file": "src/hardcopy.c",
+      "description": "Run-length compress hardcopy pixel pairs for IBCS TX"
+    },
+    {
+      "address": "E558:176C",
+      "physical": "0xE6CEC",
+      "segment": "0xE558",
+      "size": 54,
+      "name": "hc_extract_row_bits",
+      "source_file": "src/hardcopy.c",
+      "description": "Extract horizontal row across 96-byte vertical columns"
+    },
+    {
+      "address": "E558:17A3",
+      "physical": "0xE6D23",
+      "segment": "0xE558",
+      "size": 52,
+      "name": "hc_unpack_col_bits",
+      "source_file": "src/hardcopy.c",
+      "description": "Unpack 16-bit bitplane words into color-indexed bytes"
+    },
+    {
+      "address": "E558:17D7",
+      "physical": "0xE6D57",
+      "segment": "0xE558",
+      "size": 36,
+      "name": "hc_threshold_mono",
+      "source_file": "src/hardcopy.c",
+      "description": "Threshold color pixel words to monochrome bytes"
+    },
+    {
+      "address": "E558:17FB",
+      "physical": "0xE6D7B",
+      "segment": "0xE558",
+      "size": 96,
+      "name": "hc_normalize_trace_pairs",
+      "source_file": "src/hardcopy.c",
+      "description": "Normalize Trace Plane (min,max) pairs across 8 channels"
+    },
+    {
+      "address": "E558:185C",
+      "physical": "0xE6DDC",
+      "segment": "0xE558",
+      "size": 33,
+      "name": "hc_or_words",
+      "source_file": "src/hardcopy.c",
+      "description": "Bitwise OR 16-bit word array"
+    },
+    {
+      "address": "E558:187D",
+      "physical": "0xE6DFD",
+      "segment": "0xE558",
+      "size": 32,
+      "name": "hc_andnot_words",
+      "source_file": "src/hardcopy.c",
+      "description": "Bitwise AND-NOT 16-bit word array"
+    },
+    {
+      "address": "E6E2:0000",
+      "physical": "0xE6E20",
+      "segment": "0xE6E2",
+      "size": 66,
+      "name": "crt0_start",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Application C startup: init IVT, stack SS=00B0:0500, copy params, call dsymain"
+    },
+    {
+      "address": "E6E7:0000",
+      "physical": "0xE6E70",
+      "segment": "0xE6E7",
+      "size": 17,
+      "name": "isr_runtime_timer0",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime Timer 0 ISR: halt T0CON (0xFF56), send EOI (0xFF22), iret"
+    },
+    {
+      "address": "E6E9:0000",
+      "physical": "0xE6E90",
+      "segment": "0xE6E9",
+      "size": 17,
+      "name": "isr_runtime_timer1",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime Timer 1 ISR: halt T1CON (0xFF5E), send EOI (0xFF22), iret"
+    },
+    {
+      "address": "E6EB:0000",
+      "physical": "0xE6EB0",
+      "segment": "0xE6EB",
+      "size": 17,
+      "name": "isr_runtime_timer2",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime Timer 2 ISR: halt T2CON (0xFF66), send EOI (0xFF22), iret"
+    },
+    {
+      "address": "E6ED:0000",
+      "physical": "0xE6ED0",
+      "segment": "0xE6ED",
+      "size": 1,
+      "name": "isr_runtime_stub_e6ed",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Default runtime IRET interrupt stub"
+    },
+    {
+      "address": "E6EE:0000",
+      "physical": "0xE6EE0",
+      "segment": "0xE6EE",
+      "size": 1,
+      "name": "isr_runtime_stub_e6ee",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Default runtime IRET interrupt stub"
+    },
+    {
+      "address": "E6EF:0000",
+      "physical": "0xE6EF0",
+      "segment": "0xE6EF",
+      "size": 1,
+      "name": "isr_runtime_stub_e6ef",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Default runtime IRET interrupt stub"
+    },
+    {
+      "address": "E6F0:0000",
+      "physical": "0xE6F00",
+      "segment": "0xE6F0",
+      "size": 28,
+      "name": "isr_dma0_simple",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "DMA0 simple completion ISR (clears g_dma0_busy, EOI)"
+    },
+    {
+      "address": "E6F0:001C",
+      "physical": "0xE6F1C",
+      "segment": "0xE6F0",
+      "size": 19,
+      "name": "isr_dma0_cmd_rx",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "DMA0 Executive Command RX ISR wrapper (calls E86D:0073, EOI)"
+    },
+    {
+      "address": "E6F0:002F",
+      "physical": "0xE6F2F",
+      "segment": "0xE6F0",
+      "size": 19,
+      "name": "isr_dma0_wfm_rx",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "DMA0 Waveform Port RX ISR wrapper (calls E86D:02BA, EOI)"
+    },
+    {
+      "address": "E6F0:0042",
+      "physical": "0xE6F42",
+      "segment": "0xE6F0",
+      "size": 97,
+      "name": "dma0_start_io_to_mem",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Program 80186 DMA0 (0xFFC0..0xFFCA) for I/O-to-Memory transfer"
+    },
+    {
+      "address": "E6F0:00A3",
+      "physical": "0xE6FA3",
+      "segment": "0xE6F0",
+      "size": 28,
+      "name": "isr_dma1_tx_done",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "DMA1 TX completion ISR (clears g_dma1_busy, EOI)"
+    },
+    {
+      "address": "E6FC:0000",
+      "physical": "0xE6FC0",
+      "segment": "0xE6FC",
+      "size": 2,
+      "name": "enable_irq",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "STI; RETF"
+    },
+    {
+      "address": "E6FC:0002",
+      "physical": "0xE6FC2",
+      "segment": "0xE6FC",
+      "size": 2,
+      "name": "disable_irq",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "CLI; RETF"
+    },
+    {
+      "address": "E6FC:0004",
+      "physical": "0xE6FC4",
+      "segment": "0xE6FC",
+      "size": 31,
+      "name": "far_to_phys",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Convert 16:16 far pointer to 20-bit physical address in DX:AX"
+    },
+    {
+      "address": "E6FC:0023",
+      "physical": "0xE6FE3",
+      "segment": "0xE6FC",
+      "size": 30,
+      "name": "phys_to_far",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Convert 20-bit physical address to normalized far pointer"
+    },
+    {
+      "address": "E6FC:0041",
+      "physical": "0xE7001",
+      "segment": "0xE6FC",
+      "size": 18,
+      "name": "rol16",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Rotate 16-bit word left by count & 15"
+    },
+    {
+      "address": "E6FC:0053",
+      "physical": "0xE7013",
+      "segment": "0xE6FC",
+      "size": 18,
+      "name": "ror16",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Rotate 16-bit word right by count & 15"
+    },
+    {
+      "address": "E6FC:0065",
+      "physical": "0xE7025",
+      "segment": "0xE6FC",
+      "size": 25,
+      "name": "memset_w",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Word-fill memory (rep stosw)"
+    },
+    {
+      "address": "E6FC:007E",
+      "physical": "0xE703E",
+      "segment": "0xE6FC",
+      "size": 25,
+      "name": "memcpy_w",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Word-copy memory forward (cld; rep movsw)"
+    },
+    {
+      "address": "E6FC:0097",
+      "physical": "0xE7057",
+      "segment": "0xE6FC",
+      "size": 34,
+      "name": "memmove_w_rev",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Word-copy memory backward for overlapping regions (std; rep movsw)"
+    },
+    {
+      "address": "E6FC:00B9",
+      "physical": "0xE7079",
+      "segment": "0xE6FC",
+      "size": 25,
+      "name": "memcpy_b",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Byte-copy memory forward (cld; rep movsb)"
+    },
+    {
+      "address": "E6FC:00D2",
+      "physical": "0xE7092",
+      "segment": "0xE6FC",
+      "size": 36,
+      "name": "memcmp_w",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Compare word buffers (repe cmpsw)"
+    },
+    {
+      "address": "E6FC:00F6",
+      "physical": "0xE70B6",
+      "segment": "0xE6FC",
+      "size": 14,
+      "name": "wait_vsync",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Wait for rising edge of CRTC VSync (port 0x0080 bit 5)"
+    },
+    {
+      "address": "E6FC:0104",
+      "physical": "0xE70C4",
+      "segment": "0xE6FC",
+      "size": 54,
+      "name": "dsy_ctrl_rmw",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Read-modify-write shadowed DSY_CTRL1 (0x10) or DSY_CTRL2 (0x12)"
+    },
+    {
+      "address": "E710:0000",
+      "physical": "0xE7100",
+      "segment": "0xE710",
+      "size": 18,
+      "name": "inw",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Read 16-bit I/O port into *dst"
+    },
+    {
+      "address": "E712:0000",
+      "physical": "0xE7120",
+      "segment": "0xE712",
+      "size": 14,
+      "name": "outw",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Write 16-bit value to I/O port"
+    },
+    {
+      "address": "E713:0000",
+      "physical": "0xE7130",
+      "segment": "0xE713",
+      "size": 18,
+      "name": "inb",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Read 8-bit I/O port into *dst"
+    },
+    {
+      "address": "E715:0000",
+      "physical": "0xE7150",
+      "segment": "0xE715",
+      "size": 14,
+      "name": "outb",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Write 8-bit value to I/O port"
+    },
+    {
+      "address": "E715:000E",
+      "physical": "0xE715E",
+      "segment": "0xE715",
+      "size": 265,
+      "name": "asm_blit_vector",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Fast Bresenham/vector blitter across Bit Planes (ASM)"
+    },
+    {
+      "address": "E715:060F",
+      "physical": "0xE775F",
+      "segment": "0xE715",
+      "size": 170,
+      "name": "asm_blit_hline",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Fast horizontal line blitter (ASM)"
+    },
+    {
+      "address": "E715:06BA",
+      "physical": "0xE780A",
+      "segment": "0xE715",
+      "size": 183,
+      "name": "asm_blit_vline",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Fast vertical span / Trace Plane column fill (ASM)"
+    },
+    {
+      "address": "E78D:0000",
+      "physical": "0xE78D0",
+      "segment": "0xE78D",
+      "size": 66,
+      "name": "plane_rect_copy_asm",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Copy rect between screen and off-screen scratch buffer (ASM)"
+    },
+    {
+      "address": "E78D:0042",
+      "physical": "0xE7912",
+      "segment": "0xE78D",
+      "size": 72,
+      "name": "asm_plane_blit_copy",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Extract/copy rasterized bitmap strip (ASM)"
+    },
+    {
+      "address": "E78D:008A",
+      "physical": "0xE795A",
+      "segment": "0xE78D",
+      "size": 93,
+      "name": "asm_plane_blit_or",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Bitwise OR bitmap onto video plane (ASM)"
+    },
+    {
+      "address": "E78D:00E7",
+      "physical": "0xE79B7",
+      "segment": "0xE78D",
+      "size": 72,
+      "name": "asm_plane_blit_andnot",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Bitwise AND-NOT erase bitmap from video plane (ASM)"
+    },
+    {
+      "address": "E78D:012F",
+      "physical": "0xE79FF",
+      "segment": "0xE78D",
+      "size": 110,
+      "name": "asm_glyph_blit_or",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "OR glyph bitmap onto video plane (ASM)"
+    },
+    {
+      "address": "E78D:01A2",
+      "physical": "0xE7A72",
+      "segment": "0xE78D",
+      "size": 61,
+      "name": "asm_glyph_blit_clear",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Clear glyph bitmap from video plane (ASM)"
+    },
+    {
+      "address": "E7BC:0000",
+      "physical": "0xE7BC0",
+      "segment": "0xE7BC",
+      "size": 75,
+      "name": "asm_rect_fill",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Solid/pattern rectangle fill across vertical columns (ASM)"
+    },
+    {
+      "address": "E7C8:000C",
+      "physical": "0xE7C8C",
+      "segment": "0xE7C8",
+      "size": 53,
+      "name": "asm_font_blit_row",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Blit 10x16 ASCII font glyphs from EAAF:0E40 (ASM)"
+    },
+    {
+      "address": "E806:0000",
+      "physical": "0xE8060",
+      "segment": "0xE806",
+      "size": 121,
+      "name": "asm_icon_blit",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Blit icon bitmap from EAAF icon table (ASM)"
+    },
+    {
+      "address": "E80F:0008",
+      "physical": "0xE80F8",
+      "segment": "0xE80F",
+      "size": 129,
+      "name": "trace_blit_asm",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Plot YT waveform points onto Bit Plane (ASM)"
+    },
+    {
+      "address": "E80F:011E",
+      "physical": "0xE820E",
+      "segment": "0xE80F",
+      "size": 66,
+      "name": "trace_erase_asm",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Erase YT waveform points from Bit Plane (ASM)"
+    },
+    {
+      "address": "E80F:01C5",
+      "physical": "0xE82B5",
+      "segment": "0xE80F",
+      "size": 123,
+      "name": "trace_bounds_y_asm",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Compute min/max Y bounds of waveform buffer (ASM)"
+    },
+    {
+      "address": "E80F:0246",
+      "physical": "0xE8336",
+      "segment": "0xE80F",
+      "size": 131,
+      "name": "trace_bounds_x_asm",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Compute min/max X bounds of waveform buffer (ASM)"
+    },
+    {
+      "address": "E80F:02CF",
+      "physical": "0xE83BF",
+      "segment": "0xE80F",
+      "size": 39,
+      "name": "sub_E80F_02CF",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Trace Plane waveform blit, erase & min/max bounds ASM"
+    },
+    {
+      "address": "E80F:02F6",
+      "physical": "0xE83E6",
+      "segment": "0xE80F",
+      "size": 37,
+      "name": "sub_E80F_02F6",
+      "source_file": "disasm/asm_blitters.asm",
+      "description": "Trace Plane waveform blit, erase & min/max bounds ASM"
+    },
+    {
+      "address": "E841:0000",
+      "physical": "0xE8410",
+      "segment": "0xE841",
+      "size": 120,
+      "name": "dsymain",
+      "source_file": "src/dsymain.c",
+      "description": "Main Display Subsystem runtime loop"
+    },
+    {
+      "address": "E84A:0000",
+      "physical": "0xE84A0",
+      "segment": "0xE84A",
+      "size": 45,
+      "name": "str_append_space",
+      "source_file": "src/dsymain.c",
+      "description": "Copy NUL-terminated string and append trailing space"
+    },
+    {
+      "address": "E84A:002D",
+      "physical": "0xE84CD",
+      "segment": "0xE84A",
+      "size": 80,
+      "name": "fmt_hex16",
+      "source_file": "src/dsymain.c",
+      "description": "Format 16-bit value as 4 uppercase ASCII hex characters"
+    },
+    {
+      "address": "E84A:007D",
+      "physical": "0xE851D",
+      "segment": "0xE84A",
+      "size": 396,
+      "name": "dsy_warning",
+      "source_file": "src/dsymain.c",
+      "description": "Render 2-line WARNING banner with caller CS:IP and 10 hex words"
+    },
+    {
+      "address": "E86D:0000",
+      "physical": "0xE86D0",
+      "segment": "0xE86D",
+      "size": 115,
+      "name": "ibcs_arm_cmd_rx",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "Arm DMA0 to receive 16-word IBCS command header from port 0x0200"
+    },
+    {
+      "address": "E86D:0073",
+      "physical": "0xE8743",
+      "segment": "0xE86D",
+      "size": 245,
+      "name": "ibcs_rx_isr",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "IBCS Command RX ISR: handle ext payload, fast-path YT update, queue msg"
+    },
+    {
+      "address": "E86D:0168",
+      "physical": "0xE8838",
+      "segment": "0xE86D",
+      "size": 301,
+      "name": "ibcs_get_msg",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "Dequeue next SM message for dsymain() and transmit pending lock replies"
+    },
+    {
+      "address": "E86D:02BA",
+      "physical": "0xE898A",
+      "segment": "0xE86D",
+      "size": 275,
+      "name": "ibcs_wfm_isr",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "IBCS Waveform DMA0 completion ISR"
+    },
+    {
+      "address": "E86D:03CD",
+      "physical": "0xE8A9D",
+      "segment": "0xE86D",
+      "size": 256,
+      "name": "ibcs_start_wfm_dma",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "Start DMA0 waveform transfer from port 0x0202 into Trace Plane"
+    },
+    {
+      "address": "E86D:04CD",
+      "physical": "0xE8B9D",
+      "segment": "0xE86D",
+      "size": 190,
+      "name": "ibcs_send_msg",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "Send 16-word (+ext) IBCS reply to Executive via DMA1"
+    },
+    {
+      "address": "E86D:058B",
+      "physical": "0xE8C5B",
+      "segment": "0xE86D",
+      "size": 175,
+      "name": "ibcs_dma1_tx",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "Program 80186 DMA1 (0xFFD0..0xFFDA) for Mem-to-IO TX"
+    },
+    {
+      "address": "E86D:063A",
+      "physical": "0xE8D0A",
+      "segment": "0xE86D",
+      "size": 124,
+      "name": "ibcs_init_state",
+      "source_file": "src/ibcs_ipc.c",
+      "description": "Reset IBCS ring buffer and lock state"
+    },
+    {
+      "address": "E8E2:0000",
+      "physical": "0xE8E20",
+      "segment": "0xE8E2",
+      "size": 182,
+      "name": "dsy_install_runtime_ivt",
+      "source_file": "src/dsymain.c",
+      "description": "Install runtime interrupt vectors (NMI, Timers 0/1/2, DMA 0/1)"
+    },
+    {
+      "address": "E8E2:00B6",
+      "physical": "0xE8ED6",
+      "segment": "0xE8E2",
+      "size": 672,
+      "name": "dsy_hw_init_runtime",
+      "source_file": "src/dsymain.c",
+      "description": "Full runtime CRTC, video, IRQ controller & DAC init"
+    },
+    {
+      "address": "E91D:0000",
+      "physical": "0xE91D0",
+      "segment": "0xE91D",
+      "size": 167,
+      "name": "dsy_clear_all_planes",
+      "source_file": "src/dsymain.c",
+      "description": "Clear Bit Planes 1 & 2 and reset Trace Plane to 0x1000"
+    },
+    {
+      "address": "E91D:00A7",
+      "physical": "0xE9277",
+      "segment": "0xE91D",
+      "size": 45,
+      "name": "dsyureset",
+      "source_file": "src/dsymain.c",
+      "description": "Display subsystem reset (modes 1/2/3; SM opcode 35)"
+    },
+    {
+      "address": "E91D:0104",
+      "physical": "0xE92D4",
+      "segment": "0xE91D",
+      "size": 88,
+      "name": "dsy_set_display_mode",
+      "source_file": "src/dsymain.c",
+      "description": "Set DSY_CTRL1 bit 6 display mode (SM opcode 1)"
+    },
+    {
+      "address": "E91D:015C",
+      "physical": "0xE932C",
+      "segment": "0xE91D",
+      "size": 33,
+      "name": "dsy_set_video_blank",
+      "source_file": "src/dsymain.c",
+      "description": "VSync-synced CRT blank/unblank via DSY_CTRL2 bit 7 (SM opcodes 2/3)"
+    },
+    {
+      "address": "E91D:017D",
+      "physical": "0xE934D",
+      "segment": "0xE91D",
+      "size": 165,
+      "name": "dsy_serial_shift_24",
+      "source_file": "src/dsymain.c",
+      "description": "Shift 24-bit VRS hardware config word via DSY_CTRL2"
+    },
+    {
+      "address": "E91D:0222",
+      "physical": "0xE93F2",
+      "segment": "0xE91D",
+      "size": 180,
+      "name": "dsy_set_color_map",
+      "source_file": "src/dsymain.c",
+      "description": "VSync-synced Color Map LUT update on ports 0x0192..0x019E (SM opcode 4)"
+    },
+    {
+      "address": "E91D:02D6",
+      "physical": "0xE94A6",
+      "segment": "0xE91D",
+      "size": 115,
+      "name": "dsy_set_intensity_dac",
+      "source_file": "src/dsymain.c",
+      "description": "VSync-synced 8-bit serial intensity DAC shift via DSY_CTRL2 (SM opcode 5)"
+    },
+    {
+      "address": "E91D:0349",
+      "physical": "0xE9519",
+      "segment": "0xE91D",
+      "size": 289,
+      "name": "dsy_plane_restore",
+      "source_file": "src/dsymain.c",
+      "description": "Restore/clear rectangular region of Trace Plane"
+    },
+    {
+      "address": "E966:0000",
+      "physical": "0xE9660",
+      "segment": "0xE966",
+      "size": 50,
+      "name": "dsyuassert",
+      "source_file": "src/draw_primitives.c",
+      "description": "Assert/draw display graphic primitive ('dsyuassert')"
+    },
+    {
+      "address": "E966:0182",
+      "physical": "0xE97E2",
+      "segment": "0xE966",
+      "size": 50,
+      "name": "dsyuremove",
+      "source_file": "src/draw_primitives.c",
+      "description": "Remove/erase display graphic primitive ('dsyuremove')"
+    },
+    {
+      "address": "E966:028E",
+      "physical": "0xE98EE",
+      "segment": "0xE966",
+      "size": 99,
+      "name": "dsy_prim_clip_dispatch",
+      "source_file": "src/draw_primitives.c",
+      "description": "Clip-test primitive bounds & dispatch assert/remove"
+    },
+    {
+      "address": "E997:0000",
+      "physical": "0xE9970",
+      "segment": "0xE997",
+      "size": 626,
+      "name": "dsy_draw_box_frame",
+      "source_file": "src/draw_primitives.c",
+      "description": "Draw bordered/shaded box frame across bit planes"
+    },
+    {
+      "address": "E9BF:0000",
+      "physical": "0xE9BF0",
+      "segment": "0xE9BF",
+      "size": 500,
+      "name": "dsy_draw_raster_bitmap",
+      "source_file": "src/draw_primitives.c",
+      "description": "Blit clipped pre-rasterized bitmap primitive"
+    },
+    {
+      "address": "E9DF:0000",
+      "physical": "0xE9DF0",
+      "segment": "0xE9DF",
+      "size": 431,
+      "name": "dsyuline",
+      "source_file": "src/draw_primitives.c",
+      "description": "Draw clipped vector line on bit planes ('dsyuline')"
+    },
+    {
+      "address": "EA04:0000",
+      "physical": "0xEA040",
+      "segment": "0xEA04",
+      "size": 734,
+      "name": "dsy_draw_text_row",
+      "source_file": "src/draw_primitives.c",
+      "description": "Render clipped ASCII text row using EAAF:0E40 font"
+    },
+    {
+      "address": "EA33:0000",
+      "physical": "0xEA330",
+      "segment": "0xEA33",
+      "size": 701,
+      "name": "dsy_draw_glyph_run",
+      "source_file": "src/draw_primitives.c",
+      "description": "Render clipped glyph/symbol run onto bit planes"
+    },
+    {
+      "address": "EA61:0000",
+      "physical": "0xEA610",
+      "segment": "0xEA61",
+      "size": 664,
+      "name": "dsy_draw_icon_bitmap",
+      "source_file": "src/draw_primitives.c",
+      "description": "Render clipped icon bitmap from EAAF icon table"
+    },
+    {
+      "address": "EA8C:0000",
+      "physical": "0xEA8C0",
+      "segment": "0xEA8C",
+      "size": 435,
+      "name": "dsy_fill_rect_planes",
+      "source_file": "src/draw_primitives.c",
+      "description": "Solid/pattern rectangle fill across bit planes"
+    },
+    {
+      "address": "EA8C:01B3",
+      "physical": "0xEAA73",
+      "segment": "0xEA8C",
+      "size": 109,
+      "name": "dsy_fill_rect_clipped",
+      "source_file": "src/draw_primitives.c",
+      "description": "Clip rectangle via SMUrectXrect & fill across bit planes"
+    },
+    {
+      "address": "ECD4:0000",
+      "physical": "0xECD40",
+      "segment": "0xECD4",
+      "size": 31,
+      "name": "diag_test_bp2_march",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Bit Plane 2 (0x50000) data march diagnostic"
+    },
+    {
+      "address": "ECD4:001F",
+      "physical": "0xECD5F",
+      "segment": "0xECD4",
+      "size": 31,
+      "name": "diag_test_bp2_addr",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Bit Plane 2 (0x50000) address diagnostic"
+    },
+    {
+      "address": "ECD4:003E",
+      "physical": "0xECD7E",
+      "segment": "0xECD4",
+      "size": 31,
+      "name": "diag_test_bp1_march",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Bit Plane 1 (0x60000) data march diagnostic"
+    },
+    {
+      "address": "ECD4:005D",
+      "physical": "0xECD9D",
+      "segment": "0xECD4",
+      "size": 31,
+      "name": "diag_test_bp1_addr",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Bit Plane 1 (0x60000) address diagnostic"
+    },
+    {
+      "address": "ECD4:007C",
+      "physical": "0xECDBC",
+      "segment": "0xECD4",
+      "size": 61,
+      "name": "diag_test_trace_data",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Trace Plane (0x70000) data diagnostic"
+    },
+    {
+      "address": "ECD4:00B9",
+      "physical": "0xECDF9",
+      "segment": "0xECD4",
+      "size": 31,
+      "name": "diag_test_trace_addr",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Trace Plane (0x70000) address diagnostic"
+    },
+    {
+      "address": "ECD4:00D8",
+      "physical": "0xECE18",
+      "segment": "0xECD4",
+      "size": 111,
+      "name": "diag_test_plane_march",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Generic 64 KiB video plane march diagnostic"
+    },
+    {
+      "address": "ECD4:0147",
+      "physical": "0xECE87",
+      "segment": "0xECD4",
+      "size": 165,
+      "name": "diag_test_plane_addr",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Generic 64 KiB video plane address diagnostic"
+    },
+    {
+      "address": "ECF5:0000",
+      "physical": "0xECF50",
+      "segment": "0xECF5",
+      "size": 66,
+      "name": "diag_comm_wait_cmd",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Poll until Executive diagnostic command arrives"
+    },
+    {
+      "address": "ECFA:0000",
+      "physical": "0xECFA0",
+      "segment": "0xECFA",
+      "size": 25,
+      "name": "diag_comm_clear_rx",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Reset diagnostic RX ready flag"
+    },
+    {
+      "address": "ECFA:0019",
+      "physical": "0xECFB9",
+      "segment": "0xECFA",
+      "size": 18,
+      "name": "diag_comm_signal_rx",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Signal diagnostic RX packet available"
+    },
+    {
+      "address": "ECFA:002B",
+      "physical": "0xECFCB",
+      "segment": "0xECFA",
+      "size": 88,
+      "name": "diag_comm_recv",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Receive diagnostic command packet over DMA0"
+    },
+    {
+      "address": "ECFA:0083",
+      "physical": "0xED023",
+      "segment": "0xECFA",
+      "size": 205,
+      "name": "diag_dma0_handler",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Diagnostic DMA0 Executive comm ISR handler"
+    },
+    {
+      "address": "ECFA:0150",
+      "physical": "0xED0F0",
+      "segment": "0xECFA",
+      "size": 185,
+      "name": "diag_dma0_program",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Program DMA0 for diagnostic RX from IBCS_CMD_PORT"
+    },
+    {
+      "address": "ECFA:0209",
+      "physical": "0xED1A9",
+      "segment": "0xECFA",
+      "size": 227,
+      "name": "diag_comm_arm_rx",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Arm diagnostic DMA0 RX"
+    },
+    {
+      "address": "ECFA:02EC",
+      "physical": "0xED28C",
+      "segment": "0xECFA",
+      "size": 41,
+      "name": "diag_comm_halt_dma",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Halt diagnostic DMA0/DMA1 channels"
+    },
+    {
+      "address": "ECFA:0315",
+      "physical": "0xED2B5",
+      "segment": "0xECFA",
+      "size": 23,
+      "name": "diag_comm_init",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Initialize diagnostic communication state"
+    },
+    {
+      "address": "ECFA:032C",
+      "physical": "0xED2CC",
+      "segment": "0xECFA",
+      "size": 198,
+      "name": "diag_comm_send",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Transmit diagnostic response packet over DMA1"
+    },
+    {
+      "address": "ECFA:03F2",
+      "physical": "0xED392",
+      "segment": "0xECFA",
+      "size": 178,
+      "name": "diag_dma1_program",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Program DMA1 for diagnostic TX to IBCS_CMD_PORT"
+    },
+    {
+      "address": "ED7B:0000",
+      "physical": "0xED7B0",
+      "segment": "0xED7B",
+      "size": 220,
+      "name": "dsy_show_credits",
+      "source_file": "src/post_diag.c",
+      "description": "Easter egg contributor credits scroller (77 full / 25 DSY team lines)"
+    },
+    {
+      "address": "EF16:0000",
+      "physical": "0xEF160",
+      "segment": "0xEF16",
+      "size": 48,
+      "name": "diag_pkt_init",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Initialize 16-word diagnostic reply packet header"
+    },
+    {
+      "address": "EF16:0030",
+      "physical": "0xEF190",
+      "segment": "0xEF16",
+      "size": 72,
+      "name": "diag_pkt_set_result",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Format diagnostic pass/fail reply packet"
+    },
+    {
+      "address": "EF16:0078",
+      "physical": "0xEF1D8",
+      "segment": "0xEF16",
+      "size": 75,
+      "name": "diag_pkt_fru_type1",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Format FRU type 1 fault packet (Display Controller)"
+    },
+    {
+      "address": "EF16:00C3",
+      "physical": "0xEF223",
+      "segment": "0xEF16",
+      "size": 75,
+      "name": "diag_pkt_fru_type2",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Format FRU type 2 fault packet (Compressor/Exec)"
+    },
+    {
+      "address": "EF16:010E",
+      "physical": "0xEF26E",
+      "segment": "0xEF16",
+      "size": 75,
+      "name": "diag_pkt_fru_type3",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Format FRU type 3 fault packet (CRT Driver/Video)"
+    },
+    {
+      "address": "EF16:0159",
+      "physical": "0xEF2B9",
+      "segment": "0xEF16",
+      "size": 74,
+      "name": "diag_pkt_fru_type4",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Format FRU type 4 fault packet (Firmware Kit)"
+    },
+    {
+      "address": "EF33:0000",
+      "physical": "0xEF330",
+      "segment": "0xEF33",
+      "size": 61,
+      "name": "diag_main_dispatch",
+      "source_file": "src/post_diag.c",
+      "description": "Diagnostic dispatcher (self-test vs comm-test vs normal boot)"
+    },
+    {
+      "address": "EF33:0040",
+      "physical": "0xEF370",
+      "segment": "0xEF33",
+      "size": 454,
+      "name": "post_dma0_test",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Kernel POST Test 4 (0xF9): 80186 DMA0 loopback test"
+    },
+    {
+      "address": "EF33:0206",
+      "physical": "0xEF536",
+      "segment": "0xEF33",
+      "size": 148,
+      "name": "post_dma1_test",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Kernel POST Test 5 (0xF8): 80186 DMA1 loopback test"
+    },
+    {
+      "address": "EF7F:0000",
+      "physical": "0xEF7F0",
+      "segment": "0xEF7F",
+      "size": 67,
+      "name": "diag_comm_packet_crc",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Compute 16-bit CRC over diagnostic comm packet"
+    },
+    {
+      "address": "EF7F:0043",
+      "physical": "0xEF833",
+      "segment": "0xEF7F",
+      "size": 127,
+      "name": "diag_comm_test_loop",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Executive communication test command loop"
+    },
+    {
+      "address": "EF9D:0000",
+      "physical": "0xEF9D0",
+      "segment": "0xEF9D",
+      "size": 183,
+      "name": "diag_run_single_test",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Execute single diagnostic test and report FRU"
+    },
+    {
+      "address": "EFBD:0000",
+      "physical": "0xEFBD0",
+      "segment": "0xEFBD",
+      "size": 202,
+      "name": "diag_self_test_loop",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Extended self-test command loop"
+    },
+    {
+      "address": "EFBD:01CB",
+      "physical": "0xEFD9B",
+      "segment": "0xEFBD",
+      "size": 110,
+      "name": "diag_self_test_report_err",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Send self-test error packet over IBCS"
+    },
+    {
+      "address": "EFBD:0239",
+      "physical": "0xEFE09",
+      "segment": "0xEFBD",
+      "size": 104,
+      "name": "diag_self_test_report_ok",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Send self-test pass acknowledgment"
+    },
+    {
+      "address": "EFBD:02A1",
+      "physical": "0xEFE71",
+      "segment": "0xEFBD",
+      "size": 60,
+      "name": "diag_self_test_ack",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Send self-test busy/ack status word"
+    },
+    {
+      "address": "EFBD:02DD",
+      "physical": "0xEFEAD",
+      "segment": "0xEFBD",
+      "size": 60,
+      "name": "diag_self_test_abort_ack",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Send self-test abort/reset notification"
+    },
+    {
+      "address": "EFEF:0000",
+      "physical": "0xEFEF0",
+      "segment": "0xEFEF",
+      "size": 303,
+      "name": "diag_fru_send_result",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Run diagnostic suite item & dispatch FRU result"
+    },
+    {
+      "address": "EFEF:015A",
+      "physical": "0xF004A",
+      "segment": "0xEFEF",
+      "size": 121,
+      "name": "diag_fru_report_fault",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Map failing test ID to FRU & display/report fault"
+    },
+    {
+      "address": "EFEF:01D3",
+      "physical": "0xF00C3",
+      "segment": "0xEFEF",
+      "size": 60,
+      "name": "diag_fru_tx_packet",
+      "source_file": "src/diag_comm_and_loops.c",
+      "description": "Transmit FRU identification packet to Executive"
+    },
+    {
+      "address": "F029:0000",
+      "physical": "0xF0290",
+      "segment": "0xF029",
+      "size": 110,
+      "name": "diag_exec_wait_status",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Wait for Executive handshake and display status"
+    },
+    {
+      "address": "F029:006E",
+      "physical": "0xF02FE",
+      "segment": "0xF029",
+      "size": 179,
+      "name": "diag_exec_interface_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Run Executive Interface diagnostic test"
+    },
+    {
+      "address": "F03C:0000",
+      "physical": "0xF03C0",
+      "segment": "0xF03C",
+      "size": 70,
+      "name": "diag_mux_check_word",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Compare expected vs actual register pattern"
+    },
+    {
+      "address": "F03C:0046",
+      "physical": "0xF0406",
+      "segment": "0xF03C",
+      "size": 76,
+      "name": "diag_mux_test_timing",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Verify PCS0 video timing register write/readback"
+    },
+    {
+      "address": "F03C:0092",
+      "physical": "0xF0452",
+      "segment": "0xF03C",
+      "size": 17,
+      "name": "diag_mux_test_prio",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Verify video priority register mask"
+    },
+    {
+      "address": "F03C:00DF",
+      "physical": "0xF049F",
+      "segment": "0xF03C",
+      "size": 70,
+      "name": "diag_mux_test_addr_lo",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Verify bitplane address mux low lines"
+    },
+    {
+      "address": "F03C:0125",
+      "physical": "0xF04E5",
+      "segment": "0xF03C",
+      "size": 70,
+      "name": "diag_mux_test_addr_hi",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Verify bitplane address mux high lines"
+    },
+    {
+      "address": "F03C:016B",
+      "physical": "0xF052B",
+      "segment": "0xF03C",
+      "size": 463,
+      "name": "diag_test_addr_mux",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Master Address Mux & Video Timing diagnostic test"
+    },
+    {
+      "address": "F070:0000",
+      "physical": "0xF0700",
+      "segment": "0xF070",
+      "size": 485,
+      "name": "diag_exec_comm_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "POST Executive communication handshake test"
+    },
+    {
+      "address": "F0B1:0000",
+      "physical": "0xF0B10",
+      "segment": "0xF0B1",
+      "size": 62,
+      "name": "sub_F0B1_0000",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:003E",
+      "physical": "0xF0B4E",
+      "segment": "0xF0B1",
+      "size": 68,
+      "name": "sub_F0B1_003E",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:0120",
+      "physical": "0xF0C30",
+      "segment": "0xF0B1",
+      "size": 97,
+      "name": "sub_F0B1_0120",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:0181",
+      "physical": "0xF0C91",
+      "segment": "0xF0B1",
+      "size": 176,
+      "name": "sub_F0B1_0181",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:0231",
+      "physical": "0xF0D41",
+      "segment": "0xF0B1",
+      "size": 179,
+      "name": "sub_F0B1_0231",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:02E4",
+      "physical": "0xF0DF4",
+      "segment": "0xF0B1",
+      "size": 179,
+      "name": "sub_F0B1_02E4",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:0397",
+      "physical": "0xF0EA7",
+      "segment": "0xF0B1",
+      "size": 179,
+      "name": "sub_F0B1_0397",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:044A",
+      "physical": "0xF0F5A",
+      "segment": "0xF0B1",
+      "size": 207,
+      "name": "sub_F0B1_044A",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:0519",
+      "physical": "0xF1029",
+      "segment": "0xF0B1",
+      "size": 97,
+      "name": "sub_F0B1_0519",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:057A",
+      "physical": "0xF108A",
+      "segment": "0xF0B1",
+      "size": 97,
+      "name": "sub_F0B1_057A",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:05DB",
+      "physical": "0xF10EB",
+      "segment": "0xF0B1",
+      "size": 97,
+      "name": "sub_F0B1_05DB",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:063C",
+      "physical": "0xF114C",
+      "segment": "0xF0B1",
+      "size": 97,
+      "name": "sub_F0B1_063C",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:069D",
+      "physical": "0xF11AD",
+      "segment": "0xF0B1",
+      "size": 95,
+      "name": "sub_F0B1_069D",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F0B1:06FC",
+      "physical": "0xF120C",
+      "segment": "0xF0B1",
+      "size": 175,
+      "name": "sub_F0B1_06FC",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests"
+    },
+    {
+      "address": "F12C:0000",
+      "physical": "0xF12C0",
+      "segment": "0xF12C",
+      "size": 413,
+      "name": "post_kernel_run",
+      "source_file": "src/post_diag.c",
+      "description": "9-step C Kernel POST runner (ROM loc/cksum, DMA0/1, Timers 0/1/2)"
+    },
+    {
+      "address": "F149:0000",
+      "physical": "0xF1490",
+      "segment": "0xF149",
+      "size": 31,
+      "name": "post_rom_cksum_u612",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U612 (even/LSB) Fletcher-16 ROM checksum test"
+    },
+    {
+      "address": "F149:001F",
+      "physical": "0xF14AF",
+      "segment": "0xF149",
+      "size": 31,
+      "name": "post_rom_cksum_u602",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U602 (odd/MSB) Fletcher-16 ROM checksum test"
+    },
+    {
+      "address": "F149:003E",
+      "physical": "0xF14CE",
+      "segment": "0xF149",
+      "size": 31,
+      "name": "post_rom_loc_u612",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U612 ROM location/tag (0xF8) verification"
+    },
+    {
+      "address": "F149:005D",
+      "physical": "0xF14ED",
+      "segment": "0xF149",
+      "size": 31,
+      "name": "post_rom_loc_u602",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U602 ROM location/tag (0xF9) verification"
+    },
+    {
+      "address": "F149:007C",
+      "physical": "0xF150C",
+      "segment": "0xF149",
+      "size": 188,
+      "name": "post_rom_cksum_common",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Compute & verify Fletcher-16 EPROM checksum"
+    },
+    {
+      "address": "F149:0138",
+      "physical": "0xF15C8",
+      "segment": "0xF149",
+      "size": 313,
+      "name": "post_rom_loc_common",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Verify EPROM socket location tag (0xF8/0xF9)"
+    },
+    {
+      "address": "F149:0280",
+      "physical": "0xF1710",
+      "segment": "0xF149",
+      "size": 175,
+      "name": "diag_sram_march_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Extended SRAM march test C wrapper"
+    },
+    {
+      "address": "F149:032F",
+      "physical": "0xF17BF",
+      "segment": "0xF149",
+      "size": 173,
+      "name": "diag_sram_addr_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Verify SRAM address uniqueness across 60 KiB heap"
+    },
+    {
+      "address": "F149:0400",
+      "physical": "0xF1890",
+      "segment": "0xF149",
+      "size": 35,
+      "name": "sub_F149_0400",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+    },
+    {
+      "address": "F149:0423",
+      "physical": "0xF18B3",
+      "segment": "0xF149",
+      "size": 35,
+      "name": "sub_F149_0423",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+    },
+    {
+      "address": "F149:0446",
+      "physical": "0xF18D6",
+      "segment": "0xF149",
+      "size": 35,
+      "name": "sub_F149_0446",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+    },
+    {
+      "address": "F149:0469",
+      "physical": "0xF18F9",
+      "segment": "0xF149",
+      "size": 35,
+      "name": "sub_F149_0469",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests"
+    },
+    {
+      "address": "F192:0000",
+      "physical": "0xF1920",
+      "segment": "0xF192",
+      "size": 43,
+      "name": "post_timer0_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timer 0 interrupt & count test"
+    },
+    {
+      "address": "F192:002B",
+      "physical": "0xF194B",
+      "segment": "0xF192",
+      "size": 43,
+      "name": "post_timer1_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timer 1 interrupt & count test"
+    },
+    {
+      "address": "F192:0056",
+      "physical": "0xF1976",
+      "segment": "0xF192",
+      "size": 43,
+      "name": "post_timer2_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timer 2 interrupt & count test"
+    },
+    {
+      "address": "F192:0081",
+      "physical": "0xF19A1",
+      "segment": "0xF192",
+      "size": 97,
+      "name": "sub_F192_0081",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+    },
+    {
+      "address": "F192:00E2",
+      "physical": "0xF1A02",
+      "segment": "0xF192",
+      "size": 203,
+      "name": "sub_F192_00E2",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+    },
+    {
+      "address": "F192:01AD",
+      "physical": "0xF1ACD",
+      "segment": "0xF192",
+      "size": 97,
+      "name": "sub_F192_01AD",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+    },
+    {
+      "address": "F192:020E",
+      "physical": "0xF1B2E",
+      "segment": "0xF192",
+      "size": 203,
+      "name": "sub_F192_020E",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+    },
+    {
+      "address": "F192:02D9",
+      "physical": "0xF1BF9",
+      "segment": "0xF192",
+      "size": 81,
+      "name": "sub_F192_02D9",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+    },
+    {
+      "address": "F192:032A",
+      "physical": "0xF1C4A",
+      "segment": "0xF192",
+      "size": 187,
+      "name": "sub_F192_032A",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests"
+    },
+    {
+      "address": "F1D2:0000",
+      "physical": "0xF1D20",
+      "segment": "0xF1D2",
+      "size": 808,
+      "name": "diag_suite_run_all",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Execute full extended self-test suite across all FRUs"
+    },
+    {
+      "address": "F1D2:0328",
+      "physical": "0xF2048",
+      "segment": "0xF1D2",
+      "size": 85,
+      "name": "diag_suite_step_prompt",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Display self-test banner and await Executive continue"
+    },
+    {
+      "address": "F20C:0000",
+      "physical": "0xF20C0",
+      "segment": "0xF20C",
+      "size": 105,
+      "name": "diag_halt_timers_dma",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Halt Timers 0/1/2, DMA 0/1, reset video mask"
+    },
+    {
+      "address": "F20C:0069",
+      "physical": "0xF2129",
+      "segment": "0xF20C",
+      "size": 218,
+      "name": "diag_install_ivt",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Install diagnostic IVT vectors (NMI, Timers 0/1/2, DMA 0/1)"
+    },
+    {
+      "address": "F20C:0143",
+      "physical": "0xF2203",
+      "segment": "0xF20C",
+      "size": 54,
+      "name": "diag_draw_status",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Draw status string at default diagnostic status line"
+    },
+    {
+      "address": "F20C:017F",
+      "physical": "0xF223F",
+      "segment": "0xF20C",
+      "size": 123,
+      "name": "diag_draw_text",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Draw diagnostic text string to Bit Plane 1"
+    },
+    {
+      "address": "F20C:01FA",
+      "physical": "0xF22BA",
+      "segment": "0xF20C",
+      "size": 121,
+      "name": "diag_serial_strobe",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Toggle DSY_CTRL2 serial strobe for VRS diagnostic"
+    },
+    {
+      "address": "F20C:0273",
+      "physical": "0xF2333",
+      "segment": "0xF20C",
+      "size": 315,
+      "name": "diag_serial_dac_shift",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Shift 16-bit test value into serial VRS/DAC register"
+    },
+    {
+      "address": "F20C:03AE",
+      "physical": "0xF246E",
+      "segment": "0xF20C",
+      "size": 126,
+      "name": "diag_set_crt_enable",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Set CRT unblank/diag-enable bits in DSY_CTRL2"
+    },
+    {
+      "address": "F251:0000",
+      "physical": "0xF2510",
+      "segment": "0xF251",
+      "size": 283,
+      "name": "diag_draw_test_pattern",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Draw CRT alignment grid & colorbar test pattern"
+    },
+    {
+      "address": "F251:011B",
+      "physical": "0xF262B",
+      "segment": "0xF251",
+      "size": 52,
+      "name": "diag_draw_pattern_box",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Draw single CRT alignment box primitive"
+    },
+    {
+      "address": "F268:0000",
+      "physical": "0xF2680",
+      "segment": "0xF268",
+      "size": 399,
+      "name": "diag_test_vrs_gen",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "VRS Generator hardware self-test"
+    },
+    {
+      "address": "F268:018F",
+      "physical": "0xF280F",
+      "segment": "0xF268",
+      "size": 406,
+      "name": "diag_test_crt_driver",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "CRT Driver Board self-test"
+    },
+    {
+      "address": "F268:0325",
+      "physical": "0xF29A5",
+      "segment": "0xF268",
+      "size": 392,
+      "name": "diag_test_dsy_control",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Display Control (DSY_CTRL1/2) self-test"
+    },
+    {
+      "address": "F268:04AD",
+      "physical": "0xF2B2D",
+      "segment": "0xF268",
+      "size": 443,
+      "name": "diag_test_video_shift_a",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Bit Plane 1 & 2 pixel-shifter check A"
+    },
+    {
+      "address": "F268:0668",
+      "physical": "0xF2CE8",
+      "segment": "0xF268",
+      "size": 431,
+      "name": "diag_test_video_shift_b",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Bit Plane 1 & 2 pixel-shifter check B"
+    },
+    {
+      "address": "F268:0818",
+      "physical": "0xF2E98",
+      "segment": "0xF268",
+      "size": 165,
+      "name": "diag_crt_driver_probe",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Toggle serial DAC & read back CRT driver feedback"
+    },
+    {
+      "address": "F268:08BD",
+      "physical": "0xF2F3D",
+      "segment": "0xF268",
+      "size": 112,
+      "name": "diag_vrs_sync_test",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Program VRS serial chain and verify VSync lock"
+    },
+    {
+      "address": "F268:092D",
+      "physical": "0xF2FAD",
+      "segment": "0xF268",
+      "size": 149,
+      "name": "diag_vrs_delay",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Delay loop helper for VRS/CRT stabilization"
+    },
+    {
+      "address": "F268:09C2",
+      "physical": "0xF3042",
+      "segment": "0xF268",
+      "size": 71,
+      "name": "diag_read_vsync",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Read CRTC VSync status bit"
+    },
+    {
+      "address": "F268:0A09",
+      "physical": "0xF3089",
+      "segment": "0xF268",
+      "size": 42,
+      "name": "diag_read_ctrl2",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Read DSY_CTRL2 feedback status"
+    },
+    {
+      "address": "F268:0BF0",
+      "physical": "0xF3270",
+      "segment": "0xF268",
+      "size": 317,
+      "name": "diag_test_cmap_walk1",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Color Map LUT (0x0192..0x019E) walking-1 test"
+    },
+    {
+      "address": "F268:0D2D",
+      "physical": "0xF33AD",
+      "segment": "0xF268",
+      "size": 343,
+      "name": "diag_test_cmap_checker",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Color Map LUT checkerboard test"
+    },
+    {
+      "address": "F268:0E84",
+      "physical": "0xF3504",
+      "segment": "0xF268",
+      "size": 391,
+      "name": "diag_test_video_gen",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Video Generator priority/mask plane combine test"
+    },
+    {
+      "address": "F268:100B",
+      "physical": "0xF368B",
+      "segment": "0xF268",
+      "size": 344,
+      "name": "diag_test_trace_hw",
+      "source_file": "src/diag_hw_tests.c",
+      "description": "Trace Plane hardware comparator & persistence test"
+    },
+    {
+      "address": "F384:0000",
+      "physical": "0xF3840",
+      "segment": "0xF384",
+      "size": 162,
+      "name": "diag_ram_march_asm",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "5-pass assembly SRAM march test (0xAAAA/0xCCCC/0xF0F0/0x5555)"
+    },
+    {
+      "address": "F38E:0002",
+      "physical": "0xF38E2",
+      "segment": "0xF38E",
+      "size": 344,
+      "name": "diag_video_crtc_init",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Initialize 80186 IRQs, MC6845 CRTC, and PCS0 video registers"
+    },
+    {
+      "address": "F3A3:000A",
+      "physical": "0xF3A3A",
+      "segment": "0xF3A3",
+      "size": 134,
+      "name": "post_reenter_diag",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Re-init PCB/CRTC/planes and enter EF33:0000 diagnostic dispatcher"
+    },
+    {
+      "address": "F3AC:0000",
+      "physical": "0xF3AC0",
+      "segment": "0xF3AC",
+      "size": 36,
+      "name": "diag_asm_copy_words",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic far word copy helper (ASM)"
+    },
+    {
+      "address": "F3AF:0000",
+      "physical": "0xF3AF0",
+      "segment": "0xF3AF",
+      "size": 148,
+      "name": "diag_asm_mem_march",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "64 KiB video/SRAM segment march test (ASM)"
+    },
+    {
+      "address": "F3B8:0006",
+      "physical": "0xF3B86",
+      "segment": "0xF3B8",
+      "size": 120,
+      "name": "diag_delay_frame",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Wait one CRT frame / VSync delay (ASM)"
+    },
+    {
+      "address": "F3BF:000E",
+      "physical": "0xF3BFE",
+      "segment": "0xF3BF",
+      "size": 83,
+      "name": "diag_asm_fletcher16",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Fletcher-16 EPROM checksum engine (ASM)"
+    },
+    {
+      "address": "F3BF:0061",
+      "physical": "0xF3C51",
+      "segment": "0xF3BF",
+      "size": 27,
+      "name": "diag_asm_wait_irq",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Wait for diagnostic interrupt (ASM)"
+    },
+    {
+      "address": "F3BF:007C",
+      "physical": "0xF3C6C",
+      "segment": "0xF3BF",
+      "size": 21,
+      "name": "isr_diag_dma0",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic DMA0 ISR (INT 10)"
+    },
+    {
+      "address": "F3BF:0091",
+      "physical": "0xF3C81",
+      "segment": "0xF3BF",
+      "size": 12,
+      "name": "isr_diag_dma1",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic DMA1 ISR (INT 11)"
+    },
+    {
+      "address": "F3BF:009D",
+      "physical": "0xF3C8D",
+      "segment": "0xF3BF",
+      "size": 24,
+      "name": "isr_diag_timer0",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic Timer 0 ISR (INT 8)"
+    },
+    {
+      "address": "F3BF:00B5",
+      "physical": "0xF3CA5",
+      "segment": "0xF3BF",
+      "size": 24,
+      "name": "isr_diag_timer1",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic Timer 1 ISR (INT 18)"
+    },
+    {
+      "address": "F3BF:00CD",
+      "physical": "0xF3CBD",
+      "segment": "0xF3BF",
+      "size": 24,
+      "name": "isr_diag_timer2",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic Timer 2 ISR (INT 19)"
+    },
+    {
+      "address": "F3BF:00E5",
+      "physical": "0xF3CD5",
+      "segment": "0xF3BF",
+      "size": 9,
+      "name": "isr_diag_nmi",
+      "source_file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic NMI ISR (INT 2)"
+    },
+    {
+      "address": "F3BF:00EE",
+      "physical": "0xF3CDE",
+      "segment": "0xF3BF",
+      "size": 48,
+      "name": "diag_asm_t0_wait",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Timer 0 IRQ wait helper (ASM)"
+    },
+    {
+      "address": "F3BF:011E",
+      "physical": "0xF3D0E",
+      "segment": "0xF3BF",
+      "size": 48,
+      "name": "diag_asm_t1_wait",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Timer 1 IRQ wait helper (ASM)"
+    },
+    {
+      "address": "F3BF:014E",
+      "physical": "0xF3D3E",
+      "segment": "0xF3BF",
+      "size": 48,
+      "name": "diag_asm_t2_wait",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Timer 2 IRQ wait helper (ASM)"
+    },
+    {
+      "address": "F3BF:01EE",
+      "physical": "0xF3DDE",
+      "segment": "0xF3BF",
+      "size": 19,
+      "name": "diag_asm_crc16",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "16-bit diagnostic comm packet checksum (ASM)"
+    },
+    {
+      "address": "F3BF:0201",
+      "physical": "0xF3DF1",
+      "segment": "0xF3BF",
+      "size": 54,
+      "name": "sub_F3BF_0201",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic ISRs (crt0_and_isrs.asm), Fletcher-16, timer waits, CRC16"
+    },
+    {
+      "address": "F3BF:0237",
+      "physical": "0xF3E27",
+      "segment": "0xF3BF",
+      "size": 33,
+      "name": "diag_asm_phys_addr_lo",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Extract 20-bit physical address low word (ASM)"
+    },
+    {
+      "address": "F3BF:0258",
+      "physical": "0xF3E48",
+      "segment": "0xF3BF",
+      "size": 60,
+      "name": "sub_F3BF_0258",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic ISRs (crt0_and_isrs.asm), Fletcher-16, timer waits, CRC16"
+    },
+    {
+      "address": "F3E9:0000",
+      "physical": "0xF3E90",
+      "segment": "0xF3E9",
+      "size": 148,
+      "name": "diag_asm_trace_test",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Trace Plane hardware memory test (ASM)"
+    },
+    {
+      "address": "F3F3:0000",
+      "physical": "0xF3F30",
+      "segment": "0xF3F3",
+      "size": 33,
+      "name": "struct_copy_10",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Compiler fast far struct copy helper (ASM)"
+    },
+    {
+      "address": "F3F6:0000",
+      "physical": "0xF3F60",
+      "segment": "0xF3F6",
+      "size": 36,
+      "name": "sub_F3F6_0000",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:0024",
+      "physical": "0xF3F84",
+      "segment": "0xF3F6",
+      "size": 44,
+      "name": "sub_F3F6_0024",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:0050",
+      "physical": "0xF3FB0",
+      "segment": "0xF3F6",
+      "size": 39,
+      "name": "sub_F3F6_0050",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:0077",
+      "physical": "0xF3FD7",
+      "segment": "0xF3F6",
+      "size": 41,
+      "name": "sub_F3F6_0077",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:00A0",
+      "physical": "0xF4000",
+      "segment": "0xF3F6",
+      "size": 33,
+      "name": "diag_asm_status_poll",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Poll IBCS status port (ASM)"
+    },
+    {
+      "address": "F3F6:00C1",
+      "physical": "0xF4021",
+      "segment": "0xF3F6",
+      "size": 37,
+      "name": "sub_F3F6_00C1",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:00E6",
+      "physical": "0xF4046",
+      "segment": "0xF3F6",
+      "size": 28,
+      "name": "sub_F3F6_00E6",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:0102",
+      "physical": "0xF4062",
+      "segment": "0xF3F6",
+      "size": 47,
+      "name": "sub_F3F6_0102",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:0131",
+      "physical": "0xF4091",
+      "segment": "0xF3F6",
+      "size": 51,
+      "name": "sub_F3F6_0131",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "F3F6:0164",
+      "physical": "0xF40C4",
+      "segment": "0xF3F6",
+      "size": 32,
+      "name": "sub_F3F6_0164",
+      "source_file": "disasm/diag_asm.asm",
+      "description": "Diagnostic low-level I/O & port poll ASM stubs"
+    },
+    {
+      "address": "FFC0:0000",
+      "physical": "0xFFC00",
+      "segment": "0xFFC0",
+      "size": 966,
+      "name": "reset_entry",
+      "source_file": "disasm/boot_ffc0.asm",
+      "description": "Cold boot entry from FFFF:0000: PCB, CRTC, RAMless POST -> F12C:0000"
+    }
+  ]
+}

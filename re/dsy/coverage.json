@@ -1,0 +1,810 @@
+{
+  "subsystem": "DSY",
+  "binary": "firmware/dsy_80186.bin",
+  "base_address": "0xE0000",
+  "end_address": "0xFFFFF",
+  "total_bytes": 131072,
+  "code_bytes": 65937,
+  "data_bytes": 16965,
+  "header_bytes": 68,
+  "vector_bytes": 5,
+  "padding_bytes": 48097,
+  "unaccounted_bytes": 0,
+  "functions_total": 292,
+  "functions_covered": 292,
+  "segments_total": 73,
+  "regions": [
+    {
+      "start": "0xE0000",
+      "end": "0xE0043",
+      "size": 68,
+      "category": "header",
+      "segment": "0xE000",
+      "file": "src/rom_data_tables.c",
+      "description": "EPROM checksums (U612=0x1539, U602=0x1FE6), tags (0xF8/0xF9), interleaved copyright"
+    },
+    {
+      "start": "0xE0044",
+      "end": "0xE005F",
+      "size": 28,
+      "category": "padding",
+      "segment": "0xE000",
+      "file": "src/rom_data_tables.c",
+      "description": "Header 0xFF alignment padding before first code segment"
+    },
+    {
+      "start": "0xE0060",
+      "end": "0xE163F",
+      "size": 5600,
+      "category": "code",
+      "segment": "0xE006",
+      "file": "src/clip_engine.c",
+      "description": "Clip/region/DnScan/UpScan Z-order compositor (15 functions + CS const/string pool)"
+    },
+    {
+      "start": "0xE1640",
+      "end": "0xE268F",
+      "size": 4176,
+      "category": "code",
+      "segment": "0xE164",
+      "file": "src/sm_objects.c",
+      "description": "Screen Manager object CRUD, raster/envelope/icon/label/menu/scroll cmds (14 functions)"
+    },
+    {
+      "start": "0xE2690",
+      "end": "0xE2C7F",
+      "size": 1520,
+      "category": "code",
+      "segment": "0xE269",
+      "file": "src/sm_objects.c",
+      "description": "Graticule & cursor overlay helpers SM ops 20-21 (2 functions)"
+    },
+    {
+      "start": "0xE2C80",
+      "end": "0xE2FDF",
+      "size": 864,
+      "category": "code",
+      "segment": "0xE2C8",
+      "file": "src/sm_dispatch.c",
+      "description": "SM_dispatch 39-opcode jump-table dispatcher (1 function + 39-entry jump table)"
+    },
+    {
+      "start": "0xE2FE0",
+      "end": "0xE397F",
+      "size": 2464,
+      "category": "code",
+      "segment": "0xE2FE",
+      "file": "src/sm_objects.c",
+      "description": "User text builder, bounding-box validator & text box drawer (3 functions)"
+    },
+    {
+      "start": "0xE3980",
+      "end": "0xE3C7F",
+      "size": 768,
+      "category": "code",
+      "segment": "0xE398",
+      "file": "src/sm_dispatch.c",
+      "description": "SMUrectXrect rectangle intersection & clip flags (1 function)"
+    },
+    {
+      "start": "0xE3C80",
+      "end": "0xE43EF",
+      "size": 1904,
+      "category": "code",
+      "segment": "0xE3C8",
+      "file": "src/sm_objects.c",
+      "description": "Screen snapshot allocation, capture, restore & invalidation (5 functions)"
+    },
+    {
+      "start": "0xE43F0",
+      "end": "0xE520F",
+      "size": 3616,
+      "category": "code",
+      "segment": "0xE43F",
+      "file": "src/yt_waveform.c",
+      "description": "YT waveform update, define, erase & Trace Plane rendering (6 functions)"
+    },
+    {
+      "start": "0xE5210",
+      "end": "0xE557F",
+      "size": 880,
+      "category": "code",
+      "segment": "0xE521",
+      "file": "src/yt_waveform.c",
+      "description": "First-fit coalescing SRAM heap allocator alloc.getmem (4 functions)"
+    },
+    {
+      "start": "0xE5580",
+      "end": "0xE6E1F",
+      "size": 6304,
+      "category": "code",
+      "segment": "0xE558",
+      "file": "src/hardcopy.c",
+      "description": "Hardcopy / plotter raster & vector export engine (17 functions)"
+    },
+    {
+      "start": "0xE6E20",
+      "end": "0xE6E63",
+      "size": 68,
+      "category": "code",
+      "segment": "0xE6E2",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Application C startup CRT0 (IVT init, stack setup, jump to dsymain)"
+    },
+    {
+      "start": "0xE6E64",
+      "end": "0xE6E6F",
+      "size": 12,
+      "category": "padding",
+      "segment": "0xE6E2",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF alignment padding after CRT0"
+    },
+    {
+      "start": "0xE6E70",
+      "end": "0xE6E80",
+      "size": 17,
+      "category": "code",
+      "segment": "0xE6E7",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime Timer 0 ISR (isr_runtime_timer0)"
+    },
+    {
+      "start": "0xE6E81",
+      "end": "0xE6E8F",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE6E7",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF paragraph alignment padding"
+    },
+    {
+      "start": "0xE6E90",
+      "end": "0xE6EA0",
+      "size": 17,
+      "category": "code",
+      "segment": "0xE6E9",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime Timer 1 ISR (isr_runtime_timer1)"
+    },
+    {
+      "start": "0xE6EA1",
+      "end": "0xE6EAF",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE6E9",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF paragraph alignment padding"
+    },
+    {
+      "start": "0xE6EB0",
+      "end": "0xE6EC0",
+      "size": 17,
+      "category": "code",
+      "segment": "0xE6EB",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime Timer 2 ISR (isr_runtime_timer2)"
+    },
+    {
+      "start": "0xE6EC1",
+      "end": "0xE6ECF",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE6EB",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF paragraph alignment padding"
+    },
+    {
+      "start": "0xE6ED0",
+      "end": "0xE6ED0",
+      "size": 1,
+      "category": "code",
+      "segment": "0xE6ED",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Default runtime IRET ISR stub (isr_runtime_stub_e6ed)"
+    },
+    {
+      "start": "0xE6ED1",
+      "end": "0xE6EDF",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE6ED",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF paragraph alignment padding"
+    },
+    {
+      "start": "0xE6EE0",
+      "end": "0xE6EE0",
+      "size": 1,
+      "category": "code",
+      "segment": "0xE6EE",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Default runtime IRET ISR stub (isr_runtime_stub_e6ee)"
+    },
+    {
+      "start": "0xE6EE1",
+      "end": "0xE6EEF",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE6EE",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF paragraph alignment padding"
+    },
+    {
+      "start": "0xE6EF0",
+      "end": "0xE6EF0",
+      "size": 1,
+      "category": "code",
+      "segment": "0xE6EF",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Default runtime IRET ISR stub (isr_runtime_stub_e6ef)"
+    },
+    {
+      "start": "0xE6EF1",
+      "end": "0xE6EFF",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE6EF",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "0xFF paragraph alignment padding"
+    },
+    {
+      "start": "0xE6F00",
+      "end": "0xE6FBF",
+      "size": 192,
+      "category": "code",
+      "segment": "0xE6F0",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Runtime DMA0/DMA1 ISRs & dma0_start_io_to_mem (5 functions)"
+    },
+    {
+      "start": "0xE6FC0",
+      "end": "0xE70FF",
+      "size": 320,
+      "category": "code",
+      "segment": "0xE6FC",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Low-level runtime ASM helpers: IRQ, far/phys, mem*, VSync, RMW (13 functions)"
+    },
+    {
+      "start": "0xE7100",
+      "end": "0xE715D",
+      "size": 94,
+      "category": "code",
+      "segment": "0xE710",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Port I/O ASM wrappers: inw, outw, inb, outb (4 segments)"
+    },
+    {
+      "start": "0xE715E",
+      "end": "0xE78C0",
+      "size": 1891,
+      "category": "code",
+      "segment": "0xE715",
+      "file": "disasm/asm_blitters.asm",
+      "description": "Fast vector/hline/vline/trace-span ASM blitter (3 functions)"
+    },
+    {
+      "start": "0xE78C1",
+      "end": "0xE78CF",
+      "size": 15,
+      "category": "padding",
+      "segment": "0xE715",
+      "file": "disasm/asm_blitters.asm",
+      "description": "0xFF alignment padding after E715 blitter"
+    },
+    {
+      "start": "0xE78D0",
+      "end": "0xE7BBF",
+      "size": 752,
+      "category": "code",
+      "segment": "0xE78D",
+      "file": "disasm/asm_blitters.asm",
+      "description": "Bit Plane rect copy & glyph ASM blitters (6 functions)"
+    },
+    {
+      "start": "0xE7BC0",
+      "end": "0xE7C7F",
+      "size": 192,
+      "category": "code",
+      "segment": "0xE7BC",
+      "file": "disasm/asm_blitters.asm",
+      "description": "Solid/pattern rectangle fill ASM blitter (1 function)"
+    },
+    {
+      "start": "0xE7C80",
+      "end": "0xE805F",
+      "size": 992,
+      "category": "code",
+      "segment": "0xE7C8",
+      "file": "disasm/asm_blitters.asm",
+      "description": "10x16 bitmap font row renderer ASM + inline table (1 function)"
+    },
+    {
+      "start": "0xE8060",
+      "end": "0xE80EF",
+      "size": 144,
+      "category": "code",
+      "segment": "0xE806",
+      "file": "disasm/asm_blitters.asm",
+      "description": "Icon bitmap ASM blitter (1 function)"
+    },
+    {
+      "start": "0xE80F0",
+      "end": "0xE840F",
+      "size": 800,
+      "category": "code",
+      "segment": "0xE80F",
+      "file": "disasm/asm_blitters.asm",
+      "description": "Trace Plane waveform blit, erase & min/max bounds ASM (6 functions)"
+    },
+    {
+      "start": "0xE8410",
+      "end": "0xE849F",
+      "size": 144,
+      "category": "code",
+      "segment": "0xE841",
+      "file": "src/dsymain.c",
+      "description": "dsymain primary runtime event loop (1 function)"
+    },
+    {
+      "start": "0xE84A0",
+      "end": "0xE86CF",
+      "size": 560,
+      "category": "code",
+      "segment": "0xE84A",
+      "file": "src/dsymain.c",
+      "description": "dsy_warning on-screen warning banner & hex dump (3 functions)"
+    },
+    {
+      "start": "0xE86D0",
+      "end": "0xE8E1F",
+      "size": 1872,
+      "category": "code",
+      "segment": "0xE86D",
+      "file": "src/ibcs_ipc.c",
+      "description": "Executive IBCS DMA0/DMA1 RX/TX protocol & waveform DMA (8 functions)"
+    },
+    {
+      "start": "0xE8E20",
+      "end": "0xE91CF",
+      "size": 944,
+      "category": "code",
+      "segment": "0xE8E2",
+      "file": "src/dsymain.c",
+      "description": "Runtime IVT & CRTC/video/interrupt/DAC hardware init (2 functions)"
+    },
+    {
+      "start": "0xE91D0",
+      "end": "0xE965F",
+      "size": 1168,
+      "category": "code",
+      "segment": "0xE91D",
+      "file": "src/dsymain.c",
+      "description": "dsyureset, plane clear, mode, blank, color map, serial DAC (8 functions)"
+    },
+    {
+      "start": "0xE9660",
+      "end": "0xE996F",
+      "size": 784,
+      "category": "code",
+      "segment": "0xE966",
+      "file": "src/draw_primitives.c",
+      "description": "dsyuassert, dsyuremove & clip dispatch (3 functions)"
+    },
+    {
+      "start": "0xE9970",
+      "end": "0xE9BEF",
+      "size": 640,
+      "category": "code",
+      "segment": "0xE997",
+      "file": "src/draw_primitives.c",
+      "description": "Bordered/shaded box frame renderer (1 function)"
+    },
+    {
+      "start": "0xE9BF0",
+      "end": "0xE9DEF",
+      "size": 512,
+      "category": "code",
+      "segment": "0xE9BF",
+      "file": "src/draw_primitives.c",
+      "description": "Pre-rasterized bitmap primitive renderer (1 function)"
+    },
+    {
+      "start": "0xE9DF0",
+      "end": "0xEA03F",
+      "size": 592,
+      "category": "code",
+      "segment": "0xE9DF",
+      "file": "src/draw_primitives.c",
+      "description": "dsyuline clipped H/V/diagonal line renderer (1 function)"
+    },
+    {
+      "start": "0xEA040",
+      "end": "0xEA32F",
+      "size": 752,
+      "category": "code",
+      "segment": "0xEA04",
+      "file": "src/draw_primitives.c",
+      "description": "Clipped ASCII text row renderer (1 function)"
+    },
+    {
+      "start": "0xEA330",
+      "end": "0xEA60F",
+      "size": 736,
+      "category": "code",
+      "segment": "0xEA33",
+      "file": "src/draw_primitives.c",
+      "description": "Clipped glyph/symbol run renderer (1 function)"
+    },
+    {
+      "start": "0xEA610",
+      "end": "0xEA8BF",
+      "size": 688,
+      "category": "code",
+      "segment": "0xEA61",
+      "file": "src/draw_primitives.c",
+      "description": "Clipped icon bitmap renderer (1 function)"
+    },
+    {
+      "start": "0xEA8C0",
+      "end": "0xEAAEF",
+      "size": 560,
+      "category": "code",
+      "segment": "0xEA8C",
+      "file": "src/draw_primitives.c",
+      "description": "Solid/clipped rectangle fill primitives (2 functions)"
+    },
+    {
+      "start": "0xEAAF0",
+      "end": "0xEAB4F",
+      "size": 96,
+      "category": "data",
+      "segment": "0xEAAF",
+      "file": "src/rom_data_tables.c",
+      "description": "Video plane far pointers, graticule rects & bitmask LUTs"
+    },
+    {
+      "start": "0xEAB50",
+      "end": "0xEB92F",
+      "size": 3552,
+      "category": "data",
+      "segment": "0xEAAF",
+      "file": "src/rom_data_tables.c",
+      "description": "UI icon bitmaps, stipple patterns & far pointer tables"
+    },
+    {
+      "start": "0xEB930",
+      "end": "0xECD3F",
+      "size": 5136,
+      "category": "data",
+      "segment": "0xEAAF",
+      "file": "src/rom_data_tables.c",
+      "description": "10x16-bit (20 B/glyph) ASCII & symbol bitmap font (256 glyphs)"
+    },
+    {
+      "start": "0xECD40",
+      "end": "0xECF4F",
+      "size": 528,
+      "category": "code",
+      "segment": "0xECD4",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Bit Plane 1/2 & Trace Plane memory march & address diagnostics (8 functions)"
+    },
+    {
+      "start": "0xECF50",
+      "end": "0xECF9F",
+      "size": 80,
+      "category": "code",
+      "segment": "0xECF5",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Diagnostic comm command wait helper (1 function)"
+    },
+    {
+      "start": "0xECFA0",
+      "end": "0xED443",
+      "size": 1188,
+      "category": "code",
+      "segment": "0xECFA",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Diagnostic IBCS DMA0/DMA1 communication layer (10 functions)"
+    },
+    {
+      "start": "0xED444",
+      "end": "0xED7AF",
+      "size": 876,
+      "category": "data",
+      "segment": "0xECFA",
+      "file": "src/rom_data_tables.c",
+      "description": "Diagnostic test name string pool (ROM Location, Static RAM, etc.)"
+    },
+    {
+      "start": "0xED7B0",
+      "end": "0xED88D",
+      "size": 222,
+      "category": "code",
+      "segment": "0xED7B",
+      "file": "src/post_diag.c",
+      "description": "dsy_show_credits Easter egg credits scroller (1 function)"
+    },
+    {
+      "start": "0xED88E",
+      "end": "0xEF15F",
+      "size": 6354,
+      "category": "data",
+      "segment": "0xED7B",
+      "file": "src/rom_data_tables.c",
+      "description": "Easter egg credits string pool (77 full + 25 DSY team lines)"
+    },
+    {
+      "start": "0xEF160",
+      "end": "0xEF32F",
+      "size": 464,
+      "category": "code",
+      "segment": "0xEF16",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Diagnostic result & FRU packet formatters (6 functions)"
+    },
+    {
+      "start": "0xEF330",
+      "end": "0xEF6CF",
+      "size": 928,
+      "category": "code",
+      "segment": "0xEF33",
+      "file": "src/post_diag.c",
+      "description": "diag_main_dispatch & Kernel POST DMA0/DMA1 tests (3 functions)"
+    },
+    {
+      "start": "0xEF6D0",
+      "end": "0xEF7EF",
+      "size": 288,
+      "category": "data",
+      "segment": "0xEF33",
+      "file": "src/rom_data_tables.c",
+      "description": "Diagnostic error message string pool"
+    },
+    {
+      "start": "0xEF7F0",
+      "end": "0xEF9CF",
+      "size": 480,
+      "category": "code",
+      "segment": "0xEF7F",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Executive Comm-Test loop & packet CRC16 helper (2 functions)"
+    },
+    {
+      "start": "0xEF9D0",
+      "end": "0xEFBCF",
+      "size": 512,
+      "category": "code",
+      "segment": "0xEF9D",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Single self-test runner & FRU reporter (1 function)"
+    },
+    {
+      "start": "0xEFBD0",
+      "end": "0xEFEEF",
+      "size": 800,
+      "category": "code",
+      "segment": "0xEFBD",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "Extended Self-Test loop & error/ack reporters (5 functions)"
+    },
+    {
+      "start": "0xEFEF0",
+      "end": "0xF0223",
+      "size": 820,
+      "category": "code",
+      "segment": "0xEFEF",
+      "file": "src/diag_comm_and_loops.c",
+      "description": "FRU fault mapper & diagnostic test sequencer (3 functions)"
+    },
+    {
+      "start": "0xF0224",
+      "end": "0xF028F",
+      "size": 108,
+      "category": "data",
+      "segment": "0xEFEF",
+      "file": "src/rom_data_tables.c",
+      "description": "Tektronix FRU name string pool (Display Controller, Compressor, CRT, Firmware)"
+    },
+    {
+      "start": "0xF0290",
+      "end": "0xF03BF",
+      "size": 304,
+      "category": "code",
+      "segment": "0xF029",
+      "file": "src/diag_hw_tests.c",
+      "description": "Executive interface & diagnostic status runner (2 functions)"
+    },
+    {
+      "start": "0xF03C0",
+      "end": "0xF06FF",
+      "size": 832,
+      "category": "code",
+      "segment": "0xF03C",
+      "file": "src/diag_hw_tests.c",
+      "description": "Address Mux, video timing & priority register tests (6 functions)"
+    },
+    {
+      "start": "0xF0700",
+      "end": "0xF08E4",
+      "size": 485,
+      "category": "code",
+      "segment": "0xF070",
+      "file": "src/diag_hw_tests.c",
+      "description": "Executive Communication Kernel POST handshake test (1 function)"
+    },
+    {
+      "start": "0xF08E5",
+      "end": "0xF0B0F",
+      "size": 555,
+      "category": "data",
+      "segment": "0xF070",
+      "file": "src/rom_data_tables.c",
+      "description": "Kernel POST test name string pool (U612/U602 ROM, DMA0/1, Timer0/1/2)"
+    },
+    {
+      "start": "0xF0B10",
+      "end": "0xF12BF",
+      "size": 1968,
+      "category": "code",
+      "segment": "0xF0B1",
+      "file": "src/diag_hw_tests.c",
+      "description": "Timing, VSync, CRTC & IBCS port probe tests (14 functions)"
+    },
+    {
+      "start": "0xF12C0",
+      "end": "0xF148F",
+      "size": 464,
+      "category": "code",
+      "segment": "0xF12C",
+      "file": "src/post_diag.c",
+      "description": "post_kernel_run 9-step C Kernel POST runner + test table (1 function)"
+    },
+    {
+      "start": "0xF1490",
+      "end": "0xF191F",
+      "size": 1168,
+      "category": "code",
+      "segment": "0xF149",
+      "file": "src/diag_hw_tests.c",
+      "description": "U612/U602 ROM Location, Fletcher-16 Checksum & SRAM march tests (12 functions)"
+    },
+    {
+      "start": "0xF1920",
+      "end": "0xF1D1F",
+      "size": 1024,
+      "category": "code",
+      "segment": "0xF192",
+      "file": "src/diag_hw_tests.c",
+      "description": "80186 Timers 0, 1, 2 Kernel POST & IRQ tests (9 functions)"
+    },
+    {
+      "start": "0xF1D20",
+      "end": "0xF20BF",
+      "size": 928,
+      "category": "code",
+      "segment": "0xF1D2",
+      "file": "src/diag_hw_tests.c",
+      "description": "Extended Self-Test master suite runner (2 functions)"
+    },
+    {
+      "start": "0xF20C0",
+      "end": "0xF250F",
+      "size": 1104,
+      "category": "code",
+      "segment": "0xF20C",
+      "file": "src/diag_hw_tests.c",
+      "description": "Diagnostic halt, IVT install, text draw & serial DAC helpers (7 functions)"
+    },
+    {
+      "start": "0xF2510",
+      "end": "0xF267F",
+      "size": 368,
+      "category": "code",
+      "segment": "0xF251",
+      "file": "src/diag_hw_tests.c",
+      "description": "Diagnostic CRT alignment & test-pattern drawer (2 functions)"
+    },
+    {
+      "start": "0xF2680",
+      "end": "0xF383F",
+      "size": 4544,
+      "category": "code",
+      "segment": "0xF268",
+      "file": "src/diag_hw_tests.c",
+      "description": "Video Gen, VRS Gen, CRT Driver, Color Map & Trace Plane tests (14 functions)"
+    },
+    {
+      "start": "0xF3840",
+      "end": "0xF3A39",
+      "size": 506,
+      "category": "code",
+      "segment": "0xF384",
+      "file": "disasm/diag_asm.asm",
+      "description": "diag_ram_march_asm & diag_video_crtc_init ASM (2 segments)"
+    },
+    {
+      "start": "0xF3A3A",
+      "end": "0xF3ABF",
+      "size": 134,
+      "category": "code",
+      "segment": "0xF3A3",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "post_reenter_diag post-POST transition ASM (1 function)"
+    },
+    {
+      "start": "0xF3AC0",
+      "end": "0xF3C6B",
+      "size": 428,
+      "category": "code",
+      "segment": "0xF3AC",
+      "file": "disasm/diag_asm.asm",
+      "description": "Diagnostic copy/march/delay/Fletcher-16/wait ASM (4 segments)"
+    },
+    {
+      "start": "0xF3C6C",
+      "end": "0xF3CDD",
+      "size": 114,
+      "category": "code",
+      "segment": "0xF3BF",
+      "file": "disasm/crt0_and_isrs.asm",
+      "description": "Diagnostic ISRs: DMA0/1, Timers 0/1/2, NMI (6 ISRs)"
+    },
+    {
+      "start": "0xF3CDE",
+      "end": "0xF40E3",
+      "size": 1030,
+      "category": "code",
+      "segment": "0xF3BF",
+      "file": "disasm/diag_asm.asm",
+      "description": "Diagnostic timer waits, CRC16, Trace ASM, struct_copy_10 & I/O stubs (4 segments)"
+    },
+    {
+      "start": "0xF40E4",
+      "end": "0xFFBFF",
+      "size": 47900,
+      "category": "padding",
+      "segment": "0xF40E",
+      "file": "N/A",
+      "description": "Unused EPROM space filled with 0xFF (47,900 bytes)"
+    },
+    {
+      "start": "0xFFC00",
+      "end": "0xFFFC6",
+      "size": 967,
+      "category": "code",
+      "segment": "0xFFC0",
+      "file": "disasm/boot_ffc0.asm",
+      "description": "Reset bootstrap, 80186 PCB/CRTC init & RAMless Kernel POST"
+    },
+    {
+      "start": "0xFFFC7",
+      "end": "0xFFFEF",
+      "size": 41,
+      "category": "padding",
+      "segment": "0xFFC0",
+      "file": "disasm/boot_ffc0.asm",
+      "description": "0xFF padding between boot POST and 80186 reset vector"
+    },
+    {
+      "start": "0xFFFF0",
+      "end": "0xFFFF4",
+      "size": 5,
+      "category": "vector",
+      "segment": "0xFFFF",
+      "file": "disasm/boot_ffc0.asm",
+      "description": "80186 Reset Vector: jmp far FFC0:0000 (EA 00 00 C0 FF)"
+    },
+    {
+      "start": "0xFFFF5",
+      "end": "0xFFFFF",
+      "size": 11,
+      "category": "padding",
+      "segment": "0xFFFF",
+      "file": "disasm/boot_ffc0.asm",
+      "description": "Trailing 0xFF padding after reset vector"
+    }
+  ]
+}

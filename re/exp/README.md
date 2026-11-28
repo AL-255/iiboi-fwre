@@ -69,7 +69,42 @@ Key additional I/O ranges (all documented in [hw_regs.h](file:///home/yukidama/g
 
 ---
 
-## 4. VRTX/86 Rev. 3.04 Multi-Tasking Architecture (20 Tasks)
+## 4. Peripheral Chips in Memory & I/O Space (Known & Unknown)
+
+Exhaustive static scanning of every direct `IN`/`OUT` instruction and I/O wrapper call (`F7DE:0000/000C/0015/0021`, `E07C..E080`) across all 896 KiB of EXP ROM (Common, Bank 0, and Bank 1) accounts for every hardware peripheral accessed by the Executive Processor.
+
+### 4.1 Known Peripheral Chips
+
+| IC / Chip Family | Address / I/O Range | Width | IRQ / Bus Wiring | Firmware Evidence & Role |
+|---|---|---|---|---|
+| **Intel 80287 Numeric Coprocessor (FPU)** | Implicit coprocessor ports (`0x00F8..0x00FF` via `ESC` opcodes) | 16-bit | CPU `PEREQ`/`BUSY#`/`ERROR#` | Initialized at `EFEB:01B7`; lazy `fnsave`/`frstor` into 94-byte (`0x5E`) slots in seg `0x19CE` via VRTX `tswitch` hook (`EFEB:0413`); 1,221+ calls to `F9CA` FPU library. |
+| **3× Intel 8259A PIC** (Master, Slave 1, Slave 2) | Master: `0x0900`/`0x0902`<br>Slave 1: `0x0200`/`0x0202`<br>Slave 2: `0x0400`/`0x0402` | 8-bit R/W | Master vectors `0x20..0x27`; Slave 1 (`0x28..0x2F`) → Master IR1; Slave 2 (`0x38..0x3F`) → Master IR3 | Configured in `E006:01D2` & `EFEB:01B7`; tested in POST [12] (`84DC:0000`); serviced by all 13 ISRs in `F069`. |
+| **Intel 8253 / 8254 PIT** | `0x3100` (Ch0), `0x3102` (Ch1), `0x3104` (Ch2), `0x3106` (Ctrl) | 8-bit R/W | Ch0 → Master IR2 (`INT 0x22`, 50 Hz); Ch1 → Slave 2 IR0 (`INT 0x38`) | Ch0 programmed to 2 MHz ÷ 40,000 = 20 ms tick (`EFEB:01B7`, `F069:03E6`, `F47E`); Ch1 drives front-panel polling; Ch2 used by diagnostics; tested in POST [13] (`84F4:029C`). |
+| **Intel 8279 Keyboard / Display Controller** | `0x3300` (Data), `0x3302` (Cmd/Status) | 8-bit R/W | Polled / Front-panel interface | Initialized stackless at cold boot (`E006:000E`: mode `0x04`, prescaler `0x22`, display write `0x90`) to show live POST countdown `0x1F..0x05`; tested in POST [14] (`8558:0539`). |
+| **TI TMS9914A GPIB (IEEE-488) Controller** | `0x4100..0x410E` (even ports: ISR0/1, ADSR, AUXCR, ADR, SPMR, PPR, DIR/CDOR) | 8-bit R/W | Slave 2 IR2 (`INT 0x3A`) | Driven by `F069:029D` → `F523:0157` & Task T11 (`F576:036C`); tested in POST [16] (`87FA:009D`). |
+| **Signetics SCN2681 / MC68681 DUART (RS-232)** | `0x4200..0x421E` (even ports: MRA, SRA/CSRA, CRA, RHRA/THRA, IPCR/ACR, ISR/IMR, CTU/CTL, OPCR, OPR Set/Reset) | 8-bit R/W | Slave 2 IR4 (`INT 0x3C`) | Inline ASM ISR at `F069:00C9` (1,024 B ring buffer, XON/XOFF + hardware RTS via `0x421C`/`0x421E`) & Task T15 (`F706:0040`); tested in POST [15] (`87DF:00B9`). |
+| **Centronics Parallel Printer / Plotter I/F** | `0x6200` (Data), `0x6202` (Status), `0x6204` (Aux In), `0x6206` (Ctrl/Strobe) | 8/16-bit R/W | Master IR6 (`INT 0x26`) | Driven by `F069:02D4` → `F5CD:0039` & Task T18 (`AF43:137E` hardcopy/HPGL/PCL/4692 spooler); tested in POST [17] (`8843:0000`). |
+| **Low Static RAM, Expansion RAM & Banked NVRAM** | Mem `0x00000..0x2FFFF` (192 KiB), `0x30000..0x3BFFF` (48 KiB), `0x40000..0x5EFFF`/`0x7EFFF` (124/252 KiB heap) | 16-bit Mem | NVRAM bank selected via Port `0x0000[1:0]` | Verified by stackless `E006` POST `0x1D` and Bank 0 POST [9..11] (`8405:0473/0584/06B8`); expanded RAM detected via Port `0x1980` bit 8. |
+| **EPROM Array (14× 64 KiB Interleaved EPROMs)** | Mem `0x80000..0xDFFFF` (Bank 0/1, 384 KiB each) + `0xE0000..0xFFFFF` (Common, 128 KiB) | 16-bit Mem (even/odd byte pairs) | ROM bank selected via Port `0x0000[3:2]` | Verified by POST [1..8] via interleaved Fletcher-16 (`E201:0004`) and socket location tags (`0x98..0xFB`). |
+
+### 4.2 Unknown / Custom / Unidentified Peripherals
+
+| Peripheral / Subsystem | I/O Port Range | Access Width & Mode | Observed Bit Behavior & Firmware Evidence | Functional Hypothesis |
+|---|---|---|---|---|
+| **MMU / ROM & RAM Bank Control Latch** | `0x0000` | 8-bit R/W (19 R, 35 W) | Bits `[1:0]` = RAM/NVRAM bank (normal `01`); bits `[3:2]` = ROM bank (`00`=Bank 0, `01`=Bank 1); bit 5 (`0x20`) = hardware strobe/watchdog pulse (`EFEB:0618/0638/065F`). | Custom Tektronix PAL / discrete bank-switching & watchdog strobe register. |
+| **IBCS Inter-Processor Bus Bridge (DSY / TBC)** | `0x0A00`, `0x0A08`, `0x0A0A`, `0x0A0C`, `0x0A20`, `0x0A22` | 8/16-bit R/W | `0x0A00` control/IRQ ack; `0x0A08` 16-bit IPC data/status; `0x0A0A`/`0x0A0C` control A/C; `0x0A20..0x0A22` extended status/data. Wired to `INT 0x24` (Master IR4, IPC) & `INT 0x2E` (Slave 1 IR6, DSY ring `F78E:01A7`). | Custom Tektronix Inter-Board Communication System (IBCS) dual-port FIFO / bus arbiter ASIC connecting EXP ↔ DSY & TBC. |
+| **WCA (Waveform Capture / Acquisition) FIFO, Adder & Compressor** | `0x1000..0x1008`, `0x1800..0x181C`, `0x1840/42/46`, `0x1860`, `0x1870/74/7E`, `0x1900`, `0x1980` | 16-bit R/W | `0x1000..0x1008`: FIFO data/ctrl/addr/len/reset; `0x1800..0x181C`: 15 channel/adder regs + cmd; `0x1840/42/46`: compressor; `0x1860`: IRQ ctrl/ack (bits 2,3,4; mask `0x63`, wired to `INT 0x28/29/2A`); `0x1900`: mode (`0x0005` at boot); `0x1980`: bit 8 = expanded RAM strap. Tested in POST [19..22]. | Custom Tektronix WCA acquisition pipeline, hardware averager/adder, and waveform memory controller gate array. |
+| **Front-Panel Rotary Encoders & LED Drivers** | `0x2028`, `0x202C`, `0x202E`, `0x2030`, `0x2038`, `0x203A`, `0x203C` | 8-bit R/W | `0x202C`/`0x202E` read 6-bit quadrature knob counters in `INT 0x38` ISR (`F736:0000`); `0x2028`/`0x2030` ctrl/status; `0x2038/3A/3C` drive front-panel status LEDs. | Custom quadrature counter / front-panel LED shift-latch logic. |
+| **PIT Tick IRQ Ack Latch** | `0x3200` | 8/16-bit R/W | Read/written in `EFEB:01B7` & `F069:03E6` immediately after 50 Hz PIT Ch0 tick to clear latched IRQ line. | Discrete D-flip-flop IRQ latch clear strobe for 8253 Ch0. |
+| **Aux Output & Button/Touch IRQ Interface** | `0x3400`, `0x3700`, `0x3706`, `0x3720`, `0x3722` | 8/16-bit R/W | `0x3400`: 8-bit aux output latch; `0x3700/0x3706`: status inputs; `0x3720/0x3722`: aux IRQ status/ctrl serviced by `INT 0x3E` (`F74C:00AD`) posting events to Bank 1 Parameter DB (`AAE8:0040`). | Custom front-panel button / touchscreen / auxiliary hardware status interface. |
+| **Audible Beeper / Tone Generator** | `0x3800` | 16-bit R/W | Written during fatal boot POST scope-loop (`E006:0142`) and alert beeps (`E065:0000`). | Discrete tone-generator / piezo beeper latch. |
+| **Diagnostic / POST Mode Jumpers** | `0x3900` | 8/16-bit R/W | Bits `[1:0]` select POST execution mode (`0`=bypass, `1`=loop, `2`=continuous, `3`=normal). | Board-mounted diagnostic DIP switch / jumper input buffer. |
+| **Diagnostic POST LED, Wait-State & System Latches** | `0x8002`, `0x8004`, `0x8020`, `0x8040` | 8-bit R/W | `0x8002`: bit 6 = run, bit 7 = fail, bits `[5:0]` = POST code `0x1F..0x05`; `0x8004`: wait-state/diag control; `0x8020`/`0x8040`: board system control/status. | Custom board-level diagnostic PAL and status/LED latches. |
+| **Unidentified Expansion / Probe Port** | `0xA000` | 16-bit R (2 sites in Bank 0) | Read in Bank 0 diagnostic routines (`R16`). | Likely option/expansion-board presence probe or diagnostic bus readback port (exact IC unidentified). |
+
+---
+
+## 5. VRTX/86 Rev. 3.04 Multi-Tasking Architecture (20 Tasks)
 
 Configured via `EFDB:00C8` (`sys_ram=0x18E1`, `tcreate=EFEB:036A`, `tswitch=EFEB:0413`, timeslice = 3 ticks = 60 ms). Normal operation creates all 20 tasks (`EFDB:0000`); Extended Diagnostics mode (`1897:0004 & 1`) creates only Tasks 1–4.
 
@@ -98,7 +133,7 @@ Configured via `EFDB:00C8` (`sys_ram=0x18E1`, `tcreate=EFEB:036A`, `tswitch=EFEB
 
 ---
 
-## 5. Inter-Processor Interfaces (EXP ↔ DSY / TBC / ACQM)
+## 6. Inter-Processor Interfaces (EXP ↔ DSY / TBC / ACQM)
 
 The Executive coordinates up to 6 peer processors (`MF ACQ`, `MUX A..D`, `TBC`, `DSY`):
 - **EXP ↔ DSY (`0xF004`, `0x0A00..0x0A22`, `INT 0x2E`)**: Ring-buffered IBCS display command transport (`F78E:01A7`) plus synchronous panic banner delivery (`847E:0347` → 4×55-char `INTERNAL SOFTWARE ERROR` frame).
@@ -107,7 +142,7 @@ The Executive coordinates up to 6 peer processors (`MF ACQ`, `MUX A..D`, `TBC`, 
 
 ---
 
-## 6. Coverage Summary (100% Byte & Function Accounting)
+## 7. Coverage Summary (100% Byte & Function Accounting)
 
 Full byte-range accounting is recorded in [coverage.json](file:///home/yukidama/github/iiboi-fwre/re/exp/coverage.json) (3,942 sorted, contiguous, non-overlapping entries across all three ROM regions, 0 gaps, 0 overlaps, 0 unaccounted bytes).
 
@@ -125,7 +160,7 @@ Verification results:
 
 ---
 
-## 7. Deliverables & Module Index (`re/exp/`)
+## 8. Deliverables & Module Index (`re/exp/`)
 
 - **Coverage & Symbol Maps**:
   - [coverage.json](file:///home/yukidama/github/iiboi-fwre/re/exp/coverage.json) — Exact 917,504-byte region accounting (Common: 54 entries, Bank 0: 1,588 entries, Bank 1: 2,300 entries; 0 unaccounted bytes; 3,381 / 3,381 functions)

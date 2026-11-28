@@ -9,318 +9,203 @@
 
 #include "bank1_internal.h"
 /* ============================================================================
- * 8B51:0000 (phys 0x8B510..0x8B594, size=133B, 37 insns)
+ * 8B51:0000 (phys 0x8B510..0x8B594, size=133B)
+ * Initialize 80287 FPU waveform math core tables and state
  * ============================================================================ */
-uint16_t b1_8b51_0000(void)
+void wfm_math_init(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d08)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d08) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x0U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d0c)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d0c) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xFFFFU));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d10)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d10) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xFFFFU));
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d18)));
-    es = b1_rd16(cs, (uint16_t)((0x2d18) + 2U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d14)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d14) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d1c)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d1c) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xF004U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d20)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d20) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x9U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d24)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d24) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x7U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d28)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d28) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xFU));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d2c)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d2c) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d30)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d30) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xF004U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d34)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d34) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x7U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d38)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d38) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xCU));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d3c)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d3c) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x0U));
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, data_seg = 0x8B51U, ext_seg = 0x8B51U;
+    (void)src_reg; (void)dst_reg; (void)data_seg; (void)ext_seg;
+    mem_wr16(0x1EDFU, 0x0028U, (uint16_t)(0x0U));
+    mem_wr16(0x1EDFU, 0x002AU, (uint16_t)(0xFFFFU));
+    mem_wr16(0x1EDFU, 0x002CU, (uint16_t)(0xFFFFU));
+    src_reg = (uint16_t)(0x0010U);
+    ext_seg = 0x264BU;
+    dst_reg = (uint16_t)(0x001EU);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(mem_rd16(0x264BU, 0x0010U));
+    mem_wr16(0x1EDFU, 0x001EU, (uint16_t)(acc));
+    mem_wr16(0x1EDFU, 0x0020U, (uint16_t)(0xF004U));
+    mem_wr16(0x1EDFU, 0x0022U, (uint16_t)(0x9U));
+    mem_wr16(0x1EDFU, 0x0024U, (uint16_t)(0x7U));
+    mem_wr16(0x1EDFU, 0x0026U, (uint16_t)(0xFU));
+    dst_reg = (uint16_t)(0x0008U);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(mem_rd16(0x264BU, 0x0010U));
+    mem_wr16(0x1EDFU, 0x0008U, (uint16_t)(acc));
+    mem_wr16(0x1EDFU, 0x000AU, (uint16_t)(0xF004U));
+    mem_wr16(0x1EDFU, 0x000EU, (uint16_t)(0x7U));
+    mem_wr16(0x1EDFU, 0x0016U, (uint16_t)(0xCU));
+    mem_wr16(0x1EDFU, 0x0018U, (uint16_t)(0x0U));
+    return;
 }
 
 /* ============================================================================
- * 8B51:0085 (phys 0x8B595..0x8B60A, size=118B, 42 insns)
+ * 8B51:0085 (phys 0x8B595..0x8B60A, size=118B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_0085(void)
+uint16_t wfm_fpu_fpu_calc(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 4) + 2U));
-    b1_wr16(ds, (uint16_t)(di + 6), (uint16_t)(0x0U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_00ba;
-    si = (uint16_t)(0x1U);
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)slot_idx; (void)status; (void)fp_acc; (void)fp_tmp;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    slot_idx = (uint16_t)(acc);
+    status = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 4)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 4) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 6), (uint16_t)(0x0U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_00ba; }
+    src_reg = (uint16_t)(0x1U);
     goto L_00bc;
 L_00ba:;
-    cmp_a = (uint16_t)((si) - (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    src_reg = (uint16_t)((src_reg) - (src_reg));
 L_00bc:;
-    si = (uint16_t)(~(si));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 4) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) & (si)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ds, (uint16_t)(di + 8), (uint16_t)(ax));
-    b1_wr16(ds, (uint16_t)(di + 0xc), (uint16_t)(0x38U));
-    b1_wr16(ds, (uint16_t)(di + 0xe), (uint16_t)(0x1C8U));
-    b1_wr16(ds, (uint16_t)(di + 2), (uint16_t)(0x1C8U));
-    b1_wr16(ds, (uint16_t)(di + 4), (uint16_t)(0x38U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    b1_wr16(ds, (uint16_t)(di + 0xa), (uint16_t)(ax));
-    b1_wr16(ds, (uint16_t)(di + 0x24), (uint16_t)(0x0U));
-    b1_wr16(ds, (uint16_t)(di + 0x5c), (uint16_t)(0x0U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ds, (uint16_t)(di + 0x5e), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [di + 0x5e] */
-    (void)b1_fpu_pop();
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    src_reg = (uint16_t)(~(src_reg));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 4)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 4) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    acc = (uint16_t)((acc) - 1U);
+    acc = (uint16_t)((acc) & (src_reg));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 8), (uint16_t)(acc));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0xc), (uint16_t)(0x38U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0xe), (uint16_t)(0x1C8U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 2), (uint16_t)(0x1C8U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 4), (uint16_t)(0x38U));
+    acc = (uint16_t)(wfm_id);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0xa), (uint16_t)(acc));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0x24), (uint16_t)(0x0U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0x5c), (uint16_t)(0x0U));
+    fp_acc = 0.0;
+    mem_fpu_wr32(data_seg, (uint16_t)(dst_reg + 0x5e), (0.0));
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:00FB (phys 0x8B60B..0x8B633, size=41B, 19 insns)
+ * 8B51:00FB (phys 0x8B60B..0x8B633, size=41B)
+ * 80287 FPU waveform math core: eval
  * ============================================================================ */
-uint16_t b1_8b51_00fb(void)
+uint16_t wfm_fpu_eval(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x52U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF2EBU, 0x0575U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d46)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d46) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xEFEBU, 0x0704U, ax, dx); /* ext_vrtx_qsignal */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U;
+    acc = rom_ipc_queue_create_b(2U, 0x52U, 0x1U);
+    mem_wr16(0x1EDFU, 0x0000U, (uint16_t)(acc));
+    acc = rom_vrtx_sem_post(1U, acc);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0124 (phys 0x8B634..0x8B657, size=36B, 18 insns)
+ * 8B51:0124 (phys 0x8B634..0x8B657, size=36B)
+ * 80287 FPU waveform math core: set_state
  * ============================================================================ */
-uint16_t b1_8b51_0124(void)
+uint16_t wfm_fpu_set_state(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x51U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF2EBU, 0x0549U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U;
+    acc = rom_ipc_queue_create_a(3U, 0x51U, 0x1U, 0x6U);
+    mem_wr16(0x1EDFU, 0x0002U, (uint16_t)(acc));
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0148 (phys 0x8B658..0x8B6CB, size=116B, 43 insns)
+ * 8B51:0148 (phys 0x8B658..0x8B6CB, size=116B)
+ * Executive command opcode 89 handler: 80287 FPU waveform math core (ipc_send)
  * ============================================================================ */
-uint16_t b1_8b51_0148(void)
+uint16_t exec_cmd_089_wfm_fpu_ipc_send(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x7AU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0169;
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_01b6;
-    ax = b1_8b51_01bc(); /* 8B51:01BC */
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U, ext_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg; (void)cur_val; (void)slot_idx; (void)status; (void)src_reg; (void)ext_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) != (0x0U)) { goto L_0169; }
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_01b6; }
+    acc = wfm_fpu_dispatch();
     goto L_016e;
 L_0169:;
-    ax = b1_8b51_02ca(); /* 8B51:02CA */
+    acc = wfm_fpu_ipc_send();
 L_016e:;
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4e)));
-    es = b1_rd16(cs, (uint16_t)((0x2d4e) + 2U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    if ((cmp_a) == (cmp_b)) goto L_0188;
-    b1_wr16(ss, (uint16_t)(bp - 0x7a), (uint16_t)(ax));
-    b1_wr16(ds, (uint16_t)(di + 2), (uint16_t)(0xF000U));
+    src_reg = (uint16_t)(0x0006U);
+    ext_seg = 0x2F4AU;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 2)));
+    if ((acc) == (mem_rd16(0x2F4AU, 0x0006U))) { goto L_0188; }
+    cur_val = (uint16_t)(acc);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 2), (uint16_t)(0xF000U));
     goto L_018d;
 L_0188:;
-    b1_wr16(ss, (uint16_t)(bp - 0x7a), (uint16_t)(0xF000U));
+    cur_val = (uint16_t)(0xF000U);
 L_018d:;
-    b1_wr16(ss, (uint16_t)(bp - 0x78), (uint16_t)(0x5U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    b1_wr16(ss, (uint16_t)(bp - 0x70), (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7AU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x7a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d52)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d52) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xF2EBU, 0x029DU, ax, dx); /* ext_ipc_send_msg */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    slot_idx = (uint16_t)(0x5U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)(acc);
+    acc = rom_ipc_send(5U, mem_rd16(0x1897U, 0x0490U), frame_bp - 0x7a, 0x1130U, 0x7AU, 0U);
 L_01b6:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:01BC (phys 0x8B6CC..0x8B7D9, size=270B, 86 insns)
+ * 8B51:01BC (phys 0x8B6CC..0x8B7D9, size=270B)
+ * 80287 FPU waveform math core: dispatch (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_01bc(void)
+uint16_t wfm_fpu_dispatch(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d5a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d5a) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(0x1U));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_01ee;
-    ax = b1_8b51_02ca(); /* 8B51:02CA */
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U, ext_seg = 0x8B51U;
+    (void)attr_val; (void)cur_val; (void)slot_idx; (void)src_reg; (void)ext_seg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0142U));
+    cur_val = (uint16_t)(acc);
+    attr_val = (uint16_t)(0x1U);
+    if ((status) != (0xFFFFU)) { goto L_01ee; }
+    acc = wfm_fpu_ipc_send();
     goto L_02c4;
 L_01ee:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d5e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d5e) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x1U));
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    es = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d62)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d62) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    ax = b1_call_far(0xB592U, 0x0928U, ax, dx); /* cursor_monitor_stop */
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x3U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0234;
+    mem_wr16(0x326DU, 0x00E0U, (uint16_t)(0x1U));
+    src_reg = (uint16_t)(0x015CU);
+    ext_seg = 0x3C00U;
+    dst_reg = (uint16_t)(0x00E2U);
+    data_seg = 0x326DU;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x015CU));
+    mem_wr16(0x326DU, 0x00E2U, (uint16_t)(acc));
+    acc = call_bank1_api(0xB592U, 0x0928U, 0U, 0U, 0U, 0U); /* cursor_monitor_stop */
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    tmp_val = (uint16_t)(acc);
+    if ((uint16_t)(acc) <= (uint16_t)(0x3U)) { goto L_0234; }
     goto L_02b6;
 L_0234:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_0256;
     case 1U: goto L_0245;
     case 2U: goto L_0285;
@@ -328,574 +213,337 @@ L_0234:;
     default: break;
     }
 L_0245:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_225d(); /* 8B51:225D */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_process(status, step_cnt, limit_val);
 L_0256:;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_0801(); /* 8B51:0801 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_0801(); /* 8B51:0801 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_call_far(0xB592U, 0x0A26U, ax, dx); /* cursor_monitor_start */
+    acc = wfm_fpu_ipc_send_2(status, tmp_val, 0U, 0x1U);
+    acc = wfm_fpu_ipc_send_2(status, tmp_val, acc, 0x1U);
+    acc = call_bank1_api(0xB592U, 0x0A26U, 0U, 0U, 0U, 0U); /* cursor_monitor_start */
     goto L_02b6;
 L_0285:;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_0915(); /* 8B51:0915 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_0915(); /* 8B51:0915 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x1U));
+    acc = wfm_fpu_ipc_send_3(status, 0U, tmp_val, 0x1U);
+    acc = wfm_fpu_ipc_send_3(status, acc, tmp_val, 0x1U);
+    mem_wr16(0x3C00U, 0x015CU, (uint16_t)(0x1U));
 L_02b6:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d5e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d5e) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x0U));
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
+    mem_wr16(0x326DU, 0x00E0U, (uint16_t)(0x0U));
+    acc = wfm_fpu_dispatch_6();
 L_02c4:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:02CA (phys 0x8B7DA..0x8B80F, size=54B, 22 insns)
+ * 8B51:02CA (phys 0x8B7DA..0x8B80F, size=54B)
+ * 80287 FPU waveform math core: ipc_send
  * ============================================================================ */
-uint16_t b1_8b51_02ca(void)
+uint16_t wfm_fpu_ipc_send(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_02fc;
-    ax = b1_call_far(0xB592U, 0x0928U, ax, dx); /* cursor_monitor_stop */
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d16))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d14))));
-    ax = (uint16_t)(0xF004U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF2EBU, 0x029DU, ax, dx); /* ext_ipc_send_msg */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t acc = 0U;
+    if ((mem_rd16(0x3C00U, 0x015CU)) == (0x0U)) { goto L_02fc; }
+    acc = call_bank1_api(0xB592U, 0x0928U, 0U, 0U, 0U, 0U); /* cursor_monitor_stop */
+    acc = rom_ipc_send(5U, 0xF004U, mem_rd16(0x8B51U, (uint16_t)(0x2d14)), mem_rd16(0x8B51U, (uint16_t)(0x2d16)), 0xAU, 0x1U);
 L_02fc:;
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0300 (phys 0x8B810..0x8B8BB, size=172B, 61 insns)
+ * 8B51:0300 (phys 0x8B810..0x8B8BB, size=172B)
+ * Executive command opcode 91 handler: 80287 FPU waveform math core (coord)
  * ============================================================================ */
-uint16_t b1_8b51_0300(void)
+uint16_t exec_cmd_091_wfm_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(dx));
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_03a6;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_034e;
-    ax = b1_8b51_02ca(); /* 8B51:02CA */
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x015CU));
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    cur_val = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_03a6; }
+    if ((slot_idx) == (0x0U)) { goto L_034e; }
+    acc = wfm_fpu_ipc_send();
 L_034e:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0376;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0376;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x121U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((status) != (0x1U)) { goto L_0376; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_0376; }
+    acc = rom_report_instrument_error(5U, 0x121U, acc, 0U, acc, 0xFFFFU);
     goto L_0396;
 L_0376:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_038d;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    ax = b1_8b51_216b(); /* 8B51:216B */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((status) != (0x0U)) { goto L_038d; }
+    acc = wfm_fpu_fpu_calc_7(cur_val, limit_val, tmp_val);
 L_038d:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    b1_wr16(ds, (uint16_t)(di + 0x24), (uint16_t)(ax));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(status);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0x24), (uint16_t)(acc));
 L_0396:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_03a6;
-    ax = b1_8b51_01bc(); /* 8B51:01BC */
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
+    if ((slot_idx) == (0x0U)) { goto L_03a6; }
+    acc = wfm_fpu_dispatch();
+    acc = wfm_fpu_dispatch_6();
 L_03a6:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:03AC (phys 0x8B8BC..0x8B9E9, size=302B, 112 insns)
+ * 8B51:03AC (phys 0x8B8BC..0x8B9E9, size=302B)
+ * Executive command opcode 107 handler: 80287 FPU waveform math core (coord)
  * ============================================================================ */
-uint16_t b1_8b51_03ac(void)
+uint16_t exec_cmd_107_wfm_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_03df;
-    ax = b1_8b51_02ca(); /* 8B51:02CA */
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x015CU));
+    cur_val = (uint16_t)(acc);
+    if ((cur_val) == (0x0U)) { goto L_03df; }
+    acc = wfm_fpu_ipc_send();
 L_03df:;
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_03eb;
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_03eb; }
     goto L_04d4;
 L_03eb:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x29U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a6b6_0000(); /* A6B6:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_0423;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x7U);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_043b;
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    acc = param_inst_master_get(0U, 0x29U, frame_bp - 0xc, 0x1130U);
+    if ((int16_t)(slot_idx) < (int16_t)(0x0U)) { goto L_0423; }
+    if ((int16_t)(slot_idx) <= (int16_t)(0x7U)) { goto L_043b; }
 L_0423:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFBU);
+    acc = (uint16_t)(0xFBU);
 L_042f:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(1U, acc);
     goto L_04c4;
 L_043b:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_04c4;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) != (cmp_b)) goto L_0469;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_9cba_1b1b(); /* 9CBA:1B1B */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0469;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xD4U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) == (0x1U)) { goto L_04c4; }
+    if ((step_cnt) != (0x3U)) { goto L_0469; }
+    acc = trace_desc_coord_4(slot_idx);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0469; }
+    acc = (uint16_t)(0xD4U);
     goto L_042f;
 L_0469:;
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_9e98_0000(); /* 9E98:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_04b3;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_04b3;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x121U);
+    attr_val = (uint16_t)(0x1U);
+    acc = param_wfm_attr_get(slot_idx, 0x1U, frame_bp - 0xe, 0x1130U);
+    if ((attr_val) != (0x0U)) { goto L_04b3; }
+    acc = (uint16_t)(slot_idx);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_04b3; }
+    acc = (uint16_t)(0x121U);
     goto L_042f;
 L_04b3:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_8b51_216b(); /* 8B51:216B */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_fpu_calc_7(slot_idx, limit_val, tmp_val);
 L_04c4:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_04d4;
-    ax = b1_8b51_01bc(); /* 8B51:01BC */
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
+    if ((cur_val) == (0x0U)) { goto L_04d4; }
+    acc = wfm_fpu_dispatch();
+    acc = wfm_fpu_dispatch_6();
 L_04d4:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:04DA (phys 0x8B9EA..0x8BAEC, size=259B, 99 insns)
+ * 8B51:04DA (phys 0x8B9EA..0x8BAEC, size=259B)
+ * Executive command opcode 58 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_04da(void)
+uint16_t exec_cmd_058_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x14U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_04ee;
+    uint16_t cur_val = 0U;
+    uint16_t flags = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)rec_off; (void)status; (void)fp_tmp;
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_04ee; }
     goto L_05d7;
 L_04ee:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x10);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x19U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a927_00bc(); /* A927:00BC */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_052a;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xD3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    slot_idx = (uint16_t)(acc);
+    acc = param_cursor_cfg_get(slot_idx, 0x19U, frame_bp - 0x10, 0x1130U);
+    if ((flags) != (0x1U)) { goto L_052a; }
+    acc = rom_report_instrument_error(5U, 0xD3U, acc, 0U, acc, 0xFFFFU);
     goto L_05d7;
 L_052a:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_053d;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x0U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) != (0x0U)) { goto L_053d; }
+    status = (uint16_t)(0x0U);
+    fp_acc = 0.0;
     goto L_05a6;
 L_053d:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_05aa;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x12U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a927_00bc(); /* A927:00BC */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) != (cmp_b)) goto L_0573;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x6U));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x4U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    if ((acc) != (0x1U)) { goto L_05aa; }
+    status = (uint16_t)(0x1U);
+    acc = param_cursor_cfg_get(slot_idx, 0x12U, frame_bp - 6, 0x1130U);
+    if ((cur_val) != (0x3U)) { goto L_0573; }
+    tmp_val = (uint16_t)(0x6U);
+    limit_val = (uint16_t)(0x4U);
     goto L_057d;
 L_0573:;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x3U));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x2U));
+    tmp_val = (uint16_t)(0x3U);
+    limit_val = (uint16_t)(0x2U);
 L_057d:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a927_00bc(); /* A927:00BC */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_8b51_292e(); /* 8B51:292E */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_cursor_cfg_get(slot_idx, tmp_val, frame_bp - 0xc, 0x1130U);
+    acc = wfm_fpu_dispatch_11(slot_idx, limit_val, step_cnt, frame_bp - 0xe, 0x1130U);
 L_05a6:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x14), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x14] */
-    (void)b1_fpu_pop();
+    rec_off = (uint16_t)(int16_t)(fp_acc);
 L_05aa:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x14);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x30U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a927_0489(); /* A927:0489 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2FU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a927_0489(); /* A927:0489 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
+    acc = param_cursor_cfg_set(slot_idx, 0x30U, frame_bp - 0x14, 0x1130U);
+    acc = param_cursor_cfg_set(slot_idx, 0x2FU, frame_bp - 2, 0x1130U);
+    acc = wfm_fpu_dispatch_6();
 L_05d7:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:05DD (phys 0x8BAED..0x8BB03, size=23B, 12 insns)
+ * 8B51:05DD (phys 0x8BAED..0x8BB03, size=23B)
+ * Executive command opcode 82 handler: 80287 FPU waveform math core (get_state)
  * ============================================================================ */
-uint16_t b1_8b51_05dd(void)
+uint16_t exec_cmd_082_wfm_fpu_get_state(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_060b(); /* 8B51:060B */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U;
+    acc = wfm_fpu_dispatch_2(msg_off, msg_seg);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:05F4 (phys 0x8BB04..0x8BB1A, size=23B, 12 insns)
+ * 8B51:05F4 (phys 0x8BB04..0x8BB1A, size=23B)
+ * Executive command opcode 83 handler: 80287 FPU waveform math core (get_state)
  * ============================================================================ */
-uint16_t b1_8b51_05f4(void)
+uint16_t exec_cmd_083_wfm_fpu_get_state(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_060b(); /* 8B51:060B */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U;
+    acc = wfm_fpu_dispatch_2(msg_off, msg_seg);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:060B (phys 0x8BB1B..0x8BD10, size=502B, 169 insns)
+ * 8B51:060B (phys 0x8BB1B..0x8BD10, size=502B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_060b(void)
+uint16_t wfm_fpu_dispatch_2(uint16_t wfm_id, uint16_t buf_off)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x1EU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d5a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d5a) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x12) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x52U);
-    if ((cmp_a) != (cmp_b)) goto L_0679;
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(0x0U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12)));
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x18), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x16), (uint16_t)(dx));
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d6a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d6a) + 2U));
-    di = (uint16_t)(b1_rd16(ds, (uint16_t)(si + 0x16)));
+    uint16_t attr_val = 0U;
+    uint16_t chan_idx = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t err_code = 0U;
+    uint16_t flags = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t mode_val = 0U;
+    uint16_t range_hi = 0U;
+    uint16_t range_lo = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t rec_seg = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)wfm_id; (void)buf_off; (void)range_hi; (void)range_lo; (void)slot_idx; (void)fp_acc; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0142U));
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    cur_val = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    rec_off = (uint16_t)(acc);
+    flags = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x12) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    rec_seg = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    if ((acc) != (0x52U)) { goto L_0679; }
+    step_cnt = (uint16_t)(0x0U);
+    acc = (uint16_t)(cur_val);
+    tmp_val = (uint16_t)(acc);
+    acc = (uint16_t)(rec_off);
+    acc = (uint16_t)((acc) + 1U);
+    acc = (uint16_t)((acc) + 1U);
+    mode_val = (uint16_t)(acc);
+    chan_idx = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x265EU, 0x00B2U));
     goto L_069e;
 L_0679:;
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(0x1U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x12) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x18), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x16), (uint16_t)(dx));
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d6a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d6a) + 2U));
-    di = (uint16_t)(b1_rd16(ds, (uint16_t)(si + 0x1a)));
+    step_cnt = (uint16_t)(0x1U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x12) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)));
+    tmp_val = (uint16_t)(acc);
+    acc = (uint16_t)(rec_off);
+    data_reg = (uint16_t)(flags);
+    acc = (uint16_t)((acc) + (0x4U));
+    mode_val = (uint16_t)(acc);
+    chan_idx = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x265EU, 0x00B6U));
 L_069e:;
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    ax = (uint16_t)(b1_rd16(cs, (uint16_t)(di + 0x2e2c)));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x3U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_06b3;
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    acc = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(dst_reg + 0x2e2c)));
+    attr_val = (uint16_t)(acc);
+    acc = (uint16_t)(rec_seg);
+    if ((uint16_t)(acc) <= (uint16_t)(0x3U)) { goto L_06b3; }
     goto L_07f6;
 L_06b3:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_06c4;
     case 1U: goto L_06c4;
     case 2U: goto L_079d;
@@ -903,1148 +551,775 @@ L_06b3:;
     default: break;
     }
 L_06c4:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x18)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x16)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x1c), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x1a), (uint16_t)(dx));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x12) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0735;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) & (0xFFFEU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x1e), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_070f;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
+    acc = (uint16_t)(mode_val);
+    data_reg = (uint16_t)(chan_idx);
+    acc = (uint16_t)((acc) + (0x4U));
+    range_hi = (uint16_t)(acc);
+    range_lo = (uint16_t)(data_reg);
+    acc = (uint16_t)(tmp_val);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    limit_val = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x12) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_0735; }
+    acc = (uint16_t)(limit_val);
+    acc = (uint16_t)((acc) - 1U);
+    acc = (uint16_t)((acc) & (0xFFFEU));
+    err_code = (uint16_t)(acc);
+    if ((attr_val) != (0x1U)) { goto L_070f; }
+    acc = (uint16_t)(status);
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
     goto L_0767;
 L_070f:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0xa)))); /* fild word ptr [bp - 0xa] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2d6e] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(ax);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(di); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) & (0xFFFEU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    fp_acc = (double)(int16_t)(limit_val);
+    fp_acc = ((double)(int16_t)(limit_val) / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    dst_reg = (uint16_t)(acc);
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(dst_reg); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    status = (uint16_t)(acc);
+    acc = (uint16_t)((acc) & (0xFFFEU));
     goto L_0767;
 L_0735:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x1e), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0747;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
+    acc = (uint16_t)(limit_val);
+    acc = (uint16_t)((acc) - 1U);
+    err_code = (uint16_t)(acc);
+    if ((attr_val) != (0x1U)) { goto L_0747; }
+    acc = (uint16_t)(status);
     goto L_0767;
 L_0747:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_075f;
-    ax = (uint16_t)(0x1U);
+    acc = wfm_fpu_dispatch_8(tmp_val);
+    src_reg = (uint16_t)(acc);
+    if ((attr_val) != (0x2U)) { goto L_075f; }
+    acc = (uint16_t)(0x1U);
     goto L_0762;
 L_075f:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
+    acc = (uint16_t)(attr_val);
 L_0762:;
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(si); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(status); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(src_reg); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
 L_0767:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1c)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x1c) + 2U));
-    cmp_a = (uint16_t)((b1_rd16(ds, (uint16_t)(di))) + (ax)); cmp_b = 0U; b1_wr16(ds, (uint16_t)(di), (uint16_t)(cmp_a));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1e)));
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_077a;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1e)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x1c)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x1c) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)((mem_rd16(data_seg, (uint16_t)(dst_reg))) + (acc)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    if ((int16_t)(acc) <= (int16_t)(err_code)) { goto L_077a; }
+    acc = (uint16_t)(err_code);
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(acc));
     goto L_0786;
 L_077a:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1c)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x1c) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0786;
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x0U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x1c)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x1c) + 2U));
+    if ((int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg))) >= (int16_t)(0x0U)) { goto L_0786; }
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(0x0U));
 L_0786:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    ax = b1_8b51_0801(); /* 8B51:0801 */
+    acc = wfm_fpu_ipc_send_2(cur_val, rec_seg, step_cnt, mem_rd16(0x3C00U, 0x015CU));
     goto L_07f3;
 L_079d:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) != (cmp_b)) goto L_07ae;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x18)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x16)));
-    cmp_a = (uint16_t)((ax) + (0xAU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    if ((rec_seg) != (0x3U)) { goto L_07ae; }
+    acc = (uint16_t)(mode_val);
+    data_reg = (uint16_t)(chan_idx);
+    acc = (uint16_t)((acc) + (0xAU));
     goto L_07b4;
 L_07ae:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x18)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x16)));
+    acc = (uint16_t)(mode_val);
+    data_reg = (uint16_t)(chan_idx);
 L_07b4:;
-    b1_wr16(ss, (uint16_t)(bp - 0x1c), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x1a), (uint16_t)(dx));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1c)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x1c) + 2U));
-    cmp_a = (uint16_t)((b1_rd16(ds, (uint16_t)(di))) + (ax)); cmp_b = 0U; b1_wr16(ds, (uint16_t)(di), (uint16_t)(cmp_a));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1FFU);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_07d2;
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x1FFU));
+    range_hi = (uint16_t)(acc);
+    range_lo = (uint16_t)(data_reg);
+    acc = (uint16_t)(attr_val);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(status); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x1c)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x1c) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)((mem_rd16(data_seg, (uint16_t)(dst_reg))) + (acc)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    if ((int16_t)(acc) < (int16_t)(0x1FFU)) { goto L_07d2; }
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(0x1FFU));
     goto L_07de;
 L_07d2:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1c)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x1c) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_07de;
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x0U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x1c)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x1c) + 2U));
+    if ((int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg))) >= (int16_t)(0x0U)) { goto L_07de; }
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(0x0U));
 L_07de:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    ax = b1_8b51_0915(); /* 8B51:0915 */
+    acc = wfm_fpu_ipc_send_3(cur_val, step_cnt, rec_seg, mem_rd16(0x3C00U, 0x015CU));
 L_07f3:;
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
 L_07f6:;
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0801 (phys 0x8BD11..0x8BE24, size=276B, 87 insns)
+ * 8B51:0801 (phys 0x8BD11..0x8BE24, size=276B)
+ * 80287 FPU waveform math core: ipc_send
  * ============================================================================ */
-uint16_t b1_8b51_0801(void)
+uint16_t wfm_fpu_ipc_send_2(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(dx));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0836;
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0xFU));
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U, ext_seg = 0x8B51U;
+    (void)limit_val; (void)step_cnt; (void)src_reg; (void)ext_seg;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    tmp_val = (uint16_t)(acc);
+    cur_val = (uint16_t)(data_reg);
+    if ((buf_seg) != (0x0U)) { goto L_0836; }
+    acc = (uint16_t)((acc) + 1U);
+    acc = (uint16_t)((acc) + 1U);
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
+    slot_idx = (uint16_t)(0xFU);
     goto L_084a;
 L_0836:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x10U));
+    acc = (uint16_t)(tmp_val);
+    data_reg = (uint16_t)(cur_val);
+    acc = (uint16_t)((acc) + (0x4U));
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
+    slot_idx = (uint16_t)(0x10U);
 L_084a:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0873;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0873;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_225d(); /* 8B51:225D */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(ax));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    status = (uint16_t)(acc);
+    if ((buf_off) != (0x1U)) { goto L_0873; }
+    if ((buf_seg) != (0x1U)) { goto L_0873; }
+    acc = wfm_fpu_process(wfm_id, tmp_val, cur_val);
+    wfm_id = (uint16_t)(acc);
 L_0873:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d84))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d82))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d80))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d7e))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d7c))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d7a))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_0a46(); /* 8B51:0A46 */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d76)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d76) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d86)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d86) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d76)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d76) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_08bf;
-    ax = (uint16_t)(0xDU);
+    acc = wfm_fpu_fpu_calc_2(wfm_id, status, mem_rd16(0x8B51U, (uint16_t)(0x2d7a)), mem_rd16(0x8B51U, (uint16_t)(0x2d7c)), mem_rd16(0x8B51U, (uint16_t)(0x2d7e)), mem_rd16(0x8B51U, (uint16_t)(0x2d80)), mem_rd16(0x8B51U, (uint16_t)(0x2d82)), mem_rd16(0x8B51U, (uint16_t)(0x2d84)));
+    mem_wr16(0x1EDFU, 0x001CU, (uint16_t)(acc));
+    dst_reg = (uint16_t)(0x0010U);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(slot_idx);
+    mem_wr16(0x1EDFU, 0x0010U, (uint16_t)(acc));
+    if ((mem_rd16(0x1EDFU, 0x001CU)) == (0x0U)) { goto L_08bf; }
+    acc = (uint16_t)(0xDU);
     goto L_08c2;
 L_08bf:;
-    ax = (uint16_t)(0x7U);
+    acc = (uint16_t)(0x7U);
 L_08c2:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8a) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_090f;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d2e))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d2c))));
-    ax = (uint16_t)(0xF004U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF2EBU, 0x029DU, ax, dx); /* ext_ipc_send_msg */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d08)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d08) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x5U));
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d76)));
-    es = b1_rd16(cs, (uint16_t)((0x2d76) + 2U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d0c)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d0c) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d10)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d10) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
+    mem_wr16(0x1EDFU, 0x000CU, (uint16_t)(acc));
+    if ((sample_cnt) == (0x0U)) { goto L_090f; }
+    acc = rom_ipc_send(5U, 0xF004U, mem_rd16(0x8B51U, (uint16_t)(0x2d2c)), mem_rd16(0x8B51U, (uint16_t)(0x2d2e)), 0x16U, 0x1U);
+    mem_wr16(0x1EDFU, 0x0028U, (uint16_t)(0x5U));
+    src_reg = (uint16_t)(0x001CU);
+    ext_seg = 0x1EDFU;
+    dst_reg = (uint16_t)(0x002AU);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(mem_rd16(0x1EDFU, 0x001CU));
+    mem_wr16(0x1EDFU, 0x002AU, (uint16_t)(acc));
+    dst_reg = (uint16_t)(0x002CU);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(mem_rd16(0x1EDFU, 0x001CU));
+    mem_wr16(0x1EDFU, 0x002CU, (uint16_t)(acc));
 L_090f:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0915 (phys 0x8BE25..0x8BF55, size=305B, 104 insns)
+ * 8B51:0915 (phys 0x8BE25..0x8BF55, size=305B)
+ * 80287 FPU waveform math core: ipc_send
  * ============================================================================ */
-uint16_t b1_8b51_0915(void)
+uint16_t wfm_fpu_ipc_send_3(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x1AU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x1U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x14) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0x16), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0959;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0xFU));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    uint16_t attr_val = 0U;
+    uint16_t chan_idx = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t flags = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t mode_val = 0U;
+    uint16_t range_lo = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t rec_seg = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U, ext_seg = 0x8B51U;
+    (void)attr_val; (void)cur_val; (void)limit_val; (void)step_cnt; (void)tmp_val;
+    attr_val = (uint16_t)(0x0U);
+    flags = (uint16_t)(0x1U);
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    rec_seg = (uint16_t)(acc);
+    rec_off = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x14)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x14) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    chan_idx = (uint16_t)(acc);
+    if ((buf_off) != (0x0U)) { goto L_0959; }
+    status = (uint16_t)(0xFU);
+    acc = (uint16_t)(rec_seg);
+    acc = (uint16_t)((acc) + 1U);
+    acc = (uint16_t)((acc) + 1U);
     goto L_0967;
 L_0959:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x10U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    status = (uint16_t)(0x10U);
+    acc = (uint16_t)(rec_seg);
+    data_reg = (uint16_t)(rec_off);
+    acc = (uint16_t)((acc) + (0x4U));
 L_0967:;
-    b1_wr16(ss, (uint16_t)(bp - 0x1a), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x18), (uint16_t)(dx));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_09a2;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0xFEU));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    dx = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(dx));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1a)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x18)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8e) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_09c1;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x2U));
+    range_lo = (uint16_t)(acc);
+    mode_val = (uint16_t)(data_reg);
+    if ((buf_seg) != (0x2U)) { goto L_09a2; }
+    slot_idx = (uint16_t)(0xFEU);
+    acc = (uint16_t)(frame_bp - 0xe);
+    data_reg = (uint16_t)(0x1130U);
+    tmp_val = (uint16_t)(acc);
+    cur_val = (uint16_t)(data_reg);
+    acc = (uint16_t)(range_lo);
+    data_reg = (uint16_t)(mode_val);
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0144U));
+    if ((acc) == (0x1U)) { goto L_09c1; }
+    flags = (uint16_t)(0x2U);
     goto L_09c1;
 L_09a2:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0xFFU));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x1a)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x18)));
-    cmp_a = (uint16_t)((ax) + (0xAU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(dx));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    dx = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
+    slot_idx = (uint16_t)(0xFFU);
+    acc = (uint16_t)(range_lo);
+    data_reg = (uint16_t)(mode_val);
+    acc = (uint16_t)((acc) + (0xAU));
+    tmp_val = (uint16_t)(acc);
+    cur_val = (uint16_t)(data_reg);
+    acc = (uint16_t)(frame_bp - 0xe);
+    data_reg = (uint16_t)(0x1130U);
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
 L_09c1:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d86)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d86) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    si = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    es = b1_rd16(ss, (uint16_t)((bp - 8) + 2U));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d7a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d7a) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d7e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d7e) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8a) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0xDU));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d76)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d76) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8e) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0a0b;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(0x0010U);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(status);
+    mem_wr16(0x1EDFU, 0x0010U, (uint16_t)(acc));
+    src_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 8)));
+    ext_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 8) + 2U));
+    dst_reg = (uint16_t)(0x0012U);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(mem_rd16(ext_seg, (uint16_t)(src_reg)));
+    mem_wr16(0x1EDFU, 0x0012U, (uint16_t)(acc));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    { int16_t divisor = (int16_t)(flags); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
+    mem_wr16(0x1EDFU, 0x0014U, (uint16_t)(acc));
+    mem_wr16(0x1EDFU, 0x000CU, (uint16_t)(0xDU));
+    dst_reg = (uint16_t)(0x001CU);
+    data_seg = 0x1EDFU;
+    acc = (uint16_t)(slot_idx);
+    mem_wr16(0x1EDFU, 0x001CU, (uint16_t)(acc));
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0144U));
+    if ((acc) != (0x1U)) { goto L_0a0b; }
+    acc = (uint16_t)((acc) - (acc));
     goto L_0a15;
 L_0a0b:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x16)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    ax = (uint16_t)(b1_rd16(cs, (uint16_t)(di + 0x2e28)));
+    dst_reg = (uint16_t)(chan_idx);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    acc = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(dst_reg + 0x2e28)));
 L_0a15:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d82)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d82) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_0a40;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d2e))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d2c))));
-    ax = (uint16_t)(0xF004U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF2EBU, 0x029DU, ax, dx); /* ext_ipc_send_msg */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    mem_wr16(0x1EDFU, 0x001AU, (uint16_t)(acc));
+    if ((sample_cnt) == (0x0U)) { goto L_0a40; }
+    acc = rom_ipc_send(5U, 0xF004U, mem_rd16(0x8B51U, (uint16_t)(0x2d2c)), mem_rd16(0x8B51U, (uint16_t)(0x2d2e)), 0x16U, 0x1U);
 L_0a40:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0A46 (phys 0x8BF56..0x8C0CE, size=377B, 136 insns)
+ * 8B51:0A46 (phys 0x8BF56..0x8C0CE, size=377B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_0a46(void)
+uint16_t wfm_fpu_fpu_calc_2(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode, uint16_t flags, uint16_t aux_val)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x26U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x14) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0x16), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8e) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0a85;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    double fp_offset = 0.0;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, cnt_reg = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U, ext_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)flags; (void)aux_val; (void)fp_val; (void)limit_val; (void)step_cnt; (void)cmp_lhs; (void)cmp_rhs; (void)fp_tmp;
+    fp_acc = 0.0;
+    fp_val = (0.0);
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x14)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x14) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    attr_val = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0144U));
+    if ((acc) != (0x1U)) { goto L_0a85; }
+    acc = (uint16_t)((acc) - (acc));
     goto L_0a8f;
 L_0a85:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x16)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    ax = (uint16_t)(b1_rd16(cs, (uint16_t)(di + 0x2e28)));
+    dst_reg = (uint16_t)(attr_val);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    acc = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(dst_reg + 0x2e28)));
 L_0a8f:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x16) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x10);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_a006_0000(); /* A006:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x14) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0af8;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 0x10)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    bx = (uint16_t)(0xAD4U);
-    cx = (uint16_t)(0x3U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x16)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x16) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(acc));
+    acc = param_channel_cfg_get(wfm_id, 0x1U, frame_bp - 0x10, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x14)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x14) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_0af8; }
+    dst_reg = (uint16_t)(buf_off);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + (tmp_val));
+    data_seg = (uint16_t)(cur_val);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    status = (uint16_t)(acc);
+    base_reg = (uint16_t)(0xAD4U);
+    cnt_reg = (uint16_t)(0x3U);
 L_0ac9:;
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(cs, (uint16_t)(bx)));
-    if (--cx != 0U) goto L_0ac9;
-    /* indirect cs jump: word ptr cs:[bx + 6] */
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(bx + si - 0x7fff))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(bx + si - 0x7fff), (uint8_t)(cmp_a));
-    cmp_a = (uint16_t)((((uint8_t)((dx >> 8) & 0xFFU))) | (((uint8_t)(dx & 0xFFU)))); cmp_b = 0U; dx = (uint16_t)((dx & 0x00FFU) | (((uint16_t)(cmp_a) & 0xFFU) << 8));
-    cmp_a = (uint16_t)((((uint8_t)((dx >> 8) & 0xFFU))) | (((uint8_t)(dx & 0xFFU)))); cmp_b = 0U; dx = (uint16_t)((dx & 0x00FFU) | (((uint16_t)(cmp_a) & 0xFFU) << 8));
-    cmp_a = (uint16_t)((((uint8_t)(cx & 0xFFU))) | (b1_rd8(ss, (uint16_t)(bp + di - 0x9ba)))); cmp_b = 0U; cx = (uint16_t)((cx & 0xFF00U) | ((uint16_t)(cmp_a) & 0xFFU));
-    cmp_a = (uint16_t)((ax) ^ (0x8000U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cx = (uint16_t)((cx & 0xFF00U) | ((uint16_t)(0x7U) & 0xFFU));
-    ax = (uint16_t)((uint16_t)((int16_t)(ax) >> ((((uint8_t)(cx & 0xFFU))) & 15U)));
-    cmp_a = (uint16_t)((ax) & (0x1FFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((di) + 1U); cmp_b = 0U; di = (uint16_t)(cmp_a);
+    base_reg = (uint16_t)((base_reg) + 1U);
+    base_reg = (uint16_t)((base_reg) + 1U);
+    cmp_lhs = (uint16_t)(acc); cmp_rhs = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(base_reg)));
+    if (--cnt_reg != 0U) { goto L_0ac9; }
+    mem_wr8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff), (uint8_t)((mem_rd8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff))) + ((uint8_t)(acc & 0xFFU))));
+    data_reg = (uint16_t)((data_reg & 0x00FFU) | (((uint16_t)(((uint8_t)((data_reg >> 8) & 0xFFU)) | ((uint8_t)(data_reg & 0xFFU))) & 0xFFU) << 8));
+    data_reg = (uint16_t)((data_reg & 0x00FFU) | (((uint16_t)(((uint8_t)((data_reg >> 8) & 0xFFU)) | ((uint8_t)(data_reg & 0xFFU))) & 0xFFU) << 8));
+    cnt_reg = (uint16_t)((cnt_reg & 0xFF00U) | ((uint16_t)(((uint8_t)(cnt_reg & 0xFFU)) | (mem_rd8(0x1130U, (uint16_t)(frame_bp + dst_reg - 0x9ba)))) & 0xFFU));
+    acc = (uint16_t)((acc) ^ (0x8000U));
+    cnt_reg = (uint16_t)((cnt_reg & 0xFF00U) | ((uint16_t)(0x7U) & 0xFFU));
+    acc = (uint16_t)((uint16_t)((int16_t)(acc) >> (((uint8_t)(cnt_reg & 0xFFU)) & 15U)));
+    acc = (uint16_t)((acc) & (0x1FFU));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(buf_off);
+    dst_reg = (uint16_t)((dst_reg) + 1U);
     goto L_0b2d;
 L_0af8:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x14) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x4c)))); /* fild word ptr [di + 0x4c] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x14) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2a))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_0b21;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((ax) - (b1_rd16(ds, (uint16_t)(di + 0x2c)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x14)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x14) + 2U));
+    fp_acc = (double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x4c)));
+    fp_val = ((double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x4c))));
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    src_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x14)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x14) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2a))) == (0x0U)) { goto L_0b21; }
+    acc = (uint16_t)(buf_off);
+    acc = (uint16_t)((acc) - (mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2c))));
     goto L_0b24;
 L_0b21:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
+    acc = (uint16_t)(buf_off);
 L_0b24:;
-    /* cdq  */
-    { int16_t _d = (int16_t)(si); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
+    { int16_t divisor = (int16_t)(src_reg); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(buf_off);
 L_0b2d:;
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 0x10)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    bx = (uint16_t)(0xB4BU);
-    cx = (uint16_t)(0x3U);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + (tmp_val));
+    data_seg = (uint16_t)(cur_val);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    slot_idx = (uint16_t)(acc);
+    base_reg = (uint16_t)(0xB4BU);
+    cnt_reg = (uint16_t)(0x3U);
 L_0b40:;
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(cs, (uint16_t)(bx)));
-    if (--cx != 0U) goto L_0b40;
-    /* indirect cs jump: word ptr cs:[bx + 6] */
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(bx + si - 0x7fff))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(bx + si - 0x7fff), (uint8_t)(cmp_a));
-    cmp_a = (uint16_t)((bx) | (b1_rd16(ds, (uint16_t)(bx - 0x60f5)))); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((bx) | (b1_rd16(ss, (uint16_t)(bp + di - 0x20d2)))); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(es));
-    ax = b1_call_far(0x5EDDU, 0x9B2DU, ax, dx);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* ficomp dword ptr [bp + di + 0x46dd] */
-    /* clc  */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0x2d92] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr [bp - 0x26] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x1e), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x1e] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    cmp_a = (uint16_t)((ax) ^ (0x8000U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cx = (uint16_t)((cx & 0xFF00U) | ((uint16_t)(0x7U) & 0xFFU));
-    ax = (uint16_t)((uint16_t)((int16_t)(ax) >> ((((uint8_t)(cx & 0xFFU))) & 15U)));
-    cmp_a = (uint16_t)((ax) & (0x1FFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 0x1e] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x14))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    ax = b1_8b51_0bbf(); /* 8B51:0BBF */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    base_reg = (uint16_t)((base_reg) + 1U);
+    base_reg = (uint16_t)((base_reg) + 1U);
+    cmp_lhs = (uint16_t)(acc); cmp_rhs = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(base_reg)));
+    if (--cnt_reg != 0U) { goto L_0b40; }
+    mem_wr8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff), (uint8_t)((mem_rd8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff))) + ((uint8_t)(acc & 0xFFU))));
+    base_reg = (uint16_t)((base_reg) | (mem_rd16(data_seg, (uint16_t)(base_reg - 0x60f5))));
+    base_reg = (uint16_t)((base_reg) | (mem_rd16(0x1130U, (uint16_t)(frame_bp + dst_reg - 0x20d2))));
+    acc = call_far_rom(0x5EDDU, 0x9B2DU, ext_seg, 0U);
+    cmp_lhs = ((fp_acc) < (mem_fpu_rd32_bits(mem_rd32(0x1130U, (uint16_t)(frame_bp + dst_reg + 0x46dd))))) ? 0U : (((fp_acc) > (mem_fpu_rd32_bits(mem_rd32(0x1130U, (uint16_t)(frame_bp + dst_reg + 0x46dd))))) ? 2U : 1U); cmp_rhs = 1U;
+    fp_acc = (fp_acc * mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
+    fp_acc = (fp_acc / fp_offset);
+    fp_scale = (fp_acc);
+    acc = (uint16_t)(slot_idx);
+    acc = (uint16_t)((acc) ^ (0x8000U));
+    cnt_reg = (uint16_t)((cnt_reg & 0xFF00U) | ((uint16_t)(0x7U) & 0xFFU));
+    acc = (uint16_t)((uint16_t)((int16_t)(acc) >> (((uint8_t)(cnt_reg & 0xFFU)) & 15U)));
+    acc = (uint16_t)((acc) & (0x1FFU));
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_acc = (fp_acc + fp_scale);
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    slot_idx = (uint16_t)(acc);
+    acc = wfm_fpu_init_fields(status, slot_idx, buf_seg, sample_cnt, scale_idx, mode);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0BBF (phys 0x8C0CF..0x8C1CB, size=253B, 84 insns)
+ * 8B51:0BBF (phys 0x8C0CF..0x8C1CB, size=253B)
+ * 80287 FPU waveform math core: init_fields
  * ============================================================================ */
-uint16_t b1_8b51_0bbf(void)
+uint16_t wfm_fpu_init_fields(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x1U));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x8000U);
-    if ((cmp_a) != (cmp_b)) goto L_0bdd;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0xFFU));
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)(0x0U));
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    (void)buf_seg; (void)sample_cnt; (void)scale_idx; (void)mode;
+    status = (uint16_t)(0x1U);
+    if ((buf_off) != (0x8000U)) { goto L_0bdd; }
+    status = (uint16_t)(0xFFU);
+    buf_off = (uint16_t)(0x0U);
     goto L_0c00;
 L_0bdd:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0bef;
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x3U));
+    if ((int16_t)(buf_off) >= (int16_t)(0x0U)) { goto L_0bef; }
+    buf_off = (uint16_t)(0x0U);
+    status = (uint16_t)(0x3U);
     goto L_0c00;
 L_0bef:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x1FFU);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_0c00;
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)(0x1FFU));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x2U));
+    if ((int16_t)(buf_off) <= (int16_t)(0x1FFU)) { goto L_0c00; }
+    buf_off = (uint16_t)(0x1FFU);
+    status = (uint16_t)(0x2U);
 L_0c00:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x8000U);
-    if ((cmp_a) != (cmp_b)) goto L_0c1e;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0c14;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0xFEU));
+    if ((wfm_id) != (0x8000U)) { goto L_0c1e; }
+    if ((status) != (0x1U)) { goto L_0c14; }
+    status = (uint16_t)(0xFEU);
     goto L_0c41;
 L_0c14:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(ax));
+    acc = (uint16_t)((acc) - (acc));
+    status = (uint16_t)(acc);
+    wfm_id = (uint16_t)(acc);
     goto L_0c41;
 L_0c1e:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0c30;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x5U));
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(0x0U));
+    if ((int16_t)(wfm_id) >= (int16_t)(0x0U)) { goto L_0c30; }
+    status = (uint16_t)(0x5U);
+    wfm_id = (uint16_t)(0x0U);
     goto L_0c41;
 L_0c30:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x1FFU);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_0c41;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x4U));
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(0x1FFU));
+    if ((int16_t)(wfm_id) <= (int16_t)(0x1FFU)) { goto L_0c41; }
+    status = (uint16_t)(0x4U);
+    wfm_id = (uint16_t)(0x1FFU);
 L_0c41:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFU);
-    if ((cmp_a) == (cmp_b)) goto L_0ca3;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFEU);
-    if ((cmp_a) == (cmp_b)) goto L_0c86;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    ax = (uint16_t)(b1_rd16(cs, (uint16_t)(di + 0x2e32)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xa))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(cmp_a));
-    si = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    si = (uint16_t)(((uint16_t)(si) << ((0x1U) & 15U)));
-    si = (uint16_t)(((uint16_t)(si) << ((0x1U) & 15U)));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8e) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0c76;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
+    if ((status) == (0xFFU)) { goto L_0ca3; }
+    if ((status) == (0xFEU)) { goto L_0c86; }
+    dst_reg = (uint16_t)(status);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    acc = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(dst_reg + 0x2e32)));
+    wfm_id = (uint16_t)((wfm_id) + (acc));
+    src_reg = (uint16_t)(status);
+    src_reg = (uint16_t)(((uint16_t)(src_reg) << ((0x1U) & 15U)));
+    src_reg = (uint16_t)(((uint16_t)(src_reg) << ((0x1U) & 15U)));
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0144U));
+    if ((acc) != (0x1U)) { goto L_0c76; }
+    acc = (uint16_t)(buf_off);
     goto L_0c7f;
 L_0c76:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(b1_rd16(cs, (uint16_t)(0x2d9c))); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
+    acc = (uint16_t)(buf_off);
+    { int16_t divisor = (int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d9c))); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
 L_0c7f:;
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(si + 0x2e34)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(src_reg + 0x2e34))));
     goto L_0ca0;
 L_0c86:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d8e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d8e) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0c97;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0144U));
+    if ((acc) != (0x1U)) { goto L_0c97; }
+    acc = (uint16_t)(buf_off);
     goto L_0ca0;
 L_0c97:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(b1_rd16(cs, (uint16_t)(0x2d9c))); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
+    acc = (uint16_t)(buf_off);
+    { int16_t divisor = (int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d9c))); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
 L_0ca0:;
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)(ax));
+    buf_off = (uint16_t)(acc);
 L_0ca3:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xe) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x12) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xe) + 2U));
+    acc = (uint16_t)(wfm_id);
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(acc));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x12) + 2U));
+    acc = (uint16_t)(buf_off);
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(acc));
+    acc = (uint16_t)(status);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:0CBC (phys 0x8C1CC..0x8C7B5, size=1514B, 491 insns)
+ * 8B51:0CBC (phys 0x8C1CC..0x8C7B5, size=1514B)
+ * 80287 FPU waveform math core: dispatch (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_0cbc(void)
+uint16_t wfm_fpu_dispatch_3(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode, uint16_t flags, uint16_t aux_val)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x3AU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x1FFU));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(dx));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0x22), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)(0x0U));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0d0b;
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    uint16_t attr_val = 0U;
+    uint16_t cfg_word = 0U;
+    uint16_t chan_idx = 0U;
+    uint16_t col_idx = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t dst_idx = 0U;
+    uint16_t entry_id = 0U;
+    uint16_t err_code = 0U;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t limit_val = 0U;
+    uint16_t mask_bits = 0U;
+    uint16_t range_hi = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t rec_seg = 0U;
+    uint16_t row_idx = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t src_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, cnt_reg = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)scale_idx; (void)mode; (void)dst_idx; (void)err_code; (void)range_hi; (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    slot_idx = (uint16_t)(0x0U);
+    cur_val = (uint16_t)(0x1FFU);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    rec_seg = (uint16_t)(0x0U);
+    chan_idx = (uint16_t)(0x0U);
+    entry_id = (uint16_t)(0x0U);
+    cfg_word = (uint16_t)(0x0U);
+    if ((wfm_id) != (0x0U)) { goto L_0d0b; }
+    acc = (uint16_t)((acc) + 1U);
+    acc = (uint16_t)((acc) + 1U);
     goto L_0d14;
 L_0d0b:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)(limit_val);
+    data_reg = (uint16_t)(tmp_val);
+    acc = (uint16_t)((acc) + (0x4U));
 L_0d14:;
-    b1_wr16(ss, (uint16_t)(bp - 0x20), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x1e), (uint16_t)(dx));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x2U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0d25;
+    err_code = (uint16_t)(acc);
+    range_hi = (uint16_t)(data_reg);
+    acc = (uint16_t)(buf_seg);
+    if ((uint16_t)(acc) <= (uint16_t)(0x2U)) { goto L_0d25; }
     goto L_114b;
 L_0d25:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_0d34;
     case 1U: goto L_1117;
     case 2U: goto L_1136;
     default: break;
     }
 L_0d34:;
-    b1_wr16(ss, (uint16_t)(bp - 0x2c), (uint16_t)(0x1U));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0d68;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_225d(); /* 8B51:225D */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(dx));
+    dst_idx = (uint16_t)(0x1U);
+    if ((wfm_id) != (0x1U)) { goto L_0d68; }
+    acc = wfm_fpu_process(status, limit_val, tmp_val);
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
 L_0d68:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x20)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x20) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_0d86;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x20)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x20) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    attr_val = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    acc = (uint16_t)((acc) - 1U);
+    cur_val = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) == (0x1U)) { goto L_0d86; }
     goto L_0f5d;
 L_0d86:;
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 6))) & (0xFFFEU)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(cmp_a));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d9e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d9e) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x04D7U, ax, dx); /* ext_vrtx_qaccept_or_pend */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x26);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_bb96_0000(); /* BB96:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x26))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0dbb;
+    cur_val = (uint16_t)((cur_val) & (0xFFFEU));
+    acc = rom_vrtx_sem_pend(2U, mem_rd16(0x26BEU, 0x0008U), 0x1U);
+    acc = param_timebase_get(status, 0xDU, frame_bp - 0x26, 0x1130U);
+    if ((mask_bits) != (0x1U)) { goto L_0dbb; }
     goto L_0e85;
 L_0dbb:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_b592_00ac(); /* B592:00AC */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0de1;
+    acc = cursor_t16_process(status, mem_rd16(0x8B51U, (uint16_t)(0x2da2)), mem_rd16(0x8B51U, (uint16_t)(0x2da4)), mem_rd16(0x8B51U, (uint16_t)(0x2da6)), mem_rd16(0x8B51U, (uint16_t)(0x2da8)));
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0de1; }
     goto L_0e85;
 L_0de1:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x16);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xF2EBU, 0x0000U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0de1;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_c7bf_0000(); /* C7BF:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x1U));
+    acc = rom_ipc_recv(5U, mem_rd16(0x1EDFU, 0x0002U), frame_bp - 0x16, 0x1130U, acc, 0U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0de1; }
+    acc = wfm_router_subscribe_impl(mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), 0x1U, mem_rd16(0x1EDFU, 0x0006U));
+    chan_idx = (uint16_t)(0x1U);
+    rec_seg = (uint16_t)(0x1U);
 L_0e28:;
-    ax = (uint16_t)(0xC8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1c);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xF2EBU, 0x014FU, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0e85;
-    ax = b1_call_far(0xECF2U, 0x00AEU, ax, dx);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0e5b;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2daa)));
-    ds = b1_rd16(cs, (uint16_t)((0x2daa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0e28;
+    acc = rom_sub_F2EB_014F(5U, mem_rd16(0x1EDFU, 0x0002U), frame_bp - 0x1c, 0x1130U, 0x6U, 0xC8U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0e85; }
+    acc = rom_sub_ECF2_00AE(0U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0e5b; }
+    if ((mem_rd16(0x26C3U, 0x0000U)) != (0x0U)) { goto L_0e28; }
 L_0e5b:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_c7bf_0000(); /* C7BF:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(0x0U));
+    acc = wfm_router_subscribe_impl(mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), 0U, mem_rd16(0x1EDFU, 0x0006U));
+    rec_seg = (uint16_t)(0x0U);
+    chan_idx = (uint16_t)(0x0U);
 L_0e85:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x30);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a006_0000(); /* A006:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0eb9;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 0x30)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x2e)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x0U));
+    acc = param_channel_cfg_get(status, 0x1U, frame_bp - 0x30, 0x1130U);
+    if ((buf_off) != (0x0U)) { goto L_0eb9; }
+    dst_reg = (uint16_t)(attr_val);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + (col_idx));
+    data_seg = (uint16_t)(row_idx);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    step_cnt = (uint16_t)(acc);
+    slot_idx = (uint16_t)(acc);
+    rec_off = (uint16_t)(0x0U);
     goto L_0ed3;
 L_0eb9:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + 1U); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((di) + 1U); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 0x30)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x2e)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x6U));
+    dst_reg = (uint16_t)(attr_val);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + 1U);
+    dst_reg = (uint16_t)((dst_reg) + 1U);
+    dst_reg = (uint16_t)((dst_reg) + (col_idx));
+    data_seg = (uint16_t)(row_idx);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    step_cnt = (uint16_t)(acc);
+    slot_idx = (uint16_t)(acc);
+    rec_off = (uint16_t)(0x6U);
 L_0ed3:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_0ef6;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xC7BFU, 0x07EFU, ax, dx); /* wfm_router_publish */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((rec_seg) == (0x0U)) { goto L_0ef6; }
+    acc = call_bank1_api(0xC7BFU, 0x07EFU, mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), mem_rd16(0x1EDFU, 0x0006U), 0U); /* wfm_router_publish */
 L_0ef6:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_0f1c;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_c7bf_0000(); /* C7BF:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((chan_idx) == (0x0U)) { goto L_0f1c; }
+    acc = wfm_router_subscribe_impl(mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), 0U, mem_rd16(0x1EDFU, 0x0006U));
 L_0f1c:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d9e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d9e) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x0704U, ax, dx); /* ext_vrtx_qsignal */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    bx = (uint16_t)(0xF3FU);
-    cx = (uint16_t)(0x3U);
+    acc = rom_vrtx_sem_post(1U, mem_rd16(0x26BEU, 0x0008U));
+    acc = (uint16_t)(step_cnt);
+    base_reg = (uint16_t)(0xF3FU);
+    cnt_reg = (uint16_t)(0x3U);
 L_0f34:;
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(cs, (uint16_t)(bx)));
-    if (--cx != 0U) goto L_0f34;
-    if ((cmp_a) != (cmp_b)) goto L_0f55;
-    /* indirect cs jump: word ptr cs:[bx + 6] */
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(bx + si - 0x7fff))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(bx + si - 0x7fff), (uint8_t)(cmp_a));
-    if ((int16_t)(cmp_a) > (int16_t)(cmp_b)) goto L_0f95;
-    /* cmovnp dx, word ptr [bx + di] */
-    cmp_a = (uint16_t)((bx) - 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((di) + (ax)); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((si) + 1U); cmp_b = 0U; si = (uint16_t)(cmp_a);
-    /* hlt  */
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(bx + si))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(bx + si), (uint8_t)(cmp_a));
+    base_reg = (uint16_t)((base_reg) + 1U);
+    base_reg = (uint16_t)((base_reg) + 1U);
+    cmp_lhs = (uint16_t)(acc); cmp_rhs = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(base_reg)));
+    if (--cnt_reg != 0U) { goto L_0f34; }
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0f55; }
+    mem_wr8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff), (uint8_t)((mem_rd8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff))) + ((uint8_t)(acc & 0xFFU))));
+    if ((int16_t)(cmp_lhs) > (int16_t)(cmp_rhs)) { goto L_0f95; }
+    base_reg = (uint16_t)((base_reg) - 1U);
+    dst_reg = (uint16_t)((dst_reg) + (acc));
+    src_reg = (uint16_t)((src_reg) + 1U);
+    mem_wr8(data_seg, (uint16_t)(base_reg + src_reg), (uint8_t)((mem_rd8(data_seg, (uint16_t)(base_reg + src_reg))) + ((uint8_t)(acc & 0xFFU))));
     goto L_114b;
 L_0f55:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x0U));
+    slot_idx = (uint16_t)(0x0U);
     goto L_114b;
 L_0f5d:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0f76;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
+    if ((buf_off) != (0x0U)) { goto L_0f76; }
+    rec_off = (uint16_t)(0x2U);
+    acc = (uint16_t)(attr_val);
+    step_cnt = (uint16_t)(acc);
 L_0f6e:;
-    b1_wr16(ss, (uint16_t)(bp - 0x22), (uint16_t)(0x1U));
+    entry_id = (uint16_t)(0x1U);
     goto L_114b;
 L_0f76:;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d9e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d9e) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x04D7U, ax, dx); /* ext_vrtx_qaccept_or_pend */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x26);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
+    acc = rom_vrtx_sem_pend(2U, mem_rd16(0x26BEU, 0x0008U), 0x1U);
 L_0f95:;
-    ax = b1_bb96_0000(); /* BB96:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x26))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0fa6;
+    acc = param_timebase_get(0U, 0U, 0U, 0U);
+    if ((mask_bits) != (0x1U)) { goto L_0fa6; }
     goto L_1066;
 L_0fa6:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_b592_00ac(); /* B592:00AC */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0fcc;
+    acc = cursor_t16_process(status, mem_rd16(0x8B51U, (uint16_t)(0x2da2)), mem_rd16(0x8B51U, (uint16_t)(0x2da4)), mem_rd16(0x8B51U, (uint16_t)(0x2da6)), mem_rd16(0x8B51U, (uint16_t)(0x2da8)));
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0fcc; }
     goto L_1066;
 L_0fcc:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x16);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xF2EBU, 0x0000U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0fcc;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_c7bf_0000(); /* C7BF:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x1U));
-    ax = (uint16_t)(0xC8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1c);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xF2EBU, 0x014FU, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_1066;
-    ax = b1_call_far(0xECF2U, 0x00AEU, ax, dx);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_c7bf_0000(); /* C7BF:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(0x0U));
+    acc = rom_ipc_recv(5U, mem_rd16(0x1EDFU, 0x0002U), frame_bp - 0x16, 0x1130U, acc, 0U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0fcc; }
+    acc = wfm_router_subscribe_impl(mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), 0x1U, mem_rd16(0x1EDFU, 0x0006U));
+    chan_idx = (uint16_t)(0x1U);
+    rec_seg = (uint16_t)(0x1U);
+    acc = rom_sub_F2EB_014F(5U, mem_rd16(0x1EDFU, 0x0002U), frame_bp - 0x1c, 0x1130U, 0x6U, 0xC8U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_1066; }
+    acc = rom_sub_ECF2_00AE(0U);
+    acc = (uint16_t)((acc) | (acc));
+    acc = wfm_router_subscribe_impl(mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), 0U, mem_rd16(0x1EDFU, 0x0006U));
+    rec_seg = (uint16_t)(0x0U);
+    chan_idx = (uint16_t)(0x0U);
 L_1066:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x30);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a006_0000(); /* A006:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x6U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 0x30)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x2e)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    bx = (uint16_t)(0x10A3U);
-    cx = (uint16_t)(0x3U);
+    acc = param_channel_cfg_get(status, 0x1U, frame_bp - 0x30, 0x1130U);
+    rec_off = (uint16_t)(0x6U);
+    dst_reg = (uint16_t)(attr_val);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + (col_idx));
+    data_seg = (uint16_t)(row_idx);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    step_cnt = (uint16_t)(acc);
+    slot_idx = (uint16_t)(acc);
+    base_reg = (uint16_t)(0x10A3U);
+    cnt_reg = (uint16_t)(0x3U);
 L_1098:;
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((bx) + 1U); cmp_b = 0U; bx = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(cs, (uint16_t)(bx)));
-    if (--cx != 0U) goto L_1098;
-    if ((cmp_a) != (cmp_b)) goto L_10b8;
-    /* indirect cs jump: word ptr cs:[bx + 6] */
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(bx + si - 0x7fff))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(bx + si - 0x7fff), (uint8_t)(cmp_a));
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(di - 0x42f0))) + (((uint8_t)((bx >> 8) & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(di - 0x42f0), (uint8_t)(cmp_a));
-    cmp_a = (uint16_t)((((uint8_t)((bx >> 8) & 0xFFU))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; bx = (uint16_t)((bx & 0x00FFU) | (((uint16_t)(cmp_a) & 0xFFU) << 8));
-    cmp_a = (uint16_t)((si) + 1U); cmp_b = 0U; si = (uint16_t)(cmp_a);
-    /* hlt  */
-    cmp_a = (uint16_t)((b1_rd8(ds, (uint16_t)(bx + si))) + (((uint8_t)(ax & 0xFFU)))); cmp_b = 0U; b1_wr8(ds, (uint16_t)(bx + si), (uint8_t)(cmp_a));
+    base_reg = (uint16_t)((base_reg) + 1U);
+    base_reg = (uint16_t)((base_reg) + 1U);
+    cmp_lhs = (uint16_t)(acc); cmp_rhs = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(base_reg)));
+    if (--cnt_reg != 0U) { goto L_1098; }
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_10b8; }
+    mem_wr8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff), (uint8_t)((mem_rd8(data_seg, (uint16_t)(base_reg + src_reg - 0x7fff))) + ((uint8_t)(acc & 0xFFU))));
+    mem_wr8(data_seg, (uint16_t)(dst_reg - 0x42f0), (uint8_t)((mem_rd8(data_seg, (uint16_t)(dst_reg - 0x42f0))) + ((uint8_t)((base_reg >> 8) & 0xFFU))));
+    base_reg = (uint16_t)((base_reg & 0x00FFU) | (((uint16_t)(((uint8_t)((base_reg >> 8) & 0xFFU)) + ((uint8_t)(acc & 0xFFU))) & 0xFFU) << 8));
+    src_reg = (uint16_t)((src_reg) + 1U);
+    mem_wr8(data_seg, (uint16_t)(base_reg + src_reg), (uint8_t)((mem_rd8(data_seg, (uint16_t)(base_reg + src_reg))) + ((uint8_t)(acc & 0xFFU))));
     goto L_10bd;
 L_10b8:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x0U));
+    slot_idx = (uint16_t)(0x0U);
 L_10bd:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_10e0;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xC7BFU, 0x07EFU, ax, dx); /* wfm_router_publish */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((rec_seg) == (0x0U)) { goto L_10e0; }
+    acc = call_bank1_api(0xC7BFU, 0x07EFU, mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), mem_rd16(0x1EDFU, 0x0006U), 0U); /* wfm_router_publish */
 L_10e0:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_1106;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da6) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d4a)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d4a) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2da2)));
-    ds = b1_rd16(cs, (uint16_t)((0x2da2) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_c7bf_0000(); /* C7BF:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((chan_idx) == (0x0U)) { goto L_1106; }
+    acc = wfm_router_subscribe_impl(mem_rd16(0x1EDFU, 0x0004U), mem_rd16(0x1EDFU, 0x0002U), 0U, mem_rd16(0x1EDFU, 0x0006U));
 L_1106:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d9e)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d9e) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x0704U, ax, dx); /* ext_vrtx_qsignal */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_vrtx_sem_post(1U, mem_rd16(0x26BEU, 0x0008U));
     goto L_1146;
 L_1117:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x20)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x20) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x4U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_114b;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x20)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x20) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)));
+    step_cnt = (uint16_t)(acc);
+    attr_val = (uint16_t)(acc);
+    rec_off = (uint16_t)(0x4U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) == (0x1U)) { goto L_114b; }
     goto L_0f6e;
 L_1136:;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x8U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x20)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x20) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
+    rec_off = (uint16_t)(0x8U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x20)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x20) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    step_cnt = (uint16_t)(acc);
+    attr_val = (uint16_t)(acc);
 L_1146:;
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)(0x1U));
+    cfg_word = (uint16_t)(0x1U);
 L_114b:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x4U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_1156;
+    acc = (uint16_t)(sample_cnt);
+    if ((uint16_t)(acc) <= (uint16_t)(0x4U)) { goto L_1156; }
     goto L_1282;
 L_1156:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_1169;
     case 1U: goto L_1189;
     case 2U: goto L_1282;
@@ -2053,1221 +1328,779 @@ L_1156:;
     default: break;
     }
 L_1169:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x18))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_2682(); /* 8B51:2682 */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_dispatch_9(status, rec_off, step_cnt, flags, aux_val);
 L_1180:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x12) + 2U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x12) + 2U));
 L_1183:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ds, (uint16_t)(di), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [di] */
-    (void)b1_fpu_pop();
+    mem_fpu_wr32(data_seg, (uint16_t)(dst_reg), (fp_acc));
     goto L_129d;
 L_1189:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x18))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_292e(); /* 8B51:292E */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x2a), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x2a] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x22))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_11fb;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x5c)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_11e8;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x5e)))); /* fld dword ptr [di + 0x5e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsubr dword ptr [bp - 0x2a] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x2a), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x2a] */
-    (void)b1_fpu_pop();
+    acc = wfm_fpu_dispatch_11(status, rec_off, step_cnt, flags, aux_val);
+    src_idx = (uint16_t)(int16_t)(fp_acc);
+    if ((entry_id) == (0x0U)) { goto L_11fb; }
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x5c)));
+    if ((acc) != (0x1U)) { goto L_11e8; }
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e)));
+    fp_acc = ((double)(int16_t)(src_idx) - mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e))));
+    src_idx = (uint16_t)(int16_t)(fp_acc);
 L_11e8:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2a)))); /* fld dword ptr [bp - 0x2a] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0444(); /* CF28:0444 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_acc = (double)(int16_t)(src_idx);
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_4(0U, 0U, 0U, 0U);
     goto L_1180;
 L_11fb:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x24))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_127b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2a)))); /* fld dword ptr [bp - 0x2a] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_04c8(); /* CF28:04C8 */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x12) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ds, (uint16_t)(di), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [di] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) != (cmp_b)) goto L_129d;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di)))); /* fld dword ptr [di] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2dae] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_123a;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2db6)))); /* fld qword ptr cs:[0x2db6] */
+    if ((cfg_word) == (0x0U)) { goto L_127b; }
+    fp_acc = (double)(int16_t)(src_idx);
+    acc = rom_fpu_check_exception(1U, status);
+    acc = cal_scale_fpu_calc_6(0U, 0U, 0U, 0U, 0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x12) + 2U));
+    mem_fpu_wr32(data_seg, (uint16_t)(dst_reg), ((double)(int16_t)(src_idx)));
+    if ((sample_cnt) != (0x4U)) { goto L_129d; }
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg)));
+    cmp_lhs = ((mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg)))) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dae))))) ? 0U : (((mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg)))) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dae))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_123a; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2db6)));
     goto L_1180;
 L_123a:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x12) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di)))); /* fld dword ptr [di] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2db6] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_1253;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x12) + 2U));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg)));
+    cmp_lhs = ((mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg)))) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2db6))))) ? 0U : (((mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg)))) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2db6))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_1253; }
+    fp_acc = 0.0;
     goto L_1180;
 L_1253:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x12) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fld1  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsub dword ptr [di] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x3a), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x3a] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fld1  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd dword ptr [di] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x32), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x32] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2dbe)))); /* fild word ptr cs:[0x2dbe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp - 0x32] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr [bp - 0x3a] */
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x12) + 2U));
+    fp_acc = 1.0;
+    fp_acc = (1.0 - mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg))));
+    fp_scale = (fp_acc);
+    fp_acc = 1.0;
+    fp_acc = (1.0 + mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg))));
+    fp_val = (fp_acc);
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2dbe)));
+    fp_acc = ((double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2dbe))) * fp_val);
+    fp_acc = (fp_acc / fp_scale);
     goto L_1183;
 L_127b:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2a)))); /* fld dword ptr [bp - 0x2a] */
+    fp_acc = (double)(int16_t)(src_idx);
     goto L_1180;
 L_1282:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0xe)))); /* fild word ptr [bp - 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0x2d6e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fidiv word ptr [bp - 6] */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x12) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ds, (uint16_t)(di), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [di] */
-    (void)b1_fpu_pop();
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x16) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x8U));
+    fp_acc = (double)(int16_t)(attr_val);
+    fp_acc = ((double)(int16_t)(attr_val) * mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e))));
+    fp_acc = (fp_acc / (double)(int16_t)(cur_val));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x12)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x12) + 2U));
+    mem_fpu_wr32(data_seg, (uint16_t)(dst_reg), (fp_acc));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x16)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x16) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(0x8U));
 L_129d:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = (uint16_t)(slot_idx);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:12A6 (phys 0x8C7B6..0x8C7E7, size=50B, 24 insns)
+ * 8B51:12A6 (phys 0x8C7B6..0x8C7E7, size=50B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_12a6(void)
+uint16_t wfm_fpu_fpu_calc_3(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_0cbc(); /* 8B51:0CBC */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 4)))); /* fld dword ptr [bp - 4] */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, frame_bp = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)fp_acc; (void)fp_tmp;
+    acc = wfm_fpu_dispatch_3(wfm_id, buf_off, buf_seg, 0x1U, frame_bp - 4, 0x1130U, sample_cnt, scale_idx);
+    fp_acc = (double)(int16_t)(status);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:12D8 (phys 0x8C7E8..0x8C817, size=48B, 25 insns)
+ * 8B51:12D8 (phys 0x8C7E8..0x8C817, size=48B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_12d8(void)
+uint16_t wfm_fpu_fpu_calc_4(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_0cbc(); /* 8B51:0CBC */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 4)))); /* fld dword ptr [bp - 4] */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, frame_bp = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)fp_acc; (void)fp_tmp;
+    acc = wfm_fpu_dispatch_3(wfm_id, buf_off, buf_seg, 0U, frame_bp - 4, 0x1130U, frame_bp - 6, 0x1130U);
+    fp_acc = (double)(int16_t)(status);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1308 (phys 0x8C818..0x8C867, size=80B, 32 insns)
+ * 8B51:1308 (phys 0x8C818..0x8C867, size=80B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_1308(void)
+uint16_t wfm_fpu_fpu_calc_5(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x26U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 0x26), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x1c), (uint16_t)(0x1U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xa)))); /* fld qword ptr [bp + 0xa] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x22);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    bx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x26)));
-    cx = (uint16_t)((cx & 0xFF00U) | ((uint16_t)(0x3U) & 0xFFU));
-    bx = (uint16_t)(((uint16_t)(bx) << ((((uint8_t)(cx & 0xFFU))) & 15U)));
-    ax = b1_call_far(cs, (uint16_t)(b1_rd16(cs, (uint16_t)(bx + 0x2e4a))), ax, dx); /* indirect lcall */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, cnt_reg = 0U, data_reg = 0U, dst_reg = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)cur_val; (void)fp_val; (void)status; (void)fp_acc; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    cur_val = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    tmp_val = (uint16_t)(acc);
+    status = (uint16_t)(0x1U);
+    fp_acc = (double)(int16_t)(wfm_id);
+    fp_val = ((double)(int16_t)(wfm_id));
+    base_reg = (uint16_t)(tmp_val);
+    cnt_reg = (uint16_t)((cnt_reg & 0xFF00U) | ((uint16_t)(0x3U) & 0xFFU));
+    base_reg = (uint16_t)(((uint16_t)(base_reg) << (((uint8_t)(cnt_reg & 0xFFU)) & 15U)));
+    acc = call_far_rom(0x8B51U, (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(base_reg + 0x2e4a))), acc, 0U);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1358 (phys 0x8C868..0x8C8B7, size=80B, 32 insns)
+ * 8B51:1358 (phys 0x8C868..0x8C8B7, size=80B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_1358(void)
+uint16_t wfm_fpu_fpu_calc_6(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x26U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 0x26), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x1c), (uint16_t)(0x1U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xa)))); /* fld qword ptr [bp + 0xa] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x22);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    bx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x26)));
-    cx = (uint16_t)((cx & 0xFF00U) | ((uint16_t)(0x3U) & 0xFFU));
-    bx = (uint16_t)(((uint16_t)(bx) << ((((uint8_t)(cx & 0xFFU))) & 15U)));
-    ax = b1_call_far(cs, (uint16_t)(b1_rd16(cs, (uint16_t)(bx + 0x2e4e))), ax, dx); /* indirect lcall */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, cnt_reg = 0U, data_reg = 0U, dst_reg = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)cur_val; (void)fp_val; (void)status; (void)fp_acc; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    cur_val = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    tmp_val = (uint16_t)(acc);
+    status = (uint16_t)(0x1U);
+    fp_acc = (double)(int16_t)(wfm_id);
+    fp_val = ((double)(int16_t)(wfm_id));
+    base_reg = (uint16_t)(tmp_val);
+    cnt_reg = (uint16_t)((cnt_reg & 0xFF00U) | ((uint16_t)(0x3U) & 0xFFU));
+    base_reg = (uint16_t)(((uint16_t)(base_reg) << (((uint8_t)(cnt_reg & 0xFFU)) & 15U)));
+    acc = call_far_rom(0x8B51U, (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(base_reg + 0x2e4e))), acc, 0U);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:13A8 (phys 0x8C8B8..0x8C941, size=138B, 51 insns)
+ * 8B51:13A8 (phys 0x8C8B8..0x8C941, size=138B)
+ * Executive command opcode 94 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_13a8(void)
+uint16_t exec_cmd_094_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0402(); /* CF28:0402 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x5c)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1409;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x5e)))); /* fld dword ptr [di + 0x5e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_3(0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x5c)));
+    if ((acc) != (0x1U)) { goto L_1409; }
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e)));
+    fp_acc = (mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e))) + fp_val);
+    fp_val = (fp_acc);
 L_1409:;
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1566(); /* 8B51:1566 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, 0U, 0x3U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_4(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1432 (phys 0x8C942..0x8C9CC, size=139B, 51 insns)
+ * 8B51:1432 (phys 0x8C942..0x8C9CC, size=139B)
+ * Executive command opcode 95 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_1432(void)
+uint16_t exec_cmd_095_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0402(); /* CF28:0402 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x5c)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1493;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x5e)))); /* fld dword ptr [di + 0x5e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_3(0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x5c)));
+    if ((acc) != (0x1U)) { goto L_1493; }
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e)));
+    fp_acc = (mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e))) + fp_val);
+    fp_val = (fp_acc);
 L_1493:;
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1566(); /* 8B51:1566 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, 0x1U, 0x3U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_4(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:14BD (phys 0x8C9CD..0x8CA20, size=84B, 34 insns)
+ * 8B51:14BD (phys 0x8C9CD..0x8CA20, size=84B)
+ * Executive command opcode 111 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_14bd(void)
+uint16_t exec_cmd_111_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_054c(); /* CF28:054C */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xa] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xa)))); /* fld qword ptr [bp - 0xa] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1566(); /* 8B51:1566 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)status; (void)fp_acc; (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(1U, acc);
+    acc = cal_scale_fpu_scale_9(0U, 0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, 0U, 0x2U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_4(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1511 (phys 0x8CA21..0x8CA75, size=85B, 34 insns)
+ * 8B51:1511 (phys 0x8CA21..0x8CA75, size=85B)
+ * Executive command opcode 112 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_1511(void)
+uint16_t exec_cmd_112_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_054c(); /* CF28:054C */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xa] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xa)))); /* fld qword ptr [bp - 0xa] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1566(); /* 8B51:1566 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)status; (void)fp_acc; (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(1U, acc);
+    acc = cal_scale_fpu_scale_9(0U, 0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, 0x1U, 0x2U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_4(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1566 (phys 0x8CA76..0x8CB9D, size=296B, 104 insns)
+ * 8B51:1566 (phys 0x8CA76..0x8CB9D, size=296B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_1566(void)
+uint16_t wfm_fpu_dispatch_4(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode, uint16_t flags)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_1584;
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)buf_seg; (void)sample_cnt; (void)scale_idx; (void)attr_val; (void)step_cnt; (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_1584; }
     goto L_1688;
 L_1584:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xa);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a927_0000(); /* A927:0000 */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x14))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_15a4;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = cursor_cfg_eval(status, frame_bp - 0xa, 0x1130U);
+    if ((mode) != (0x0U)) { goto L_15a4; }
+    acc = (uint16_t)(limit_val);
+    data_reg = (uint16_t)(tmp_val);
+    acc = (uint16_t)((acc) + 1U);
+    acc = (uint16_t)((acc) + 1U);
     goto L_15ad;
 L_15a4:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)(limit_val);
+    data_reg = (uint16_t)(tmp_val);
+    acc = (uint16_t)((acc) + (0x4U));
 L_15ad:;
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(dx));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_15be;
-    ax = (uint16_t)(0x8U);
+    attr_val = (uint16_t)(acc);
+    step_cnt = (uint16_t)(data_reg);
+    if ((flags) != (0x2U)) { goto L_15be; }
+    acc = (uint16_t)(0x8U);
     goto L_15c1;
 L_15be:;
-    ax = (uint16_t)(0x4U);
+    acc = (uint16_t)(0x4U);
 L_15c1:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x2U);
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_160a;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(wfm_id);
+    if ((uint16_t)(acc) > (uint16_t)(0x2U)) { goto L_160a; }
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_15f4;
     case 1U: goto L_15db;
     case 2U: goto L_160a;
     default: break;
     }
 L_15db:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_2ab5(); /* 8B51:2AB5 */
+    fp_acc = (double)(int16_t)(buf_off);
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_dispatch_12(status, slot_idx, 0U, 0U, 0U, 0U);
 L_15ef:;
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
     goto L_162d;
 L_15f4:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_27e4(); /* 8B51:27E4 */
+    fp_acc = (double)(int16_t)(buf_off);
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_dispatch_10(status, slot_idx, 0U);
     goto L_15ef;
 L_160a:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2dc0)))); /* fild word ptr cs:[0x2dc0] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2d6e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr cs:[0x2dc2] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2dc0)));
+    fp_acc = ((double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2dc0))) / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e))));
+    fp_acc = (fp_acc * (double)(int16_t)(buf_off));
+    fp_acc = (fp_acc + mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dc2))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
 L_162d:;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 6)))); /* fild word ptr [bp - 6] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)((uint32_t)b1_fpu_top())); /* fst qword ptr [bp + 0xc] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_233b(); /* 8B51:233B */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_165c;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
+    cur_val = (uint16_t)(acc);
+    fp_acc = (double)(int16_t)(cur_val);
+    buf_off = (uint16_t)(int16_t)((double)(int16_t)(cur_val));
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare(status, 0x2U, 0U, 0U, 0U, 0U);
+    cur_val = (uint16_t)(acc);
+    if ((flags) != (0x2U)) { goto L_165c; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(acc));
     goto L_1665;
 L_165c:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    b1_wr16(ds, (uint16_t)(di + 0xa), (uint16_t)(ax));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    acc = (uint16_t)(cur_val);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0xa), (uint16_t)(acc));
 L_1665:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16)));
-    if ((cmp_a) != (cmp_b)) goto L_1688;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x14))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_0915(); /* 8B51:0915 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    if ((acc) != (flags)) { goto L_1688; }
+    acc = wfm_fpu_ipc_send_3(status, mode, flags, mem_rd16(0x3C00U, 0x015CU));
 L_1688:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:168E (phys 0x8CB9E..0x8CC24, size=135B, 50 insns)
+ * 8B51:168E (phys 0x8CB9E..0x8CC24, size=135B)
+ * Executive command opcode 92 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_168e(void)
+uint16_t exec_cmd_092_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0402(); /* CF28:0402 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x5c)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_16ef;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x5e)))); /* fld dword ptr [di + 0x5e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_3(0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x5c)));
+    if ((acc) != (0x1U)) { goto L_16ef; }
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e)));
+    fp_acc = (mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e))) + fp_val);
+    fp_val = (fp_acc);
 L_16ef:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1867(); /* 8B51:1867 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, acc, 0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_5(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1715 (phys 0x8CC25..0x8CCAE, size=138B, 51 insns)
+ * 8B51:1715 (phys 0x8CC25..0x8CCAE, size=138B)
+ * Executive command opcode 93 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_1715(void)
+uint16_t exec_cmd_093_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0402(); /* CF28:0402 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x5c)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1776;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x5e)))); /* fld dword ptr [di + 0x5e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    double fp_val = 0.0;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_3(0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x5c)));
+    if ((acc) != (0x1U)) { goto L_1776; }
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e)));
+    fp_acc = (mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e))) + fp_val);
+    fp_val = (fp_acc);
 L_1776:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1867(); /* 8B51:1867 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, 0x1U, 0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_5(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:179F (phys 0x8CCAF..0x8CD13, size=101B, 41 insns)
+ * 8B51:179F (phys 0x8CCAF..0x8CD13, size=101B)
+ * Executive command opcode 113 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_179f(void)
+uint16_t exec_cmd_113_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_17fe;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_17db;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0402(); /* CF28:0402 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    double fp_val = 0.0;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_acc; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_17fe; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)));
+    if ((acc) != (0x1U)) { goto L_17db; }
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_3(0U, 0U, 0U, 0U);
+    fp_val = (fp_val);
 L_17db:;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1867(); /* 8B51:1867 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, 0U, 0x1U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_5(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
 L_17fe:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1804 (phys 0x8CD14..0x8CD76, size=99B, 40 insns)
+ * 8B51:1804 (phys 0x8CD14..0x8CD76, size=99B)
+ * Executive command opcode 114 handler: 80287 FPU waveform math core (fpu_calc)
  * ============================================================================ */
-uint16_t b1_8b51_1804(void)
+uint16_t exec_cmd_114_wfm_fpu_fpu_calc(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_1861;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1840;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0402(); /* CF28:0402 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    double fp_val = 0.0;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_acc; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_1861; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)));
+    if ((acc) != (0x1U)) { goto L_1840; }
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_3(0U, 0U, 0U, 0U);
+    fp_val = (fp_val);
 L_1840:;
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))));
-    ax = b1_8b51_1867(); /* 8B51:1867 */
-    cmp_a = (uint16_t)((sp) + (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_8b51_1a5c(); /* 8B51:1A5C */
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(2U, acc, 0x1U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_fpu_dispatch_5(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)), 0U, 0U, 0U, 0U, 0U, 0U);
+    acc = wfm_fpu_dispatch_6();
 L_1861:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1867 (phys 0x8CD77..0x8CF6B, size=501B, 167 insns)
+ * 8B51:1867 (phys 0x8CD77..0x8CF6B, size=501B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_1867(void)
+uint16_t wfm_fpu_dispatch_5(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode, uint16_t flags)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x12U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(dx));
-    ax = b1_8b51_22f1(); /* 8B51:22F1 */
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_18a0;
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t rec_seg = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)buf_seg; (void)sample_cnt; (void)scale_idx; (void)attr_val; (void)step_cnt; (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(status);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    acc = wfm_fpu_eval_2();
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_18a0; }
     goto L_1a56;
 L_18a0:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_18b0;
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(0x2U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_18b0; }
+    wfm_id = (uint16_t)(0x2U);
 L_18b0:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x14))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_18c7;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    cmp_a = (uint16_t)((ax) + (0x6U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(dx));
+    if ((mode) != (0x0U)) { goto L_18c7; }
+    acc = (uint16_t)(limit_val);
+    data_reg = (uint16_t)(tmp_val);
+    acc = (uint16_t)((acc) + (0x6U));
+    attr_val = (uint16_t)(acc);
+    step_cnt = (uint16_t)(data_reg);
     goto L_18ea;
 L_18c7:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_8b51_225d(); /* 8B51:225D */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
+    acc = (uint16_t)(limit_val);
+    data_reg = (uint16_t)(tmp_val);
+    acc = (uint16_t)((acc) + (0x8U));
+    attr_val = (uint16_t)(acc);
+    step_cnt = (uint16_t)(data_reg);
+    acc = wfm_fpu_process(slot_idx, limit_val, tmp_val);
+    slot_idx = (uint16_t)(acc);
 L_18ea:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_18fe;
-    ax = (uint16_t)(0x2U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    cur_val = (uint16_t)(acc);
+    if ((flags) != (0x0U)) { goto L_18fe; }
+    acc = (uint16_t)(0x2U);
     goto L_1901;
 L_18fe:;
-    ax = (uint16_t)(0x3U);
+    acc = (uint16_t)(0x3U);
 L_1901:;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x2U);
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_194b;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    rec_off = (uint16_t)(acc);
+    acc = (uint16_t)(wfm_id);
+    if ((uint16_t)(acc) > (uint16_t)(0x2U)) { goto L_194b; }
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_1935;
     case 1U: goto L_191b;
     case 2U: goto L_194b;
     default: break;
     }
 L_191b:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_8b51_2ab5(); /* 8B51:2AB5 */
+    fp_acc = (double)(int16_t)(buf_off);
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_dispatch_12(slot_idx, rec_off, 0U, 0U, 0U, 0U);
 L_192f:;
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
     goto L_19f1;
 L_1935:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_8b51_27e4(); /* 8B51:27E4 */
+    fp_acc = (double)(int16_t)(buf_off);
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_dispatch_10(slot_idx, rec_off, 0U);
     goto L_192f;
 L_194b:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_19b9;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2dca] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_196f;
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0xC001U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_19b9; }
+    fp_acc = (double)(int16_t)(buf_off);
+    cmp_lhs = (((double)(int16_t)(buf_off)) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dca))))) ? 0U : ((((double)(int16_t)(buf_off)) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dca))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_196f; }
+    rec_seg = (uint16_t)(0xC001U);
     goto L_19f4;
 L_196f:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2d6e] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_1987;
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x3FFFU));
+    fp_acc = (double)(int16_t)(buf_off);
+    cmp_lhs = (((double)(int16_t)(buf_off)) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e))))) ? 0U : ((((double)(int16_t)(buf_off)) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_1987; }
+    rec_seg = (uint16_t)(0x3FFFU);
     goto L_19f4;
 L_1987:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) & (0xFFFEU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2dd2] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(((uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12))) << ((0x1U) & 15U))));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    acc = (uint16_t)((acc) - 1U);
+    acc = (uint16_t)((acc) & (0xFFFEU));
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_acc = (fp_acc * (double)(int16_t)(buf_off));
+    fp_acc = (fp_acc / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dd2))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    rec_seg = (uint16_t)(acc);
+    rec_seg = (uint16_t)(((uint16_t)(rec_seg) << ((0x1U) & 15U)));
     goto L_19f4;
 L_19b9:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2d6e] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = (uint16_t)(slot_idx);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    acc = (uint16_t)((acc) - 1U);
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_acc = (fp_acc * (double)(int16_t)(buf_off));
+    fp_acc = (fp_acc / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
 L_19f1:;
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(ax));
+    rec_seg = (uint16_t)(acc);
 L_19f4:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x16))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_1a00;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x12)))); /* fild word ptr [bp - 0x12] */
+    if ((flags) != (0x0U)) { goto L_1a00; }
+    fp_acc = (double)(int16_t)(rec_seg);
     goto L_1a11;
 L_1a00:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)((ax) + (b1_rd16(ss, (uint16_t)(bp - 0x12)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    acc = (uint16_t)((acc) + (rec_seg));
+    acc = rom_fpu_load_i16(1U, acc);
 L_1a11:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp + 0xc] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xc)))); /* fld qword ptr [bp + 0xc] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_8b51_233b(); /* 8B51:233B */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_1a3e;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1a56;
+    buf_off = (uint16_t)(int16_t)(fp_acc);
+    fp_acc = (double)(int16_t)(buf_off);
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare(slot_idx, 0x3U, 0U, 0U, 0U, 0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(acc));
+    if ((cur_val) == (0x0U)) { goto L_1a3e; }
+    if ((cur_val) != (0x1U)) { goto L_1a56; }
 L_1a3e:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x14))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_0801(); /* 8B51:0801 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_ipc_send_2(status, cur_val, mode, mem_rd16(0x3C00U, 0x015CU));
 L_1a56:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1A5C (phys 0x8CF6C..0x8D17A, size=527B, 213 insns)
+ * 8B51:1A5C (phys 0x8CF6C..0x8D17A, size=527B)
+ * 80287 FPU waveform math core: dispatch (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_1a5c(void)
+uint16_t wfm_fpu_dispatch_6(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_1a71;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, data_seg = 0x8B51U;
+    (void)data_reg;
+    if ((mem_rd16(0x3C00U, 0x015CU)) != (0x0U)) { goto L_1a71; }
     goto L_1c65;
 L_1a71:;
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    es = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x3U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_1ab0;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)(status);
+    if ((uint16_t)(acc) <= (uint16_t)(0x3U)) { goto L_1ab0; }
     goto L_1c65;
 L_1ab0:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_1bc6;
     case 1U: goto L_1bc6;
     case 2U: goto L_1ac1;
@@ -3275,620 +2108,288 @@ L_1ab0:;
     default: break;
     }
 L_1ac1:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x20U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x21U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x22U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2dda)));
-    ds = b1_rd16(cs, (uint16_t)((0x2dda) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) == (cmp_b)) goto L_1b0f;
+    acc = param_acq_display_set(0x20U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x21U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x22U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0188U));
+    if ((acc) == (0x3U)) { goto L_1b0f; }
     goto L_1c65;
 L_1b0f:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3BU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3DU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x41U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x42U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x43U);
+    acc = param_acq_display_set(0x3BU, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x3CU, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x3DU, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x41U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x42U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = (uint16_t)(0x43U);
     goto L_1c5c;
 L_1b87:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1bc6;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2FU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x30U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x31U);
+    if ((slot_idx) != (0x1U)) { goto L_1bc6; }
+    acc = param_acq_display_set(0x2FU, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x30U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = (uint16_t)(0x31U);
     goto L_1c5c;
 L_1bc6:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x32U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x33U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x34U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3EU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3FU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x40U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2dde)));
-    ds = b1_rd16(cs, (uint16_t)((0x2dde) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x7U);
-    if ((cmp_a) != (cmp_b)) goto L_1c65;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E72U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3AU);
+    acc = param_acq_display_set(0x32U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x33U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x34U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x3EU, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x3FU, 0x3U, 0x2E72U, 0x8B51U);
+    acc = param_acq_display_set(0x40U, 0x3U, 0x2E72U, 0x8B51U);
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0186U));
+    if ((acc) != (0x7U)) { goto L_1c65; }
+    acc = (uint16_t)(0x3AU);
 L_1c5c:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_bc66_0111(); /* BC66:0111 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_acq_display_set(acc, 0U, 0U, 0U);
 L_1c65:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1C6B (phys 0x8D17B..0x8D368, size=494B, 183 insns)
+ * 8B51:1C6B (phys 0x8D17B..0x8D368, size=494B)
+ * 80287 FPU waveform math core: format_str (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_1c6b(void)
+uint16_t wfm_fpu_format_str(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x16U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 6) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(0x0U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1ce7;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_1ce7;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_1d04;
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_1cf9;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2dd2)))); /* fld qword ptr cs:[0x2dd2] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fidiv word ptr [di + 0x28] */
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t flags = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)cur_val; (void)limit_val; (void)slot_idx; (void)step_cnt; (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    cur_val = (uint16_t)(acc);
+    slot_idx = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 6)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 6) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    tmp_val = (uint16_t)(acc);
+    attr_val = (uint16_t)(0x0U);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_1ce7; }
+    if ((tmp_val) != (0x0U)) { goto L_1ce7; }
+    acc = (uint16_t)(buf_seg);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_1d04; }
+    if ((acc) == (0x1U)) { goto L_1cf9; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dd2)));
+    fp_acc = (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dd2))) / (double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28))));
 L_1cc4:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x16), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x16] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x16)))); /* fld dword ptr [bp - 0x16] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E74U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_call_far(0xF8BEU, 0x0000U, ax, dx); /* ext_sprintf_a */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    rec_off = (uint16_t)(int16_t)(fp_acc);
+    fp_acc = (double)(int16_t)(rec_off);
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_sprintf_fmt(4U, wfm_id, buf_off, 0x2E74U, 0x8B51U);
     goto L_1e50;
 L_1ce7:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1d09;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_1d09;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_1d09;
+    if ((buf_seg) != (0x1U)) { goto L_1d09; }
+    if ((tmp_val) == (0x0U)) { goto L_1d09; }
+    if ((tmp_val) == (0x1U)) { goto L_1d09; }
 L_1cf9:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_wr8(ds, (uint16_t)(di), (uint8_t)(((uint8_t)(ax & 0xFFU))));
-    /* cwde  */
+    acc = (uint16_t)((acc) - (acc));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    mem_wr8(data_seg, (uint16_t)(dst_reg), (uint8_t)((uint8_t)(acc & 0xFFU)));
     goto L_1e53;
 L_1d04:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fld1  */ 0U);
+    fp_acc = 1.0;
     goto L_1cc4;
 L_1d09:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_1d54;
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_1d78;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x12);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))));
-    ax = b1_bb67_0000(); /* BB67:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = (uint16_t)(tmp_val);
+    if ((acc) == (0x1U)) { goto L_1d54; }
+    if ((acc) != (0x2U)) { goto L_1d78; }
+    acc = param_trace_desc_get(status, 0x4U, frame_bp - 0x12, 0x1130U);
+    acc = param_trace_desc_get(status, 0x1CU, frame_bp - 0xe, 0x1130U);
+    acc = param_acq_ctrl_get(attr_val, 0x2U, frame_bp - 0xe, 0x1130U);
     goto L_1dcd;
 L_1d54:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1d78;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 6) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(dx));
+    if ((sample_cnt) != (0x1U)) { goto L_1d78; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 6)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 6) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)));
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    cur_val = (uint16_t)(acc);
+    slot_idx = (uint16_t)(data_reg);
 L_1d78:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2DU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a927_00bc(); /* A927:00BC */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 6) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x32)))); /* fld qword ptr [di + 0x32] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x12), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) == (cmp_b)) goto L_1dcd;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_1db9;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_cursor_cfg_get(status, 0x2DU, frame_bp - 0xe, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 6)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 6) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x32)));
+    flags = (uint16_t)(int16_t)(mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x32))));
+    if ((tmp_val) == (0x3U)) { goto L_1dcd; }
+    if ((buf_seg) != (0x2U)) { goto L_1db9; }
+    acc = wfm_fpu_dispatch_8(status);
+    acc = rom_fpu_load_i16(1U, acc);
     goto L_1dc5;
 L_1db9:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_1dcd;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2d9c)))); /* fild word ptr cs:[0x2d9c] */
+    if ((buf_seg) != (0x1U)) { goto L_1dcd; }
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d9c)));
 L_1dc5:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdivr dword ptr [bp - 0x12] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x12), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
+    fp_acc = ((double)(int16_t)(flags) / fp_acc);
+    flags = (uint16_t)(int16_t)(fp_acc);
 L_1dcd:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(di + 0x2e2c)))); /* fild word ptr cs:[di + 0x2e2c] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2d92] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul dword ptr [bp - 0x12] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x12), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_1e02;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x12)))); /* fld dword ptr [bp - 0x12] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_037e(); /* CF28:037E */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(buf_seg);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(dst_reg + 0x2e2c)));
+    fp_acc = ((double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(dst_reg + 0x2e2c))) / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
+    fp_acc = (fp_acc * (double)(int16_t)(flags));
+    flags = (uint16_t)(int16_t)(fp_acc);
+    if ((tmp_val) != (0x2U)) { goto L_1e02; }
+    fp_acc = (double)(int16_t)(flags);
+    acc = rom_fpu_check_exception(1U, status);
+    acc = cal_scale_get_state(0U, 0U, 0U, 0U, 0U);
     goto L_1e13;
 L_1e02:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x12)))); /* fld dword ptr [bp - 0x12] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0444(); /* CF28:0444 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_acc = (double)(int16_t)(flags);
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_4(0U, 0U, 0U, 0U);
 L_1e13:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x12), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x12)))); /* fld dword ptr [bp - 0x12] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E7AU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_call_far(0xF8BEU, 0x004AU, ax, dx); /* ext_sprintf_len */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + (b1_rd16(ss, (uint16_t)(bp + 0xa)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))));
-    ax = b1_bb67_0000(); /* BB67:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    flags = (uint16_t)(int16_t)(fp_acc);
+    fp_acc = (double)(int16_t)(flags);
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_sprintf_len(4U, wfm_id, buf_off, 0x2E7AU, 0x8B51U);
+    acc = (uint16_t)((acc) + (wfm_id));
+    data_reg = (uint16_t)(buf_off);
+    step_cnt = (uint16_t)(acc);
+    limit_val = (uint16_t)(data_reg);
+    acc = param_acq_ctrl_get(attr_val, 0x3U, acc, data_reg);
 L_1e50:;
-    ax = (uint16_t)(0x1U);
+    acc = (uint16_t)(0x1U);
 L_1e53:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1E59 (phys 0x8D369..0x8D385, size=29B, 15 insns)
+ * 8B51:1E59 (phys 0x8D369..0x8D385, size=29B)
+ * 80287 FPU waveform math core: get_state
  * ============================================================================ */
-uint16_t b1_8b51_1e59(void)
+uint16_t wfm_fpu_get_state(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_1c6b(); /* 8B51:1C6B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U;
+    acc = wfm_fpu_format_str(wfm_id, buf_off, buf_seg, 0U);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1E76 (phys 0x8D386..0x8D3A3, size=30B, 15 insns)
+ * 8B51:1E76 (phys 0x8D386..0x8D3A3, size=30B)
+ * 80287 FPU waveform math core: get_state
  * ============================================================================ */
-uint16_t b1_8b51_1e76(void)
+uint16_t wfm_fpu_get_state_2(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_1c6b(); /* 8B51:1C6B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U;
+    acc = wfm_fpu_format_str(wfm_id, buf_off, buf_seg, 0x1U);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1E94 (phys 0x8D3A4..0x8D44C, size=169B, 65 insns)
+ * 8B51:1E94 (phys 0x8D3A4..0x8D44C, size=169B)
+ * 80287 FPU waveform math core: format_str (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_1e94(void)
+uint16_t wfm_fpu_format_str_2(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))); cmp_b = (uint16_t)(0x5U);
-    if ((cmp_a) != (cmp_b)) goto L_1eb1;
-    ax = (uint16_t)(0x1FU);
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)fp_tmp;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    if ((buf_seg) != (0x5U)) { goto L_1eb1; }
+    acc = (uint16_t)(0x1FU);
     goto L_1eb4;
 L_1eb1:;
-    ax = (uint16_t)(0x22U);
+    acc = (uint16_t)(0x22U);
 L_1eb4:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_1f3d(); /* 8B51:1F3D */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x8U);
-    if ((cmp_a) != (cmp_b)) goto L_1ef2;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E7EU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_call_far(0xF8BEU, 0x0000U, ax, dx); /* ext_sprintf_a */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    slot_idx = (uint16_t)(acc);
+    acc = wfm_fpu_dispatch_7(status, slot_idx, frame_bp - 6, 0x1130U);
+    fp_val = (fp_acc);
+    if ((cur_val) != (0x8U)) { goto L_1ef2; }
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_sprintf_fmt(4U, wfm_id, buf_off, 0x2E7EU, 0x8B51U);
     goto L_1f37;
 L_1ef2:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0x2E84U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_call_far(0xF8BEU, 0x006CU, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)(dx));
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_sprintf_endptr(4U, wfm_id, buf_off, 0x2E84U, 0x8B51U);
+    wfm_id = (uint16_t)(acc);
+    buf_off = (uint16_t)(data_reg);
 L_1f14:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd8(ds, (uint16_t)(di - 1))); cmp_b = (uint16_t)(0x20U);
-    if ((cmp_a) != (cmp_b)) goto L_1f22;
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xa))) - 1U); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(cmp_a));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd8(data_seg, (uint16_t)(dst_reg - 1))) != (0x20U)) { goto L_1f22; }
+    wfm_id = (uint16_t)((wfm_id) - 1U);
     goto L_1f14;
 L_1f22:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    ax = b1_bb67_0000(); /* BB67:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_acq_ctrl_get(cur_val, 0x3U, wfm_id, buf_off);
 L_1f37:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:1F3D (phys 0x8D44D..0x8D67A, size=558B, 185 insns)
+ * 8B51:1F3D (phys 0x8D44D..0x8D67A, size=558B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_1f3d(void)
+uint16_t wfm_fpu_dispatch_7(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 4) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x20U);
-    if ((cmp_a) == (cmp_b)) goto L_1f78;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x21U);
-    if ((cmp_a) == (cmp_b)) goto L_1f78;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x1FU);
-    if ((cmp_a) != (cmp_b)) goto L_1f7c;
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)buf_seg; (void)sample_cnt; (void)limit_val; (void)fp_tmp;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    slot_idx = (uint16_t)(acc);
+    status = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 4)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 4) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24)));
+    cur_val = (uint16_t)(acc);
+    if ((buf_off) == (0x20U)) { goto L_1f78; }
+    if ((buf_off) == (0x21U)) { goto L_1f78; }
+    if ((buf_off) != (0x1FU)) { goto L_1f7c; }
 L_1f78:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
     goto L_1f7f;
 L_1f7c:;
-    ax = (uint16_t)(0x1U);
+    acc = (uint16_t)(0x1U);
 L_1f7f:;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x1U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2de2)))); /* fld qword ptr cs:[0x2de2] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0xe), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 4) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_2010;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_2010;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((ax) - (0x1FU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x5U);
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_1fc2;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    tmp_val = (uint16_t)(acc);
+    limit_val = (uint16_t)(0x1U);
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2de2)));
+    step_cnt = (uint16_t)(int16_t)(mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2de2))));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 4)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 4) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_2010; }
+    if ((cur_val) != (0x0U)) { goto L_2010; }
+    acc = (uint16_t)(buf_off);
+    acc = (uint16_t)((acc) - (0x1FU));
+    if ((uint16_t)(acc) > (uint16_t)(0x5U)) { goto L_1fc2; }
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_2009;
     case 1U: goto L_1ffa;
     case 2U: goto L_2000;
@@ -3898,73 +2399,56 @@ L_1f7f:;
     default: break;
     }
 L_1fc2:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(cs, (uint16_t)(di + 0x2e20))));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_1fe5;
-    ax = (uint16_t)(0x1U);
+    dst_reg = (uint16_t)(cur_val);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    if ((cur_val) != (0x2U)) { goto L_1fe5; }
+    acc = (uint16_t)(0x1U);
     goto L_1fe7;
 L_1fe5:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_1fe7:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))));
-    ax = b1_8b51_0cbc(); /* 8B51:0CBC */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0xe)))); /* fld dword ptr [bp - 0xe] */
+    acc = wfm_fpu_dispatch_3(tmp_val, acc, 0U, 0U, 0U, 0U, 0U, 0U);
+    fp_acc = (double)(int16_t)(step_cnt);
     goto L_2165;
 L_1ffa:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
+    fp_acc = 0.0;
     goto L_2165;
 L_2000:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2d6e)))); /* fld qword ptr cs:[0x2d6e] */
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d6e)));
     goto L_2165;
 L_2009:;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x2U));
+    attr_val = (uint16_t)(0x2U);
     goto L_1fc2;
 L_2010:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x2U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_201c;
+    acc = (uint16_t)(cur_val);
+    acc = (uint16_t)((acc) - 1U);
+    if ((uint16_t)(acc) <= (uint16_t)(0x2U)) { goto L_201c; }
     goto L_20b7;
 L_201c:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_2087;
     case 1U: goto L_202b;
     case 2U: goto L_202b;
     default: break;
     }
 L_202b:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_2036;
-    ax = (uint16_t)(0x8U);
+    if ((cur_val) != (0x2U)) { goto L_2036; }
+    acc = (uint16_t)(0x8U);
     goto L_2039;
 L_2036:;
-    ax = (uint16_t)(0x4U);
+    acc = (uint16_t)(0x4U);
 L_2039:;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((ax) - (0x1FU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x5U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_204a;
+    attr_val = (uint16_t)(acc);
+    acc = (uint16_t)(buf_off);
+    acc = (uint16_t)((acc) - (0x1FU));
+    if ((uint16_t)(acc) <= (uint16_t)(0x5U)) { goto L_204a; }
     goto L_20f8;
 L_204a:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_20f3;
     case 1U: goto L_205f;
     case 2U: goto L_207c;
@@ -3974,51 +2458,29 @@ L_204a:;
     default: break;
     }
 L_205f:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_2067:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
 L_206b:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_292e(); /* 8B51:292E */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0xe), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
+    acc = wfm_fpu_dispatch_11(wfm_id, 0U, 0U, 0U, 0U);
+    step_cnt = (uint16_t)(int16_t)(fp_acc);
     goto L_20f8;
 L_207c:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    ax = (uint16_t)(0x1FFU);
+    acc = (uint16_t)(0x1FFU);
     goto L_2067;
 L_2087:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x24U);
-    if ((cmp_a) == (cmp_b)) goto L_2093;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x23U);
-    if ((cmp_a) != (cmp_b)) goto L_20b7;
+    if ((buf_off) == (0x24U)) { goto L_2093; }
+    if ((buf_off) != (0x23U)) { goto L_20b7; }
 L_2093:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_225d(); /* 8B51:225D */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_a927_0000(); /* A927:0000 */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_process(wfm_id, slot_idx, status);
+    wfm_id = (uint16_t)(acc);
+    acc = cursor_cfg_eval(wfm_id, frame_bp - 4, 0x1130U);
 L_20b7:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((ax) - (0x20U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x4U);
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_20f3;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(buf_off);
+    acc = (uint16_t)((acc) - (0x20U));
+    if ((uint16_t)(acc) > (uint16_t)(0x4U)) { goto L_20f3; }
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_20d5;
     case 1U: goto L_20e4;
     case 2U: goto L_20f3;
@@ -4027,452 +2489,291 @@ L_20b7:;
     default: break;
     }
 L_20d5:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_20dd:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
     goto L_206b;
 L_20e4:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 4) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 4)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 4) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    acc = (uint16_t)((acc) - 1U);
     goto L_20dd;
 L_20f3:;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x1U));
+    attr_val = (uint16_t)(0x1U);
 L_20f8:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_2101;
+    if ((attr_val) != (0x1U)) { goto L_2101; }
     goto L_1fc2;
 L_2101:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_211d;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0xe)))); /* fld dword ptr [bp - 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_04c8(); /* CF28:04C8 */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((cur_val) != (0x2U)) { goto L_211d; }
+    fp_acc = (double)(int16_t)(step_cnt);
+    acc = rom_fpu_check_exception(1U, wfm_id);
+    acc = cal_scale_fpu_calc_6(0U, 0U, 0U, 0U, 0U);
     goto L_2165;
 L_211d:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x5c)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_2154;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x5e)))); /* fld dword ptr [di + 0x5e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsubr dword ptr [bp - 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0xe), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x5c)));
+    if ((acc) != (0x1U)) { goto L_2154; }
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e)));
+    fp_acc = ((double)(int16_t)(step_cnt) - mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x5e))));
+    step_cnt = (uint16_t)(int16_t)(fp_acc);
 L_2154:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0xe)))); /* fld dword ptr [bp - 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0444(); /* CF28:0444 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_acc = (double)(int16_t)(step_cnt);
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_calc_4(0U, 0U, 0U, 0U);
 L_2165:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:216B (phys 0x8D67B..0x8D76C, size=242B, 89 insns)
+ * 8B51:216B (phys 0x8D67B..0x8D76C, size=242B)
+ * 80287 FPU waveform math core: fpu_calc (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_216b(void)
+uint16_t wfm_fpu_fpu_calc_7(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x14U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    if ((cmp_a) != (cmp_b)) goto L_2187;
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t limit_val = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)buf_off; (void)buf_seg; (void)fp_tmp; (void)data_reg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(wfm_id);
+    if ((acc) != (mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)))) { goto L_2187; }
     goto L_2257;
 L_2187:;
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x1U));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x10);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9e98_0000(); /* 9E98:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x12);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_9e98_0000(); /* 9E98:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_2232;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_2232;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xc) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8b51_292e(); /* 8B51:292E */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_2ab5(); /* 8B51:2AB5 */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_2220;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x0U));
+    tmp_val = (uint16_t)(0x1U);
+    limit_val = (uint16_t)(0x1U);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    step_cnt = (uint16_t)(acc);
+    acc = param_wfm_attr_get(wfm_id, 0x1U, frame_bp - 0x10, 0x1130U);
+    acc = param_wfm_attr_get(status, 0x1U, frame_bp - 0x12, 0x1130U);
+    if ((tmp_val) != (0x0U)) { goto L_2232; }
+    if ((limit_val) != (0x0U)) { goto L_2232; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xc) + 2U));
+    acc = wfm_fpu_dispatch_11(status, 0x2U, mem_rd16(data_seg, (uint16_t)(dst_reg + 8)), frame_bp - 4, 0x1130U);
+    fp_val = (fp_acc);
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_dispatch_12(wfm_id, 0x2U, 0U, 0U, 0U, 0U);
+    cur_val = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((int16_t)(cmp_lhs) >= (int16_t)(cmp_rhs)) { goto L_2220; }
+    cur_val = (uint16_t)(0x0U);
     goto L_223d;
 L_2220:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_223d;
+    acc = (uint16_t)(step_cnt);
+    acc = (uint16_t)((acc) - 1U);
+    if ((int16_t)(acc) >= (int16_t)(cur_val)) { goto L_223d; }
 L_2229:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
+    acc = (uint16_t)(step_cnt);
+    acc = (uint16_t)((acc) - 1U);
+    cur_val = (uint16_t)(acc);
     goto L_223d;
 L_2232:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_2229;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x7FFFU));
+    if ((tmp_val) != (0x1U)) { goto L_2229; }
+    cur_val = (uint16_t)(0x7FFFU);
 L_223d:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    b1_wr16(ds, (uint16_t)(di + 8), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    b1_wr16(ds, (uint16_t)(di + 0xa), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x24))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_2257;
-    b1_wr16(ds, (uint16_t)(di + 0x24), (uint16_t)(0x1U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xc) + 2U));
+    acc = (uint16_t)(cur_val);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 8), (uint16_t)(acc));
+    acc = (uint16_t)(wfm_id);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0xa), (uint16_t)(acc));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 0x24))) != (0x0U)) { goto L_2257; }
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0x24), (uint16_t)(0x1U));
 L_2257:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:225D (phys 0x8D76D..0x8D800, size=148B, 54 insns)
+ * 8B51:225D (phys 0x8D76D..0x8D800, size=148B)
+ * 80287 FPU waveform math core: process
  * ============================================================================ */
-uint16_t b1_8b51_225d(void)
+uint16_t wfm_fpu_process(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x1U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_9e98_0000(); /* 9E98:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_22ae;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    if ((cmp_a) == (cmp_b)) goto L_22bc;
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_22bc;
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    (void)buf_off; (void)buf_seg; (void)data_reg;
+    status = (uint16_t)(0x1U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)));
+    slot_idx = (uint16_t)(acc);
+    acc = param_wfm_attr_get(slot_idx, 0x1U, frame_bp - 2, 0x1130U);
+    if ((status) == (0x1U)) { goto L_22ae; }
+    acc = (uint16_t)(slot_idx);
+    if ((acc) == (wfm_id)) { goto L_22bc; }
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_22bc; }
 L_22ae:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xc) + 2U));
-    b1_wr16(ds, (uint16_t)(di + 0xa), (uint16_t)(ax));
+    acc = (uint16_t)(wfm_id);
+    slot_idx = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xc) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 0xa), (uint16_t)(acc));
     goto L_22d0;
 L_22bc:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(slot_idx);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
 L_22d0:;
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_22e8;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ds, (uint16_t)(di + 8), (uint16_t)(ax));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    cur_val = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    if ((int16_t)(acc) < (int16_t)(cur_val)) { goto L_22e8; }
+    acc = (uint16_t)(cur_val);
+    acc = (uint16_t)((acc) - 1U);
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 8), (uint16_t)(acc));
 L_22e8:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = (uint16_t)(slot_idx);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:22F1 (phys 0x8D801..0x8D84A, size=74B, 35 insns)
+ * 8B51:22F1 (phys 0x8D801..0x8D84A, size=74B)
+ * 80287 FPU waveform math core: eval
  * ============================================================================ */
-uint16_t b1_8b51_22f1(void)
+uint16_t wfm_fpu_eval_2(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_2308;
-    ax = (uint16_t)(0x1U);
+    uint16_t status = 0U;
+    uint16_t acc = 0U;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    if ((acc) != (0xFFFFU)) { goto L_2308; }
+    acc = (uint16_t)(0x1U);
     goto L_230a;
 L_2308:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_230a:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_2328;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    status = (uint16_t)(acc);
+    if ((status) == (0x0U)) { goto L_2328; }
+    acc = rom_report_instrument_error(5U, 0xFAU, acc, 0U, acc, 0xFFFFU);
 L_2328:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_2333;
-    ax = (uint16_t)(0x1U);
+    if ((status) != (0x0U)) { goto L_2333; }
+    acc = (uint16_t)(0x1U);
     goto L_2335;
 L_2333:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_2335:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:233B (phys 0x8D84B..0x8D929, size=223B, 89 insns)
+ * 8B51:233B (phys 0x8D84B..0x8D929, size=223B)
+ * 80287 FPU waveform math core: fpu_compare (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_233b(void)
+uint16_t wfm_fpu_fpu_compare(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xe)))); /* fld qword ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2dea] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_235c;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2df2)))); /* fild word ptr cs:[0x2df2] */
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)sample_cnt; (void)scale_idx; (void)mode; (void)fp_acc; (void)fp_tmp;
+    fp_acc = (double)(int16_t)(buf_seg);
+    cmp_lhs = (((double)(int16_t)(buf_seg)) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dea))))) ? 0U : ((((double)(int16_t)(buf_seg)) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dea))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_235c; }
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2df2)));
     goto L_237f;
 L_235c:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2df4)))); /* fild word ptr cs:[0x2df4] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp + 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_2375;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2df4)))); /* fild word ptr cs:[0x2df4] */
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2df4)));
+    cmp_lhs = (((double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2df4)))) < ((double)(int16_t)(buf_seg))) ? 0U : ((((double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2df4)))) > ((double)(int16_t)(buf_seg))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_2375; }
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2df4)));
     goto L_237f;
 L_2375:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xe)))); /* fld qword ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr cs:[0x2dc2] */
+    fp_acc = (double)(int16_t)(buf_seg);
+    fp_acc = ((double)(int16_t)(buf_seg) + mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dc2))));
 L_237f:;
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_239c;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1FFU));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    status = (uint16_t)(acc);
+    if ((buf_off) != (0x2U)) { goto L_239c; }
+    slot_idx = (uint16_t)(0x1FFU);
     goto L_23cc;
 L_239c:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_a927_0000(); /* A927:0000 */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 8) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_23bc;
-    si = (uint16_t)(0x1U);
+    acc = cursor_cfg_eval(wfm_id, frame_bp - 8, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 8)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 8) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_23bc; }
+    src_reg = (uint16_t)(0x1U);
     goto L_23be;
 L_23bc:;
-    cmp_a = (uint16_t)((si) - (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    src_reg = (uint16_t)((src_reg) - (src_reg));
 L_23be:;
-    si = (uint16_t)(~(si));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 8) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x28)));
-    cmp_a = (uint16_t)((ax) - 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) & (si)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
+    src_reg = (uint16_t)(~(src_reg));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 8)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 8) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x28)));
+    acc = (uint16_t)((acc) - 1U);
+    acc = (uint16_t)((acc) & (src_reg));
+    slot_idx = (uint16_t)(acc);
 L_23cc:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_23f1;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x139AU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    acc = (uint16_t)(status);
+    if ((int16_t)(acc) <= (int16_t)(slot_idx)) { goto L_23f1; }
+    acc = rom_report_instrument_error(5U, 0x139AU, acc, 0U, acc, 0xFFFFU);
+    acc = (uint16_t)(slot_idx);
+    status = (uint16_t)(acc);
     goto L_2411;
 L_23f1:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_2411;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x139AU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x0U));
+    if ((int16_t)(status) >= (int16_t)(0x0U)) { goto L_2411; }
+    acc = rom_report_instrument_error(5U, 0x139AU, acc, 0U, acc, 0xFFFFU);
+    status = (uint16_t)(0x0U);
 L_2411:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = (uint16_t)(status);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:241A (phys 0x8D92A..0x8D9B8, size=143B, 52 insns)
+ * 8B51:241A (phys 0x8D92A..0x8D9B8, size=143B)
+ * 80287 FPU waveform math core: dispatch (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_241a(void)
+uint16_t wfm_fpu_dispatch_8(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x3U);
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_2485;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    uint16_t status = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((uint16_t)(acc) > (uint16_t)(0x3U)) { goto L_2485; }
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_244d;
     case 1U: goto L_2485;
     case 2U: goto L_2485;
@@ -4480,335 +2781,233 @@ uint16_t b1_8b51_241a(void)
     default: break;
     }
 L_244d:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_a006_0000(); /* A006:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_channel_cfg_get(wfm_id, 0x8U, frame_bp - 2, 0x1130U);
     goto L_248a;
 L_2463:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_a006_0000(); /* A006:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(b1_rd16(cs, (uint16_t)(0x2dc0))); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    acc = param_channel_cfg_get(wfm_id, 0x4U, frame_bp - 2, 0x1130U);
+    acc = (uint16_t)(status);
+    { int16_t divisor = (int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2dc0))); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
+    status = (uint16_t)(acc);
     goto L_248a;
 L_2485:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x1U));
+    status = (uint16_t)(0x1U);
 L_248a:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_249c;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2df6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2df6) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(ax));
+    if ((status) == (0x0U)) { goto L_249c; }
+    acc = (uint16_t)(status);
+    mem_wr16(0x1EDFU, 0x002EU, (uint16_t)(acc));
     goto L_24a3;
 L_249c:;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2df6)));
-    ds = b1_rd16(cs, (uint16_t)((0x2df6) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
+    acc = (uint16_t)(mem_rd16(0x1EDFU, 0x002EU));
 L_24a3:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:24A9 (phys 0x8D9B9..0x8DA2C, size=116B, 45 insns)
+ * 8B51:24A9 (phys 0x8D9B9..0x8DA2C, size=116B)
+ * 80287 FPU waveform math core: fpu_compare (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_24a9(void)
+uint16_t wfm_fpu_fpu_compare_2(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xa)))); /* fld qword ptr [bp + 0xa] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr cs:[0x2dc2] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF8BBU, 0x0000U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2dfa] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_24e5;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2dfa)))); /* fld qword ptr cs:[0x2dfa] */
+    double fp_val = 0.0;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)buf_off; (void)buf_seg; (void)sample_cnt; (void)slot_idx; (void)status; (void)fp_tmp;
+    fp_acc = (double)(int16_t)(wfm_id);
+    fp_acc = ((double)(int16_t)(wfm_id) + mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dc2))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_sub_F8BB_0000(0U);
+    fp_val = (fp_acc);
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dfa))))) ? 0U : (((fp_val) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dfa))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_24e5; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dfa)));
     goto L_24fc;
 L_24e5:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2e02] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_2500;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2e02)))); /* fld qword ptr cs:[0x2e02] */
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e02))))) ? 0U : (((fp_val) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e02))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_2500; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e02)));
 L_24fc:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    fp_val = (fp_acc);
 L_2500:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x00C9U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    fp_acc = fp_val;
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_sub_F9CA_00C9(0U);
+    slot_idx = (uint16_t)(acc);
+    status = (uint16_t)(data_reg);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:251D (phys 0x8DA2D..0x8DA6D, size=65B, 27 insns)
+ * 8B51:251D (phys 0x8DA2D..0x8DA6D, size=65B)
+ * 80287 FPU waveform math core: eval
  * ============================================================================ */
-uint16_t b1_8b51_251d(void)
+uint16_t wfm_fpu_eval_3(uint16_t wfm_id, uint16_t buf_off)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_2532;
-    if ((int16_t)(cmp_a) > (int16_t)(cmp_b)) goto L_2539;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x8001U);
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_2539;
+    uint16_t status = 0U;
+    uint16_t acc = 0U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    if ((int16_t)(buf_off) < (int16_t)(0xFFFFU)) { goto L_2532; }
+    if ((int16_t)(cmp_lhs) > (int16_t)(cmp_rhs)) { goto L_2539; }
+    if ((uint16_t)(wfm_id) >= (uint16_t)(0x8001U)) { goto L_2539; }
 L_2532:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x8001U));
+    status = (uint16_t)(0x8001U);
     goto L_2555;
 L_2539:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) > (int16_t)(cmp_b)) goto L_2548;
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_254f;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x7FFFU);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_254f;
+    if ((int16_t)(buf_off) > (int16_t)(0x0U)) { goto L_2548; }
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_254f; }
+    if ((uint16_t)(wfm_id) <= (uint16_t)(0x7FFFU)) { goto L_254f; }
 L_2548:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x7FFFU));
+    status = (uint16_t)(0x7FFFU);
     goto L_2555;
 L_254f:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    acc = (uint16_t)(wfm_id);
+    status = (uint16_t)(acc);
 L_2555:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = (uint16_t)(status);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:255E (phys 0x8DA6E..0x8DAED, size=128B, 46 insns)
+ * 8B51:255E (phys 0x8DA6E..0x8DAED, size=128B)
+ * 80287 FPU waveform math core: process
  * ============================================================================ */
-uint16_t b1_8b51_255e(void)
+uint16_t wfm_fpu_process_2(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_25b1;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) != (cmp_b)) goto L_25bf;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 4) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2a))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_25c5;
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2c)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xe))) - (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(cmp_a));
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    (void)slot_idx; (void)status;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) == (0x1U)) { goto L_25b1; }
+    if ((buf_off) != (0x2U)) { goto L_25bf; }
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    slot_idx = (uint16_t)(acc);
+    status = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 4)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 4) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2a))) == (0x0U)) { goto L_25c5; }
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2c)));
+    buf_seg = (uint16_t)((buf_seg) - (acc));
     goto L_25c5;
 L_25b1:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(b1_rd16(cs, (uint16_t)(0x2e0a))); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
-    cmp_a = (uint16_t)((ax) + (0x100U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)(buf_seg);
+    { int16_t divisor = (int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2e0a))); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
+    acc = (uint16_t)((acc) + (0x100U));
     goto L_25d8;
 L_25bf:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) != (cmp_b)) goto L_25b1;
+    if ((buf_off) != (0x3U)) { goto L_25b1; }
 L_25c5:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(ax);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(di); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    dst_reg = (uint16_t)(acc);
+    acc = (uint16_t)(buf_seg);
+    { int16_t divisor = (int16_t)(dst_reg); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
 L_25d8:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:25DE (phys 0x8DAEE..0x8DB91, size=164B, 59 insns)
+ * 8B51:25DE (phys 0x8DAEE..0x8DB91, size=164B)
+ * 80287 FPU waveform math core: process
  * ============================================================================ */
-uint16_t b1_8b51_25de(void)
+uint16_t wfm_fpu_process_3(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_265d;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) == (cmp_b)) goto L_260e;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x5U);
-    if ((cmp_a) != (cmp_b)) goto L_2657;
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, cnt_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    (void)cur_val; (void)slot_idx; (void)status; (void)tmp_val;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) == (0x1U)) { goto L_265d; }
+    if ((buf_off) == (0x4U)) { goto L_260e; }
+    if ((buf_off) != (0x5U)) { goto L_2657; }
 L_260e:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(ax);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(di); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 8) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2a))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_2652;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) != (cmp_b)) goto L_2652;
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2c)));
-    cmp_a = (uint16_t)((ax) + (b1_rd16(ss, (uint16_t)(bp + 0xe)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    tmp_val = (uint16_t)(acc);
+    cur_val = (uint16_t)(data_reg);
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    dst_reg = (uint16_t)(acc);
+    acc = (uint16_t)(buf_seg);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(dst_reg); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    buf_seg = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 8)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 8) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2a))) == (0x0U)) { goto L_2652; }
+    if ((buf_off) != (0x4U)) { goto L_2652; }
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2c)));
+    acc = (uint16_t)((acc) + (buf_seg));
     goto L_267c;
 L_2652:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
+    acc = (uint16_t)(buf_seg);
     goto L_267c;
 L_2657:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x8U);
-    if ((cmp_a) != (cmp_b)) goto L_2662;
+    if ((buf_off) != (0x8U)) { goto L_2662; }
 L_265d:;
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xe))) - (0x100U)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(cmp_a));
+    buf_seg = (uint16_t)((buf_seg) - (0x100U));
 L_2662:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
-    cx = (uint16_t)((cx & 0xFF00U) | ((uint16_t)(0x7U) & 0xFFU));
-    di = (uint16_t)(((uint16_t)(di) << ((((uint8_t)(cx & 0xFFU))) & 15U)));
-    ax = (uint16_t)(di);
-    /* cdq  */
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8b51_251d(); /* 8B51:251D */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(buf_seg);
+    cnt_reg = (uint16_t)((cnt_reg & 0xFF00U) | ((uint16_t)(0x7U) & 0xFFU));
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << (((uint8_t)(cnt_reg & 0xFFU)) & 15U)));
+    acc = (uint16_t)(dst_reg);
+    slot_idx = (uint16_t)(acc);
+    status = (uint16_t)(data_reg);
+    acc = wfm_fpu_eval_3(acc, data_reg);
 L_267c:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:2682 (phys 0x8DB92..0x8DCF3, size=354B, 125 insns)
+ * 8B51:2682 (phys 0x8DB92..0x8DCF3, size=354B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_2682(void)
+uint16_t wfm_fpu_dispatch_9(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x14U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0x10) + 2U));
-    b1_wr16(ds, (uint16_t)(di), (uint16_t)(0x0U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x8U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_26b4;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)sample_cnt; (void)scale_idx; (void)slot_idx; (void)status; (void)fp_tmp;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    slot_idx = (uint16_t)(acc);
+    status = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0x10)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0x10) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg), (uint16_t)(0x0U));
+    acc = (uint16_t)(buf_off);
+    if ((uint16_t)(acc) <= (uint16_t)(0x8U)) { goto L_26b4; }
     goto L_27d8;
 L_26b4:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_27cc;
     case 1U: goto L_27cc;
     case 2U: goto L_2715;
@@ -4821,161 +3020,99 @@ L_26b4:;
     default: break;
     }
 L_26cf:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_25de(); /* 8B51:25DE */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xc) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_2715;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_255e(); /* 8B51:255E */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_process_3(wfm_id, buf_off, buf_seg);
+    buf_seg = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xc) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_2715; }
+    acc = wfm_fpu_process_2(wfm_id, 0x2U, buf_seg);
 L_2700:;
-    cmp_a = (uint16_t)((ax) - (0x100U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2d92] */
+    acc = (uint16_t)((acc) - (0x100U));
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_acc = (fp_acc / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
     goto L_27de;
 L_2715:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xc) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2a))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_2724;
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2c)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xe))) - (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(cmp_a));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xc)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xc) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2a))) == (0x0U)) { goto L_2724; }
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2c)));
+    buf_seg = (uint16_t)((buf_seg) - (acc));
 L_2724:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x14] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp + 0xe)))); /* fild word ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr [bp - 0x14] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2e0c)))); /* fild word ptr cs:[0x2e0c] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsubr qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2d92)))); /* fld qword ptr cs:[0x2d92] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdivr qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2de2] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_277d;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2de2)))); /* fld qword ptr cs:[0x2de2] */
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_scale = (fp_acc);
+    fp_acc = (double)(int16_t)(buf_seg);
+    fp_acc = ((double)(int16_t)(buf_seg) / fp_scale);
+    fp_val = (fp_acc);
+    fp_acc = (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2e0c)));
+    fp_acc = (fp_val - (double)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2e0c))));
+    fp_val = (fp_acc);
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92)));
+    fp_acc = (fp_val / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
+    fp_val = (fp_acc);
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2de2))))) ? 0U : (((fp_val) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2de2))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_277d; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2de2)));
     goto L_2794;
 L_277d:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0x2e0e] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_2798;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2e0e)))); /* fld qword ptr cs:[0x2e0e] */
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e0e))))) ? 0U : (((fp_val) > (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e0e))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_2798; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e0e)));
 L_2794:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    fp_val = (fp_acc);
 L_2798:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 8)))); /* fld qword ptr [bp - 8] */
+    fp_acc = fp_val;
     goto L_27de;
 L_279e:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0x2d92] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x14] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp + 0xe)))); /* fild word ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr [bp - 0x14] */
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_acc = (fp_acc * mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
+    fp_scale = (fp_acc);
+    fp_acc = (double)(int16_t)(buf_seg);
+    fp_acc = ((double)(int16_t)(buf_seg) / fp_scale);
     goto L_27de;
 L_27c6:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe)));
+    acc = (uint16_t)(buf_seg);
     goto L_2700;
 L_27cc:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp + 0xe)))); /* fild word ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr cs:[0x2e16] */
+    fp_acc = (double)(int16_t)(buf_seg);
+    fp_acc = ((double)(int16_t)(buf_seg) / mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e16))));
     goto L_27de;
 L_27d8:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2db6)))); /* fld qword ptr cs:[0x2db6] */
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2db6)));
 L_27de:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:27E4 (phys 0x8DCF4..0x8DE3D, size=330B, 108 insns)
+ * 8B51:27E4 (phys 0x8DCF4..0x8DE3D, size=330B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_27e4(void)
+uint16_t wfm_fpu_dispatch_10(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x16U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 4), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 4] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x8U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_27fe;
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)limit_val; (void)status; (void)tmp_val; (void)fp_tmp;
+    fp_acc = 0.0;
+    status = (uint16_t)(int16_t)(0.0);
+    acc = (uint16_t)(buf_off);
+    if ((uint16_t)(acc) <= (uint16_t)(0x8U)) { goto L_27fe; }
     goto L_2925;
 L_27fe:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_2903;
     case 1U: goto L_2903;
     case 2U: goto L_2855;
@@ -4988,145 +3125,100 @@ L_27fe:;
     default: break;
     }
 L_2819:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_2855;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_seg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) != (0x1U)) { goto L_2855; }
 L_2835:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2d92)))); /* fld qword ptr cs:[0x2d92] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp + 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_8b51_24a9(); /* 8B51:24A9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) + (0x100U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((dx) + (0x0U)); cmp_b = 0U; dx = (uint16_t)(cmp_a);
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92)));
+    fp_acc = (mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))) * (double)(int16_t)(buf_seg));
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare_2(0U, 0U, 0U, 0U);
+    acc = (uint16_t)((acc) + (0x100U));
+    data_reg = (uint16_t)((data_reg) + (0x0U));
     goto L_2922;
 L_2855:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2a))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_287b;
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x2c)));
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2a))) == (0x0U)) { goto L_287b; }
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x2c)));
     goto L_287d;
 L_287b:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_287d:;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x16), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x16] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xe)))); /* fld qword ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsub qword ptr cs:[0x2e0e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0x2d92] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp - 0x16] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_8b51_24a9(); /* 8B51:24A9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 0xa))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(cmp_a));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) != (cmp_b)) goto L_2925;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_255e(); /* 8B51:255E */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    cur_val = (uint16_t)(acc);
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_val = (fp_acc);
+    fp_acc = (double)(int16_t)(buf_seg);
+    fp_acc = ((double)(int16_t)(buf_seg) - mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2e0e))));
+    fp_acc = (fp_acc * mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
+    fp_acc = (fp_acc * fp_val);
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare_2(0U, 0U, 0U, 0U);
+    cur_val = (uint16_t)((cur_val) + (acc));
+    if ((buf_off) != (0x4U)) { goto L_2925; }
+    acc = wfm_fpu_process_2(wfm_id, 0x2U, cur_val);
     goto L_2922;
 L_28d6:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_241a(); /* 8B51:241A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9CAU, 0x0020U, ax, dx); /* ext_fpu_load_i16 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0x2d92] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_8b51_24a9(); /* 8B51:24A9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_dispatch_8(wfm_id);
+    acc = rom_fpu_load_i16(1U, acc);
+    fp_acc = (fp_acc * (double)(int16_t)(buf_seg));
+    fp_acc = (fp_acc * mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2d92))));
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare_2(0U, 0U, 0U, 0U);
     goto L_2922;
 L_2903:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 8)))); /* fld dword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp + 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_8b51_24a9(); /* 8B51:24A9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8b51_251d(); /* 8B51:251D */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_acc = (double)(int16_t)(slot_idx);
+    fp_acc = ((double)(int16_t)(slot_idx) * (double)(int16_t)(buf_seg));
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare_2(0U, 0U, 0U, 0U);
+    acc = wfm_fpu_eval_3(acc, data_reg);
 L_2922:;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
+    cur_val = (uint16_t)(acc);
 L_2925:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = (uint16_t)(cur_val);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:292E (phys 0x8DE3E..0x8DFC4, size=391B, 141 insns)
+ * 8B51:292E (phys 0x8DE3E..0x8DFC4, size=391B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_292e(void)
+uint16_t wfm_fpu_dispatch_11(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 8), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(dx));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x9U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_2960;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)limit_val; (void)slot_idx; (void)status; (void)tmp_val; (void)fp_acc; (void)fp_tmp;
+    fp_acc = 0.0;
+    slot_idx = (uint16_t)(int16_t)(0.0);
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    acc = (uint16_t)(buf_off);
+    if ((uint16_t)(acc) <= (uint16_t)(0x9U)) { goto L_2960; }
     goto L_2a9a;
 L_2960:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_29f4;
     case 1U: goto L_2a9a;
     case 2U: goto L_2a63;
@@ -5140,1487 +3232,729 @@ L_2960:;
     default: break;
     }
 L_297d:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_trace_desc_get(wfm_id, 0x6U, frame_bp - 8, 0x1130U);
 L_2991:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xa);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    ax = b1_bb67_0000(); /* BB67:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x9U);
-    if ((cmp_a) == (cmp_b)) goto L_29dd;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x8U);
-    if ((cmp_a) == (cmp_b)) goto L_29dd;
+    acc = param_trace_desc_get(wfm_id, 0x8U, frame_bp - 4, 0x1130U);
+    acc = param_trace_desc_get(wfm_id, 0x1CU, frame_bp - 0xa, 0x1130U);
+    acc = param_acq_ctrl_get(cur_val, 0x2U, sample_cnt, scale_idx);
+    if ((buf_off) == (0x9U)) { goto L_29dd; }
+    if ((buf_off) == (0x8U)) { goto L_29dd; }
     goto L_2a9a;
 L_29dd:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_25de(); /* 8B51:25DE */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(ax));
+    acc = wfm_fpu_process_3(wfm_id, buf_off, buf_seg);
+    buf_seg = (uint16_t)(acc);
     goto L_2a9a;
 L_29f4:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x17U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x18U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xa);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1DU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    ax = b1_bb67_0000(); /* BB67:0000 */
+    acc = param_trace_desc_get(wfm_id, 0x17U, frame_bp - 8, 0x1130U);
+    acc = param_trace_desc_get(wfm_id, 0x18U, frame_bp - 4, 0x1130U);
+    acc = param_trace_desc_get(wfm_id, 0x1DU, frame_bp - 0xa, 0x1130U);
+    acc = param_acq_ctrl_get(cur_val, 0x2U, sample_cnt, scale_idx);
     goto L_2a97;
 L_2a44:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_25de(); /* 8B51:25DE */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x30)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_29f4;
+    acc = wfm_fpu_process_3(wfm_id, buf_off, buf_seg);
+    buf_seg = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x30)));
+    if ((acc) == (0x1U)) { goto L_29f4; }
 L_2a63:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x3a)))); /* fld qword ptr [di + 0x3a] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 4), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 4] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) == (cmp_b)) goto L_2a7a;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) != (cmp_b)) goto L_2a85;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x3a)));
+    status = (uint16_t)(int16_t)(mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x3a))));
+    if ((buf_off) == (0x2U)) { goto L_2a7a; }
+    if ((buf_off) != (0x4U)) { goto L_2a85; }
 L_2a7a:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x42)))); /* fld qword ptr [di + 0x42] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 8), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x42)));
+    slot_idx = (uint16_t)(int16_t)(mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x42))));
 L_2a85:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x12))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0x10))));
-    ax = (uint16_t)(0x2EU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_a927_00bc(); /* A927:00BC */
+    acc = param_cursor_cfg_get(wfm_id, 0x2EU, sample_cnt, scale_idx);
 L_2a97:;
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
 L_2a9a:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xe))));
-    ax = b1_cdf5_016a(); /* CDF5:016A */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = boxcar_fpu_scale_3(buf_seg, frame_bp - 8, 0x1130U, frame_bp - 4, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:2AB5 (phys 0x8DFC5..0x8E00A, size=70B, 23 insns)
+ * 8B51:2AB5 (phys 0x8DFC5..0x8E00A, size=70B)
+ * 80287 FPU waveform math core: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8b51_2ab5(void)
+uint16_t wfm_fpu_dispatch_12(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg, uint16_t sample_cnt, uint16_t scale_idx, uint16_t mode)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x12U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fldz  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 8), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 8] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x9U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_2acf;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, base_reg = 0U, frame_bp = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)buf_seg; (void)sample_cnt; (void)scale_idx; (void)mode; (void)status; (void)fp_acc; (void)fp_tmp;
+    fp_acc = 0.0;
+    status = (uint16_t)(int16_t)(0.0);
+    acc = (uint16_t)(buf_off);
+    if ((uint16_t)(acc) <= (uint16_t)(0x9U)) { goto L_2acf; }
 L_2acf:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 6U: goto L_2aec;
     case 8U: goto L_2aec;
     default: break;
     }
 L_2aec:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    return ax;
+    acc = param_trace_desc_get(wfm_id, 0x6U, frame_bp - 8, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8998:468B (phys 0x8E00B..0x8E150, size=326B, 53 insns)
+ * 8998:468B (phys 0x8E00B..0x8E150, size=326B)
+ * Engineering-notation %6E unit formatter: dispatch (80287 FPU) (jump-table dispatch)
  * ============================================================================ */
-uint16_t b1_8998_468b(void)
+uint16_t unit_fmt_dispatch(uint16_t win_id, uint16_t elem_id, uint16_t pos_x)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8998U, es = 0x8998U, ss = 0x1130U, cs = 0x8998U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    dx = (uint16_t)(0x839CU);
-    cx = (uint16_t)(b1_rd16(ds, (uint16_t)(bx + si)));
-    es = b1_rd16(ds, (uint16_t)((bx + si) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, cnt_reg = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8998U, ext_seg = 0x8998U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)limit_val; (void)tmp_val; (void)fp_tmp; (void)cnt_reg; (void)ext_seg;
+    data_reg = (uint16_t)(0x839CU);
+    cnt_reg = (uint16_t)(mem_rd16(data_seg, (uint16_t)(base_reg + src_reg)));
+    ext_seg = mem_rd16(data_seg, (uint16_t)((base_reg + src_reg) + 2U));
+    acc = (uint16_t)(0x8U);
 L_4698:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_trace_desc_get(win_id, acc, 0U, 0U);
     goto L_46fe;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x17U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x18U);
+    acc = param_trace_desc_get(win_id, 0x17U, frame_bp - 8, 0x1130U);
+    acc = (uint16_t)(0x18U);
     goto L_4698;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x3a)))); /* fld qword ptr [di + 0x3a] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 4), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 4] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x2U);
-    if ((cmp_a) == (cmp_b)) goto L_46f3;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) != (cmp_b)) goto L_46fe;
+    acc = (uint16_t)(win_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8998U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8998U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8998U, (uint16_t)(0x2d42)));
+    limit_val = (uint16_t)(acc);
+    tmp_val = (uint16_t)(data_reg);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x3a)));
+    status = (uint16_t)(int16_t)(mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x3a))));
+    if ((elem_id) == (0x2U)) { goto L_46f3; }
+    if ((elem_id) != (0x4U)) { goto L_46fe; }
 L_46f3:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0xe) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x42)))); /* fld qword ptr [di + 0x42] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 8), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 8] */
-    (void)b1_fpu_pop();
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0xe)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0xe) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x42)));
+    slot_idx = (uint16_t)(int16_t)(mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x42))));
 L_46fe:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x8U);
-    if ((cmp_a) != (cmp_b)) goto L_4720;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0x2e1e)))); /* fild word ptr cs:[0x2e1e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x12] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xe)))); /* fld qword ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsub dword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv dword ptr [bp - 4] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 0x12] */
+    if ((elem_id) != (0x8U)) { goto L_4720; }
+    fp_acc = (double)(int16_t)(mem_rd16(0x8998U, (uint16_t)(0x2e1e)));
+    fp_val = ((double)(int16_t)(mem_rd16(0x8998U, (uint16_t)(0x2e1e))));
+    fp_acc = (double)(int16_t)(pos_x);
+    fp_acc = ((double)(int16_t)(pos_x) - (double)(int16_t)(slot_idx));
+    fp_acc = (fp_acc / (double)(int16_t)(status));
+    fp_acc = (fp_acc + fp_val);
     goto L_472c;
 L_4720:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp + 0xe)))); /* fld qword ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_SUB); /* fsub dword ptr [bp - 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv dword ptr [bp - 4] */
+    fp_acc = (double)(int16_t)(pos_x);
+    fp_acc = ((double)(int16_t)(pos_x) - (double)(int16_t)(slot_idx));
+    fp_acc = (fp_acc / (double)(int16_t)(status));
 L_472c:;
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_8b51_24a9(); /* 8B51:24A9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8b51_251d(); /* 8B51:251D */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((ax) - (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x5U);
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_47c8;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = rom_fpu_check_exception(0U);
+    acc = wfm_fpu_fpu_compare_2(0U, 0U, 0U, 0U);
+    acc = wfm_fpu_eval_3(acc, data_reg);
+    cur_val = (uint16_t)(acc);
+    acc = (uint16_t)(elem_id);
+    acc = (uint16_t)((acc) - (0x4U));
+    if ((uint16_t)(acc) > (uint16_t)(0x5U)) { goto L_47c8; }
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     default: break;
     }
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    /* cdq  */
-    { int16_t _d = (int16_t)(b1_rd16(cs, (uint16_t)(0x2e0a))); if (_d != 0) { int32_t _n = ((int32_t)(int16_t)dx << 16) | ax; ax = (uint16_t)(_n / _d); dx = (uint16_t)(_n % _d); } }
+    acc = (uint16_t)(cur_val);
+    { int16_t divisor = (int16_t)(mem_rd16(0x8998U, (uint16_t)(0x2e0a))); if (divisor != 0) { int32_t numer = ((int32_t)(int16_t)data_reg << 16) | acc; acc = (uint16_t)(numer / divisor); data_reg = (uint16_t)(numer % divisor); } }
     goto L_47c5;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))); cmp_b = (uint16_t)(0x8001U);
-    if ((cmp_a) != (cmp_b)) goto L_477f;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0xFFFFU));
+    if ((cur_val) != (0x8001U)) { goto L_477f; }
+    cur_val = (uint16_t)(0xFFFFU);
     goto L_47c8;
 L_477f:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))); cmp_b = (uint16_t)(0x7FFFU);
-    if ((cmp_a) != (cmp_b)) goto L_478d;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x200U));
+    if ((cur_val) != (0x7FFFU)) { goto L_478d; }
+    cur_val = (uint16_t)(0x200U);
     goto L_47c8;
 L_478d:;
-    ax = (uint16_t)(0x0U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x80U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    /* cdq  */
-    cmp_a = (uint16_t)((ax) - (0x8001U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((dx) - (0xFFFFU)); cmp_b = 0U; dx = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF9A4U, 0x0030U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = (uint16_t)(cur_val);
+    acc = (uint16_t)((acc) - (0x8001U));
+    data_reg = (uint16_t)((data_reg) - (0xFFFFU));
+    acc = rom_sub_F9A4_0030(4U, acc, data_reg, 0x80U, 0x0U);
     goto L_47c5;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    ax = (uint16_t)(0x3U);
+    acc = (uint16_t)(0x3U);
     goto L_47b9;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))));
-    ax = (uint16_t)(0x2U);
+    acc = (uint16_t)(0x2U);
 L_47b9:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8b51_255e(); /* 8B51:255E */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_fpu_process_2(win_id, acc, 0U);
 L_47c5:;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(ax));
+    cur_val = (uint16_t)(acc);
 L_47c8:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa)));
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = (uint16_t)(cur_val);
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:2C41 (phys 0x8E151..0x8E1FD, size=173B, 62 insns)
+ * 8B51:2C41 (phys 0x8E151..0x8E1FD, size=173B)
+ * 80287 FPU waveform math core: fpu_scale (80287 FPU)
  * ============================================================================ */
-uint16_t b1_8b51_2c41(void)
+uint16_t wfm_fpu_fpu_scale(uint16_t wfm_id, uint16_t buf_off, uint16_t buf_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0x2d44))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    cmp_a = (uint16_t)((ax) + (b1_rd16(cs, (uint16_t)(0x2d40)))); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    dx = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d42)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(dx));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d66)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d66) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_2c7c;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x2d56)));
-    ds = b1_rd16(cs, (uint16_t)((0x2d56) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    if ((cmp_a) != (cmp_b)) goto L_2c7c;
-    ax = (uint16_t)(0x1U);
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)cur_val; (void)slot_idx; (void)fp_tmp;
+    acc = (uint16_t)(wfm_id);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d44))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    acc = (uint16_t)((acc) + (mem_rd16(0x8B51U, (uint16_t)(0x2d40))));
+    data_reg = (uint16_t)(mem_rd16(0x8B51U, (uint16_t)(0x2d42)));
+    cur_val = (uint16_t)(acc);
+    slot_idx = (uint16_t)(data_reg);
+    if ((mem_rd16(0x3C00U, 0x015CU)) == (0x0U)) { goto L_2c7c; }
+    dst_reg = (uint16_t)(0x0158U);
+    data_seg = 0x3C00U;
+    acc = (uint16_t)(wfm_id);
+    if ((acc) != (mem_rd16(0x3C00U, 0x0158U))) { goto L_2c7c; }
+    acc = (uint16_t)(0x1U);
     goto L_2c7e;
 L_2c7c:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = (uint16_t)((acc) - (acc));
 L_2c7e:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_2c8a;
-    ax = b1_8b51_02ca(); /* 8B51:02CA */
+    status = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_2c8a; }
+    acc = wfm_fpu_ipc_send();
 L_2c8a:;
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xc))) - 1U); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xc), (uint16_t)(cmp_a));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp + 0xe))) - 1U); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp + 0xe), (uint16_t)(cmp_a));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 6) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 6)))); /* fild word ptr [di + 6] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fidiv word ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fimul word ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr cs:[0x2dc2] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 6) + 2U));
-    b1_wr16(ds, (uint16_t)(di + 6), (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 8)))); /* fild word ptr [di + 8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fidiv word ptr [bp + 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fimul word ptr [bp + 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr cs:[0x2dc2] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 6) + 2U));
-    b1_wr16(ds, (uint16_t)(di + 8), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_2ce8;
-    ax = b1_8b51_01bc(); /* 8B51:01BC */
+    buf_off = (uint16_t)((buf_off) - 1U);
+    buf_seg = (uint16_t)((buf_seg) - 1U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 6)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 6) + 2U));
+    fp_acc = (double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)));
+    fp_acc = ((double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 6))) / (double)(int16_t)(buf_off));
+    fp_acc = (fp_acc * (double)(int16_t)(buf_seg));
+    fp_acc = (fp_acc + mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dc2))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 6)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 6) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 6), (uint16_t)(acc));
+    fp_acc = (double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    fp_acc = ((double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) / (double)(int16_t)(buf_off));
+    fp_acc = (fp_acc * (double)(int16_t)(buf_seg));
+    fp_acc = (fp_acc + mem_fpu_rd64_bits(mem_rd64(0x8B51U, (uint16_t)(0x2dc2))));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 6)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 6) + 2U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 8), (uint16_t)(acc));
+    if ((status) == (0x0U)) { goto L_2ce8; }
+    acc = wfm_fpu_dispatch();
 L_2ce8:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8B51:2CEE (phys 0x8E1FE..0x8E217, size=26B, 13 insns)
+ * 8B51:2CEE (phys 0x8E1FE..0x8E217, size=26B)
+ * Executive command opcode 344 handler: 80287 FPU waveform math core (get_state)
  * ============================================================================ */
-uint16_t b1_8b51_2cee(void)
+uint16_t exec_cmd_344_wfm_fpu_get_state(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8B51U, es = 0x8B51U, ss = 0x1130U, cs = 0x8B51U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1e))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1c))));
-    ax = b1_call_far(0xEEB5U, 0x01B1U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8B51U;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = rom_sub_EEB5_01B1(2U, mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1c)), mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1e)));
+    return acc;
 }
 
 /* ============================================================================
- * 8E3A:0000 (phys 0x8E3A0..0x8E3CC, size=45B, 24 insns)
+ * 8E3A:0000 (phys 0x8E3A0..0x8E3CC, size=45B)
+ * Executive command opcode 126 handler: Waveform FPU interpolation helper (apply_param)
  * ============================================================================ */
-uint16_t b1_8e3a_0000(void)
+uint16_t exec_cmd_126_wfm_interp_a_apply_param(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3AU, es = 0x8E3AU, ss = 0x1130U, cs = 0x8E3AU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x9U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3AU;
+    (void)msg_off; (void)msg_seg; (void)status;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)(acc);
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x9U, 0x2U, 0U, frame_bp - 2); /* param_db_set */
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:0000 (phys 0x8E3D0..0x8E4C8, size=249B, 114 insns)
+ * 8E3D:0000 (phys 0x8E3D0..0x8E4C8, size=249B)
+ * Executive command opcode 102 handler: Waveform interpolation & resampling (update_param)
  * ============================================================================ */
-uint16_t b1_8e3d_0000(void)
+uint16_t exec_cmd_102_wfm_interp_update_param(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)((si) | (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_001c;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_0031;
+    uint16_t slot_idx = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3DU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    src_reg = (uint16_t)(acc);
+    src_reg = (uint16_t)((src_reg) | (src_reg));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_001c; }
+    if ((int16_t)(src_reg) < (int16_t)(0x8U)) { goto L_0031; }
 L_001c:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFBU);
+    acc = (uint16_t)(0xFBU);
 L_0028:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
+    acc = rom_report_instrument_error(1U, acc);
     goto L_00f0;
 L_0031:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_005d;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10DU);
+    slot_idx = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, src_reg, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) != (0x1U)) { goto L_005d; }
+    acc = (uint16_t)(0x10DU);
     goto L_0028;
 L_005d:;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x0U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xa);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_0092;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) == (cmp_b)) goto L_0092;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11BU);
+    tmp_val = (uint16_t)(0x0U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x1U, 0x8U, src_reg, frame_bp - 0xa); /* param_db_get */
+    if ((tmp_val) == (0x1U)) { goto L_0092; }
+    if ((tmp_val) == (0x3U)) { goto L_0092; }
+    acc = (uint16_t)(0x11BU);
     goto L_0028;
 L_0092:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_call_far(0xD035U, 0x0000U, ax, dx); /* tbc_stop_and_sync */
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x28U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x2CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x16U, 0xDU, 0U, frame_bp - 6); /* param_db_get */
+    acc = call_bank1_api(0xD035U, 0x0000U, 0U, 0U, 0U, 0U); /* tbc_stop_and_sync */
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x2U, 0x28U, src_reg, frame_bp - 2); /* param_db_set */
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x5U, 0x2CU, src_reg, frame_bp - 2); /* param_db_set */
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x16U, 0xDU, 0U, frame_bp - 6); /* param_db_set */
 L_00f0:;
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:00F9 (phys 0x8E4C9..0x8E586, size=190B, 85 insns)
+ * 8E3D:00F9 (phys 0x8E4C9..0x8E586, size=190B)
+ * Executive command opcode 103 handler: Waveform interpolation & resampling (update_param)
  * ============================================================================ */
-uint16_t b1_8e3d_00f9(void)
+uint16_t exec_cmd_103_wfm_interp_update_param(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = b1_call_far(0xD035U, 0x0000U, ax, dx); /* tbc_stop_and_sync */
-    cmp_a = (uint16_t)((si) - (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t acc = 0U, src_reg = 0U, frame_bp = 0U;
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x16U, 0xDU, 0U, frame_bp - 8); /* param_db_get */
+    acc = call_bank1_api(0xD035U, 0x0000U, 0U, 0U, 0U, 0U); /* tbc_stop_and_sync */
+    src_reg = (uint16_t)((src_reg) - (src_reg));
 L_0120:;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0199;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x0U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0196;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_016a;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) != (cmp_b)) goto L_0196;
+    if ((int16_t)(src_reg) >= (int16_t)(0x8U)) { goto L_0199; }
+    slot_idx = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, src_reg, frame_bp - 4); /* param_db_get */
+    cur_val = (uint16_t)(0x0U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x1U, 0x8U, src_reg, frame_bp - 6); /* param_db_get */
+    if ((slot_idx) != (0x0U)) { goto L_0196; }
+    if ((cur_val) == (0x1U)) { goto L_016a; }
+    if ((cur_val) != (0x3U)) { goto L_0196; }
 L_016a:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x28U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x2CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x2U, 0x28U, src_reg, frame_bp - 2); /* param_db_set */
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x5U, 0x2CU, src_reg, frame_bp - 2); /* param_db_set */
 L_0196:;
-    cmp_a = (uint16_t)((si) + 1U); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    src_reg = (uint16_t)((src_reg) + 1U);
     goto L_0120;
 L_0199:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x16U, 0xDU, 0U, frame_bp - 8); /* param_db_set */
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:01B7 (phys 0x8E587..0x8E60D, size=135B, 64 insns)
+ * 8E3D:01B7 (phys 0x8E587..0x8E60D, size=135B)
+ * Executive command opcode 96 handler: Waveform interpolation & resampling (query_param)
  * ============================================================================ */
-uint16_t b1_8e3d_01b7(void)
+uint16_t exec_cmd_096_wfm_interp_query_param(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)((si) | (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_01d3;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_01e1;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3DU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    src_reg = (uint16_t)(acc);
+    src_reg = (uint16_t)((src_reg) | (src_reg));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_01d3; }
+    if ((int16_t)(src_reg) < (int16_t)(0x8U)) { goto L_01e1; }
 L_01d3:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFBU);
+    acc = (uint16_t)(0xFBU);
     goto L_022f;
 L_01e1:;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_020d;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10DU);
+    slot_idx = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, src_reg, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) != (0x1U)) { goto L_020d; }
+    acc = (uint16_t)(0x10DU);
     goto L_022f;
 L_020d:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = b1_cc5b_0000(); /* CC5B:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_0238;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFFU);
+    acc = wfm_sched_ctl_copy_buf(src_reg, 0xFFFFU);
+    status = (uint16_t)(acc);
+    if ((status) != (0xFFFFU)) { goto L_0238; }
+    acc = (uint16_t)(0xFFU);
 L_022f:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(1U, acc);
 L_0238:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:023E (phys 0x8E60E..0x8E68C, size=127B, 58 insns)
+ * 8E3D:023E (phys 0x8E60E..0x8E68C, size=127B)
+ * Executive command opcode 97 handler: Waveform interpolation & resampling (query_param)
  * ============================================================================ */
-uint16_t b1_8e3d_023e(void)
+uint16_t exec_cmd_097_wfm_interp_query_param(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((si) - (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, frame_bp = 0U;
+    src_reg = (uint16_t)((src_reg) - (src_reg));
 L_0248:;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_02b7;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_02b4;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_02b4;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = b1_cc5b_0000(); /* CC5B:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_02b4;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((int16_t)(src_reg) >= (int16_t)(0x8U)) { goto L_02b7; }
+    slot_idx = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, src_reg, frame_bp - 4); /* param_db_get */
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x5U, 0x1U, src_reg, frame_bp - 6); /* param_db_get */
+    if ((slot_idx) != (0x0U)) { goto L_02b4; }
+    if ((cur_val) == (0x1U)) { goto L_02b4; }
+    acc = wfm_sched_ctl_copy_buf(src_reg, 0xFFFFU);
+    status = (uint16_t)(acc);
+    if ((status) != (0xFFFFU)) { goto L_02b4; }
+    acc = rom_report_instrument_error(5U, 0xFFU, acc, 0U, acc, 0xFFFFU);
     goto L_02b7;
 L_02b4:;
-    cmp_a = (uint16_t)((si) + 1U); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    src_reg = (uint16_t)((src_reg) + 1U);
     goto L_0248;
 L_02b7:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:02BD (phys 0x8E68D..0x8E764, size=216B, 99 insns)
+ * 8E3D:02BD (phys 0x8E68D..0x8E764, size=216B)
+ * Executive command opcode 98 handler: Waveform interpolation & resampling (query_param)
  * ============================================================================ */
-uint16_t b1_8e3d_02bd(void)
+uint16_t exec_cmd_098_wfm_interp_query_param(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    cmp_a = (uint16_t)((si) | (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_02df;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_02ee;
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3DU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    src_reg = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xa)));
+    slot_idx = (uint16_t)(acc);
+    src_reg = (uint16_t)((src_reg) | (src_reg));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_02df; }
+    if ((int16_t)(src_reg) < (int16_t)(0x8U)) { goto L_02ee; }
 L_02df:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFBU);
+    acc = (uint16_t)(0xFBU);
     goto L_0386;
 L_02ee:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_02fb;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x100U);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_0309;
+    if ((int16_t)(slot_idx) < (int16_t)(0x1U)) { goto L_02fb; }
+    if ((int16_t)(slot_idx) <= (int16_t)(0x100U)) { goto L_0309; }
 L_02fb:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x101U);
+    acc = (uint16_t)(0x101U);
     goto L_0386;
 L_0309:;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0335;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10DU);
+    cur_val = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, src_reg, frame_bp - 6); /* param_db_get */
+    if ((cur_val) != (0x1U)) { goto L_0335; }
+    acc = (uint16_t)(0x10DU);
     goto L_0386;
 L_0335:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_037a;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = b1_cc5b_0000(); /* CC5B:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_0374;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFFU);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x5U, 0x1U, src_reg, frame_bp - 8); /* param_db_get */
+    if ((tmp_val) == (0x1U)) { goto L_037a; }
+    acc = wfm_sched_ctl_copy_buf(src_reg, slot_idx);
+    status = (uint16_t)(acc);
+    if ((status) != (0xFFFFU)) { goto L_0374; }
+    acc = (uint16_t)(0xFFU);
     goto L_0386;
 L_0374:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFEU);
-    if ((cmp_a) != (cmp_b)) goto L_038f;
+    if ((status) != (0xFFFEU)) { goto L_038f; }
 L_037a:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11AU);
+    acc = (uint16_t)(0x11AU);
 L_0386:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(1U, acc);
 L_038f:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:0395 (phys 0x8E765..0x8E7E6, size=130B, 63 insns)
+ * 8E3D:0395 (phys 0x8E765..0x8E7E6, size=130B)
+ * Executive command opcode 105 handler: Waveform interpolation & resampling (query_param)
  * ============================================================================ */
-uint16_t b1_8e3d_0395(void)
+uint16_t exec_cmd_105_wfm_interp_query_param(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    si = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x1U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_03ac;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(0x100U);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_03c3;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3DU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    src_reg = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    if ((int16_t)(src_reg) < (int16_t)(0x1U)) { goto L_03ac; }
+    if ((int16_t)(src_reg) <= (int16_t)(0x100U)) { goto L_03c3; }
 L_03ac:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x101U);
+    acc = (uint16_t)(0x101U);
 L_03b8:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(1U, acc);
     goto L_0411;
 L_03c3:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_03ed;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10EU);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x4U, 0xDU, src_reg, frame_bp - 2); /* param_db_get */
+    if ((status) != (0x0U)) { goto L_03ed; }
+    acc = (uint16_t)(0x10EU);
     goto L_03b8;
 L_03ed:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = b1_8e3d_061a(); /* 8E3D:061A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0408;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x119U);
+    acc = wfm_interp_query_param_2(src_reg);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0408; }
+    acc = (uint16_t)(0x119U);
     goto L_03b8;
 L_0408:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = b1_8e3d_0417(); /* 8E3D:0417 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_interp_query_param(src_reg);
 L_0411:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:0417 (phys 0x8E7E7..0x8E89D, size=183B, 77 insns)
+ * 8E3D:0417 (phys 0x8E7E7..0x8E89D, size=183B)
+ * Waveform interpolation & resampling: query_param
  * ============================================================================ */
-uint16_t b1_8e3d_0417(void)
+uint16_t wfm_interp_query_param(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x2EU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(0x1U));
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, src_reg = 0U, frame_bp = 0U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)attr_val; (void)cur_val; (void)limit_val; (void)step_cnt;
+    cur_val = (uint16_t)(0x0U);
+    limit_val = (uint16_t)(0x1U);
+    step_cnt = (uint16_t)(0x1U);
 L_042e:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_0077(); /* AAE8:0077 */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_04b9;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    if ((cmp_a) != (cmp_b)) goto L_042e;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_042e;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x28), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x2e);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8a6b_0000(); /* 8A6B:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_db_dispatch(0x8U, 0x1U, frame_bp - 0xc, 0x1130U, frame_bp - 6, 0x1130U);
+    src_reg = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_04b9; }
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x8U, 0x2U, src_reg, frame_bp - 2); /* param_db_get */
+    acc = (uint16_t)(status);
+    if ((acc) != (wfm_id)) { goto L_042e; }
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x8U, 0x7U, src_reg, frame_bp - 4); /* param_db_get */
+    tmp_val = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, slot_idx, frame_bp - 8); /* param_db_get */
+    if ((tmp_val) != (0x0U)) { goto L_042e; }
+    acc = (uint16_t)(slot_idx);
+    acc = (uint16_t)((acc) + 1U);
+    attr_val = (uint16_t)(acc);
+    acc = exec_cmd_066_ui_status_update_param(frame_bp - 0x2e, 0x1130U);
     goto L_042e;
 L_04b9:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_02c4(); /* AAE8:02C4 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_db_dispatch_2(0x4U, wfm_id);
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:04CE (phys 0x8E89E..0x8E95F, size=194B, 82 insns)
+ * 8E3D:04CE (phys 0x8E89E..0x8E95F, size=194B)
+ * Executive command opcode 106 handler: Waveform interpolation & resampling (query_param)
  * ============================================================================ */
-uint16_t b1_8e3d_04ce(void)
+uint16_t exec_cmd_106_wfm_interp_query_param(void)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x30U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0x30), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x0U));
+    uint16_t cur_val = 0U;
+    uint16_t flags = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, src_reg = 0U, frame_bp = 0U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)flags; (void)limit_val; (void)slot_idx; (void)step_cnt; (void)tmp_val;
+    tmp_val = (uint16_t)(0x1U);
+    limit_val = (uint16_t)(0x1U);
+    flags = (uint16_t)(0x1U);
+    slot_idx = (uint16_t)(0x0U);
 L_04ea:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x30);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_0077(); /* AAE8:0077 */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_0556;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x1U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_04ea;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x28), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x2e);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8a6b_0000(); /* 8A6B:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_db_dispatch(0x8U, 0x1U, frame_bp - 0x30, 0x1130U, frame_bp - 6, 0x1130U);
+    src_reg = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_0556; }
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x8U, 0x7U, src_reg, frame_bp - 4); /* param_db_get */
+    cur_val = (uint16_t)(0x1U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x1U, status, frame_bp - 8); /* param_db_get */
+    if ((cur_val) != (0x0U)) { goto L_04ea; }
+    acc = (uint16_t)(status);
+    acc = (uint16_t)((acc) + 1U);
+    step_cnt = (uint16_t)(acc);
+    acc = exec_cmd_066_ui_status_update_param(frame_bp - 0x2e, 0x1130U);
     goto L_04ea;
 L_0556:;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x0U));
+    slot_idx = (uint16_t)(0x0U);
 L_055b:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_0077(); /* AAE8:0077 */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_058a;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_02c4(); /* AAE8:02C4 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_db_dispatch(0x4U, 0xDU, frame_bp - 0xc, 0x1130U, frame_bp - 6, 0x1130U);
+    src_reg = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_058a; }
+    acc = param_db_dispatch_2(0x4U, src_reg);
     goto L_055b;
 L_058a:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:0590 (phys 0x8E960..0x8E9A8, size=73B, 33 insns)
+ * 8E3D:0590 (phys 0x8E960..0x8E9A8, size=73B)
+ * Executive command opcode 109 handler: Waveform interpolation & resampling (process)
  * ============================================================================ */
-uint16_t b1_8e3d_0590(void)
+uint16_t exec_cmd_109_wfm_interp_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x2AU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x20)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1c)));
-    dx = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1e)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(dx));
-    cmp_a = (uint16_t)((si) - (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3DU;
+    (void)msg_off; (void)msg_seg; (void)tmp_val;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x20)));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1c)));
+    data_reg = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1e)));
+    cur_val = (uint16_t)(acc);
+    slot_idx = (uint16_t)(data_reg);
+    src_reg = (uint16_t)((src_reg) - (src_reg));
 L_05af:;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_05d3;
-    di = (uint16_t)(si);
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 8)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x2a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8a6b_0000(); /* 8A6B:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((si) + 1U); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    if ((int16_t)(src_reg) >= (int16_t)(status)) { goto L_05d3; }
+    dst_reg = (uint16_t)(src_reg);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + (cur_val));
+    data_seg = (uint16_t)(slot_idx);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    tmp_val = (uint16_t)(acc);
+    acc = exec_cmd_066_ui_status_update_param(frame_bp - 0x2a, 0x1130U);
+    src_reg = (uint16_t)((src_reg) + 1U);
     goto L_05af;
 L_05d3:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:05D9 (phys 0x8E9A9..0x8E9E9, size=65B, 29 insns)
+ * 8E3D:05D9 (phys 0x8E9A9..0x8E9E9, size=65B)
+ * Executive command opcode 110 handler: Waveform interpolation & resampling (process)
  * ============================================================================ */
-uint16_t b1_8e3d_05d9(void)
+uint16_t exec_cmd_110_wfm_interp_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x20)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1c)));
-    dx = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1e)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(dx));
-    cmp_a = (uint16_t)((si) - (si)); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8E3DU;
+    (void)msg_off; (void)msg_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x20)));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1c)));
+    data_reg = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1e)));
+    cur_val = (uint16_t)(acc);
+    slot_idx = (uint16_t)(data_reg);
+    src_reg = (uint16_t)((src_reg) - (src_reg));
 L_05f8:;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0614;
-    di = (uint16_t)(si);
-    di = (uint16_t)(((uint16_t)(di) << ((0x1U) & 15U)));
-    cmp_a = (uint16_t)((di) + (b1_rd16(ss, (uint16_t)(bp - 6)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_8e3d_0417(); /* 8E3D:0417 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((si) + 1U); cmp_b = 0U; si = (uint16_t)(cmp_a);
+    if ((int16_t)(src_reg) >= (int16_t)(status)) { goto L_0614; }
+    dst_reg = (uint16_t)(src_reg);
+    dst_reg = (uint16_t)(((uint16_t)(dst_reg) << ((0x1U) & 15U)));
+    dst_reg = (uint16_t)((dst_reg) + (cur_val));
+    data_seg = (uint16_t)(slot_idx);
+    acc = wfm_interp_query_param(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    src_reg = (uint16_t)((src_reg) + 1U);
     goto L_05f8;
 L_0614:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8E3D:061A (phys 0x8E9EA..0x8EA87, size=158B, 71 insns)
+ * 8E3D:061A (phys 0x8E9EA..0x8EA87, size=158B)
+ * Waveform interpolation & resampling: query_param
  * ============================================================================ */
-uint16_t b1_8e3d_061a(void)
+uint16_t wfm_interp_query_param_2(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8E3DU, es = 0x8E3DU, ss = 0x1130U, cs = 0x8E3DU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)(0x1U));
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, src_reg = 0U, frame_bp = 0U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)limit_val; (void)step_cnt; (void)tmp_val;
+    limit_val = (uint16_t)(0x0U);
+    step_cnt = (uint16_t)(0x1U);
 L_062c:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xa);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_0077(); /* AAE8:0077 */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    si = (uint16_t)(ax);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_06af;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    if ((cmp_a) != (cmp_b)) goto L_062c;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x0U));
+    acc = param_db_dispatch(0x8U, 0x1U, frame_bp - 0xc, 0x1130U, frame_bp - 0xa, 0x1130U);
+    src_reg = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_06af; }
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x8U, 0x2U, src_reg, frame_bp - 2); /* param_db_get */
+    acc = (uint16_t)(status);
+    if ((acc) != (wfm_id)) { goto L_062c; }
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x8U, 0x7U, src_reg, frame_bp - 6); /* param_db_get */
+    tmp_val = (uint16_t)(0x0U);
 L_0685:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aae8_0077(); /* AAE8:0077 */
-    cmp_a = (uint16_t)((sp) + (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_062c;
-    cmp_a = (uint16_t)(si); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    if ((cmp_a) == (cmp_b)) goto L_0685;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = param_db_dispatch(0x8U, 0x7U, frame_bp - 6, 0x1130U, frame_bp - 8, 0x1130U);
+    slot_idx = (uint16_t)(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((int16_t)(cmp_lhs) < (int16_t)(cmp_rhs)) { goto L_062c; }
+    if ((src_reg) == (slot_idx)) { goto L_0685; }
+    acc = (uint16_t)((acc) - (acc));
     goto L_06b2;
 L_06af:;
-    ax = (uint16_t)(0x1U);
+    acc = (uint16_t)(0x1U);
 L_06b2:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:0000 (phys 0x8EA90..0x8EBE0, size=337B, 147 insns)
+ * 8EA9:0000 (phys 0x8EA90..0x8EBE0, size=337B)
+ * Executive command opcode 160 handler: 80287 FPU cursor math core (dispatch)
  * ============================================================================ */
-uint16_t b1_8ea9_0000(void)
+uint16_t exec_cmd_160_wfm_cursor_fpu_dispatch(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x63a)));
-    ds = b1_rd16(cs, (uint16_t)((0x63a) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x1U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x4U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0025;
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, base_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    (void)msg_off; (void)msg_seg; (void)cur_val; (void)status;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    tmp_val = (uint16_t)(acc);
+    status = (uint16_t)(0x1U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    if ((uint16_t)(acc) <= (uint16_t)(0x4U)) { goto L_0025; }
     goto L_014b;
 L_0025:;
-    ax = (uint16_t)(((uint16_t)(ax) << ((0x1U) & 15U)));
-    bx = (uint16_t)(ax);
-    switch (bx >> 1) {
+    acc = (uint16_t)(((uint16_t)(acc) << ((0x1U) & 15U)));
+    base_reg = (uint16_t)(acc);
+    switch (base_reg >> 1) {
     case 0U: goto L_0038;
     case 1U: goto L_0079;
     case 2U: goto L_00a5;
@@ -6629,2981 +3963,1476 @@ L_0025:;
     default: break;
     }
 L_0038:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x14U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0064;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x16U, 0x14U, 0U, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) != (0x1U)) { goto L_0064; }
+    acc = (uint16_t)(0x3U);
     goto L_013e;
 L_0064:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x12BU);
+    acc = (uint16_t)(0x12BU);
 L_0070:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
+    acc = rom_report_instrument_error(1U, acc);
     goto L_0148;
 L_0079:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x15U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0064;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x9U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x16U, 0x15U, 0U, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) != (0x1U)) { goto L_0064; }
+    acc = (uint16_t)(0x9U);
     goto L_013e;
 L_00a5:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x14U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0064;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x15U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0064;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x17U);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x16U, 0x14U, 0U, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) != (0x1U)) { goto L_0064; }
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x16U, 0x15U, 0U, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) != (0x1U)) { goto L_0064; }
+    acc = (uint16_t)(0x17U);
     goto L_013e;
 L_00ee:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_0103;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFAU);
+    if ((tmp_val) != (0xFFFFU)) { goto L_0103; }
+    acc = (uint16_t)(0xFAU);
     goto L_0070;
 L_0103:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_0121;
+    acc = call_bank1_api(0xAAE8U, 0x0009U, acc, 0x16U, 0U, frame_bp - 4); /* param_db_get */
+    if ((slot_idx) == (0x1U)) { goto L_0121; }
     goto L_0064;
 L_0121:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xEU);
+    acc = (uint16_t)(0xEU);
     goto L_013e;
 L_012e:;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
+    cur_val = (uint16_t)(0x2U);
+    acc = (uint16_t)(0xDU);
 L_013e:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x16U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0040U, ax, dx); /* param_db_set */
+    acc = call_bank1_api(0xAAE8U, 0x0040U, 0x16U, acc, 0U, 0U); /* param_db_set */
 L_0148:;
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
 L_014b:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:0151 (phys 0x8EBE1..0x8EC47, size=103B, 40 insns)
+ * 8EA9:0151 (phys 0x8EBE1..0x8EC47, size=103B)
+ * 80287 FPU cursor math core: eval
  * ============================================================================ */
-uint16_t b1_8ea9_0151(void)
+uint16_t wfm_cursor_fpu_eval(uint16_t meas_id, uint16_t chan_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x0U));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0x0U));
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, cnt_reg = 0U;
+    slot_idx = (uint16_t)(0x0U);
+    status = (uint16_t)(0x0U);
 L_0163:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x1U);
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_017a;
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 2))) + 1U); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(cmp_a));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) & (0x1U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 4))) | (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(cmp_a));
-    b1_wr16(ss, (uint16_t)(bp + 0xa), (uint16_t)(((uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))) >> ((0x1U) & 15U))));
+    if ((uint16_t)(meas_id) <= (uint16_t)(0x1U)) { goto L_017a; }
+    status = (uint16_t)((status) + 1U);
+    acc = (uint16_t)(meas_id);
+    acc = (uint16_t)((acc) & (0x1U));
+    slot_idx = (uint16_t)((slot_idx) | (acc));
+    meas_id = (uint16_t)(((uint16_t)(meas_id) >> ((0x1U) & 15U)));
     goto L_0163;
 L_017a:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_018c;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_018c;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
-    cmp_a = (uint16_t)((ax) + 1U); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    if ((int16_t)(chan_id) >= (int16_t)(0x0U)) { goto L_018c; }
+    if ((slot_idx) == (0x0U)) { goto L_018c; }
+    acc = (uint16_t)(chan_id);
+    acc = (uint16_t)((acc) + 1U);
     goto L_018f;
 L_018c:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc)));
+    acc = (uint16_t)(chan_id);
 L_018f:;
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 2))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(cmp_a));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0xEU);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_019f;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(0xEU));
+    status = (uint16_t)((status) + (acc));
+    acc = (uint16_t)(status);
+    if ((int16_t)(acc) < (int16_t)(0xEU)) { goto L_019f; }
+    status = (uint16_t)(0xEU);
 L_019f:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) > (int16_t)(cmp_b)) goto L_01aa;
-    ax = (uint16_t)(0x1U);
+    if ((int16_t)(status) > (int16_t)(0x0U)) { goto L_01aa; }
+    acc = (uint16_t)(0x1U);
     goto L_01b2;
 L_01aa:;
-    ax = (uint16_t)(0x1U);
-    cx = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    ax = (uint16_t)(((uint16_t)(ax) << ((((uint8_t)(cx & 0xFFU))) & 15U)));
+    acc = (uint16_t)(0x1U);
+    cnt_reg = (uint16_t)(status);
+    acc = (uint16_t)(((uint16_t)(acc) << (((uint8_t)(cnt_reg & 0xFFU)) & 15U)));
 L_01b2:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:01B8 (phys 0x8EC48..0x8ECEB, size=164B, 69 insns)
+ * 8EA9:01B8 (phys 0x8EC48..0x8ECEB, size=164B)
+ * Executive command opcode 176 handler: 80287 FPU cursor math core (process)
  * ============================================================================ */
-uint16_t b1_8ea9_01b8(void)
+uint16_t exec_cmd_176_wfm_cursor_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xBU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x63e)));
-    ds = b1_rd16(cs, (uint16_t)((0x63e) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa2))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_021e;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8ea9_0151(); /* 8EA9:0151 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    (void)msg_off; (void)msg_seg;
+    acc = param_math_expr_get(0U, 0x10U, frame_bp - 6, 0x1130U);
+    acc = param_math_expr_get(0U, 0xFU, frame_bp - 4, 0x1130U);
+    acc = param_math_expr_get(0U, 0xBU, frame_bp - 2, 0x1130U);
+    if ((mem_rd16(0x265EU, 0x013EU)) != (0x0U)) { goto L_021e; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_cursor_fpu_eval(status, mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)(acc);
     goto L_0227;
 L_021e:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 2))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(cmp_a));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)((status) + (acc));
 L_0227:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0234;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
+    acc = (uint16_t)(status);
+    if ((int16_t)(acc) >= (int16_t)(slot_idx)) { goto L_0234; }
+    acc = (uint16_t)(slot_idx);
     goto L_023f;
 L_0234:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_0242;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
+    acc = (uint16_t)(status);
+    if ((int16_t)(acc) <= (int16_t)(cur_val)) { goto L_0242; }
+    acc = (uint16_t)(cur_val);
 L_023f:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    status = (uint16_t)(acc);
 L_0242:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xBU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_math_expr_set(0U, 0xBU, frame_bp - 2, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:025C (phys 0x8ECEC..0x8ED90, size=165B, 72 insns)
+ * 8EA9:025C (phys 0x8ECEC..0x8ED90, size=165B)
+ * Executive command opcode 177 handler: 80287 FPU cursor math core (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8ea9_025c(void)
+uint16_t exec_cmd_177_wfm_cursor_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 4)))); /* fild word ptr [bp - 4] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_02ba;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)status; (void)fp_acc; (void)fp_tmp;
+    acc = param_math_expr_get(0U, 0x10U, frame_bp - 6, 0x1130U);
+    acc = param_math_expr_get(0U, 0xFU, frame_bp - 4, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = (double)(int16_t)(slot_idx);
+    cmp_lhs = (((double)(int16_t)(slot_idx)) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : ((((double)(int16_t)(slot_idx)) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_02ba; }
+    acc = (uint16_t)(slot_idx);
     goto L_02cf;
 L_02ba:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 6)))); /* fild word ptr [bp - 6] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_02e7;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = (double)(int16_t)(cur_val);
+    cmp_lhs = (((double)(int16_t)(cur_val)) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : ((((double)(int16_t)(cur_val)) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_02e7; }
+    acc = (uint16_t)(cur_val);
 L_02cf:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13AAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    status = (uint16_t)(acc);
+    acc = rom_report_instrument_error(5U, 0x13AAU, acc, 0U, acc, 0xFFFFU);
 L_02e7:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xBU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_math_expr_set(0U, 0xBU, frame_bp - 2, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:0301 (phys 0x8ED91..0x8EE34, size=164B, 69 insns)
+ * 8EA9:0301 (phys 0x8ED91..0x8EE34, size=164B)
+ * Executive command opcode 178 handler: 80287 FPU cursor math core (process)
  * ============================================================================ */
-uint16_t b1_8ea9_0301(void)
+uint16_t exec_cmd_178_wfm_cursor_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x12U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xCU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x63e)));
-    ds = b1_rd16(cs, (uint16_t)((0x63e) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xa6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0367;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_8ea9_0151(); /* 8EA9:0151 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    (void)msg_off; (void)msg_seg;
+    acc = param_math_expr_get(0U, 0x12U, frame_bp - 6, 0x1130U);
+    acc = param_math_expr_get(0U, 0x11U, frame_bp - 4, 0x1130U);
+    acc = param_math_expr_get(0U, 0xCU, frame_bp - 2, 0x1130U);
+    if ((mem_rd16(0x265EU, 0x0142U)) != (0x0U)) { goto L_0367; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = wfm_cursor_fpu_eval(status, mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)(acc);
     goto L_0370;
 L_0367:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 2))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(cmp_a));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    status = (uint16_t)((status) + (acc));
 L_0370:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_037d;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
+    acc = (uint16_t)(status);
+    if ((int16_t)(acc) >= (int16_t)(slot_idx)) { goto L_037d; }
+    acc = (uint16_t)(slot_idx);
     goto L_0388;
 L_037d:;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_038b;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
+    acc = (uint16_t)(status);
+    if ((int16_t)(acc) <= (int16_t)(cur_val)) { goto L_038b; }
+    acc = (uint16_t)(cur_val);
 L_0388:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    status = (uint16_t)(acc);
 L_038b:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xCU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_math_expr_set(0U, 0xCU, frame_bp - 2, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:03A5 (phys 0x8EE35..0x8EED9, size=165B, 72 insns)
+ * 8EA9:03A5 (phys 0x8EE35..0x8EED9, size=165B)
+ * Executive command opcode 179 handler: 80287 FPU cursor math core (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8ea9_03a5(void)
+uint16_t exec_cmd_179_wfm_cursor_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x12U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 4)))); /* fild word ptr [bp - 4] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0403;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4)));
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)status; (void)fp_acc; (void)fp_tmp;
+    acc = param_math_expr_get(0U, 0x12U, frame_bp - 6, 0x1130U);
+    acc = param_math_expr_get(0U, 0x11U, frame_bp - 4, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    status = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = (double)(int16_t)(slot_idx);
+    cmp_lhs = (((double)(int16_t)(slot_idx)) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : ((((double)(int16_t)(slot_idx)) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_0403; }
+    acc = (uint16_t)(slot_idx);
     goto L_0418;
 L_0403:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 6)))); /* fild word ptr [bp - 6] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_0430;
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = (double)(int16_t)(cur_val);
+    cmp_lhs = (((double)(int16_t)(cur_val)) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : ((((double)(int16_t)(cur_val)) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_0430; }
+    acc = (uint16_t)(cur_val);
 L_0418:;
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13ABU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    status = (uint16_t)(acc);
+    acc = rom_report_instrument_error(5U, 0x13ABU, acc, 0U, acc, 0xFFFFU);
 L_0430:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xCU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_math_expr_set(0U, 0xCU, frame_bp - 2, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:044A (phys 0x8EEDA..0x8EF8F, size=182B, 75 insns)
+ * 8EA9:044A (phys 0x8EEDA..0x8EF8F, size=182B)
+ * Executive command opcode 182 handler: 80287 FPU cursor math core (coord)
  * ============================================================================ */
-uint16_t b1_8ea9_044a(void)
+uint16_t exec_cmd_182_wfm_cursor_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x63a)));
-    ds = b1_rd16(cs, (uint16_t)((0x63a) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_047a;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t cur_val = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    (void)msg_off; (void)msg_seg; (void)tmp_val;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    if ((status) != (0xFFFFU)) { goto L_047a; }
+    acc = rom_report_instrument_error(5U, 0xFAU, acc, 0U, acc, 0xFFFFU);
     goto L_04fa;
 L_047a:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_04af;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x1U));
+    acc = param_math_expr_get(0U, 0x2U, frame_bp - 4, 0x1130U);
+    acc = param_trace_desc_get(status, 0xFU, frame_bp - 6, 0x1130U);
+    if ((cur_val) == (0x0U)) { goto L_04af; }
+    tmp_val = (uint16_t)(0x1U);
     goto L_04b4;
 L_04af:;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x0U));
+    tmp_val = (uint16_t)(0x0U);
 L_04b4:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_04db;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_071d(); /* CD11:071D */
+    acc = param_math_expr_set(0U, 0x2U, frame_bp - 8, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 6))) != (0x0U)) { goto L_04db; }
+    acc = dsp_win_coord(status);
     goto L_04e3;
 L_04db:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_075f(); /* CD11:075F */
+    acc = dsp_win_coord_2(status);
 L_04e3:;
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_math_expr_set(0U, 0x2U, frame_bp - 4, 0x1130U);
 L_04fa:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8EA9:0500 (phys 0x8EF90..0x8F0C9, size=314B, 122 insns)
+ * 8EA9:0500 (phys 0x8EF90..0x8F0C9, size=314B)
+ * Executive command opcode 181 handler: 80287 FPU cursor math core (coord)
  * ============================================================================ */
-uint16_t b1_8ea9_0500(void)
+uint16_t exec_cmd_181_wfm_cursor_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8EA9U, es = 0x8EA9U, ss = 0x1130U, cs = 0x8EA9U;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0x63a)));
-    ds = b1_rd16(cs, (uint16_t)((0x63a) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_0530;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t cur_val = 0U;
+    uint16_t status = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8EA9U;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg; (void)tmp_val;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    if ((status) != (0xFFFFU)) { goto L_0530; }
+    acc = rom_report_instrument_error(5U, 0xFAU, acc, 0U, acc, 0xFFFFU);
     goto L_0634;
 L_0530:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_0000(); /* A15F:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_9cba_0023(); /* 9CBA:0023 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_0565;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x1U));
+    acc = param_math_expr_get(0U, 0x2U, frame_bp - 4, 0x1130U);
+    acc = param_trace_desc_get(status, 0xFU, frame_bp - 6, 0x1130U);
+    if ((cur_val) == (0x0U)) { goto L_0565; }
+    tmp_val = (uint16_t)(0x1U);
     goto L_056a;
 L_0565:;
-    b1_wr16(ss, (uint16_t)(bp - 8), (uint16_t)(0x0U));
+    tmp_val = (uint16_t)(0x0U);
 L_056a:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 6)));
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0590;
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_05cf;
+    acc = param_math_expr_set(0U, 0x2U, frame_bp - 8, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 6)));
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0590; }
+    if ((acc) == (0x1U)) { goto L_05cf; }
     goto L_0620;
 L_0590:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_05b5;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_06f5(); /* CD11:06F5 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_060b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_064b(); /* CD11:064B */
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) != (0x0U)) { goto L_05b5; }
+    acc = dsp_win_get_state_7(status);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_060b; }
+    acc = dsp_win_get_state(status);
 L_05b0:;
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
     goto L_0620;
 L_05b5:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_06bd(); /* CD11:06BD */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_060b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_0695(); /* CD11:0695 */
+    acc = dsp_win_get_state_5(status);
+    if ((acc) != (0x1U)) { goto L_060b; }
+    acc = dsp_win_get_state_3(status);
     goto L_05b0;
 L_05cf:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_05f1;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_0709(); /* CD11:0709 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_060b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_0670(); /* CD11:0670 */
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) != (0x0U)) { goto L_05f1; }
+    acc = dsp_win_get_state_8(status);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_060b; }
+    acc = dsp_win_get_state_2(status);
     goto L_05b0;
 L_05f1:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_06d9(); /* CD11:06D9 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_060b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_cd11_06a9(); /* CD11:06A9 */
+    acc = dsp_win_get_state_6(status);
+    if ((acc) != (0x1U)) { goto L_060b; }
+    acc = dsp_win_get_state_4(status);
     goto L_05b0;
 L_060b:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xF8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(5U, 0xF8U, acc, 0U, acc, 0xFFFFU);
 L_0620:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a15f_00e9(); /* A15F:00E9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_math_expr_set(0U, 0x2U, frame_bp - 4, 0x1130U);
 L_0634:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0000 (phys 0x8F0E0..0x8F16B, size=140B, 65 insns)
+ * 8F0E:0000 (phys 0x8F0E0..0x8F16B, size=140B)
+ * 80287 FPU waveform scaling & offset: process
  * ============================================================================ */
-uint16_t b1_8f0e_0000(void)
+uint16_t wfm_scale_fpu_process(uint16_t wfm_id)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_001a;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd6c)));
-    ds = b1_rd16(cs, (uint16_t)((0xd6c) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    if ((int16_t)(cmp_a) < (int16_t)(cmp_b)) goto L_0033;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    (void)dst_reg; (void)data_seg;
+    if ((int16_t)(wfm_id) < (int16_t)(0x0U)) { goto L_001a; }
+    dst_reg = (uint16_t)(0x0000U);
+    data_seg = 0x2B2EU;
+    acc = (uint16_t)(wfm_id);
+    if ((int16_t)(acc) < (int16_t)(mem_rd16(0x2B2EU, 0x0000U))) { goto L_0033; }
 L_001a:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xE6U);
+    acc = (uint16_t)(0xE6U);
 L_0026:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(1U, acc);
+    acc = (uint16_t)((acc) - (acc));
     goto L_0086;
 L_0033:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9e98_0000(); /* 9E98:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_005b;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xE7U);
+    acc = param_wfm_attr_get(wfm_id, 0x1U, frame_bp - 4, 0x1130U);
+    if ((slot_idx) == (0x0U)) { goto L_005b; }
+    acc = (uint16_t)(0xE7U);
     goto L_0026;
 L_005b:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 2);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_9be7_0000(); /* 9BE7:0000 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_0083;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x105U);
+    acc = param_trace_state_get(wfm_id, 0x3U, frame_bp - 2, 0x1130U);
+    if ((status) == (0x1U)) { goto L_0083; }
+    acc = (uint16_t)(0x105U);
     goto L_0026;
 L_0083:;
-    ax = (uint16_t)(0x1U);
+    acc = (uint16_t)(0x1U);
 L_0086:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:008C (phys 0x8F16C..0x8F254, size=233B, 91 insns)
+ * 8F0E:008C (phys 0x8F16C..0x8F254, size=233B)
+ * Executive command opcode 267 handler: 80287 FPU waveform scaling & offset (coord)
  * ============================================================================ */
-uint16_t b1_8f0e_008c(void)
+uint16_t exec_cmd_267_wfm_scale_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xCU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_00b0;
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_00b0; }
     goto L_016f;
 L_00b0:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_00fa;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_c52b_1442(); /* C52B:1442 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_00e0;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x112U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) != (0x0U)) { goto L_00fa; }
+    acc = trig_hw_process_3(status);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_00e0; }
+    acc = rom_report_instrument_error(5U, 0x112U, acc, 0U, acc, 0xFFFFU);
     goto L_016f;
 L_00e0:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_016f;
+    acc = param_scale_engine_get(status, 0x2U, frame_bp - 4, 0x1130U);
+    if ((slot_idx) == (0x0U)) { goto L_016f; }
 L_00fa:;
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x0U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8006_00d1(); /* 8006:00D1 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0156;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8006_00d1(); /* 8006:00D1 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))));
-    ax = b1_828f_01ee(); /* 828F:01EE */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    if ((cmp_a) != (cmp_b)) goto L_0156;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xc))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0156;
-    ax = b1_8006_0533(); /* 8006:0533 */
-    b1_wr16(ss, (uint16_t)(bp - 0xa), (uint16_t)(0x1U));
+    limit_val = (uint16_t)(0x0U);
+    acc = param_meas_global_get(acc, 0U, frame_bp - 8, 0x1130U);
+    if ((tmp_val) != (0x1U)) { goto L_0156; }
+    acc = param_meas_global_get(0U, 0xDU, frame_bp - 6, 0x1130U);
+    acc = param_meas_desc_get(cur_val, 0x11U, frame_bp - 0xc, 0x1130U);
+    acc = (uint16_t)(cur_val);
+    if ((acc) != (status)) { goto L_0156; }
+    if ((step_cnt) != (0x1U)) { goto L_0156; }
+    acc = meas_global_process_2();
+    limit_val = (uint16_t)(0x1U);
 L_0156:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_0175(); /* 8F0E:0175 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xa))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_016f;
-    ax = b1_8006_05ac(); /* 8006:05AC */
+    acc = exec_cmd_268_wfm_scale_fpu_coord(msg_off, msg_seg);
+    if ((limit_val) != (0x1U)) { goto L_016f; }
+    acc = meas_global_get_state();
 L_016f:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0175 (phys 0x8F255..0x8F2E9, size=149B, 56 insns)
+ * 8F0E:0175 (phys 0x8F255..0x8F2E9, size=149B)
+ * Executive command opcode 268 handler: 80287 FPU waveform scaling & offset (coord)
  * ============================================================================ */
-uint16_t b1_8f0e_0175(void)
+uint16_t exec_cmd_268_wfm_scale_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    cmp_a = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_01e4;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_01e4;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_01d6;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    ax = b1_8f0e_0ab0(); /* 8F0E:0AB0 */
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU, ext_seg = 0x8F0EU;
+    (void)src_reg; (void)ext_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(msg_off);
+    acc = (uint16_t)((acc) + (0x8U));
+    acc = param_scale_engine_set(status, 0x2U, acc, msg_seg);
+    acc = param_scale_engine_get(status, 0x7U, frame_bp - 4, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    if ((mem_rd16(data_seg, (uint16_t)(dst_reg + 8))) != (0x0U)) { goto L_01e4; }
+    if ((slot_idx) != (0x1U)) { goto L_01e4; }
+    if ((int16_t)(status) >= (int16_t)(0x8U)) { goto L_01d6; }
+    acc = exec_cmd_282_wfm_scale_fpu_ipc_send(dst_reg, msg_seg);
     goto L_01e1;
 L_01d6:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_08d1(); /* 8F0E:08D1 */
+    acc = exec_cmd_345_wfm_scale_fpu_coord(msg_off, msg_seg);
 L_01e1:;
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
 L_01e4:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0204;
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd70)));
-    es = b1_rd16(cs, (uint16_t)((0xd70) + 2U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si)));
-    b1_wr16(ds, (uint16_t)(di + 6), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    ax = b1_86ec_0000(); /* 86EC:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    if ((int16_t)(status) >= (int16_t)(0x8U)) { goto L_0204; }
+    src_reg = (uint16_t)(0x006CU);
+    ext_seg = 0x265EU;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(0x265EU, 0x006CU));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 6), (uint16_t)(acc));
+    ui_notify_change();
 L_0204:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:020A (phys 0x8F2EA..0x8F31C, size=51B, 23 insns)
+ * 8F0E:020A (phys 0x8F2EA..0x8F31C, size=51B)
+ * Executive command opcode 269 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_020a(void)
+uint16_t exec_cmd_269_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0237;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_023d(); /* 8F0E:023D */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)status;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0237; }
+    acc = exec_cmd_270_wfm_scale_fpu_process(msg_off, msg_seg);
 L_0237:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:023D (phys 0x8F31D..0x8F37A, size=94B, 37 insns)
+ * 8F0E:023D (phys 0x8F31D..0x8F37A, size=94B)
+ * Executive command opcode 270 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_023d(void)
+uint16_t exec_cmd_270_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0295;
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd74)));
-    ds = b1_rd16(cs, (uint16_t)((0xd74) + 2U));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    if ((cmp_a) != (cmp_b)) goto L_0295;
-    si = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd70)));
-    es = b1_rd16(cs, (uint16_t)((0xd70) + 2U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(es, (uint16_t)(si + 0x18)));
-    b1_wr16(ds, (uint16_t)(di + 6), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    ax = b1_86ec_0000(); /* 86EC:0000 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, src_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU, ext_seg = 0x8F0EU;
+    (void)src_reg; (void)ext_seg;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(msg_off);
+    acc = (uint16_t)((acc) + (0x8U));
+    acc = param_scale_engine_set(status, 0x7U, acc, msg_seg);
+    if ((int16_t)(status) >= (int16_t)(0x8U)) { goto L_0295; }
+    dst_reg = (uint16_t)(0x0158U);
+    data_seg = 0x3C00U;
+    acc = (uint16_t)(status);
+    if ((acc) != (mem_rd16(0x3C00U, 0x0158U))) { goto L_0295; }
+    src_reg = (uint16_t)(0x006CU);
+    ext_seg = 0x265EU;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(0x265EU, 0x0084U));
+    mem_wr16(data_seg, (uint16_t)(dst_reg + 6), (uint16_t)(acc));
+    ui_notify_change();
 L_0295:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:029B (phys 0x8F37B..0x8F3B8, size=62B, 28 insns)
+ * 8F0E:029B (phys 0x8F37B..0x8F3B8, size=62B)
+ * Executive command opcode 271 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_029b(void)
+uint16_t exec_cmd_271_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_02d3;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_02d3; }
+    acc = (uint16_t)(msg_off);
+    acc = (uint16_t)((acc) + (0x8U));
+    acc = param_scale_engine_set(status, 0x6U, acc, msg_seg);
 L_02d3:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:02D9 (phys 0x8F3B9..0x8F3E9, size=49B, 23 insns)
+ * 8F0E:02D9 (phys 0x8F3B9..0x8F3E9, size=49B)
+ * Executive command opcode 272 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_02d9(void)
+uint16_t exec_cmd_272_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(msg_off);
+    acc = (uint16_t)((acc) + (0x8U));
+    acc = param_scale_engine_set(status, 0x6U, acc, msg_seg);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:030A (phys 0x8F3EA..0x8F41C, size=51B, 23 insns)
+ * 8F0E:030A (phys 0x8F3EA..0x8F41C, size=51B)
+ * Executive command opcode 273 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_030a(void)
+uint16_t exec_cmd_273_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0337;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_033d(); /* 8F0E:033D */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)status;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0337; }
+    acc = exec_cmd_275_wfm_scale_fpu_fpu_compare(msg_off, msg_seg);
 L_0337:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:033D (phys 0x8F41D..0x8F509, size=237B, 100 insns)
+ * 8F0E:033D (phys 0x8F41D..0x8F509, size=237B)
+ * Executive command opcode 275 handler: 80287 FPU waveform scaling & offset (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8f0e_033d(void)
+uint16_t exec_cmd_275_wfm_scale_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x1CU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_03b0;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_054c(); /* CF28:054C */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xc] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x14);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1c);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xEU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    double fp_offset = 0.0;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = param_scale_engine_get(status, 0x6U, frame_bp - 4, 0x1130U);
+    if ((slot_idx) != (0x1U)) { goto L_03b0; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(1U, status);
+    acc = cal_scale_fpu_scale_9(0U, 0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    acc = param_scale_engine_get(status, 0xDU, frame_bp - 0x14, 0x1130U);
+    acc = param_scale_engine_get(status, 0xEU, frame_bp - 0x1c, 0x1130U);
     goto L_03cf;
 L_03b0:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xc] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xd78)))); /* fld qword ptr cs:[0xd78] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x14] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xd80)))); /* fld qword ptr cs:[0xd80] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x1c), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x1c] */
-    (void)b1_fpu_pop();
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd78)));
+    fp_scale = (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd78))));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd80)));
+    fp_offset = (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd80))));
 L_03cf:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xc)))); /* fld qword ptr [bp - 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x14] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_03e4;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x14)))); /* fld qword ptr [bp - 0x14] */
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (fp_scale)) ? 0U : (((fp_val) > (fp_scale)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_03e4; }
+    fp_acc = fp_scale;
     goto L_03f7;
 L_03e4:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xc)))); /* fld qword ptr [bp - 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x1c] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0410;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x1c)))); /* fld qword ptr [bp - 0x1c] */
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (fp_offset)) ? 0U : (((fp_val) > (fp_offset)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_0410; }
+    fp_acc = fp_offset;
 L_03f7:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xc] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13BAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_val = (fp_acc);
+    acc = rom_report_instrument_error(5U, 0x13BAU, acc, 0U, acc, 0xFFFFU);
 L_0410:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xc);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_scale_engine_set(status, 0x4U, frame_bp - 0xc, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:042A (phys 0x8F50A..0x8F6D7, size=462B, 185 insns)
+ * 8F0E:042A (phys 0x8F50A..0x8F6D7, size=462B)
+ * Executive command opcode 274 handler: 80287 FPU waveform scaling & offset (fpu_scale)
  * ============================================================================ */
-uint16_t b1_8f0e_042a(void)
+uint16_t exec_cmd_274_wfm_scale_fpu_fpu_scale(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x32U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd74)));
-    ds = b1_rd16(cs, (uint16_t)((0xd74) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0xd8c))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0xd88)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd8a)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x20)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 8);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_04a0;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x10);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x18);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xEU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t flags = 0U;
+    double fp_offset = 0.0;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t rec_off = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xd8c))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8F0EU, (uint16_t)(0xd88))));
+    data_seg = (uint16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xd8a)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x20)));
+    slot_idx = (uint16_t)(acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    cur_val = (uint16_t)(acc);
+    acc = param_scale_engine_get(slot_idx, 0x6U, frame_bp - 8, 0x1130U);
+    if ((tmp_val) != (0x1U)) { goto L_04a0; }
+    acc = param_scale_engine_get(slot_idx, 0xDU, frame_bp - 0x10, 0x1130U);
+    acc = param_scale_engine_get(slot_idx, 0xEU, frame_bp - 0x18, 0x1130U);
     goto L_04b4;
 L_04a0:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xd78)))); /* fld qword ptr cs:[0xd78] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x10] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xd80)))); /* fld qword ptr cs:[0xd80] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x18), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x18] */
-    (void)b1_fpu_pop();
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd78)));
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd78))));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd80)));
+    fp_scale = (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd80))));
 L_04b4:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x20);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x20)))); /* fld qword ptr [bp - 0x20] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) > (uint16_t)(cmp_b)) goto L_04e0;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_04e0;
+    acc = param_scale_engine_get(slot_idx, 0x4U, frame_bp - 0x20, 0x1130U);
+    fp_acc = fp_offset;
+    cmp_lhs = ((fp_offset) < (fp_val)) ? 0U : (((fp_offset) > (fp_val)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) > (uint16_t)(cmp_rhs)) { goto L_04e0; }
+    if ((int16_t)(cur_val) >= (int16_t)(0x0U)) { goto L_04e0; }
     goto L_05f2;
 L_04e0:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x20)))); /* fld qword ptr [bp - 0x20] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x18] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) < (uint16_t)(cmp_b)) goto L_04f8;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_04f8;
+    fp_acc = fp_offset;
+    cmp_lhs = ((fp_offset) < (fp_scale)) ? 0U : (((fp_offset) > (fp_scale)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) < (uint16_t)(cmp_rhs)) { goto L_04f8; }
+    if ((int16_t)(cur_val) <= (int16_t)(0x0U)) { goto L_04f8; }
     goto L_05f2;
 L_04f8:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x24);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_aa85_0000(); /* AA85:0000 */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x26);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x24)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x24) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_aad3_0035(); /* AAD3:0035 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 8))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_058a;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x2a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_d035_056d(); /* D035:056D */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x26))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0549;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2a)))); /* fld dword ptr [bp - 0x2a] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0xd8e] */
+    acc = scale_b_eval(0U, frame_bp - 0x24, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x24)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x24) + 2U));
+    acc = param_scale_c_get(mem_rd16(data_seg, (uint16_t)(dst_reg)), 0x1U, frame_bp - 0x26, 0x1130U);
+    if ((tmp_val) != (0x1U)) { goto L_058a; }
+    acc = tbc_sync_fpu_compare(status, 0U, frame_bp - 0x2a, 0x1130U);
+    if ((step_cnt) != (0x0U)) { goto L_0549; }
+    fp_acc = (double)(int16_t)(attr_val);
+    fp_acc = ((double)(int16_t)(attr_val) * mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd8e))));
     goto L_059e;
 L_0549:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2a)))); /* fld dword ptr [bp - 0x2a] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0xd96] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x2e), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x2e] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a785_0c5e(); /* A785:0C5E */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_a785_0b52(); /* A785:0B52 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0xd9e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x32), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x32] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2e)))); /* fld dword ptr [bp - 0x2e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp dword ptr [bp - 0x32] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_05a2;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x32)))); /* fld dword ptr [bp - 0x32] */
+    fp_acc = (double)(int16_t)(attr_val);
+    fp_acc = ((double)(int16_t)(attr_val) * mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd96))));
+    flags = (uint16_t)(int16_t)(fp_acc);
+    acc = vertical_cfg_process(status);
+    acc = vertical_cfg_fpu_scale_2(acc);
+    fp_acc = (fp_acc * mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd9e))));
+    rec_off = (uint16_t)(int16_t)(fp_acc);
+    fp_acc = (double)(int16_t)(flags);
+    cmp_lhs = (((double)(int16_t)(flags)) < ((double)(int16_t)(rec_off))) ? 0U : ((((double)(int16_t)(flags)) > ((double)(int16_t)(rec_off))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_05a2; }
+    fp_acc = (double)(int16_t)(rec_off);
     goto L_059e;
 L_058a:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x26))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0598;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0xda6)))); /* fild word ptr cs:[0xda6] */
+    if ((step_cnt) != (0x0U)) { goto L_0598; }
+    fp_acc = (double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xda6)));
     goto L_059e;
 L_0598:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xd8e)))); /* fld qword ptr cs:[0xd8e] */
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xd8e)));
 L_059e:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x2e), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x2e] */
-    (void)b1_fpu_pop();
+    flags = (uint16_t)(int16_t)(fp_acc);
 L_05a2:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x2e)))); /* fld dword ptr [bp - 0x2e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fimul word ptr [bp - 6] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_ADD); /* fadd qword ptr [bp - 0x20] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x20), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x20] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x20)))); /* fld qword ptr [bp - 0x20] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_05c7;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x10)))); /* fld qword ptr [bp - 0x10] */
+    fp_acc = (double)(int16_t)(flags);
+    fp_acc = ((double)(int16_t)(flags) * (double)(int16_t)(cur_val));
+    fp_acc = (fp_acc + fp_offset);
+    fp_offset = (fp_acc);
+    fp_acc = fp_offset;
+    cmp_lhs = ((fp_offset) < (fp_val)) ? 0U : (((fp_offset) > (fp_val)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_05c7; }
+    fp_acc = fp_val;
     goto L_05da;
 L_05c7:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x20)))); /* fld qword ptr [bp - 0x20] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x18] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_05de;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x18)))); /* fld qword ptr [bp - 0x18] */
+    fp_acc = fp_offset;
+    cmp_lhs = ((fp_offset) < (fp_scale)) ? 0U : (((fp_offset) > (fp_scale)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_05de; }
+    fp_acc = fp_scale;
 L_05da:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x20), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x20] */
-    (void)b1_fpu_pop();
+    fp_offset = (fp_acc);
 L_05de:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x20);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_scale_engine_set(slot_idx, 0x4U, frame_bp - 0x20, 0x1130U);
 L_05f2:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:05F8 (phys 0x8F6D8..0x8F70A, size=51B, 23 insns)
+ * 8F0E:05F8 (phys 0x8F6D8..0x8F70A, size=51B)
+ * Executive command opcode 276 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_05f8(void)
+uint16_t exec_cmd_276_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0625;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_062b(); /* 8F0E:062B */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)status;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0625; }
+    acc = exec_cmd_278_wfm_scale_fpu_fpu_compare(msg_off, msg_seg);
 L_0625:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:062B (phys 0x8F70B..0x8F794, size=138B, 56 insns)
+ * 8F0E:062B (phys 0x8F70B..0x8F794, size=138B)
+ * Executive command opcode 278 handler: 80287 FPU waveform scaling & offset (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8f0e_062b(void)
+uint16_t exec_cmd_278_wfm_scale_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fld1  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0669;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1U));
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)slot_idx; (void)fp_acc; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    fp_acc = 1.0;
+    cmp_lhs = ((1.0) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : (((1.0) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_0669; }
+    slot_idx = (uint16_t)(0x1U);
 L_0652:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13B9U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(5U, 0x13B9U, acc, 0U, acc, 0xFFFFU);
     goto L_069b;
 L_0669:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0xda8)))); /* fild word ptr cs:[0xda8] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_0684;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x7U));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = (double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xda8)));
+    cmp_lhs = (((double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xda8)))) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : ((((double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xda8)))) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_0684; }
+    slot_idx = (uint16_t)(0x7U);
     goto L_0652;
 L_0684:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    slot_idx = (uint16_t)(acc);
 L_069b:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_scale_engine_set(status, 0x8U, frame_bp - 4, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:06B5 (phys 0x8F795..0x8F80C, size=120B, 45 insns)
+ * 8F0E:06B5 (phys 0x8F795..0x8F80C, size=120B)
+ * Executive command opcode 277 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_06b5(void)
+uint16_t exec_cmd_277_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd74)));
-    ds = b1_rd16(cs, (uint16_t)((0xd74) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0xd8c))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0xd88)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd8a)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x20)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 6))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(cmp_a));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0708;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x1U));
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    (void)msg_off; (void)msg_seg; (void)status; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xd8c))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8F0EU, (uint16_t)(0xd88))));
+    data_seg = (uint16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xd8a)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x20)));
+    slot_idx = (uint16_t)(acc);
+    acc = param_scale_engine_get(slot_idx, 0x8U, frame_bp - 6, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    cur_val = (uint16_t)((cur_val) + (acc));
+    if ((int16_t)(cur_val) >= (int16_t)(0x1U)) { goto L_0708; }
+    cur_val = (uint16_t)(0x1U);
     goto L_0713;
 L_0708:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x7U);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_0713;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x7U));
+    if ((int16_t)(cur_val) <= (int16_t)(0x7U)) { goto L_0713; }
+    cur_val = (uint16_t)(0x7U);
 L_0713:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_scale_engine_set(slot_idx, 0x8U, frame_bp - 6, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:072D (phys 0x8F80D..0x8F83F, size=51B, 23 insns)
+ * 8F0E:072D (phys 0x8F80D..0x8F83F, size=51B)
+ * Executive command opcode 291 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_072d(void)
+uint16_t exec_cmd_291_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_075a;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_0760(); /* 8F0E:0760 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)status;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_075a; }
+    acc = exec_cmd_293_wfm_scale_fpu_fpu_compare(msg_off, msg_seg);
 L_075a:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0760 (phys 0x8F840..0x8F8C9, size=138B, 56 insns)
+ * 8F0E:0760 (phys 0x8F840..0x8F8C9, size=138B)
+ * Executive command opcode 293 handler: 80287 FPU waveform scaling & offset (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8f0e_0760(void)
+uint16_t exec_cmd_293_wfm_scale_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_misc(/* fld1  */ 0U);
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_079e;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0x1U));
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)slot_idx; (void)fp_acc; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    fp_acc = 1.0;
+    cmp_lhs = ((1.0) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : (((1.0) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_079e; }
+    slot_idx = (uint16_t)(0x1U);
 L_0787:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13BCU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(5U, 0x13BCU, acc, 0U, acc, 0xFFFFU);
     goto L_07d0;
 L_079e:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(cs, (uint16_t)(0xdaa)))); /* fild word ptr cs:[0xdaa] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_07b9;
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(0xFU));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = (double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xdaa)));
+    cmp_lhs = (((double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xdaa)))) < (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 0U : ((((double)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xdaa)))) > (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_07b9; }
+    slot_idx = (uint16_t)(0xFU);
     goto L_0787;
 L_07b9:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_call_far(0xF9CAU, 0x0083U, ax, dx); /* ext_fpu_trunc_to_int */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(0U);
+    acc = rom_fpu_round_to_int16(0U);
+    slot_idx = (uint16_t)(acc);
 L_07d0:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_scale_engine_set(status, 0x5U, frame_bp - 4, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:07EA (phys 0x8F8CA..0x8F941, size=120B, 45 insns)
+ * 8F0E:07EA (phys 0x8F8CA..0x8F941, size=120B)
+ * Executive command opcode 292 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_07ea(void)
+uint16_t exec_cmd_292_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd74)));
-    ds = b1_rd16(cs, (uint16_t)((0xd74) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    { int32_t _p = (int32_t)(int16_t)ax * (int32_t)(int16_t)(b1_rd16(cs, (uint16_t)(0xd8c))); ax = (uint16_t)_p; dx = (uint16_t)((uint32_t)_p >> 16); }
-    di = (uint16_t)(ax);
-    cmp_a = (uint16_t)((di) + (b1_rd16(cs, (uint16_t)(0xd88)))); cmp_b = 0U; di = (uint16_t)(cmp_a);
-    ds = (uint16_t)(b1_rd16(cs, (uint16_t)(0xd8a)));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x20)));
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 8)));
-    cmp_a = (uint16_t)((b1_rd16(ss, (uint16_t)(bp - 6))) + (ax)); cmp_b = 0U; b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(cmp_a));
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_083d;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x1U));
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    (void)msg_off; (void)msg_seg; (void)status; (void)data_reg;
+    acc = (uint16_t)(mem_rd16(0x3C00U, 0x0158U));
+    status = (uint16_t)(acc);
+    { int32_t prod = (int32_t)(int16_t)acc * (int32_t)(int16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xd8c))); acc = (uint16_t)prod; data_reg = (uint16_t)((uint32_t)prod >> 16); }
+    dst_reg = (uint16_t)(acc);
+    dst_reg = (uint16_t)((dst_reg) + (mem_rd16(0x8F0EU, (uint16_t)(0xd88))));
+    data_seg = (uint16_t)(mem_rd16(0x8F0EU, (uint16_t)(0xd8a)));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x20)));
+    slot_idx = (uint16_t)(acc);
+    acc = param_scale_engine_get(slot_idx, 0x5U, frame_bp - 6, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 8)));
+    cur_val = (uint16_t)((cur_val) + (acc));
+    if ((int16_t)(cur_val) >= (int16_t)(0x1U)) { goto L_083d; }
+    cur_val = (uint16_t)(0x1U);
     goto L_0848;
 L_083d:;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0xFU);
-    if ((int16_t)(cmp_a) <= (int16_t)(cmp_b)) goto L_0848;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0xFU));
+    if ((int16_t)(cur_val) <= (int16_t)(0xFU)) { goto L_0848; }
+    cur_val = (uint16_t)(0xFU);
 L_0848:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    acc = param_scale_engine_set(slot_idx, 0x5U, frame_bp - 6, 0x1130U);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0862 (phys 0x8F942..0x8F97F, size=62B, 28 insns)
+ * 8F0E:0862 (phys 0x8F942..0x8F97F, size=62B)
+ * Executive command opcode 279 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_0862(void)
+uint16_t exec_cmd_279_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_089a;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_089a; }
+    acc = (uint16_t)(msg_off);
+    acc = (uint16_t)((acc) + (0x8U));
+    acc = param_scale_engine_set(status, 0x3U, acc, msg_seg);
 L_089a:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:08A0 (phys 0x8F980..0x8F9B0, size=49B, 23 insns)
+ * 8F0E:08A0 (phys 0x8F980..0x8F9B0, size=49B)
+ * Executive command opcode 280 handler: 80287 FPU waveform scaling & offset (process)
  * ============================================================================ */
-uint16_t b1_8f0e_08a0(void)
+uint16_t exec_cmd_280_wfm_scale_fpu_process(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    cmp_a = (uint16_t)((ax) + (0x8U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x3U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = (uint16_t)(msg_off);
+    acc = (uint16_t)((acc) + (0x8U));
+    acc = param_scale_engine_set(status, 0x3U, acc, msg_seg);
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:08D1 (phys 0x8F9B1..0x8FAFC, size=332B, 127 insns)
+ * 8F0E:08D1 (phys 0x8F9B1..0x8FAFC, size=332B)
+ * Executive command opcode 345 handler: 80287 FPU waveform scaling & offset (coord)
  * ============================================================================ */
-uint16_t b1_8f0e_08d1(void)
+uint16_t exec_cmd_345_wfm_scale_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x1CU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x1a), (uint16_t)(0x1U));
-    b1_wr16(ss, (uint16_t)(bp - 0x1c), (uint16_t)(0x0U));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    uint16_t attr_val = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg; (void)attr_val; (void)cur_val; (void)slot_idx; (void)step_cnt;
+    step_cnt = (uint16_t)(0x1U);
+    attr_val = (uint16_t)(0x0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
 L_08ef:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xdac)));
-    ds = b1_rd16(cs, (uint16_t)((0xdac) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x04D7U, ax, dx); /* ext_vrtx_qaccept_or_pend */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0919;
-    ax = b1_call_far(0xECF2U, 0x00AEU, ax, dx);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0912;
+    acc = rom_vrtx_sem_pend(2U, mem_rd16(0x2822U, 0x0000U), 0U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0919; }
+    acc = rom_sub_ECF2_00AE(0U);
+    if ((acc) != (0x1U)) { goto L_0912; }
     goto L_0a17;
 L_0912:;
-    ax = b1_call_far(0xEFEBU, 0x060DU, ax, dx); /* ext_vrtx_sleep_80ms */
+    acc = rom_vrtx_task_yield(0U);
     goto L_08ef;
 L_0919:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0xDC4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAC25U, 0x0870U, ax, dx); /* meas_ipc_notify */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0xDC8U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAC25U, 0x0870U, ax, dx); /* meas_ipc_notify */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x159U);
-    if ((cmp_a) != (cmp_b)) goto L_0952;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = call_bank1_api(0xAC25U, 0x0870U, 0xDC4U, 0x8F0EU, 0U, 0U); /* meas_ipc_notify */
+    acc = call_bank1_api(0xAC25U, 0x0870U, 0xDC8U, 0x8F0EU, 0U, 0U); /* meas_ipc_notify */
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    if ((acc) != (0x159U)) { goto L_0952; }
+    acc = param_scale_engine_set(status, 0x7U, frame_bp - 0x1a, 0x1130U);
 L_0952:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_b113_0b37(); /* B113:0B37 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x1BU));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2)));
-    cmp_a = (uint16_t)((ax) + (0x4U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAC25U, 0x0870U, ax, dx); /* meas_ipc_notify */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = exec_trace_cmd_coord_4(status);
+    cur_val = (uint16_t)(0x1BU);
+    acc = (uint16_t)(status);
+    acc = (uint16_t)((acc) + (0x4U));
+    slot_idx = (uint16_t)(acc);
+    acc = call_bank1_api(0xAC25U, 0x0870U, frame_bp - 6, 0x1130U, 0U, 0U); /* meas_ipc_notify */
 L_0978:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x10);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xdb0)));
-    ds = b1_rd16(cs, (uint16_t)((0xdb0) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xF2EBU, 0x0000U, ax, dx);
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0978;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x18);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_03a9(); /* A55E:03A9 */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_09dc;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x18);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x119U);
-    if ((cmp_a) != (cmp_b)) goto L_09dc;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1D1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_ipc_recv(5U, mem_rd16(0x1B5FU, 0x0002U), frame_bp - 0x10, 0x1130U, acc, 0U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0978; }
+    acc = scale_eng_ipc_send_2(status, frame_bp - 0x18, 0x1130U);
+    if ((acc) == (0x1U)) { goto L_09dc; }
+    acc = param_scale_engine_set(status, 0U, frame_bp - 0x18, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    if ((acc) != (0x119U)) { goto L_09dc; }
+    acc = rom_report_instrument_error(5U, 0x1D1U, acc, 0U, acc, 0xFFFFU);
 L_09dc:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x159U);
-    if ((cmp_a) != (cmp_b)) goto L_09fb;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1c);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    if ((acc) != (0x159U)) { goto L_09fb; }
+    acc = param_scale_engine_set(status, 0x7U, frame_bp - 0x1c, 0x1130U);
 L_09fb:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(cs));
-    ax = (uint16_t)(0xDC6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAC25U, 0x0870U, ax, dx); /* meas_ipc_notify */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xdac)));
-    ds = b1_rd16(cs, (uint16_t)((0xdac) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x0704U, ax, dx); /* ext_vrtx_qsignal */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = call_bank1_api(0xAC25U, 0x0870U, 0xDC6U, 0x8F0EU, 0U, 0U); /* meas_ipc_notify */
+    acc = rom_vrtx_sem_post(1U, mem_rd16(0x2822U, 0x0000U));
 L_0a17:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0A1D (phys 0x8FAFD..0x8FB8F, size=147B, 60 insns)
+ * 8F0E:0A1D (phys 0x8FAFD..0x8FB8F, size=147B)
+ * Executive command opcode 281 handler: 80287 FPU waveform scaling & offset (coord)
  * ============================================================================ */
-uint16_t b1_8f0e_0a1d(void)
+uint16_t exec_cmd_281_wfm_scale_fpu_coord(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) == (cmp_b)) goto L_0aaa;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0a95;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0a95;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))); cmp_b = (uint16_t)(0x8U);
-    if ((int16_t)(cmp_a) >= (int16_t)(cmp_b)) goto L_0a88;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_0ab0(); /* 8F0E:0AB0 */
+    uint16_t cur_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) == (cmp_rhs)) { goto L_0aaa; }
+    acc = param_scale_engine_get(status, 0x2U, frame_bp - 4, 0x1130U);
+    acc = param_scale_engine_get(status, 0x7U, frame_bp - 6, 0x1130U);
+    if ((slot_idx) != (0x0U)) { goto L_0a95; }
+    if ((cur_val) != (0x1U)) { goto L_0a95; }
+    if ((int16_t)(status) >= (int16_t)(0x8U)) { goto L_0a88; }
+    acc = exec_cmd_282_wfm_scale_fpu_ipc_send(msg_off, msg_seg);
 L_0a83:;
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
     goto L_0aaa;
 L_0a88:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xc))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa))));
-    ax = b1_8f0e_08d1(); /* 8F0E:08D1 */
+    acc = exec_cmd_345_wfm_scale_fpu_coord(msg_off, msg_seg);
     goto L_0a83;
 L_0a95:;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xEDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(5U, 0xEDU, acc, 0U, acc, 0xFFFFU);
 L_0aaa:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0AB0 (phys 0x8FB90..0x8FC4F, size=192B, 75 insns)
+ * 8F0E:0AB0 (phys 0x8FB90..0x8FC4F, size=192B)
+ * Executive command opcode 282 handler: 80287 FPU waveform scaling & offset (ipc_send)
  * ============================================================================ */
-uint16_t b1_8f0e_0ab0(void)
+uint16_t exec_cmd_282_wfm_scale_fpu_ipc_send(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
+    uint16_t cur_val = 0U;
+    uint16_t limit_val = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    (void)msg_off; (void)msg_seg; (void)cur_val; (void)slot_idx;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
 L_0ac4:;
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xdac)));
-    ds = b1_rd16(cs, (uint16_t)((0xdac) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x04D7U, ax, dx); /* ext_vrtx_qaccept_or_pend */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0aee;
-    ax = b1_call_far(0xECF2U, 0x00AEU, ax, dx);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) != (cmp_b)) goto L_0ae7;
+    acc = rom_vrtx_sem_pend(2U, mem_rd16(0x2822U, 0x0000U), 0U);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0aee; }
+    acc = rom_sub_ECF2_00AE(0U);
+    if ((acc) != (0x1U)) { goto L_0ae7; }
     goto L_0b6a;
 L_0ae7:;
-    ax = b1_call_far(0xEFEBU, 0x060DU, ax, dx); /* ext_vrtx_sleep_80ms */
+    acc = rom_vrtx_task_yield(0U);
     goto L_0ac4;
 L_0aee:;
-    b1_wr16(ss, (uint16_t)(bp - 6), (uint16_t)(0x1BU));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_c7bf_107d(); /* C7BF:107D */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 4), (uint16_t)(ax));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xF00DU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xF2EBU, 0x029DU, ax, dx); /* ext_ipc_send_msg */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_03a9(); /* A55E:03A9 */
-    cmp_a = (uint16_t)((sp) + (0x6U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(ax));
-    di = (uint16_t)(b1_rd16(cs, (uint16_t)(0xdac)));
-    ds = b1_rd16(cs, (uint16_t)((0xdac) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = b1_call_far(0xEFEBU, 0x0704U, ax, dx); /* ext_vrtx_qsignal */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))); cmp_b = (uint16_t)(0x1U);
-    if ((cmp_a) == (cmp_b)) goto L_0b6a;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x1D1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    cur_val = (uint16_t)(0x1BU);
+    acc = wfm_router_process_2(status);
+    slot_idx = (uint16_t)(acc);
+    acc = rom_ipc_send(5U, 0xF00DU, frame_bp - 6, 0x1130U, 0x4U, 0x1U);
+    acc = scale_eng_ipc_send_2(status, frame_bp - 0xe, 0x1130U);
+    limit_val = (uint16_t)(acc);
+    acc = rom_vrtx_sem_post(1U, mem_rd16(0x2822U, 0x0000U));
+    if ((limit_val) == (0x1U)) { goto L_0b6a; }
+    acc = param_scale_engine_set(status, 0U, frame_bp - 0xe, 0x1130U);
+    acc = rom_report_instrument_error(5U, 0x1D1U, acc, 0U, acc, 0xFFFFU);
 L_0b6a:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0B70 (phys 0x8FC50..0x8FD3C, size=237B, 97 insns)
+ * 8F0E:0B70 (phys 0x8FC50..0x8FD3C, size=237B)
+ * Executive command opcode 283 handler: 80287 FPU waveform scaling & offset (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8f0e_0b70(void)
+uint16_t exec_cmd_283_wfm_scale_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0xEU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0b94;
+    uint16_t cur_val = 0U;
+    double fp_val = 0.0;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0b94; }
     goto L_0c57;
 L_0b94:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0bdf;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0bdf;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_scale_engine_get(status, 0x2U, frame_bp - 4, 0x1130U);
+    acc = param_scale_engine_get(status, 0x7U, frame_bp - 6, 0x1130U);
+    if ((slot_idx) != (0x0U)) { goto L_0bdf; }
+    if ((cur_val) != (0x0U)) { goto L_0bdf; }
+    acc = rom_report_instrument_error(5U, 0x11CU, acc, 0U, acc, 0xFFFFU);
     goto L_0c57;
 L_0bdf:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_054c(); /* CF28:054C */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0xdb4] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_0c13;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xdb4)))); /* fld qword ptr cs:[0xdb4] */
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(1U, status);
+    acc = cal_scale_fpu_scale_9(0U, 0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xdb4))))) ? 0U : (((fp_val) > (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xdb4))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_0c13; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xdb4)));
     goto L_0c2a;
 L_0c13:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr cs:[0xdbc] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0c43;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0xdbc)))); /* fld qword ptr cs:[0xdbc] */
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xdbc))))) ? 0U : (((fp_val) > (mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xdbc))))) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_0c43; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8F0EU, (uint16_t)(0xdbc)));
 L_0c2a:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13BDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_val = (fp_acc);
+    acc = rom_report_instrument_error(5U, 0x13BDU, acc, 0U, acc, 0xFFFFU);
 L_0c43:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x9U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_scale_engine_set(status, 0x9U, frame_bp - 0xe, 0x1130U);
 L_0c57:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8F0E:0C5D (phys 0x8FD3D..0x8FE4A, size=270B, 113 insns)
+ * 8F0E:0C5D (phys 0x8FD3D..0x8FE4A, size=270B)
+ * Executive command opcode 284 handler: 80287 FPU waveform scaling & offset (fpu_compare)
  * ============================================================================ */
-uint16_t b1_8f0e_0c5d(void)
+uint16_t exec_cmd_284_wfm_scale_fpu_fpu_compare(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8F0EU, es = 0x8F0EU, ss = 0x1130U, cs = 0x8F0EU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x1EU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    cmp_a = (uint16_t)((ax) + (0xFFFFU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    b1_wr16(ss, (uint16_t)(bp - 2), (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_8f0e_0000(); /* 8F0E:0000 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0c81;
+    uint16_t cur_val = 0U;
+    double fp_offset = 0.0;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t acc = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8F0EU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    acc = (uint16_t)((acc) + (0xFFFFU));
+    status = (uint16_t)(acc);
+    acc = wfm_scale_fpu_process(acc);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0c81; }
     goto L_0d65;
 L_0c81:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 6);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x7U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 4))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0ccd;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 6))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0ccd;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x11CU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_scale_engine_get(status, 0x2U, frame_bp - 4, 0x1130U);
+    acc = param_scale_engine_get(status, 0x7U, frame_bp - 6, 0x1130U);
+    if ((slot_idx) != (0x0U)) { goto L_0ccd; }
+    if ((cur_val) != (0x0U)) { goto L_0ccd; }
+    acc = rom_report_instrument_error(5U, 0x11CU, acc, 0U, acc, 0xFFFFU);
     goto L_0d65;
 L_0ccd:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x16);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1e);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xEU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_096b(); /* A55E:096B */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x10)))); /* fld qword ptr [di + 0x10] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_054c(); /* CF28:054C */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x16] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) >= (uint16_t)(cmp_b)) goto L_0d25;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x16)))); /* fld qword ptr [bp - 0x16] */
+    acc = param_scale_engine_get(status, 0xDU, frame_bp - 0x16, 0x1130U);
+    acc = param_scale_engine_get(status, 0xEU, frame_bp - 0x1e, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10)));
+    acc = rom_fpu_check_exception(1U, status);
+    acc = cal_scale_fpu_scale_9(0U, 0U, 0U, 0U, 0U);
+    fp_val = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x10))));
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (fp_scale)) ? 0U : (((fp_val) > (fp_scale)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) >= (uint16_t)(cmp_rhs)) { goto L_0d25; }
+    fp_acc = fp_scale;
     goto L_0d38;
 L_0d25:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0xe)))); /* fld qword ptr [bp - 0xe] */
-    b1_fpu_misc(/* wait  */ 0U);
-    cmp_a = b1_fpu_cmp(); cmp_b = 0U; /* fcomp qword ptr [bp - 0x1e] */
-    ax = b1_call_far(0xF9CAU, 0x0004U, ax, dx); /* ext_fpu_status_to_flags */
-    if ((uint16_t)(cmp_a) <= (uint16_t)(cmp_b)) goto L_0d51;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x1e)))); /* fld qword ptr [bp - 0x1e] */
+    fp_acc = fp_val;
+    cmp_lhs = ((fp_val) < (fp_offset)) ? 0U : (((fp_val) > (fp_offset)) ? 2U : 1U); cmp_rhs = 1U;
+    acc = rom_fpu_status_to_flags(0U);
+    if ((uint16_t)(cmp_lhs) <= (uint16_t)(cmp_rhs)) { goto L_0d51; }
+    fp_acc = fp_offset;
 L_0d38:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xe), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xe] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13BEU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_val = (fp_acc);
+    acc = rom_report_instrument_error(5U, 0x13BEU, acc, 0U, acc, 0xFFFFU);
 L_0d51:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xAU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 2))));
-    ax = b1_a55e_0be9(); /* A55E:0BE9 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = param_scale_engine_set(status, 0xAU, frame_bp - 0xe, 0x1130U);
 L_0d65:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }
 
 /* ============================================================================
- * 8FEC:0000 (phys 0x8FEC0..0x9018D, size=718B, 276 insns)
+ * 8FEC:0000 (phys 0x8FEC0..0x9018D, size=718B)
+ * Executive command opcode 145 handler: 80287 FPU waveform normalization (copy_buf)
  * ============================================================================ */
-uint16_t b1_8fec_0000(void)
+uint16_t exec_cmd_145_wfm_norm_fpu_copy_buf(uint16_t msg_off, uint16_t msg_seg)
 {
-    uint16_t ax = 0U, bx = 0U, cx = 0U, dx = 0U;
-    uint16_t si = 0U, di = 0U, bp = 0xFF00U, sp = 0xFF00U;
-    uint16_t ds = 0x8FECU, es = 0x8FECU, ss = 0x1130U, cs = 0x8FECU;
-    uint16_t cmp_a = 0U, cmp_b = 0U;
-    (void)bx; (void)cx; (void)dx; (void)si; (void)di; (void)bp; (void)sp;
-    (void)ds; (void)es; (void)ss; (void)cs; (void)cmp_a; (void)cmp_b;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(si));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(di));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(bp));
-    bp = (uint16_t)(sp);
-    cmp_a = (uint16_t)((sp) - (0x3AU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp + 0xa)));
-    ds = b1_rd16(ss, (uint16_t)((bp + 0xa) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0xc)));
-    b1_wr16(ss, (uint16_t)(bp - 0x10), (uint16_t)(ax));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1c)));
-    dx = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 0x1e)));
-    b1_wr16(ss, (uint16_t)(bp - 0x34), (uint16_t)(ax));
-    b1_wr16(ss, (uint16_t)(bp - 0x32), (uint16_t)(dx));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0xe);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = (uint16_t)(0xDU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0xe))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) == (cmp_b)) goto L_006d;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_8e3d_061a(); /* 8E3D:061A */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)((ax) | (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    if ((cmp_a) != (cmp_b)) goto L_0062;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x119U);
+    uint16_t attr_val = 0U;
+    uint16_t chan_idx = 0U;
+    uint16_t cur_val = 0U;
+    uint16_t flags = 0U;
+    double fp_offset = 0.0;
+    double fp_scale = 0.0;
+    double fp_val = 0.0;
+    uint16_t limit_val = 0U;
+    uint16_t mode_val = 0U;
+    uint16_t range_lo = 0U;
+    uint16_t rec_off = 0U;
+    uint16_t rec_seg = 0U;
+    uint16_t slot_idx = 0U;
+    uint16_t status = 0U;
+    uint16_t step_cnt = 0U;
+    uint16_t tmp_val = 0U;
+    uint16_t acc = 0U, data_reg = 0U, dst_reg = 0U, frame_bp = 0U, data_seg = 0x8FECU;
+    uint16_t cmp_lhs = 0U, cmp_rhs = 0U;
+    double fp_acc = 0.0, fp_tmp = 0.0;
+    (void)msg_off; (void)msg_seg; (void)flags; (void)range_lo; (void)status; (void)fp_tmp;
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp + 0xa)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp + 0xa) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0xc)));
+    cur_val = (uint16_t)(acc);
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1c)));
+    data_reg = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 0x1e)));
+    rec_seg = (uint16_t)(acc);
+    rec_off = (uint16_t)(data_reg);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x4U, 0xDU, cur_val, frame_bp - 0xe); /* param_db_get */
+    if ((slot_idx) == (0x0U)) { goto L_006d; }
+    acc = wfm_interp_query_param_2(cur_val);
+    acc = (uint16_t)((acc) | (acc));
+    if ((cmp_lhs) != (cmp_rhs)) { goto L_0062; }
+    acc = (uint16_t)(0x119U);
 L_0056:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xE63AU, 0x0000U, ax, dx); /* ext_report_instrument_error */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = rom_report_instrument_error(1U, acc);
     goto L_02c8;
 L_0062:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_8e3d_0417(); /* 8E3D:0417 */
-    cmp_a = (uint16_t)((sp) + (0x2U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    acc = wfm_interp_query_param(cur_val);
 L_006d:;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_0752(); /* A261:0752 */
-    cmp_a = (uint16_t)((sp) + (0x4U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0xFFFFU);
-    if ((cmp_a) != (cmp_b)) goto L_0090;
-    ax = (uint16_t)(0xFFFFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    cmp_a = (uint16_t)((ax) - (ax)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFFU);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    acc = wfm_store_coord(cur_val, mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    if ((acc) != (0xFFFFU)) { goto L_0090; }
+    acc = (uint16_t)(0xFFU);
     goto L_0056;
 L_0090:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x32))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34))));
-    ax = (uint16_t)(0x1U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x38);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = (uint16_t)(0x2U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = b1_call_far(0xAAE8U, 0x0009U, ax, dx); /* param_db_get */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ds, (uint16_t)(di))));
-    ax = (uint16_t)(0x8000U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x36))));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x38))));
-    ax = b1_call_far(0xF7DEU, 0x008BU, ax, dx); /* ext_memset_words */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 4)));
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x16)))); /* fld qword ptr [di + 0x16] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x24] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ds, (uint16_t)(di + 0x1e)))); /* fld qword ptr [di + 0x1e] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x2c), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x2c] */
-    (void)b1_fpu_pop();
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di + 2)));
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(ax));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 6)))); /* fld dword ptr [di + 6] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x18), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x18] */
-    (void)b1_fpu_pop();
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0xa)))); /* fld dword ptr [di + 0xa] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x1c), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x1c] */
-    (void)b1_fpu_pop();
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x0U);
-    if ((cmp_a) != (cmp_b)) goto L_0110;
-    b1_wr16(ss, (uint16_t)(bp - 0x3a), (uint16_t)(0x4U));
+    acc = param_wfm_store_set(cur_val, 0x1U, rec_seg, rec_off);
+    acc = call_bank1_api(0xAAE8U, 0x0009U, 0x4U, 0x2U, cur_val, frame_bp - 0x38); /* param_db_get */
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    acc = rom_fill_invalid_wfm(4U, mode_val, chan_idx, 0x8000U, mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 4)));
+    limit_val = (uint16_t)(acc);
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x16)));
+    fp_scale = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x16))));
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x1e)));
+    fp_offset = (mem_fpu_rd64_bits(mem_rd64(data_seg, (uint16_t)(dst_reg + 0x1e))));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg + 2)));
+    tmp_val = (uint16_t)(acc);
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 6)));
+    step_cnt = (uint16_t)(int16_t)(mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 6))));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0xa)));
+    attr_val = (uint16_t)(int16_t)(mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0xa))));
+    if ((limit_val) != (0x0U)) { goto L_0110; }
+    range_lo = (uint16_t)(0x4U);
     goto L_0115;
 L_0110:;
-    b1_wr16(ss, (uint16_t)(bp - 0x3a), (uint16_t)(0x2U));
+    range_lo = (uint16_t)(0x2U);
 L_0115:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x3a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x12U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x32))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    cmp_a = (uint16_t)((ax) + (0xEU)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x14U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x32))));
-    ax = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    cmp_a = (uint16_t)((ax) + (0x12U)); cmp_b = 0U; ax = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x13U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x4U);
-    if ((cmp_a) == (cmp_b)) goto L_016d;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x5U);
-    if ((cmp_a) == (cmp_b)) goto L_016d;
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))); cmp_b = (uint16_t)(0x9U);
-    if ((cmp_a) != (cmp_b)) goto L_01a2;
+    acc = param_wfm_store_set(cur_val, 0x12U, frame_bp - 0x3a, 0x1130U);
+    acc = (uint16_t)(rec_seg);
+    acc = (uint16_t)((acc) + (0xEU));
+    acc = param_wfm_store_set(cur_val, 0x14U, acc, rec_off);
+    acc = (uint16_t)(rec_seg);
+    acc = (uint16_t)((acc) + (0x12U));
+    acc = param_wfm_store_set(cur_val, 0x13U, acc, rec_off);
+    if ((limit_val) == (0x4U)) { goto L_016d; }
+    if ((limit_val) == (0x5U)) { goto L_016d; }
+    if ((limit_val) != (0x9U)) { goto L_01a2; }
 L_016d:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x24)))); /* fld qword ptr [bp - 0x24] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0000(); /* CF28:0000 */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x24), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x24] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x14))));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(ss, (uint16_t)(bp - 0x2c)))); /* fld qword ptr [bp - 0x2c] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_0000(); /* CF28:0000 */
-    cmp_a = (uint16_t)((sp) + (0xAU)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0x2c), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0x2c] */
-    (void)b1_fpu_pop();
-    b1_wr16(ss, (uint16_t)(bp - 0x14), (uint16_t)(0x7U));
+    fp_acc = fp_scale;
+    acc = rom_fpu_check_exception(1U, limit_val);
+    acc = cal_scale_dispatch(0U, 0U, 0U, 0U, 0U);
+    fp_scale = (fp_scale);
+    fp_acc = fp_offset;
+    acc = rom_fpu_check_exception(1U, limit_val);
+    acc = cal_scale_dispatch(0U, 0U, 0U, 0U, 0U);
+    fp_offset = (fp_offset);
+    limit_val = (uint16_t)(0x7U);
 L_01a2:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x14);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xCU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x24);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xFU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x2c);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x10U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    cmp_a = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x12))); cmp_b = (uint16_t)(0x3U);
-    if ((cmp_a) != (cmp_b)) goto L_0237;
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0x12)))); /* fld dword ptr [di + 0x12] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0xe)))); /* fld dword ptr [di + 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x1c)))); /* fld dword ptr [bp - 0x1c] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_023e(); /* CF28:023E */
-    cmp_a = (uint16_t)((sp) + (0x18U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x1c), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x1c] */
-    (void)b1_fpu_pop();
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di + 0xe)))); /* fld dword ptr [di + 0xe] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x18)))); /* fld dword ptr [bp - 0x18] */
-    ax = b1_call_far(0xF9CAU, 0x0011U, ax, dx); /* ext_fpu_push_double */
-    ax = b1_cf28_01ae(); /* CF28:01AE */
-    cmp_a = (uint16_t)((sp) + (0x10U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x18), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x18] */
-    (void)b1_fpu_pop();
-    b1_wr16(ss, (uint16_t)(bp - 0x12), (uint16_t)(0x2U));
+    acc = param_wfm_store_set(cur_val, 0xCU, frame_bp - 0x14, 0x1130U);
+    acc = param_wfm_store_set(cur_val, 0xFU, frame_bp - 0x24, 0x1130U);
+    acc = param_wfm_store_set(cur_val, 0x10U, frame_bp - 0x2c, 0x1130U);
+    if ((tmp_val) != (0x3U)) { goto L_0237; }
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0x12)));
+    acc = rom_fpu_check_exception(0U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0xe)));
+    acc = rom_fpu_check_exception(0U);
+    fp_acc = (double)(int16_t)(attr_val);
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_scale_6(0U, 0U, 0U, 0U, 0U);
+    attr_val = (uint16_t)(int16_t)((double)(int16_t)(attr_val));
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    fp_acc = mem_fpu_rd32_bits(mem_rd32(data_seg, (uint16_t)(dst_reg + 0xe)));
+    acc = rom_fpu_check_exception(0U);
+    fp_acc = (double)(int16_t)(step_cnt);
+    acc = rom_fpu_check_exception(0U);
+    acc = cal_scale_fpu_scale_4(0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U);
+    step_cnt = (uint16_t)(int16_t)((double)(int16_t)(step_cnt));
+    tmp_val = (uint16_t)(0x2U);
 L_0237:;
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x12);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0xBU);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x1c);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x5U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ss, (uint16_t)(bp - 0x18)))); /* fld dword ptr [bp - 0x18] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr cs:[0x2ce] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 0x30), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 0x30] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 0x30);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x4U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    ax = (uint16_t)(b1_rd16(ds, (uint16_t)(di)));
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x1000U);
-    if ((cmp_a) == (cmp_b)) goto L_0298;
-    cmp_a = (uint16_t)(ax); cmp_b = (uint16_t)(0x2000U);
-    if ((cmp_a) == (cmp_b)) goto L_0298;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2d6)))); /* fld qword ptr cs:[0x2d6] */
+    acc = param_wfm_store_set(cur_val, 0xBU, frame_bp - 0x12, 0x1130U);
+    acc = param_wfm_store_set(cur_val, 0x5U, frame_bp - 0x1c, 0x1130U);
+    fp_acc = (double)(int16_t)(step_cnt);
+    fp_acc = ((double)(int16_t)(step_cnt) * mem_fpu_rd64_bits(mem_rd64(0x8FECU, (uint16_t)(0x2ce))));
+    flags = (uint16_t)(int16_t)(fp_acc);
+    acc = param_wfm_store_set(cur_val, 0x4U, frame_bp - 0x30, 0x1130U);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    acc = (uint16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    if ((acc) == (0x1000U)) { goto L_0298; }
+    if ((acc) == (0x2000U)) { goto L_0298; }
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8FECU, (uint16_t)(0x2d6)));
     goto L_029e;
 L_0298:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd64(cs, (uint16_t)(0x2de)))); /* fld qword ptr cs:[0x2de] */
+    fp_acc = mem_fpu_rd64_bits(mem_rd64(0x8FECU, (uint16_t)(0x2de)));
 L_029e:;
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr16(ss, (uint16_t)(bp - 0xc), (uint16_t)((uint32_t)b1_fpu_top())); /* fstp qword ptr [bp - 0xc] */
-    (void)b1_fpu_pop();
-    di = (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x34)));
-    ds = b1_rd16(ss, (uint16_t)((bp - 0x34) + 2U));
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_push((double)(b1_rd32(ds, (uint16_t)(di)))); /* fild word ptr [di] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_MUL); /* fmul qword ptr [bp - 0x24] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_fpu_op(B1_FPU_DIV); /* fdiv qword ptr [bp - 0xc] */
-    b1_fpu_misc(/* wait  */ 0U);
-    b1_wr32(ss, (uint16_t)(bp - 4), (uint32_t)((uint32_t)b1_fpu_top())); /* fstp dword ptr [bp - 4] */
-    (void)b1_fpu_pop();
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ss));
-    ax = (uint16_t)(bp - 4);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    ax = (uint16_t)(0x6U);
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(ax));
-    sp -= 2U; b1_wr16(ss, sp, (uint16_t)(b1_rd16(ss, (uint16_t)(bp - 0x10))));
-    ax = b1_a261_02e0(); /* A261:02E0 */
-    cmp_a = (uint16_t)((sp) + (0x8U)); cmp_b = 0U; sp = (uint16_t)(cmp_a);
+    fp_val = (fp_acc);
+    dst_reg = (uint16_t)(mem_rd16(0x1130U, (uint16_t)(frame_bp - 0x34)));
+    data_seg = mem_rd16(0x1130U, (uint16_t)((frame_bp - 0x34) + 2U));
+    fp_acc = (double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg)));
+    fp_acc = ((double)(int16_t)(mem_rd16(data_seg, (uint16_t)(dst_reg))) * fp_scale);
+    fp_acc = (fp_acc / fp_val);
+    status = (uint16_t)(int16_t)(fp_acc);
+    acc = param_wfm_store_set(cur_val, 0x6U, frame_bp - 4, 0x1130U);
 L_02c8:;
-    sp = (uint16_t)(bp);
-    bp = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    di = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    si = (uint16_t)(b1_rd16(ss, sp)); sp += 2U;
-    return ax;
+    return acc;
 }

@@ -48,7 +48,7 @@ extern uint8_t  dss_bank_to_char(uint16_t bank_id);              /* 81DF:0000 */
 /**
  * @brief Debugger Action Node (42 bytes = 0x2A, doubly linked).
  *
- * Layout verified from FUN_8def_0130, FUN_8def_1c0e, and FUN_8def_201f:
+ * Layout verified from debugger routines at 8DEF:0130, 8DEF:1C0E, and 8DEF:201F:
  *   +0x08: is_read     (0 = Write 'W', nonzero = Read 'R')
  *   +0x0A: is_memory   (0 = I/O 'I', nonzero = Memory 'M')
  *   +0x0E: bank_id     (mapped via 81DF:0000 to ASCII bank digit)

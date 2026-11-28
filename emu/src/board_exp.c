@@ -1,0 +1,824 @@
+#include "board_exp.h"
+#include "emu_common.h"
+#include <string.h>
+
+/* ============================================================================
+ * Intel 8259A Programmable Interrupt Controller (3x Cascaded)
+ *   pic[0] = Master (0x0900/0x0902), Slave1 on IR1, Slave2 on IR3
+ *   pic[1] = Slave1 (0x0200/0x0202), vectors 0x28..0x2F
+ *   pic[2] = Slave2 (0x0400/0x0402), vectors 0x38..0x3F
+ * ============================================================================ */
+
+static void pic_reset(pic8259_t *p, uint8_t default_vec_base) {
+    memset(p, 0, sizeof(*p));
+    p->imr      = 0xFF;
+    p->vec_base = default_vec_base;
+}
+
+static int pic_highest_pending(const pic8259_t *p) {
+    uint8_t pend = (uint8_t)(p->irr & (uint8_t)~p->imr);
+    if (!pend) return -1;
+    for (int i = 0; i < 8; i++) {
+        uint8_t mask = (uint8_t)(1U << i);
+        if (p->isr & mask) {
+            /* Higher or equal priority IRQ is currently in service */
+            return -1;
+        }
+        if (pend & mask) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static void pic_update_cascade(board_exp_t *exp) {
+    if (pic_highest_pending(&exp->pic[1]) >= 0) {
+        exp->pic[0].irr |= (uint8_t)(1U << 1);
+    } else {
+        exp->pic[0].irr &= (uint8_t)~(1U << 1);
+    }
+
+    if (pic_highest_pending(&exp->pic[2]) >= 0) {
+        exp->pic[0].irr |= (uint8_t)(1U << 3);
+    } else {
+        exp->pic[0].irr &= (uint8_t)~(1U << 3);
+    }
+}
+
+static void pic_clear_highest_isr(pic8259_t *p) {
+    for (int i = 0; i < 8; i++) {
+        uint8_t mask = (uint8_t)(1U << i);
+        if (p->isr & mask) {
+            p->isr &= (uint8_t)~mask;
+            return;
+        }
+    }
+}
+
+static void pic_write_cmd(board_exp_t *exp, int idx, uint8_t val) {
+    pic8259_t *p = &exp->pic[idx];
+    if (val & 0x10U) {
+        /* ICW1 */
+        p->icw[0]   = val;
+        p->icw_step = 1;
+        /* icw_expect bitmask: bit 1 = ICW3 expected (!SNGL), bit 2 = ICW4 expected (IC4) */
+        bool sngl = (val & 0x02U) != 0;
+        bool ic4  = (val & 0x01U) != 0;
+        p->icw_expect = (uint8_t)((sngl ? 0U : 2U) | (ic4 ? 4U : 0U));
+        p->imr      = 0x00;
+        p->isr      = 0x00;
+        p->irr      = 0x00;
+        p->read_isr = false;
+        p->auto_eoi = false;
+    } else if ((val & 0x18U) == 0x00U) {
+        /* OCW2: EOI / Rotate commands */
+        uint8_t cmd = (uint8_t)((val >> 5) & 0x07U);
+        switch (cmd) {
+        case 1: /* Non-specific EOI (0x20) */
+        case 5: /* Rotate on non-specific EOI */
+            pic_clear_highest_isr(p);
+            break;
+        case 3: /* Specific EOI (0x60..0x67) */
+        case 7: /* Rotate on specific EOI */
+            p->isr &= (uint8_t)~(1U << (val & 0x07U));
+            break;
+        default:
+            break;
+        }
+    } else if ((val & 0x18U) == 0x08U) {
+        /* OCW3: IRR / ISR read select */
+        if (val & 0x02U) {
+            p->read_isr = (val & 0x01U) != 0;
+        }
+    }
+    pic_update_cascade(exp);
+}
+
+static void pic_write_data(board_exp_t *exp, int idx, uint8_t val) {
+    pic8259_t *p = &exp->pic[idx];
+    if (p->icw_step != 0) {
+        if (p->icw_step == 1) {
+            /* ICW2: Vector base */
+            p->icw[1]   = val;
+            p->vec_base = (uint8_t)(val & 0xF8U);
+            if (p->icw_expect & 2U) {
+                p->icw_step = 2;
+            } else if (p->icw_expect & 4U) {
+                p->icw_step = 3;
+            } else {
+                p->icw_step = 0;
+            }
+        } else if (p->icw_step == 2) {
+            /* ICW3: Cascade config */
+            p->icw[2] = val;
+            p->icw_step = (p->icw_expect & 4U) ? 3 : 0;
+        } else if (p->icw_step == 3) {
+            /* ICW4: Mode / Auto-EOI */
+            p->icw[3]   = val;
+            p->auto_eoi = (val & 0x02U) != 0;
+            p->icw_step = 0;
+        }
+    } else {
+        /* OCW1: IMR */
+        p->imr = val;
+    }
+    pic_update_cascade(exp);
+}
+
+static uint8_t pic_read_cmd(const board_exp_t *exp, int idx) {
+    const pic8259_t *p = &exp->pic[idx];
+    return p->read_isr ? p->isr : p->irr;
+}
+
+static uint8_t pic_read_data(const board_exp_t *exp, int idx) {
+    return exp->pic[idx].imr;
+}
+
+static int exp_irq_ack(void *ctx) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+    pic_update_cascade(exp);
+
+    int m_line = pic_highest_pending(&exp->pic[0]);
+    if (m_line < 0) return -1;
+
+    if (m_line == 1) {
+        /* Cascaded Slave 1 */
+        int s_line = pic_highest_pending(&exp->pic[1]);
+        if (s_line < 0) return -1;
+        exp->pic[1].irr &= (uint8_t)~(1U << s_line);
+        if (!exp->pic[1].auto_eoi) {
+            exp->pic[1].isr |= (uint8_t)(1U << s_line);
+        }
+        exp->pic[0].irr &= (uint8_t)~(1U << 1);
+        if (!exp->pic[0].auto_eoi) {
+            exp->pic[0].isr |= (uint8_t)(1U << 1);
+        }
+        pic_update_cascade(exp);
+        return (int)(exp->pic[1].vec_base | (uint8_t)s_line);
+    }
+
+    if (m_line == 3) {
+        /* Cascaded Slave 2 */
+        int s_line = pic_highest_pending(&exp->pic[2]);
+        if (s_line < 0) return -1;
+        exp->pic[2].irr &= (uint8_t)~(1U << s_line);
+        if (!exp->pic[2].auto_eoi) {
+            exp->pic[2].isr |= (uint8_t)(1U << s_line);
+        }
+        exp->pic[0].irr &= (uint8_t)~(1U << 3);
+        if (!exp->pic[0].auto_eoi) {
+            exp->pic[0].isr |= (uint8_t)(1U << 3);
+        }
+        pic_update_cascade(exp);
+        return (int)(exp->pic[2].vec_base | (uint8_t)s_line);
+    }
+
+    /* Master direct IRQ */
+    exp->pic[0].irr &= (uint8_t)~(1U << m_line);
+    if (!exp->pic[0].auto_eoi) {
+        exp->pic[0].isr |= (uint8_t)(1U << m_line);
+    }
+    return (int)(exp->pic[0].vec_base | (uint8_t)m_line);
+}
+
+void board_exp_raise_irq(board_exp_t *exp, int pic_idx, int irq_line) {
+    if (pic_idx < 0 || pic_idx > 2 || irq_line < 0 || irq_line > 7) return;
+    exp->pic[pic_idx].irr |= (uint8_t)(1U << irq_line);
+    pic_update_cascade(exp);
+}
+
+/* ============================================================================
+ * Intel 8253/8254 PIT (0x3100..0x3106, 2 MHz clock = CPU cycles / 4)
+ * ============================================================================ */
+
+static void pit_write_ctrl(pit8253_t *pit, uint8_t val) {
+    int sc = (val >> 6) & 0x03;
+    if (sc == 3) return; /* Read-back not used */
+    pit_ch_t *c = &pit->ch[sc];
+    uint8_t rw = (uint8_t)((val >> 4) & 0x03U);
+    if (rw == 0) {
+        /* Counter latch command */
+        if (!c->latched) {
+            c->latch    = c->count;
+            c->latched  = true;
+            c->rw_hi_rd = false;
+        }
+    } else {
+        c->rw_mode  = rw;
+        c->mode     = (uint8_t)((val >> 1) & 0x07U);
+        c->latched  = false;
+        c->rw_hi_rd = false;
+        c->rw_hi_wr = false;
+    }
+}
+
+static void pit_write_ch(pit8253_t *pit, int ch, uint8_t val) {
+    pit_ch_t *c = &pit->ch[ch];
+    switch (c->rw_mode) {
+    case 1: /* LSB only */
+        c->reload  = (uint16_t)((c->reload & 0xFF00U) | val);
+        c->count   = c->reload;
+        c->enabled = true;
+        break;
+    case 2: /* MSB only */
+        c->reload  = (uint16_t)((c->reload & 0x00FFU) | ((uint16_t)val << 8));
+        c->count   = c->reload;
+        c->enabled = true;
+        break;
+    case 3: /* LSB then MSB */
+    default:
+        if (!c->rw_hi_wr) {
+            c->reload   = (uint16_t)((c->reload & 0xFF00U) | val);
+            c->rw_hi_wr = true;
+        } else {
+            c->reload   = (uint16_t)((c->reload & 0x00FFU) | ((uint16_t)val << 8));
+            c->rw_hi_wr = false;
+            c->count    = c->reload;
+            c->enabled  = true;
+        }
+        break;
+    }
+}
+
+static uint8_t pit_read_ch(pit8253_t *pit, int ch) {
+    pit_ch_t *c = &pit->ch[ch];
+    uint16_t v = c->latched ? c->latch : c->count;
+    switch (c->rw_mode) {
+    case 1:
+        c->latched = false;
+        return (uint8_t)(v & 0xFFU);
+    case 2:
+        c->latched = false;
+        return (uint8_t)(v >> 8);
+    case 3:
+    default:
+        if (!c->rw_hi_rd) {
+            c->rw_hi_rd = true;
+            return (uint8_t)(v & 0xFFU);
+        } else {
+            c->rw_hi_rd = false;
+            c->latched  = false;
+            return (uint8_t)(v >> 8);
+        }
+    }
+}
+
+static void pit_step(board_exp_t *exp, int cpu_cycles) {
+    for (int i = 0; i < 3; i++) {
+        pit_ch_t *c = &exp->pit.ch[i];
+        if (!c->enabled) continue;
+        c->tick_acc += (uint32_t)cpu_cycles;
+        uint32_t ticks = c->tick_acc / 4U;
+        c->tick_acc %= 4U;
+        if (ticks == 0) continue;
+
+        uint32_t period = (c->reload == 0) ? 65536U : (uint32_t)c->reload;
+        uint32_t cur    = (c->count == 0)  ? 65536U : (uint32_t)c->count;
+
+        if (ticks >= cur) {
+            /* Counter wrapped */
+            if (i == 0) {
+                exp->pit_tick_count++;
+                board_exp_raise_irq(exp, 0, 2); /* Master IR2 -> vector 0x22 */
+            } else if (i == 1) {
+                board_exp_raise_irq(exp, 2, 0); /* Slave2 IR0 -> vector 0x38 */
+            }
+            if (c->mode == 0) {
+                /* Mode 0: Interrupt on Terminal Count (one-shot) */
+                c->enabled = false;
+                c->count   = 0;
+            } else {
+                uint32_t rem = (ticks - cur) % period;
+                uint32_t next = (rem == 0) ? period : (period - rem);
+                c->count = (uint16_t)(next & 0xFFFFU);
+            }
+        } else {
+            c->count = (uint16_t)((cur - ticks) & 0xFFFFU);
+        }
+    }
+}
+
+/* ============================================================================
+ * EXP Memory Bus (20-bit Real Mode + External Banked MMU)
+ * ============================================================================ */
+
+static uint8_t exp_mem_read8(void *ctx, uint32_t addr) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+    addr &= 0xFFFFFU;
+
+    if (addr < EXP_RAM_SIZE) {
+        return exp->ram[addr];
+    }
+    if (addr < 0xE0000U) {
+        /* 0x80000..0xDFFFF: Banked 384 KiB ROM selected by (mmu_ctrl & 0x0C) >> 2 */
+        uint8_t bank = (uint8_t)((exp->mmu_ctrl & 0x0CU) >> 2);
+        uint32_t off = addr - 0x80000U;
+        if (bank == 0) return exp->rom_bank0[off];
+        if (bank == 1) return exp->rom_bank1[off];
+        return 0xFF;
+    }
+    /* 0xE0000..0xFFFFF: Fixed 128 KiB Common ROM */
+    return exp->rom_bank0[addr - 0x80000U];
+}
+
+static void exp_mem_write8(void *ctx, uint32_t addr, uint8_t val) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+    addr &= 0xFFFFFU;
+    if (addr < EXP_RAM_SIZE) {
+        exp->ram[addr] = val;
+    }
+}
+
+static uint16_t exp_mem_read16(void *ctx, uint32_t addr) {
+    uint16_t lo = exp_mem_read8(ctx, addr);
+    uint16_t hi = exp_mem_read8(ctx, (addr + 1U) & 0xFFFFFU);
+    return (uint16_t)(lo | (hi << 8));
+}
+
+static void exp_mem_write16(void *ctx, uint32_t addr, uint16_t val) {
+    exp_mem_write8(ctx, addr, (uint8_t)(val & 0xFFU));
+    exp_mem_write8(ctx, (addr + 1U) & 0xFFFFFU, (uint8_t)(val >> 8));
+}
+
+/* ============================================================================
+ * EXP I/O Space
+ * ============================================================================ */
+
+static uint8_t exp_io_read8(void *ctx, uint16_t port) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+
+    switch (port) {
+    /* MMU Bank Control Latch */
+    case 0x0000:
+        return exp->mmu_ctrl;
+
+    /* 3x 8259A PICs */
+    case 0x0900: return pic_read_cmd(exp, 0);
+    case 0x0902: return pic_read_data(exp, 0);
+    case 0x0200: return pic_read_cmd(exp, 1);
+    case 0x0202: return pic_read_data(exp, 1);
+    case 0x0400: return pic_read_cmd(exp, 2);
+    case 0x0402: return pic_read_data(exp, 2);
+
+    /* DSY IPC Bridge */
+    case 0x0A00:
+        return (uint8_t)(exp->dsy_ipc_ctrl & 0xFFU);
+    case 0x0A08: {
+        uint16_t v = 0;
+        if (exp->ipc) ipc_fifo_pop(&exp->ipc->dsy_to_exp, &v);
+        return (uint8_t)(v & 0xFFU);
+    }
+    case 0x0A20: return (uint8_t)(exp->dsy_ipc_ext[0] & 0xFFU);
+    case 0x0A22: return (uint8_t)(exp->dsy_ipc_ext[1] & 0xFFU);
+
+    /* 8253 PIT */
+    case 0x3100: return pit_read_ch(&exp->pit, 0);
+    case 0x3102: return pit_read_ch(&exp->pit, 1);
+    case 0x3104: return pit_read_ch(&exp->pit, 2);
+    case 0x3106: return 0x00;
+
+    /* PIT IRQ Acknowledge */
+    case 0x3200:
+        exp->pic[0].irr &= (uint8_t)~(1U << 2);
+        return 0x00;
+
+    /* Intel 8279 KBD/DISP */
+    case 0x3300: {
+        uint8_t v = exp->k8279_disp[exp->k8279_addr & 0x0FU];
+        if (exp->k8279_auto_inc) {
+            exp->k8279_addr = (uint8_t)((exp->k8279_addr + 1U) & 0x0FU);
+        }
+        return v;
+    }
+    case 0x3302:
+        return 0x00; /* Status: FIFO empty, ready */
+
+    /* Misc system ports */
+    case 0x3400: return exp->aux_latch_3400;
+    case 0x3720: return (uint8_t)(exp->aux_irq_stat & 0xFFU);
+    case 0x3800: return (uint8_t)(exp->beeper_tone & 0xFFU);
+    case 0x3900: return exp->diag_jumpers;
+
+    /* TI TMS9914A GPIB (0x4100..0x410E) */
+    case 0x4100: { uint8_t v = exp->gpib.isr0; exp->gpib.isr0 = 0; return v; }
+    case 0x4102: { uint8_t v = exp->gpib.isr1; exp->gpib.isr1 = 0; return v; }
+    case 0x4104: return exp->gpib.adsr;
+    case 0x4106: return exp->gpib.auxcr;
+    case 0x4108: return exp->gpib.adr;
+    case 0x410A: return exp->gpib.spmr;
+    case 0x410C: return exp->gpib.ppr;
+    case 0x410E:
+        if (exp->gpib.rx_count > 0) {
+            uint8_t ch = exp->gpib.rx_buf[exp->gpib.rx_head];
+            exp->gpib.rx_head = (exp->gpib.rx_head + 1U) & 0xFFU;
+            exp->gpib.rx_count--;
+            return ch;
+        }
+        return 0x00;
+
+    /* Signetics SCN2681 DUART (0x4200..0x421E) */
+    case 0x4200: {
+        uint8_t v = exp->duart.mr[exp->duart.mr_idx & 1U];
+        exp->duart.mr_idx = 1;
+        return v;
+    }
+    case 0x4202: {
+        /* SRA: TxRDY (0x04) | TxEMT (0x08), plus RxRDY (0x01) if rx_count > 0 */
+        uint8_t sra = 0x0CU;
+        if (exp->duart.rx_count > 0) sra |= 0x01U;
+        return sra;
+    }
+    case 0x4206:
+        if (exp->duart.rx_count > 0) {
+            uint8_t ch = exp->duart.rx_buf[exp->duart.rx_head];
+            exp->duart.rx_head = (exp->duart.rx_head + 1U) & 0xFFU;
+            exp->duart.rx_count--;
+            if (exp->duart.rx_count == 0) {
+                exp->duart.isr &= (uint8_t)~0x02U;
+            }
+            return ch;
+        }
+        return 0x00;
+    case 0x4208: return 0x00; /* IPCR */
+    case 0x420A: {
+        uint8_t isr = (uint8_t)(exp->duart.isr | 0x01U); /* TxRDYA */
+        if (exp->duart.rx_count > 0) isr |= 0x02U;       /* RxRDYA */
+        return isr;
+    }
+    case 0x420C: return exp->duart.ctu;
+    case 0x420E: return exp->duart.ctl;
+    case 0x421A: return exp->duart.opcr;
+
+    /* Centronics Parallel Interface (0x6200..0x6206) */
+    case 0x6200: return 0x00;
+    case 0x6202: return 0xD8; /* Ready: !BUSY, ACK, SELECT, !PE, !ERR */
+    case 0x6204: return 0x00;
+    case 0x6206: return 0x00;
+
+    /* Diagnostic LED Latch & System Status */
+    case 0x8002: return exp->diag_led;
+    case 0x8040: return (uint8_t)(0x90U | (exp->mmu_ctrl & 0x0FU));
+
+    default:
+        break;
+    }
+
+    /* WCA / System Memory Config (0x1000..0x1980) */
+    if (port == 0x1980) {
+        return (uint8_t)(exp->sys_mem_cfg & 0xFFU);
+    }
+    if (port == 0x1981) {
+        return (uint8_t)(exp->sys_mem_cfg >> 8);
+    }
+    if (port == 0x1900) {
+        return (uint8_t)(exp->wca_mode & 0xFFU);
+    }
+    if (port >= 0x1000 && port < 0x1980) {
+        uint16_t w = exp->wca_regs[(port >> 1) & 63U];
+        return (port & 1U) ? (uint8_t)(w >> 8) : (uint8_t)(w & 0xFFU);
+    }
+
+    return 0x00;
+}
+
+static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+
+    switch (port) {
+    /* MMU Bank Control Latch */
+    case 0x0000:
+        exp->mmu_ctrl = val;
+        return;
+
+    /* 3x 8259A PICs */
+    case 0x0900: pic_write_cmd(exp, 0, val); return;
+    case 0x0902: pic_write_data(exp, 0, val); return;
+    case 0x0200: pic_write_cmd(exp, 1, val); return;
+    case 0x0202: pic_write_data(exp, 1, val); return;
+    case 0x0400: pic_write_cmd(exp, 2, val); return;
+    case 0x0402: pic_write_data(exp, 2, val); return;
+
+    /* DSY IPC Bridge */
+    case 0x0A00:
+        exp->dsy_ipc_ctrl = (uint16_t)((exp->dsy_ipc_ctrl & 0xFF00U) | val);
+        return;
+    case 0x0A08:
+        if (exp->ipc) {
+            ipc_fifo_push(&exp->ipc->exp_to_dsy, (uint16_t)val);
+            exp->ipc->dsy_packets_to_dsy++;
+            exp->ipc->exp_irq_to_dsy = true;
+        }
+        return;
+    case 0x0A20: exp->dsy_ipc_ext[0] = (uint16_t)((exp->dsy_ipc_ext[0] & 0xFF00U) | val); return;
+    case 0x0A22: exp->dsy_ipc_ext[1] = (uint16_t)((exp->dsy_ipc_ext[1] & 0xFF00U) | val); return;
+
+    /* 8253 PIT */
+    case 0x3100: pit_write_ch(&exp->pit, 0, val); return;
+    case 0x3102: pit_write_ch(&exp->pit, 1, val); return;
+    case 0x3104: pit_write_ch(&exp->pit, 2, val); return;
+    case 0x3106: pit_write_ctrl(&exp->pit, val); return;
+
+    /* PIT IRQ Acknowledge */
+    case 0x3200:
+        exp->pic[0].irr &= (uint8_t)~(1U << 2);
+        return;
+
+    /* Intel 8279 KBD/DISP */
+    case 0x3300:
+        exp->k8279_disp[exp->k8279_addr & 0x0FU] = val;
+        if (exp->k8279_auto_inc) {
+            exp->k8279_addr = (uint8_t)((exp->k8279_addr + 1U) & 0x0FU);
+        }
+        return;
+    case 0x3302: {
+        uint8_t cmd = (uint8_t)(val & 0xE0U);
+        if (cmd == 0x00U) {
+            exp->k8279_mode = val;
+        } else if (cmd == 0x80U || cmd == 0x90U) {
+            exp->k8279_addr     = (uint8_t)(val & 0x0FU);
+            exp->k8279_auto_inc = (val & 0x10U) != 0;
+        } else if (cmd == 0xC0U) {
+            memset(exp->k8279_disp, 0, sizeof(exp->k8279_disp));
+        }
+        return;
+    }
+
+    /* Misc system ports */
+    case 0x3400: exp->aux_latch_3400 = val; return;
+    case 0x3720: exp->aux_irq_stat = (uint16_t)((exp->aux_irq_stat & 0xFF00U) | val); return;
+    case 0x3800: exp->beeper_tone = (uint16_t)((exp->beeper_tone & 0xFF00U) | val); return;
+    case 0x3900: exp->diag_jumpers = val; return;
+
+    /* TI TMS9914A GPIB (0x4100..0x410E) */
+    case 0x4100: exp->gpib.imr0  = val; return;
+    case 0x4102: exp->gpib.imr1  = val; return;
+    case 0x4104: exp->gpib.adsr  = val; return;
+    case 0x4106: exp->gpib.auxcr = val; return;
+    case 0x4108: exp->gpib.adr   = val; return;
+    case 0x410A: exp->gpib.spmr  = val; return;
+    case 0x410C: exp->gpib.ppr   = val; return;
+    case 0x410E:
+        exp->gpib.isr0 |= 0x10U; /* BO ready */
+        if (exp->gpib_tx_cb) {
+            exp->gpib_tx_cb(exp->gpib_tx_ctx, val);
+        }
+        return;
+
+    /* Signetics SCN2681 DUART (0x4200..0x421E) */
+    case 0x4200:
+        exp->duart.mr[exp->duart.mr_idx & 1U] = val;
+        exp->duart.mr_idx = 1;
+        return;
+    case 0x4202:
+        exp->duart.csr = val;
+        return;
+    case 0x4204: {
+        exp->duart.cr = val;
+        if ((val & 0x03U) == 0x01U) exp->duart.rx_en = true;
+        if ((val & 0x03U) == 0x02U) exp->duart.rx_en = false;
+        if ((val & 0x0CU) == 0x04U) exp->duart.tx_en = true;
+        if ((val & 0x0CU) == 0x08U) exp->duart.tx_en = false;
+        uint8_t misc = (uint8_t)((val >> 4) & 0x07U);
+        if (misc == 1U) {
+            exp->duart.mr_idx = 0; /* Reset MR pointer */
+        } else if (misc == 2U) {
+            exp->duart.rx_head = exp->duart.rx_tail = exp->duart.rx_count = 0;
+            exp->duart.isr &= (uint8_t)~0x02U;
+        }
+        return;
+    }
+    case 0x4206:
+        exp->rs232_tx_count++;
+        if (exp->rs232_tx_cb) {
+            exp->rs232_tx_cb(exp->rs232_tx_ctx, val);
+        }
+        return;
+    case 0x4208: exp->duart.acr  = val; return;
+    case 0x420A: exp->duart.imr  = val; return;
+    case 0x420C: exp->duart.ctu  = val; return;
+    case 0x420E: exp->duart.ctl  = val; return;
+    case 0x421A: exp->duart.opcr = val; return;
+    case 0x421C: exp->duart.opr |= val; return;
+    case 0x421E: exp->duart.opr &= (uint8_t)~val; return;
+
+    /* Diagnostic LED Latch */
+    case 0x8002:
+        if (val != exp->diag_led) {
+            exp->diag_led = val;
+            if (exp->led_history_len < 64U) {
+                exp->led_history[exp->led_history_len++] = val;
+            }
+        }
+        return;
+
+    default:
+        break;
+    }
+
+    /* WCA / System Memory Config */
+    if (port == 0x1980) {
+        exp->sys_mem_cfg = (uint16_t)((exp->sys_mem_cfg & 0xFF00U) | val);
+        return;
+    }
+    if (port == 0x1981) {
+        exp->sys_mem_cfg = (uint16_t)((exp->sys_mem_cfg & 0x00FFU) | ((uint16_t)val << 8));
+        return;
+    }
+    if (port == 0x1900) {
+        exp->wca_mode = (uint16_t)((exp->wca_mode & 0xFF00U) | val);
+        return;
+    }
+    if (port >= 0x1000 && port < 0x1980) {
+        uint16_t *r = &exp->wca_regs[(port >> 1) & 63U];
+        if (port & 1U) {
+            *r = (uint16_t)((*r & 0x00FFU) | ((uint16_t)val << 8));
+        } else {
+            *r = (uint16_t)((*r & 0xFF00U) | val);
+        }
+    }
+}
+
+static uint16_t exp_io_read16(void *ctx, uint16_t port) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+
+    switch (port) {
+    case 0x0A00: return exp->dsy_ipc_ctrl;
+    case 0x0A08: {
+        uint16_t v = 0;
+        if (exp->ipc) ipc_fifo_pop(&exp->ipc->dsy_to_exp, &v);
+        return v;
+    }
+    case 0x0A20: return exp->dsy_ipc_ext[0];
+    case 0x0A22: return exp->dsy_ipc_ext[1];
+    case 0x1900: return exp->wca_mode;
+    case 0x1980: return exp->sys_mem_cfg;
+    case 0x3720: return exp->aux_irq_stat;
+    case 0x3800: return exp->beeper_tone;
+    default:
+        break;
+    }
+
+    if (port >= 0x1000 && port < 0x1980) {
+        return exp->wca_regs[(port >> 1) & 63U];
+    }
+
+    return (uint16_t)exp_io_read8(ctx, port);
+}
+
+static void exp_io_write16(void *ctx, uint16_t port, uint16_t val) {
+    board_exp_t *exp = (board_exp_t *)ctx;
+
+    switch (port) {
+    case 0x0A00: exp->dsy_ipc_ctrl = val; return;
+    case 0x0A08:
+        if (exp->ipc) {
+            ipc_fifo_push(&exp->ipc->exp_to_dsy, val);
+            exp->ipc->dsy_packets_to_dsy++;
+            exp->ipc->exp_irq_to_dsy = true;
+        }
+        return;
+    case 0x0A20: exp->dsy_ipc_ext[0] = val; return;
+    case 0x0A22: exp->dsy_ipc_ext[1] = val; return;
+    case 0x1900: exp->wca_mode = val; return;
+    case 0x1980: exp->sys_mem_cfg = val; return;
+    case 0x3720: exp->aux_irq_stat = val; return;
+    case 0x3800: exp->beeper_tone = val; return;
+    default:
+        break;
+    }
+
+    if (port >= 0x1000 && port < 0x1980) {
+        exp->wca_regs[(port >> 1) & 63U] = val;
+        return;
+    }
+
+    exp_io_write8(ctx, port, (uint8_t)(val & 0xFFU));
+}
+
+/* ============================================================================
+ * Public EXP Board API
+ * ============================================================================ */
+
+void board_exp_init(board_exp_t *exp, ipc_bus_t *ipc) {
+    memset(exp, 0, sizeof(*exp));
+    exp->ipc          = ipc;
+    exp->sys_mem_cfg  = 0x0100U; /* Expanded RAM */
+    exp->diag_jumpers = 0x03U;   /* Normal POST */
+
+    x86_init(&exp->cpu, X86_MODEL_80286, true, "EXP");
+    exp->cpu.bus_ctx     = exp;
+    exp->cpu.mem_read8   = exp_mem_read8;
+    exp->cpu.mem_write8  = exp_mem_write8;
+    exp->cpu.mem_read16  = exp_mem_read16;
+    exp->cpu.mem_write16 = exp_mem_write16;
+    exp->cpu.io_read8    = exp_io_read8;
+    exp->cpu.io_write8   = exp_io_write8;
+    exp->cpu.io_read16   = exp_io_read16;
+    exp->cpu.io_write16  = exp_io_write16;
+    exp->cpu.irq_ack     = exp_irq_ack;
+
+    pic_reset(&exp->pic[0], 0x20);
+    pic_reset(&exp->pic[1], 0x28);
+    pic_reset(&exp->pic[2], 0x38);
+}
+
+int board_exp_load_roms(board_exp_t *exp, const char *bank0_path, const char *bank1_path) {
+    size_t len0 = 0, len1 = 0;
+    if (emu_load_bin(bank0_path, exp->rom_bank0, EXP_ROM_BANK_SIZE, &len0) != 0) {
+        return -1;
+    }
+    if (emu_load_bin(bank1_path, exp->rom_bank1, EXP_ROM_BANK_SIZE, &len1) != 0) {
+        return -1;
+    }
+    exp->rom_loaded = true;
+    EMU_INFO("EXP", "Loaded ROMs: bank0=%zu bytes, bank1=%zu bytes", len0, len1);
+    return 0;
+}
+
+void board_exp_reset(board_exp_t *exp) {
+    memset(exp->ram, 0, sizeof(exp->ram));
+    exp->mmu_ctrl = 0x00;
+
+    pic_reset(&exp->pic[0], 0x20);
+    pic_reset(&exp->pic[1], 0x28);
+    pic_reset(&exp->pic[2], 0x38);
+
+    memset(&exp->pit, 0, sizeof(exp->pit));
+    memset(exp->k8279_disp, 0, sizeof(exp->k8279_disp));
+    exp->k8279_addr     = 0;
+    exp->k8279_mode     = 0;
+    exp->k8279_auto_inc = false;
+
+    memset(&exp->duart, 0, sizeof(exp->duart));
+    memset(&exp->gpib, 0, sizeof(exp->gpib));
+    memset(exp->wca_regs, 0, sizeof(exp->wca_regs));
+    exp->wca_mode        = 0;
+    exp->sys_mem_cfg     = 0x0100U;
+    exp->diag_jumpers    = 0x03U;
+    exp->diag_led        = 0;
+    exp->beeper_tone     = 0;
+    exp->aux_latch_3400  = 0;
+    exp->aux_irq_stat    = 0;
+    exp->dsy_ipc_ctrl    = 0;
+    exp->dsy_ipc_ext[0]  = 0;
+    exp->dsy_ipc_ext[1]  = 0;
+
+    exp->led_history_len   = 0;
+    exp->reached_vrtx_init = false;
+    exp->reached_vrtx_go   = false;
+    exp->pit_tick_count    = 0;
+    exp->rs232_tx_count    = 0;
+
+    x86_reset(&exp->cpu);
+}
+
+int board_exp_step(board_exp_t *exp, int max_cycles) {
+    int total = 0;
+    while (total < max_cycles) {
+        uint32_t pc = (((uint32_t)exp->cpu.sregs[X86_SEG_CS] << 4) + exp->cpu.ip) & 0xFFFFFU;
+
+        /* Track VRTX milestones: INT 0x79 or VRTX code range 0xF37B0..0xF475F */
+        if (pc >= 0xF37B0U && pc <= 0xF475FU) {
+            exp->reached_vrtx_init = true;
+        } else if (exp_mem_read8(exp, pc) == 0xCDU &&
+                   exp_mem_read8(exp, (pc + 1U) & 0xFFFFFU) == 0x79U) {
+            uint16_t ax = exp->cpu.regs[X86_REG_AX];
+            exp->reached_vrtx_init = true;
+            if (ax == 0x0031U) {
+                exp->reached_vrtx_go = true;
+            }
+        }
+
+        int cyc = x86_step(&exp->cpu);
+        if (cyc <= 0) cyc = 1;
+
+        pit_step(exp, cyc);
+
+        total += cyc;
+    }
+    return total;
+}
+
+void board_exp_rs232_rx(board_exp_t *exp, uint8_t ch) {
+    if (exp->duart.rx_count < sizeof(exp->duart.rx_buf)) {
+        exp->duart.rx_buf[exp->duart.rx_tail] = ch;
+        exp->duart.rx_tail = (exp->duart.rx_tail + 1U) & 0xFFU;
+        exp->duart.rx_count++;
+    }
+    exp->duart.isr |= 0x02U; /* RxRDYA */
+    if (exp->duart.imr & 0x02U) {
+        board_exp_raise_irq(exp, 2, 4); /* Slave2 IR4 -> vector 0x3C */
+    }
+}
+
+void board_exp_gpib_rx(board_exp_t *exp, uint8_t ch) {
+    if (exp->gpib.rx_count < sizeof(exp->gpib.rx_buf)) {
+        exp->gpib.rx_buf[exp->gpib.rx_tail] = ch;
+        exp->gpib.rx_tail = (exp->gpib.rx_tail + 1U) & 0xFFU;
+        exp->gpib.rx_count++;
+    }
+    exp->gpib.isr0 |= 0x20U; /* BI (Byte In) */
+    if (exp->gpib.imr0 & 0x20U) {
+        board_exp_raise_irq(exp, 2, 2); /* Slave2 IR2 -> vector 0x3A */
+    }
+}

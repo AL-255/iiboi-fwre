@@ -1,0 +1,139 @@
+#ifndef TEK11801_BOARD_EXP_H
+#define TEK11801_BOARD_EXP_H
+
+#include <stdint.h>
+#include <stdbool.h>
+#include "cpu_x86.h"
+#include "ipc_bus.h"
+
+/* ============================================================================
+ * Executive Processor (EXP) Board — Intel 80286 + 80287 FPU
+ * ============================================================================ */
+
+#define EXP_RAM_SIZE       (512 * 1024)  /* 0x00000..0x7FFFF (std 380K / exp 512K) */
+#define EXP_ROM_BANK_SIZE  (512 * 1024)  /* 512 KiB per bank image (0x80000..0xFFFFF) */
+
+/* Intel 8259A Programmable Interrupt Controller */
+typedef struct {
+    uint8_t  irr;         /* Interrupt Request Register */
+    uint8_t  isr;         /* In-Service Register */
+    uint8_t  imr;         /* Interrupt Mask Register */
+    uint8_t  icw[4];
+    uint8_t  icw_step;
+    uint8_t  icw_expect;
+    uint8_t  vec_base;
+    bool     read_isr;
+    bool     auto_eoi;
+} pic8259_t;
+
+/* Intel 8253/8254 Programmable Interval Timer */
+typedef struct {
+    uint16_t reload;
+    uint16_t count;
+    uint16_t latch;
+    uint8_t  mode;
+    uint8_t  rw_mode;
+    bool     latched;
+    bool     rw_hi_rd;
+    bool     rw_hi_wr;
+    bool     enabled;
+    uint32_t tick_acc;
+} pit_ch_t;
+
+typedef struct {
+    pit_ch_t ch[3];
+} pit8253_t;
+
+/* Signetics SCN2681 DUART (Channel A RS-232) */
+typedef struct {
+    uint8_t  mr[2];
+    uint8_t  mr_idx;
+    uint8_t  csr;
+    uint8_t  cr;
+    uint8_t  acr;
+    uint8_t  imr;
+    uint8_t  isr;
+    uint8_t  opcr;
+    uint8_t  opr;
+    uint8_t  ctu, ctl;
+    uint8_t  rx_buf[256];
+    uint32_t rx_head, rx_tail, rx_count;
+    bool     tx_en, rx_en;
+} duart2681_t;
+
+/* TI TMS9914A GPIB Controller */
+typedef struct {
+    uint8_t  isr0, isr1;
+    uint8_t  imr0, imr1;
+    uint8_t  adsr, auxcr, adr, spmr, ppr;
+    uint8_t  rx_buf[256];
+    uint32_t rx_head, rx_tail, rx_count;
+} gpib9914_t;
+
+typedef void (*exp_char_tx_fn)(void *ctx, uint8_t ch);
+
+typedef struct {
+    x86_cpu_t   cpu;
+    uint8_t     ram[EXP_RAM_SIZE];
+    uint8_t     rom_bank0[EXP_ROM_BANK_SIZE];
+    uint8_t     rom_bank1[EXP_ROM_BANK_SIZE];
+    bool        rom_loaded;
+
+    /* External MMU bank latch (I/O 0x0000) */
+    uint8_t     mmu_ctrl;
+
+    /* 3x Cascaded 8259A PICs: 0=Master(0x0900), 1=Slave1(0x0200), 2=Slave2(0x0400) */
+    pic8259_t   pic[3];
+
+    /* 8253 PIT (0x3100..0x3106) */
+    pit8253_t   pit;
+
+    /* 8279 Keyboard/Display Controller (0x3300/0x3302) */
+    uint8_t     k8279_disp[16];
+    uint8_t     k8279_addr;
+    uint8_t     k8279_mode;
+    bool        k8279_auto_inc;
+
+    /* SCN2681 RS-232 DUART (0x4200..0x421E) */
+    duart2681_t duart;
+
+    /* TMS9914A GPIB (0x4100..0x410E) */
+    gpib9914_t  gpib;
+
+    /* WCA / System / Misc registers */
+    uint16_t    wca_regs[64];
+    uint16_t    wca_mode;
+    uint16_t    sys_mem_cfg;    /* Port 0x1980: bit 8 = expanded RAM */
+    uint8_t     diag_jumpers;   /* Port 0x3900: bits[1:0] (3=normal, 0=bypass) */
+    uint8_t     diag_led;       /* Port 0x8002 */
+    uint16_t    beeper_tone;    /* Port 0x3800 */
+    uint8_t     aux_latch_3400;
+    uint16_t    aux_irq_stat;   /* Port 0x3720 */
+    uint16_t    dsy_ipc_ctrl;   /* Port 0x0A00 */
+    uint16_t    dsy_ipc_ext[2]; /* Ports 0x0A20/0x0A22 */
+
+    /* Diagnostic / Boot milestone tracking */
+    uint8_t     led_history[64];
+    uint32_t    led_history_len;
+    bool        reached_vrtx_init;
+    bool        reached_vrtx_go;
+    uint32_t    pit_tick_count;
+    uint64_t    rs232_tx_count;
+
+    /* External links & callbacks */
+    ipc_bus_t      *ipc;
+    exp_char_tx_fn  rs232_tx_cb;
+    void           *rs232_tx_ctx;
+    exp_char_tx_fn  gpib_tx_cb;
+    void           *gpib_tx_ctx;
+} board_exp_t;
+
+void board_exp_init(board_exp_t *exp, ipc_bus_t *ipc);
+int  board_exp_load_roms(board_exp_t *exp, const char *bank0_path, const char *bank1_path);
+void board_exp_reset(board_exp_t *exp);
+int  board_exp_step(board_exp_t *exp, int max_cycles);
+void board_exp_rs232_rx(board_exp_t *exp, uint8_t ch);
+void board_exp_gpib_rx(board_exp_t *exp, uint8_t ch);
+void board_exp_raise_irq(board_exp_t *exp, int pic_idx, int irq_line);
+
+#endif /* TEK11801_BOARD_EXP_H */

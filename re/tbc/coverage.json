@@ -1,0 +1,591 @@
+{
+  "subsystem": "TBC",
+  "rom_image": "firmware/tbc_80186.bin",
+  "rom_base": "0xC0000",
+  "rom_end": "0xFFFFF",
+  "total_bytes": 262144,
+  "code_bytes": 141163,
+  "data_bytes": 7508,
+  "header_bytes": 136,
+  "vector_bytes": 20,
+  "padding_bytes": 113317,
+  "unaccounted_bytes": 0,
+  "coverage_percent": 100.0,
+  "functions_total": 769,
+  "functions_covered": 769,
+  "ghidra_functions_lower": 538,
+  "ghidra_functions_upper": 217,
+  "asm_extra_routines": 14,
+  "regions": [
+    {
+      "start": "0xC0000",
+      "end": "0xC0043",
+      "size": 68,
+      "type": "header",
+      "rom": "lower",
+      "name": "lower_rom_header",
+      "artifact": "re/tbc/README.md",
+      "notes": "Interleaved Tektronix ROM header (Fletcher-16 checksums, tags 0xD8/0xD9, 'Copr. (c)Tek, Inc., 1988,89')"
+    },
+    {
+      "start": "0xC0044",
+      "end": "0xC005F",
+      "size": 28,
+      "type": "padding",
+      "rom": "lower",
+      "name": "lower_header_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "28-byte 0xCC (INT 3) alignment padding after Lower ROM header"
+    },
+    {
+      "start": "0xC0060",
+      "end": "0xC0381",
+      "size": 802,
+      "type": "data",
+      "rom": "lower",
+      "name": "lower_init_data_records",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "49 ROM-to-RAM .data init records (0xC0060..0xC037D, 0x0000 term) + 4B tail copied to DS=0x0010 by C5BA:0009"
+    },
+    {
+      "start": "0xC0382",
+      "end": "0xC0BFF",
+      "size": 2174,
+      "type": "padding",
+      "rom": "lower",
+      "name": "lower_pre_code_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "2,174-byte 0xCC (INT 3) padding between .data records and Lower ROM code"
+    },
+    {
+      "start": "0xC0C00",
+      "end": "0xC0F67",
+      "size": 872,
+      "type": "code",
+      "rom": "lower",
+      "name": "lower_ic86_crt_lib",
+      "artifact": "re/tbc/src/crt_runtime.c",
+      "notes": "Lower ROM Intel iC-86 C runtime library (C0C0/C0CB/C0E8/C0F2: strlen, strcpy, memcpy, 32-bit mul/div/mod/shift)"
+    },
+    {
+      "start": "0xC0F68",
+      "end": "0xC0F6F",
+      "size": 8,
+      "type": "padding",
+      "rom": "lower",
+      "name": "rtos_align_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "8-byte 0xCC paragraph alignment padding before C0F7 RTOS segment"
+    },
+    {
+      "start": "0xC0F70",
+      "end": "0xC0FB7",
+      "size": 72,
+      "type": "data",
+      "rom": "lower",
+      "name": "rtos_28_syscall_table",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "Custom RTOS 28-syscall dispatch table (count=0x1C, 28 near ptrs C0F7:0002..0039, kernel metadata)"
+    },
+    {
+      "start": "0xC0FB8",
+      "end": "0xC166E",
+      "size": 1719,
+      "type": "code",
+      "rom": "lower",
+      "name": "rtos_kernel_core_a",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "Custom 80186 RTOS kernel (cold start, INT 1Fh dispatcher, Timer 2 100 Hz tick ISR, syscalls 0x00..0x18/0x1B, scheduler)"
+    },
+    {
+      "start": "0xC166F",
+      "end": "0xC1676",
+      "size": 8,
+      "type": "data",
+      "rom": "lower",
+      "name": "rtos_prio_bitmask_table",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "8-byte RTOS priority bitmask lookup table (1<<0 .. 1<<7) indexed via xlatb at C0F7:06CC"
+    },
+    {
+      "start": "0xC1677",
+      "end": "0xC17CA",
+      "size": 340,
+      "type": "code",
+      "rom": "lower",
+      "name": "rtos_kernel_core_b",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "Custom 80186 RTOS kernel tail (heap allocator, syscalls 0x19..0x1A, TCB helpers)"
+    },
+    {
+      "start": "0xC17CB",
+      "end": "0xC1A4F",
+      "size": 645,
+      "type": "code",
+      "rom": "lower",
+      "name": "rtos_c_syscall_wrappers",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "C-callable INT 1Fh RTOS syscall wrapper stubs (C17C..C1A4)"
+    },
+    {
+      "start": "0xC1A50",
+      "end": "0xC5B9F",
+      "size": 16720,
+      "type": "code",
+      "rom": "lower",
+      "name": "timebase_strobe_cal",
+      "artifact": "re/tbc/src/timebase_strobe.c",
+      "notes": "Timebase, Strobe Pipeline, VCO Fine/Coarse convergence (C1D9), Ramp linearity sweep (C20B/C49F), Master strobe programmer (C2FF), 3-state bg cal (C397), Coeff solver (C416)"
+    },
+    {
+      "start": "0xC5BA0",
+      "end": "0xC5C18",
+      "size": 121,
+      "type": "code",
+      "rom": "lower",
+      "name": "lower_data_loader",
+      "artifact": "re/tbc/src/crt_runtime.c",
+      "notes": "Lower ROM .data record copier (C5BA:0009) and startup helper stubs"
+    },
+    {
+      "start": "0xC5C19",
+      "end": "0xC5CBB",
+      "size": 163,
+      "type": "code",
+      "rom": "lower",
+      "name": "oper_fw_prekernel_init",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "Operational FW pre-kernel handoff (C5C1:0009), 0xFACE heap fill, and app init (C5C1:0048)"
+    },
+    {
+      "start": "0xC5CBC",
+      "end": "0xCA76F",
+      "size": 19124,
+      "type": "code",
+      "rom": "lower",
+      "name": "mcu_acq_engine_and_main",
+      "artifact": "re/tbc/src/mcu_acq_main.c",
+      "notes": "Operational subsystem init (C5EF/C607), seg_to_phys20 (C682), active acquisition channel sweep & MCU buffer commit (C63F..C9FF), main RTOS task (CA06:00EC)"
+    },
+    {
+      "start": "0xCA770",
+      "end": "0xCA78B",
+      "size": 28,
+      "type": "data",
+      "rom": "lower",
+      "name": "ca77_isr_ptr_table",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm",
+      "notes": "CA77 segment header & far-pointer constants (INT 1Fh, Timer 2, PCB Timer 0/1, PCS0 3000:0000)"
+    },
+    {
+      "start": "0xCA78C",
+      "end": "0xCABAF",
+      "size": 1060,
+      "type": "code",
+      "rom": "lower",
+      "name": "oper_ivt_pic_and_isrs",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm",
+      "notes": "Operational FW IVT/PIC init (CA77:001C), cli/sti, debug trap (CA77:014E), CPU exceptions 0x00..0x07, DMA0/DMA1/Timer0/1/2/INT2/INT3 ISRs"
+    },
+    {
+      "start": "0xCABB0",
+      "end": "0xCB6FF",
+      "size": 2896,
+      "type": "code",
+      "rom": "lower",
+      "name": "oper_acq_support_mid",
+      "artifact": "re/tbc/src/mcu_acq_main.c",
+      "notes": "Operational acquisition/channel housekeeping & synchronization helpers (CABE..CB6F)"
+    },
+    {
+      "start": "0xCB700",
+      "end": "0xCB8BE",
+      "size": 447,
+      "type": "code",
+      "rom": "lower",
+      "name": "oper_exec_ipc_transport",
+      "artifact": "re/tbc/src/exec_ipc.c",
+      "notes": "Operational FW Executive IPC DMA0 RX arm (CB70:0007) and DMA1 TX sender (CB70:005E)"
+    },
+    {
+      "start": "0xCB8BF",
+      "end": "0xCCBFF",
+      "size": 4929,
+      "type": "code",
+      "rom": "lower",
+      "name": "mcu_34bank_shm_manager",
+      "artifact": "re/tbc/src/mcu_acq_main.c",
+      "notes": "34-bank MCU A..D shared-memory discovery & PCS4/5 arbiter mapping (CB8B:000F) and waveform record management"
+    },
+    {
+      "start": "0xCCC00",
+      "end": "0xD087E",
+      "size": 15487,
+      "type": "code",
+      "rom": "lower",
+      "name": "exec_ipc_handlers_a",
+      "artifact": "re/tbc/src/ipc_handlers.c",
+      "notes": "Executive IPC command handlers (CCC0, CCFC, CD00, CD5A, CD77, CD94, CDF4, CE59, CE82, CEAA, CEE1 incl. 0xCF1A5 switch body, D059)"
+    },
+    {
+      "start": "0xD087F",
+      "end": "0xD0E5B",
+      "size": 1501,
+      "type": "code",
+      "rom": "lower",
+      "name": "exec_ipc_dispatcher_and_init",
+      "artifact": "re/tbc/src/exec_ipc.c",
+      "notes": "Executive IPC 80-slot ring pop/dispatch (D087:000F), unknown opcode handler (D087:0087), and 108-opcode table initializer (D090:000C)"
+    },
+    {
+      "start": "0xD0E5C",
+      "end": "0xD10EF",
+      "size": 660,
+      "type": "code",
+      "rom": "lower",
+      "name": "exec_ipc_handlers_b",
+      "artifact": "re/tbc/src/ipc_handlers.c",
+      "notes": "Executive IPC handlers (D0E5 channel commit, D0FC run/stop/single-shot state transitions, D10D warm-jump to Upper ROM FFFE:0000)"
+    },
+    {
+      "start": "0xD10F0",
+      "end": "0xD4381",
+      "size": 12946,
+      "type": "code",
+      "rom": "lower",
+      "name": "oper_acq_tables_and_mcu_sync",
+      "artifact": "re/tbc/src/mcu_acq_main.c",
+      "notes": "Extended acquisition table upload (D10F), timebase param block & cal table handlers (D19F), head descriptor sync (D363), MCU A..D bank sync task & INT2 handler (D388..D4381)"
+    },
+    {
+      "start": "0xD4382",
+      "end": "0xDFFEF",
+      "size": 48238,
+      "type": "padding",
+      "rom": "lower",
+      "name": "lower_rom_unused_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "48,238-byte 0xCC (INT 3) unused Lower ROM fill"
+    },
+    {
+      "start": "0xDFFF0",
+      "end": "0xDFFF9",
+      "size": 10,
+      "type": "vector",
+      "rom": "lower",
+      "name": "lower_rom_entry_vectors",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm",
+      "notes": "Lower ROM entry vectors: DFFF:0000 -> ljmp C5C1:0009 (cold start), DFFF:0005 -> ljmp CA77:014E (debug/trap)"
+    },
+    {
+      "start": "0xDFFFA",
+      "end": "0xDFFFF",
+      "size": 6,
+      "type": "padding",
+      "rom": "lower",
+      "name": "lower_rom_tail_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "6-byte 0xCC padding at end of Lower ROM"
+    },
+    {
+      "start": "0xE0000",
+      "end": "0xE0043",
+      "size": 68,
+      "type": "header",
+      "rom": "upper",
+      "name": "upper_rom_header",
+      "artifact": "re/tbc/README.md",
+      "notes": "Interleaved Tektronix ROM header (Fletcher-16 checksums, tags 0xF8/0xF9, 'Copr. (c)Tek, Inc., 1988,89')"
+    },
+    {
+      "start": "0xE0044",
+      "end": "0xE005F",
+      "size": 28,
+      "type": "padding",
+      "rom": "upper",
+      "name": "upper_header_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "28-byte 0xCC (INT 3) alignment padding after Upper ROM header"
+    },
+    {
+      "start": "0xE0060",
+      "end": "0xE015F",
+      "size": 256,
+      "type": "data",
+      "rom": "upper",
+      "name": "upper_init_data_records",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "Upper ROM .data init record (248B -> 01C5:0000 = DS:0x1B50 + 0x0000 term) copied by F064:0004"
+    },
+    {
+      "start": "0xE0160",
+      "end": "0xE11E5",
+      "size": 4230,
+      "type": "data",
+      "rom": "upper",
+      "name": "upper_string_pool",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "Complete Upper ROM ASCII string pool (FRU board names, Extended Diag menus, Interactive Exerciser prompts, SDS Plot labels)"
+    },
+    {
+      "start": "0xE11E6",
+      "end": "0xE1423",
+      "size": 574,
+      "type": "data",
+      "rom": "upper",
+      "name": "upper_fru_and_diag_meta",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "13-entry FRU Board/Assembly name far-pointer table (0xE11E6..0xE1219) and Extended Diagnostic metadata"
+    },
+    {
+      "start": "0xE1424",
+      "end": "0xE145F",
+      "size": 60,
+      "type": "data",
+      "rom": "upper",
+      "name": "post_10_entry_table",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "10-entry Power-On Self-Test (POST) dispatch table (E142:0004, 6 bytes/entry: test_id + far fn ptr)"
+    },
+    {
+      "start": "0xE1460",
+      "end": "0xE1A15",
+      "size": 1462,
+      "type": "data",
+      "rom": "upper",
+      "name": "diag_exerciser_tree_tables",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "Extended Diagnostic & Interactive Exerciser subsystem (7 entries), group (17 entries), and test descriptor tables"
+    },
+    {
+      "start": "0xE1A16",
+      "end": "0xE42DF",
+      "size": 10442,
+      "type": "code",
+      "rom": "upper",
+      "name": "diag_post_and_mem_tests",
+      "artifact": "re/tbc/src/diag_post_tests.c",
+      "notes": "POST #8/#9 (E1A1:0006/04CE), ROM Location/Checksum, Static RAM, and MCU A..D Shared Memory diagnostics (E1A1..E42D)"
+    },
+    {
+      "start": "0xE42E0",
+      "end": "0xE453E",
+      "size": 607,
+      "type": "code",
+      "rom": "upper",
+      "name": "preram_asm_rom_sram_tests",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "Stackless pre-RAM ASM helpers: Fletcher-16 byte-lane ROM checksum (E42E:011F), SRAM bus test (E42E:014C), SRAM march test (E42E:01C4)"
+    },
+    {
+      "start": "0xE453F",
+      "end": "0xE608F",
+      "size": 6993,
+      "type": "code",
+      "rom": "upper",
+      "name": "exerciser_strobe_vco_adc",
+      "artifact": "re/tbc/src/diag_exerciser.c",
+      "notes": "VCO/strobe frequency measurement (E45CE/E4722), 4-byte pipeline shift (E57BF), 24-bit pipeline loader (E595B), 10-bit Cal ADC (E5A48)"
+    },
+    {
+      "start": "0xE6090",
+      "end": "0xE6EAF",
+      "size": 3616,
+      "type": "code",
+      "rom": "upper",
+      "name": "upper_exec_ipc_transport",
+      "artifact": "re/tbc/src/exec_ipc.c",
+      "notes": "Upper ROM Executive IPC DMA1 TX (0xBEEF sync, E609:000C), DMA0 RX (E609:015E), and DMA/IVT init (E609:0CA3)"
+    },
+    {
+      "start": "0xE6EB0",
+      "end": "0xE732F",
+      "size": 1152,
+      "type": "code",
+      "rom": "upper",
+      "name": "exerciser_trigger_ctrl",
+      "artifact": "re/tbc/src/diag_exerciser.c",
+      "notes": "Trigger source/slope/coupling/attenuation/level & head-select exerciser routines (E6EB)"
+    },
+    {
+      "start": "0xE7330",
+      "end": "0xE87BF",
+      "size": 5264,
+      "type": "code",
+      "rom": "upper",
+      "name": "post_pic_and_timers",
+      "artifact": "re/tbc/src/diag_post_tests.c",
+      "notes": "POST #0..#3: 80186 PIC & Interrupts test (E733:0000 + E733:08AC..0A58 handlers), Timers 0/1/2 POST (E83E0, E8478, E861D)"
+    },
+    {
+      "start": "0xE87C0",
+      "end": "0xEADDF",
+      "size": 9760,
+      "type": "code",
+      "rom": "upper",
+      "name": "exerciser_menus_and_corct",
+      "artifact": "re/tbc/src/diag_exerciser.c",
+      "notes": "Interactive Exerciser menu loops (VCO, Strobe, Trigger, TDR, SDS Plot E87C0, Arbiter, Shared Mem), 256-entry Correction Table loader (EA352), seg_to_phys20 & delay_ms (EA3D)"
+    },
+    {
+      "start": "0xEADE0",
+      "end": "0xEBAC1",
+      "size": 3298,
+      "type": "code",
+      "rom": "upper",
+      "name": "upper_ic86_crt_lib",
+      "artifact": "re/tbc/src/crt_runtime.c",
+      "notes": "Upper ROM Intel iC-86 C runtime library (EADE/EB04/EB82: printf/sprintf, strings, 32-bit math/shifts)"
+    },
+    {
+      "start": "0xEBAC2",
+      "end": "0xEEE4F",
+      "size": 13198,
+      "type": "code",
+      "rom": "upper",
+      "name": "post_exec_if_and_pipe_diag",
+      "artifact": "re/tbc/src/diag_post_tests.c",
+      "notes": "POST #4..#7: Exec I/F Ctrl (EBAC2), DMA0/1 Loopback (EBB6A), Data Lines (EC1DE), Handshake (EC640), Pipeline shift diag (ED44B), Shared Memory diag (EC77..EEE4)"
+    },
+    {
+      "start": "0xEEE50",
+      "end": "0xF0643",
+      "size": 6132,
+      "type": "code",
+      "rom": "upper",
+      "name": "diag_main_and_handoff",
+      "artifact": "re/tbc/src/boot_post_diag.c",
+      "notes": "Upper ROM diag_main (EEE5:0004), POST runner (EFDAC), Ext Diag/Exerciser entry (EF9AD/EF6CE), Operational FW handoff (EF750), 34-bank global init (F04EC)"
+    },
+    {
+      "start": "0xF0644",
+      "end": "0xF06AF",
+      "size": 108,
+      "type": "code",
+      "rom": "upper",
+      "name": "upper_data_loader",
+      "artifact": "re/tbc/src/crt_runtime.c",
+      "notes": "Upper ROM .data record copier (F064:0004)"
+    },
+    {
+      "start": "0xF06B0",
+      "end": "0xF075B",
+      "size": 172,
+      "type": "code",
+      "rom": "upper",
+      "name": "upper_isr_trampolines",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "Upper ROM cli/sti helpers (F06B:0002/0004) and 10 hardware ISR trampolines (F06B:0006..009F -> E733 C handlers)"
+    },
+    {
+      "start": "0xF075C",
+      "end": "0xF0843",
+      "size": 232,
+      "type": "code",
+      "rom": "upper",
+      "name": "upper_hw_io_helpers",
+      "artifact": "re/tbc/src/crt_runtime.c",
+      "notes": "Upper ROM low-level Timer 2 gate helper (F075:002A) and 24-bit pipeline serial shifter (F075:004D)"
+    },
+    {
+      "start": "0xF0844",
+      "end": "0xFFBFF",
+      "size": 62396,
+      "type": "padding",
+      "rom": "upper",
+      "name": "upper_rom_unused_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "62,396-byte 0xCC (INT 3) unused Upper ROM fill"
+    },
+    {
+      "start": "0xFFC00",
+      "end": "0xFFE13",
+      "size": 532,
+      "type": "code",
+      "rom": "upper",
+      "name": "boot_reset_and_early_post",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "Hardware Reset boot code (FFC0:0000): 80186 UMCS/LMCS/PACS/MMCS/MPCS/RELREG=0x337F, CPU/ROM/RAM pre-RAM POST, calls diag_main"
+    },
+    {
+      "start": "0xFFE14",
+      "end": "0xFFE23",
+      "size": 16,
+      "type": "data",
+      "rom": "upper",
+      "name": "stackless_rom_ret_table",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "16-byte ROM return-address table (FFC0:0214..0223) for stackless pre-RAM calls"
+    },
+    {
+      "start": "0xFFE24",
+      "end": "0xFFF9F",
+      "size": 380,
+      "type": "padding",
+      "rom": "upper",
+      "name": "boot_post_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "380-byte 0xCC (INT 3) padding between boot code and warm re-entry stub"
+    },
+    {
+      "start": "0xFFFA0",
+      "end": "0xFFFBA",
+      "size": 27,
+      "type": "code",
+      "rom": "upper",
+      "name": "warm_reentry_stub",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "Warm re-entry stub (FFFA:0000): pops (mode, peer_id), switches to Upper ROM C runtime, calls diag_main"
+    },
+    {
+      "start": "0xFFFBB",
+      "end": "0xFFFDF",
+      "size": 37,
+      "type": "padding",
+      "rom": "upper",
+      "name": "warm_reentry_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "37-byte 0xCC (INT 3) padding before warm re-entry vector"
+    },
+    {
+      "start": "0xFFFE0",
+      "end": "0xFFFE4",
+      "size": 5,
+      "type": "vector",
+      "rom": "upper",
+      "name": "warm_reentry_vector",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "Warm re-entry vector (FFFE:0000 -> ljmp FFFA:0000) called from Lower ROM D10D"
+    },
+    {
+      "start": "0xFFFE5",
+      "end": "0xFFFEF",
+      "size": 11,
+      "type": "padding",
+      "rom": "upper",
+      "name": "vector_gap_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "11-byte 0xCC (INT 3) padding between warm re-entry vector and CPU reset vector"
+    },
+    {
+      "start": "0xFFFF0",
+      "end": "0xFFFF4",
+      "size": 5,
+      "type": "vector",
+      "rom": "upper",
+      "name": "cpu_reset_vector",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm",
+      "notes": "Intel 80186 hardware reset vector (FFFF:0000 -> ljmp FFC0:0000)"
+    },
+    {
+      "start": "0xFFFF5",
+      "end": "0xFFFFF",
+      "size": 11,
+      "type": "padding",
+      "rom": "upper",
+      "name": "rom_end_pad",
+      "artifact": "re/tbc/coverage.json",
+      "notes": "11-byte 0xCC (INT 3) padding to end of 256 KiB ROM"
+    }
+  ]
+}

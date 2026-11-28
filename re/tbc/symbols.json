@@ -1,0 +1,8245 @@
+{
+  "subsystem": "TBC",
+  "instrument": "Tektronix 11801",
+  "cpu": "Intel 80186 (16-bit Real Mode)",
+  "compiler": "Intel iC-86 (Large Model, 80186 ISA, callee-cleanup retf N)",
+  "rom_image": "firmware/tbc_80186.bin",
+  "rom_base": "0xC0000",
+  "rom_size": "0x40000",
+  "chip_selects": {
+    "UMCS": {
+      "port": "0xFFA0",
+      "value": "0xC03C",
+      "range": "0xC0000..0xFFFFF",
+      "desc": "256 KiB ROM, 0 WS, ignore READY"
+    },
+    "LMCS": {
+      "port": "0xFFA2",
+      "value": "0x1FFC",
+      "range": "0x00000..0x1FFFF",
+      "desc": "128 KiB Static RAM, 0 WS, ignore READY"
+    },
+    "PACS": {
+      "port": "0xFFA4",
+      "value": "0x303E",
+      "range": "0x30000..0x3037F",
+      "desc": "PCS0..PCS6 in Memory Space, 2 WS, ignore READY"
+    },
+    "MMCS": {
+      "port": "0xFFA6",
+      "value": "0x39F8",
+      "range": "0x38000..0x3FFFF",
+      "desc": "MCS0..MCS3 base 0x38000, 0 WS, external READY"
+    },
+    "MPCS": {
+      "port": "0xFFA8",
+      "value": "0x84F9",
+      "range": "32 KiB MCS (4x8K)",
+      "desc": "PCS in Memory Space (MS=1), PCS5/6 active (EX=1), 1 WS"
+    },
+    "RELREG": {
+      "port": "0xFFFE",
+      "value": "0x337F",
+      "range": "0x37F00..0x37FFF",
+      "desc": "Relocated 80186 PCB in Memory Space (37F0:0000)"
+    }
+  },
+  "memory_map": [
+    {
+      "name": "IVT_HANDOFF",
+      "base": "0x00000",
+      "size": "0x00080",
+      "seg": "0000:0000",
+      "desc": "80186 IVT (vectors 0x00..0x1F) & boot handoff parameters"
+    },
+    {
+      "name": "POST_STATUS",
+      "base": "0x00080",
+      "size": "0x00022",
+      "seg": "0008:0000",
+      "desc": "34-byte POST / shared-memory bank presence table"
+    },
+    {
+      "name": "DGROUP_RAM",
+      "base": "0x00100",
+      "size": "0x10000",
+      "seg": "0010:0000",
+      "desc": "C global data segment (DS=0x0010)"
+    },
+    {
+      "name": "RTOS_DATA",
+      "base": "0x0CE50",
+      "size": "0x0011C",
+      "seg": "0CE5:0000",
+      "desc": "Custom RTOS kernel private data segment"
+    },
+    {
+      "name": "RTOS_HEAP",
+      "base": "0x10100",
+      "size": "0x0ED20",
+      "seg": "1010:0000",
+      "desc": "RTOS dynamic heap & task stacks (0xFACE guard fill)"
+    },
+    {
+      "name": "CAL_NVRAM",
+      "base": "0x1EFB0",
+      "size": "0x00100",
+      "seg": "1EFB:0000",
+      "desc": "Timebase VCO/Ramp calibration constants (+0xD2..+0xEA)"
+    },
+    {
+      "name": "HANDOFF_MAGIC",
+      "base": "0x1FFF0",
+      "size": "0x00010",
+      "seg": "1FFF:0000",
+      "desc": "Upper->Lower FW handoff magic (+4=0x1234, +6=0xBCDE)"
+    },
+    {
+      "name": "SHM_BANK0",
+      "base": "0x20000",
+      "size": "0x04000",
+      "seg": "2000:0000",
+      "desc": "Acquisition Shared Memory Bank 0"
+    },
+    {
+      "name": "SHM_BANK1",
+      "base": "0x24000",
+      "size": "0x04000",
+      "seg": "2400:0000",
+      "desc": "Acquisition Shared Memory Bank 1"
+    },
+    {
+      "name": "CORCT_PIPE_RAM",
+      "base": "0x28000",
+      "size": "0x08000",
+      "seg": "2800:0000",
+      "desc": "Pipeline/Correction/Head Select RAM (+0x7040, +0x7080, +0x7700)"
+    },
+    {
+      "name": "PCS0_MMIO",
+      "base": "0x30000",
+      "size": "0x00080",
+      "seg": "3000:0000",
+      "desc": "TBC Control, Exec I/F, Strobe Gen, Trigger, VCO/Ramp DACs, Cal ADC, LEDs"
+    },
+    {
+      "name": "PCS4_5_ARB",
+      "base": "0x30200",
+      "size": "0x00100",
+      "seg": "3000:0200",
+      "desc": "34-bank MCU Shared-Memory Arbiter & Group Status registers"
+    },
+    {
+      "name": "I80186_PCB",
+      "base": "0x37F00",
+      "size": "0x00100",
+      "seg": "37F0:0000",
+      "desc": "Relocated 80186 Internal Peripheral Control Block"
+    },
+    {
+      "name": "EXEC_FIFO",
+      "base": "0x38000",
+      "size": "0x04000",
+      "seg": "3800:0000",
+      "desc": "MCS0/1: Executive Processor 16-bit FIFO (loopback at 0x3BFFE)"
+    },
+    {
+      "name": "MCS2_3_AUX",
+      "base": "0x3C000",
+      "size": "0x04000",
+      "seg": "3C00:0000",
+      "desc": "MCS2/3: Auxiliary Executive / diagnostic window"
+    },
+    {
+      "name": "MCU_SHM_A_D",
+      "base": "0x40000",
+      "size": "0x80000",
+      "seg": "4000:0000",
+      "desc": "MCU A..D Shared Waveform Memory (32 banks, 0xFACE sentinel at +0x2804)"
+    },
+    {
+      "name": "ROM_OPER",
+      "base": "0xC0000",
+      "size": "0x20000",
+      "seg": "C000:0000",
+      "desc": "Lower 128 KiB ROM (U300/U310): Operational TBC Firmware"
+    },
+    {
+      "name": "ROM_DIAG",
+      "base": "0xE0000",
+      "size": "0x20000",
+      "seg": "E000:0000",
+      "desc": "Upper 128 KiB ROM (U400/U410): Boot, POST, Extended Diag, Exerciser"
+    }
+  ],
+  "mmio_registers": {
+    "0x30000": {
+      "name": "STROBE_LATCH_00",
+      "access": "RW",
+      "desc": "Strobe/delay latch & dummy read target"
+    },
+    "0x30010": {
+      "name": "EXEC_CTRL_STS",
+      "access": "RW",
+      "desc": "Exec I/F ctrl/status (R: bit10=TX_READY, bit12=ADC_BUSY; W: 0x0E=start TX, 0x0F=commit)"
+    },
+    "0x30012": {
+      "name": "STROBE_ARM",
+      "access": "W",
+      "desc": "Strobe/trigger arm (write 0x0003)"
+    },
+    "0x30014": {
+      "name": "STROBE_GATE",
+      "access": "RW",
+      "desc": "Strobe gate fire (write 0) / clear (read)"
+    },
+    "0x30016": {
+      "name": "STROBE_STS",
+      "access": "R",
+      "desc": "Strobe / acquisition status"
+    },
+    "0x30018": {
+      "name": "CORCT_ADDR",
+      "access": "RW",
+      "desc": "8-bit Ramp Correction Table address (0..255)"
+    },
+    "0x3001A": {
+      "name": "DIAG_LEDS_INT3ACK",
+      "access": "RW",
+      "desc": "W: active-low diag LEDs; R: clears external INT3 latch"
+    },
+    "0x3001C": {
+      "name": "STROBE_CTRL",
+      "access": "RW",
+      "desc": "Strobe Gen & 24-bit pipeline serial shift control (bits[9:8]=reg sel, bit14=run)"
+    },
+    "0x3001E": {
+      "name": "CORCT_DATA_DMA1ACK",
+      "access": "RW",
+      "desc": "W: 12-bit Correction Table / Ramp DAC data; R: DMA1 TX IRQ ack"
+    },
+    "0x30020": {
+      "name": "TRIG_MUX_CTRL",
+      "access": "W",
+      "desc": "Trigger / VCO source multiplexer"
+    },
+    "0x30022": {
+      "name": "TIMEBASE_MODE",
+      "access": "RW",
+      "desc": "Timebase & Strobe mode control (0x600E..0x60A2)"
+    },
+    "0x30024": {
+      "name": "VCO_FINE_DAC",
+      "access": "W",
+      "desc": "12-bit VCO Fine Frequency DAC (0x000..0xFFF)"
+    },
+    "0x30026": {
+      "name": "VCO_COARSE_DAC",
+      "access": "RW",
+      "desc": "8-bit VCO Coarse Frequency DAC (0x00..0xFF)"
+    },
+    "0x30028": {
+      "name": "HOLDOFF_LO_STS",
+      "access": "RW",
+      "desc": "Holdoff low 6 bits (bits[7:2]) & status readback"
+    },
+    "0x3002C": {
+      "name": "RAMP_DAC_ADC",
+      "access": "RW",
+      "desc": "W: 12-bit Ramp/Trigger Level DAC; R: 10-bit Cal/Sense ADC"
+    },
+    "0x3002E": {
+      "name": "DELAY_REG_2E",
+      "access": "RW",
+      "desc": "16-bit Delay / Pipeline test register"
+    },
+    "0x30036": {
+      "name": "TRIG_DLY_ADJ_DAC",
+      "access": "W",
+      "desc": "Trigger Delay Adjust / Temp Comp DAC (default 0xB4)"
+    },
+    "0x30040": {
+      "name": "CORCT_WR_STROBE",
+      "access": "W",
+      "desc": "Correction Table / Pipeline write strobe (write 0)"
+    },
+    "0x30046": {
+      "name": "HOLDOFF_RESET",
+      "access": "W",
+      "desc": "Strobe / Holdoff reset pulse (write 0)"
+    },
+    "0x3004A": {
+      "name": "PIPELINE_RD_STS",
+      "access": "RW",
+      "desc": "Pipeline serial shift readback / status"
+    },
+    "0x30200": {
+      "name": "MCU_ARB_BANK0",
+      "access": "RW",
+      "desc": "Arbiter control for Shared Memory Bank 0 (0x20000)"
+    },
+    "0x30204": {
+      "name": "MCU_ARB_BANK1",
+      "access": "RW",
+      "desc": "Arbiter control for Shared Memory Bank 1 (0x24000)"
+    },
+    "0x30240": {
+      "name": "MCU_ARB_BANK2_33",
+      "access": "RW",
+      "desc": "Arbiter control array for MCU A..D banks 2..33 (stride 4 bytes to 0x302BC)"
+    },
+    "0x37F22": {
+      "name": "PCB_EOI",
+      "access": "W",
+      "desc": "80186 End-of-Interrupt (0x8000 non-specific)"
+    },
+    "0x37F28": {
+      "name": "PCB_IMASK",
+      "access": "RW",
+      "desc": "80186 Interrupt Mask (0x0030 in operational FW)"
+    },
+    "0x37F50": {
+      "name": "PCB_TIMER0",
+      "access": "RW",
+      "desc": "80186 Timer 0 (external strobe/VCO pulse counter)"
+    },
+    "0x37F58": {
+      "name": "PCB_TIMER1",
+      "access": "RW",
+      "desc": "80186 Timer 1 (strobe/calibration measurement gate)"
+    },
+    "0x37F60": {
+      "name": "PCB_TIMER2",
+      "access": "RW",
+      "desc": "80186 Timer 2 (RTOS 10 ms system tick)"
+    },
+    "0x37FC0": {
+      "name": "PCB_DMA0",
+      "access": "RW",
+      "desc": "80186 DMA Channel 0 (Executive IPC RX: 0x38000 -> RAM)"
+    },
+    "0x37FD0": {
+      "name": "PCB_DMA1",
+      "access": "RW",
+      "desc": "80186 DMA Channel 1 (Executive IPC TX: RAM -> 0x38000/0x38002)"
+    }
+  },
+  "ivt_operational": {
+    "0x00": {
+      "handler": "CA77:0237",
+      "phys": "0xCA9A7",
+      "name": "isr_div_error"
+    },
+    "0x01": {
+      "handler": "CA77:023F",
+      "phys": "0xCA9AF",
+      "name": "isr_single_step"
+    },
+    "0x02": {
+      "handler": "CA77:0273",
+      "phys": "0xCA9E3",
+      "name": "isr_nmi"
+    },
+    "0x03": {
+      "handler": "CA77:0247",
+      "phys": "0xCA9B7",
+      "name": "isr_breakpoint"
+    },
+    "0x04": {
+      "handler": "CA77:024F",
+      "phys": "0xCA9BF",
+      "name": "isr_overflow"
+    },
+    "0x05": {
+      "handler": "CA77:0258",
+      "phys": "0xCA9C8",
+      "name": "isr_bounds"
+    },
+    "0x06": {
+      "handler": "CA77:0261",
+      "phys": "0xCA9D1",
+      "name": "isr_invalid_opcode"
+    },
+    "0x07": {
+      "handler": "CA77:026A",
+      "phys": "0xCA9DA",
+      "name": "isr_esc_opcode"
+    },
+    "0x08": {
+      "handler": "CA77:0391",
+      "phys": "0xCAB01",
+      "name": "isr_timer0"
+    },
+    "0x0A": {
+      "handler": "CA77:0315",
+      "phys": "0xCAA85",
+      "name": "isr_dma0_exec_rx"
+    },
+    "0x0B": {
+      "handler": "CA77:02A4",
+      "phys": "0xCAA14",
+      "name": "isr_dma1_exec_tx"
+    },
+    "0x0C": {
+      "handler": "CA77:027C",
+      "phys": "0xCA9EC",
+      "name": "isr_int0"
+    },
+    "0x0D": {
+      "handler": "CA77:0285",
+      "phys": "0xCA9F5",
+      "name": "isr_int1"
+    },
+    "0x0E": {
+      "handler": "CA77:0400",
+      "phys": "0xCAB70",
+      "name": "isr_int2"
+    },
+    "0x0F": {
+      "handler": "CA77:041B",
+      "phys": "0xCAB8B",
+      "name": "isr_int3"
+    },
+    "0x12": {
+      "handler": "CA77:03B8",
+      "phys": "0xCAB28",
+      "name": "isr_timer1"
+    },
+    "0x13": {
+      "handler": "C0F7:00C8",
+      "phys": "0xC1038",
+      "name": "isr_timer2_rtos_tick"
+    },
+    "0x1F": {
+      "handler": "C0F7:0099",
+      "phys": "0xC1009",
+      "name": "isr_int1f_rtos_syscall"
+    }
+  },
+  "post_tests": [
+    {
+      "index": 0,
+      "id": 12,
+      "addr": "E800:03E0",
+      "phys": "0xE83E0",
+      "name": "post_timer0"
+    },
+    {
+      "index": 1,
+      "id": 12,
+      "addr": "E847:0008",
+      "phys": "0xE8478",
+      "name": "post_timer1"
+    },
+    {
+      "index": 2,
+      "id": 12,
+      "addr": "E847:01AD",
+      "phys": "0xE861D",
+      "name": "post_timer2"
+    },
+    {
+      "index": 3,
+      "id": 12,
+      "addr": "E733:0000",
+      "phys": "0xE7330",
+      "name": "post_interrupts_pcb"
+    },
+    {
+      "index": 4,
+      "id": 14,
+      "addr": "EBAC:0002",
+      "phys": "0xEBAC2",
+      "name": "post_exec_if_ctrl"
+    },
+    {
+      "index": 5,
+      "id": 16,
+      "addr": "EBAC:00AA",
+      "phys": "0xEBB6A",
+      "name": "post_exec_if_dma"
+    },
+    {
+      "index": 6,
+      "id": 18,
+      "addr": "EBAC:071E",
+      "phys": "0xEC1DE",
+      "name": "post_exec_if_data_lines"
+    },
+    {
+      "index": 7,
+      "id": 20,
+      "addr": "EBAC:0B80",
+      "phys": "0xEC640",
+      "name": "post_exec_if_handshake"
+    },
+    {
+      "index": 8,
+      "id": 22,
+      "addr": "E1A1:04CE",
+      "phys": "0xE1EDE",
+      "name": "post_pcb_extended"
+    },
+    {
+      "index": 9,
+      "id": 24,
+      "addr": "E1A1:0006",
+      "phys": "0xE1A16",
+      "name": "post_exec_if_messages"
+    }
+  ],
+  "functions": [
+    {
+      "name": "tbc_ic86_strlen_lower",
+      "addr": "c000:0c00",
+      "phys": "0xC0C00",
+      "end": "0xC0C27",
+      "size": 40,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0c28",
+      "addr": "c000:0c28",
+      "phys": "0xC0C28",
+      "end": "0xC0C49",
+      "size": 34,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0c4a",
+      "addr": "c000:0c4a",
+      "phys": "0xC0C4A",
+      "end": "0xC0C80",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0c82",
+      "addr": "c000:0c82",
+      "phys": "0xC0C82",
+      "end": "0xC0CB2",
+      "size": 49,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_ic86_memcpy_lower",
+      "addr": "c000:0cb4",
+      "phys": "0xC0CB4",
+      "end": "0xC0CD2",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0cd3",
+      "addr": "c000:0cd3",
+      "phys": "0xC0CD3",
+      "end": "0xC0CE1",
+      "size": 15,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0ce2",
+      "addr": "c000:0ce2",
+      "phys": "0xC0CE2",
+      "end": "0xC0CF0",
+      "size": 15,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0cf1",
+      "addr": "c000:0cf1",
+      "phys": "0xC0CF1",
+      "end": "0xC0D13",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0d1b",
+      "addr": "c000:0d1b",
+      "phys": "0xC0D1B",
+      "end": "0xC0D64",
+      "size": 74,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_ic86_ldiv_c0d65",
+      "addr": "C0CB:0095",
+      "phys": "0xC0D65",
+      "end": "0xC0DA9",
+      "size": 69,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0daa",
+      "addr": "c000:0daa",
+      "phys": "0xC0DAA",
+      "end": "0xC0DDA",
+      "size": 49,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0ddb",
+      "addr": "c000:0ddb",
+      "phys": "0xC0DDB",
+      "end": "0xC0DE9",
+      "size": 15,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0dea",
+      "addr": "c000:0dea",
+      "phys": "0xC0DEA",
+      "end": "0xC0E02",
+      "size": 25,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0e03",
+      "addr": "c000:0e03",
+      "phys": "0xC0E03",
+      "end": "0xC0E1B",
+      "size": 25,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0e1c",
+      "addr": "c000:0e1c",
+      "phys": "0xC0E1C",
+      "end": "0xC0E2A",
+      "size": 15,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0e2b",
+      "addr": "c000:0e2b",
+      "phys": "0xC0E2B",
+      "end": "0xC0E3B",
+      "size": 17,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0e3c",
+      "addr": "c000:0e3c",
+      "phys": "0xC0E3C",
+      "end": "0xC0E64",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0e65",
+      "addr": "c000:0e65",
+      "phys": "0xC0E65",
+      "end": "0xC0E8D",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0e8e",
+      "addr": "c000:0e8e",
+      "phys": "0xC0E8E",
+      "end": "0xC0F0F",
+      "size": 123,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0f10",
+      "addr": "c000:0f10",
+      "phys": "0xC0F10",
+      "end": "0xC0F28",
+      "size": 25,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0f29",
+      "addr": "c000:0f29",
+      "phys": "0xC0F29",
+      "end": "0xC0F3D",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0f3e",
+      "addr": "c000:0f3e",
+      "phys": "0xC0F3E",
+      "end": "0xC0F52",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_c0f53",
+      "addr": "c000:0f53",
+      "phys": "0xC0F53",
+      "end": "0xC0F67",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_rtos_cold_start",
+      "addr": "c000:0fb8",
+      "phys": "0xC0FB8",
+      "end": "0xC1008",
+      "size": 81,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1009",
+      "addr": "c000:1009",
+      "phys": "0xC1009",
+      "end": "0xC1037",
+      "size": 47,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_00c8",
+      "addr": "c0f7:00c8",
+      "phys": "0xC1038",
+      "end": "0xC1056",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_00e7",
+      "addr": "c0f7:00e7",
+      "phys": "0xC1057",
+      "end": "0xC10DF",
+      "size": 137,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0170",
+      "addr": "c0f7:0170",
+      "phys": "0xC10E0",
+      "end": "0xC1100",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0191",
+      "addr": "c0f7:0191",
+      "phys": "0xC1101",
+      "end": "0xC113F",
+      "size": 63,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_01d0",
+      "addr": "c0f7:01d0",
+      "phys": "0xC1140",
+      "end": "0xC1537",
+      "size": 159,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_01f2",
+      "addr": "c0f7:01f2",
+      "phys": "0xC1162",
+      "end": "0xC118E",
+      "size": 45,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_021f",
+      "addr": "c0f7:021f",
+      "phys": "0xC118F",
+      "end": "0xC11C3",
+      "size": 53,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0254",
+      "addr": "c0f7:0254",
+      "phys": "0xC11C4",
+      "end": "0xC11C7",
+      "size": 4,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0258",
+      "addr": "c0f7:0258",
+      "phys": "0xC11C8",
+      "end": "0xC1213",
+      "size": 76,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_02a4",
+      "addr": "c0f7:02a4",
+      "phys": "0xC1214",
+      "end": "0xC1245",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_02d6",
+      "addr": "c0f7:02d6",
+      "phys": "0xC1246",
+      "end": "0xC126A",
+      "size": 37,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_02fb",
+      "addr": "c0f7:02fb",
+      "phys": "0xC126B",
+      "end": "0xC127C",
+      "size": 18,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_030d",
+      "addr": "c0f7:030d",
+      "phys": "0xC127D",
+      "end": "0xC128A",
+      "size": 14,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_031b",
+      "addr": "c0f7:031b",
+      "phys": "0xC128B",
+      "end": "0xC12B3",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0344",
+      "addr": "c0f7:0344",
+      "phys": "0xC12B4",
+      "end": "0xC12DA",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_036b",
+      "addr": "c0f7:036b",
+      "phys": "0xC12DB",
+      "end": "0xC12F5",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0386",
+      "addr": "c0f7:0386",
+      "phys": "0xC12F6",
+      "end": "0xC1304",
+      "size": 15,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0395",
+      "addr": "c0f7:0395",
+      "phys": "0xC1305",
+      "end": "0xC1321",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_03b2",
+      "addr": "c0f7:03b2",
+      "phys": "0xC1322",
+      "end": "0xC1340",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_03d1",
+      "addr": "c0f7:03d1",
+      "phys": "0xC1341",
+      "end": "0xC1357",
+      "size": 23,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_03e8",
+      "addr": "c0f7:03e8",
+      "phys": "0xC1358",
+      "end": "0xC1384",
+      "size": 45,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0415",
+      "addr": "c0f7:0415",
+      "phys": "0xC1385",
+      "end": "0xC13AD",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_043e",
+      "addr": "c0f7:043e",
+      "phys": "0xC13AE",
+      "end": "0xC13FB",
+      "size": 78,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_048c",
+      "addr": "c0f7:048c",
+      "phys": "0xC13FC",
+      "end": "0xC1433",
+      "size": 56,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_04c4",
+      "addr": "c0f7:04c4",
+      "phys": "0xC1434",
+      "end": "0xC144B",
+      "size": 24,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_04dc",
+      "addr": "c0f7:04dc",
+      "phys": "0xC144C",
+      "end": "0xC1452",
+      "size": 7,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_04e3",
+      "addr": "c0f7:04e3",
+      "phys": "0xC1453",
+      "end": "0xC1459",
+      "size": 7,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_04ea",
+      "addr": "c0f7:04ea",
+      "phys": "0xC145A",
+      "end": "0xC1488",
+      "size": 47,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1538",
+      "addr": "c000:1538",
+      "phys": "0xC1538",
+      "end": "0xC1586",
+      "size": 79,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_rtos_timer_deq_c1587",
+      "addr": "C0F7:0617",
+      "phys": "0xC1587",
+      "end": "0xC15A9",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_15aa",
+      "addr": "c000:15aa",
+      "phys": "0xC15AA",
+      "end": "0xC15D6",
+      "size": 45,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_15d7",
+      "addr": "c000:15d7",
+      "phys": "0xC15D7",
+      "end": "0xC15F7",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_rtos_queue_srch_c15f8",
+      "addr": "C0F7:0688",
+      "phys": "0xC15F8",
+      "end": "0xC1617",
+      "size": 32,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1618",
+      "addr": "c000:1618",
+      "phys": "0xC1618",
+      "end": "0xC163C",
+      "size": 37,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_163d",
+      "addr": "c000:163d",
+      "phys": "0xC163D",
+      "end": "0xC1642",
+      "size": 6,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_rtos_prio_map_c1643",
+      "addr": "C0F7:06D3",
+      "phys": "0xC1643",
+      "end": "0xC16F1",
+      "size": 175,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_16f2",
+      "addr": "c000:16f2",
+      "phys": "0xC16F2",
+      "end": "0xC176E",
+      "size": 125,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_07ff",
+      "addr": "c0f7:07ff",
+      "phys": "0xC176F",
+      "end": "0xC17A0",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c0f7_0831",
+      "addr": "c0f7:0831",
+      "phys": "0xC17A1",
+      "end": "0xC17CA",
+      "size": 42,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_17cb",
+      "addr": "c000:17cb",
+      "phys": "0xC17CB",
+      "end": "0xC17DF",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_17e0",
+      "addr": "c000:17e0",
+      "phys": "0xC17E0",
+      "end": "0xC1800",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1801",
+      "addr": "c000:1801",
+      "phys": "0xC1801",
+      "end": "0xC1816",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1817",
+      "addr": "c000:1817",
+      "phys": "0xC1817",
+      "end": "0xC182B",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_182c",
+      "addr": "c000:182c",
+      "phys": "0xC182C",
+      "end": "0xC1848",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1849",
+      "addr": "c000:1849",
+      "phys": "0xC1849",
+      "end": "0xC1855",
+      "size": 13,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1856",
+      "addr": "c000:1856",
+      "phys": "0xC1856",
+      "end": "0xC1874",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1875",
+      "addr": "c000:1875",
+      "phys": "0xC1875",
+      "end": "0xC1889",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_188a",
+      "addr": "c000:188a",
+      "phys": "0xC188A",
+      "end": "0xC189D",
+      "size": 20,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_189e",
+      "addr": "c000:189e",
+      "phys": "0xC189E",
+      "end": "0xC18C2",
+      "size": 37,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_18c3",
+      "addr": "c000:18c3",
+      "phys": "0xC18C3",
+      "end": "0xC18D7",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_18d8",
+      "addr": "c000:18d8",
+      "phys": "0xC18D8",
+      "end": "0xC18EB",
+      "size": 20,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_18ec",
+      "addr": "c000:18ec",
+      "phys": "0xC18EC",
+      "end": "0xC190F",
+      "size": 36,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1910",
+      "addr": "c000:1910",
+      "phys": "0xC1910",
+      "end": "0xC1927",
+      "size": 24,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1928",
+      "addr": "c000:1928",
+      "phys": "0xC1928",
+      "end": "0xC193C",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_193d",
+      "addr": "c000:193d",
+      "phys": "0xC193D",
+      "end": "0xC1950",
+      "size": 20,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1951",
+      "addr": "c000:1951",
+      "phys": "0xC1951",
+      "end": "0xC1978",
+      "size": 40,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1979",
+      "addr": "c000:1979",
+      "phys": "0xC1979",
+      "end": "0xC197F",
+      "size": 7,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1980",
+      "addr": "c000:1980",
+      "phys": "0xC1980",
+      "end": "0xC199C",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_199d",
+      "addr": "c000:199d",
+      "phys": "0xC199D",
+      "end": "0xC19B1",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_19b2",
+      "addr": "c000:19b2",
+      "phys": "0xC19B2",
+      "end": "0xC19C7",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_19c8",
+      "addr": "c000:19c8",
+      "phys": "0xC19C8",
+      "end": "0xC19E8",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_19e9",
+      "addr": "c000:19e9",
+      "phys": "0xC19E9",
+      "end": "0xC1A1F",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1a20",
+      "addr": "c000:1a20",
+      "phys": "0xC1A20",
+      "end": "0xC1A34",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_1a35",
+      "addr": "c000:1a35",
+      "phys": "0xC1A35",
+      "end": "0xC1D92",
+      "size": 862,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_cal_vco_fine_converge",
+      "addr": "c000:1d93",
+      "phys": "0xC1D93",
+      "end": "0xC2088",
+      "size": 758,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2089",
+      "addr": "c000:2089",
+      "phys": "0xC2089",
+      "end": "0xC20A6",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c20a7",
+      "addr": "c000:20a7",
+      "phys": "0xC20A7",
+      "end": "0xC20B9",
+      "size": 19,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_cal_ramp_linearity_sweep",
+      "addr": "c000:20ba",
+      "phys": "0xC20BA",
+      "end": "0xC2746",
+      "size": 1677,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2747",
+      "addr": "c000:2747",
+      "phys": "0xC2747",
+      "end": "0xC2866",
+      "size": 288,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2867",
+      "addr": "c000:2867",
+      "phys": "0xC2867",
+      "end": "0xC28BC",
+      "size": 86,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c28bd",
+      "addr": "c000:28bd",
+      "phys": "0xC28BD",
+      "end": "0xC29A4",
+      "size": 232,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c29a5",
+      "addr": "c000:29a5",
+      "phys": "0xC29A5",
+      "end": "0xC2A0C",
+      "size": 104,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2a0d",
+      "addr": "c000:2a0d",
+      "phys": "0xC2A0D",
+      "end": "0xC2ABF",
+      "size": 179,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2ac0",
+      "addr": "c000:2ac0",
+      "phys": "0xC2AC0",
+      "end": "0xC2B82",
+      "size": 195,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_ipc_op_22_c2a0_c2b83",
+      "addr": "c000:2b83",
+      "phys": "0xC2B83",
+      "end": "0xC2C9E",
+      "size": 284,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2c9f",
+      "addr": "c000:2c9f",
+      "phys": "0xC2C9F",
+      "end": "0xC2D33",
+      "size": 149,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2d34",
+      "addr": "c000:2d34",
+      "phys": "0xC2D34",
+      "end": "0xC2E84",
+      "size": 337,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2e85",
+      "addr": "c000:2e85",
+      "phys": "0xC2E85",
+      "end": "0xC2F90",
+      "size": 267,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c2f91",
+      "addr": "c000:2f91",
+      "phys": "0xC2F91",
+      "end": "0xC2FFE",
+      "size": 110,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_timebase_program_and_gate",
+      "addr": "c000:2fff",
+      "phys": "0xC2FFF",
+      "end": "0xC3287",
+      "size": 649,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c3289",
+      "addr": "c000:3289",
+      "phys": "0xC3289",
+      "end": "0xC33FB",
+      "size": 371,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c33fd",
+      "addr": "c000:33fd",
+      "phys": "0xC33FD",
+      "end": "0xC35B2",
+      "size": 438,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c35b3",
+      "addr": "c000:35b3",
+      "phys": "0xC35B3",
+      "end": "0xC365D",
+      "size": 171,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c365e",
+      "addr": "c000:365e",
+      "phys": "0xC365E",
+      "end": "0xC36F2",
+      "size": 149,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c36f3",
+      "addr": "c000:36f3",
+      "phys": "0xC36F3",
+      "end": "0xC397C",
+      "size": 650,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_timebase_bg_calibration",
+      "addr": "c000:397d",
+      "phys": "0xC397D",
+      "end": "0xC3E01",
+      "size": 1157,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c3e02",
+      "addr": "c000:3e02",
+      "phys": "0xC3E02",
+      "end": "0xC3F28",
+      "size": 295,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c3f29",
+      "addr": "c000:3f29",
+      "phys": "0xC3F29",
+      "end": "0xC4083",
+      "size": 347,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4084",
+      "addr": "c000:4084",
+      "phys": "0xC4084",
+      "end": "0xC40CF",
+      "size": 76,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c40d0",
+      "addr": "c000:40d0",
+      "phys": "0xC40D0",
+      "end": "0xC4161",
+      "size": 146,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4163",
+      "addr": "c000:4163",
+      "phys": "0xC4163",
+      "end": "0xC4226",
+      "size": 196,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4227",
+      "addr": "c000:4227",
+      "phys": "0xC4227",
+      "end": "0xC4579",
+      "size": 850,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c457b",
+      "addr": "c000:457b",
+      "phys": "0xC457B",
+      "end": "0xC464F",
+      "size": 213,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4651",
+      "addr": "c000:4651",
+      "phys": "0xC4651",
+      "end": "0xC4691",
+      "size": 65,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4692",
+      "addr": "c000:4692",
+      "phys": "0xC4692",
+      "end": "0xC46D3",
+      "size": 66,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c46d4",
+      "addr": "c000:46d4",
+      "phys": "0xC46D4",
+      "end": "0xC48BF",
+      "size": 492,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c48c0",
+      "addr": "c000:48c0",
+      "phys": "0xC48C0",
+      "end": "0xC49F6",
+      "size": 311,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c49f7",
+      "addr": "c000:49f7",
+      "phys": "0xC49F7",
+      "end": "0xC4C7A",
+      "size": 644,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4c7b",
+      "addr": "c000:4c7b",
+      "phys": "0xC4C7B",
+      "end": "0xC4C9F",
+      "size": 37,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4ca0",
+      "addr": "c000:4ca0",
+      "phys": "0xC4CA0",
+      "end": "0xC4D31",
+      "size": 146,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4d32",
+      "addr": "c000:4d32",
+      "phys": "0xC4D32",
+      "end": "0xC4F33",
+      "size": 514,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c4f34",
+      "addr": "c000:4f34",
+      "phys": "0xC4F34",
+      "end": "0xC5018",
+      "size": 229,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5019",
+      "addr": "c000:5019",
+      "phys": "0xC5019",
+      "end": "0xC50CD",
+      "size": 181,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c50ce",
+      "addr": "c000:50ce",
+      "phys": "0xC50CE",
+      "end": "0xC522E",
+      "size": 352,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c522f",
+      "addr": "c000:522f",
+      "phys": "0xC522F",
+      "end": "0xC529D",
+      "size": 111,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c529e",
+      "addr": "c000:529e",
+      "phys": "0xC529E",
+      "end": "0xC52C3",
+      "size": 38,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c52c4",
+      "addr": "c000:52c4",
+      "phys": "0xC52C4",
+      "end": "0xC5324",
+      "size": 97,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5325",
+      "addr": "c000:5325",
+      "phys": "0xC5325",
+      "end": "0xC537C",
+      "size": 88,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c537d",
+      "addr": "c000:537d",
+      "phys": "0xC537D",
+      "end": "0xC5390",
+      "size": 20,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5391",
+      "addr": "c000:5391",
+      "phys": "0xC5391",
+      "end": "0xC5434",
+      "size": 164,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5435",
+      "addr": "c000:5435",
+      "phys": "0xC5435",
+      "end": "0xC54AF",
+      "size": 123,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c54b1",
+      "addr": "c000:54b1",
+      "phys": "0xC54B1",
+      "end": "0xC54F9",
+      "size": 73,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c54fa",
+      "addr": "c000:54fa",
+      "phys": "0xC54FA",
+      "end": "0xC5580",
+      "size": 134,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5581",
+      "addr": "c000:5581",
+      "phys": "0xC5581",
+      "end": "0xC5623",
+      "size": 163,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5624",
+      "addr": "c000:5624",
+      "phys": "0xC5624",
+      "end": "0xC56CE",
+      "size": 171,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c56cf",
+      "addr": "c000:56cf",
+      "phys": "0xC56CF",
+      "end": "0xC5A60",
+      "size": 914,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5a61",
+      "addr": "c000:5a61",
+      "phys": "0xC5A61",
+      "end": "0xC5AF4",
+      "size": 148,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5af5",
+      "addr": "c000:5af5",
+      "phys": "0xC5AF5",
+      "end": "0xC5BA7",
+      "size": 179,
+      "rom": "lower",
+      "artifact": "re/tbc/src/timebase_strobe.c"
+    },
+    {
+      "name": "tbc_fn_c5ba9",
+      "addr": "c000:5ba9",
+      "phys": "0xC5BA9",
+      "end": "0xC5C15",
+      "size": 109,
+      "rom": "lower",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_oper_fw_prekernel",
+      "addr": "c000:5c19",
+      "phys": "0xC5C19",
+      "end": "0xC5C53",
+      "size": 59,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_oper_fw_app_init",
+      "addr": "c000:5c58",
+      "phys": "0xC5C58",
+      "end": "0xC5CC5",
+      "size": 110,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_fn_c5cc6",
+      "addr": "c000:5cc6",
+      "phys": "0xC5CC6",
+      "end": "0xC5CCB",
+      "size": 6,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c5ccc",
+      "addr": "c000:5ccc",
+      "phys": "0xC5CCC",
+      "end": "0xC5D98",
+      "size": 205,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c5d99",
+      "addr": "c000:5d99",
+      "phys": "0xC5D99",
+      "end": "0xC5EF1",
+      "size": 345,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c5ef2",
+      "addr": "c000:5ef2",
+      "phys": "0xC5EF2",
+      "end": "0xC6009",
+      "size": 280,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c600a",
+      "addr": "c000:600a",
+      "phys": "0xC600A",
+      "end": "0xC6041",
+      "size": 56,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6042",
+      "addr": "c000:6042",
+      "phys": "0xC6042",
+      "end": "0xC6072",
+      "size": 49,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6073",
+      "addr": "c000:6073",
+      "phys": "0xC6073",
+      "end": "0xC6118",
+      "size": 166,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c611a",
+      "addr": "c000:611a",
+      "phys": "0xC611A",
+      "end": "0xC62AB",
+      "size": 402,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c62ac",
+      "addr": "c000:62ac",
+      "phys": "0xC62AC",
+      "end": "0xC6344",
+      "size": 153,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6345",
+      "addr": "c000:6345",
+      "phys": "0xC6345",
+      "end": "0xC6364",
+      "size": 32,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6366",
+      "addr": "c000:6366",
+      "phys": "0xC6366",
+      "end": "0xC63F8",
+      "size": 147,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_acq_channel_sweep_loop",
+      "addr": "c000:63f9",
+      "phys": "0xC63F9",
+      "end": "0xC664E",
+      "size": 597,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c664f",
+      "addr": "c000:664f",
+      "phys": "0xC664F",
+      "end": "0xC665B",
+      "size": 13,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c665c",
+      "addr": "c000:665c",
+      "phys": "0xC665C",
+      "end": "0xC66C1",
+      "size": 102,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c66c2",
+      "addr": "c000:66c2",
+      "phys": "0xC66C2",
+      "end": "0xC681F",
+      "size": 350,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6820",
+      "addr": "c000:6820",
+      "phys": "0xC6820",
+      "end": "0xC684D",
+      "size": 46,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c684e",
+      "addr": "c000:684e",
+      "phys": "0xC684E",
+      "end": "0xC686C",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c686d",
+      "addr": "c000:686d",
+      "phys": "0xC686D",
+      "end": "0xC6889",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c688a",
+      "addr": "c000:688a",
+      "phys": "0xC688A",
+      "end": "0xC68A2",
+      "size": 25,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c68a3",
+      "addr": "c000:68a3",
+      "phys": "0xC68A3",
+      "end": "0xC68C1",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c68c2",
+      "addr": "c000:68c2",
+      "phys": "0xC68C2",
+      "end": "0xC6A03",
+      "size": 322,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6a04",
+      "addr": "c000:6a04",
+      "phys": "0xC6A04",
+      "end": "0xC6ACF",
+      "size": 204,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6ad0",
+      "addr": "c000:6ad0",
+      "phys": "0xC6AD0",
+      "end": "0xC6B40",
+      "size": 113,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6b41",
+      "addr": "c000:6b41",
+      "phys": "0xC6B41",
+      "end": "0xC6B9A",
+      "size": 90,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6b9b",
+      "addr": "c000:6b9b",
+      "phys": "0xC6B9B",
+      "end": "0xC6BED",
+      "size": 83,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6bee",
+      "addr": "c000:6bee",
+      "phys": "0xC6BEE",
+      "end": "0xC6CB8",
+      "size": 203,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6cba",
+      "addr": "c000:6cba",
+      "phys": "0xC6CBA",
+      "end": "0xC6D2A",
+      "size": 113,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6d2b",
+      "addr": "c000:6d2b",
+      "phys": "0xC6D2B",
+      "end": "0xC6F85",
+      "size": 603,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c6f86",
+      "addr": "c000:6f86",
+      "phys": "0xC6F86",
+      "end": "0xC701A",
+      "size": 149,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c701b",
+      "addr": "c700:001b",
+      "phys": "0xC701B",
+      "end": "0xC708E",
+      "size": 116,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c708f",
+      "addr": "c000:708f",
+      "phys": "0xC708F",
+      "end": "0xC70A6",
+      "size": 24,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c70a7",
+      "addr": "c700:00a7",
+      "phys": "0xC70A7",
+      "end": "0xC70F6",
+      "size": 80,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c70f7",
+      "addr": "c000:70f7",
+      "phys": "0xC70F7",
+      "end": "0xC7218",
+      "size": 289,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c721a",
+      "addr": "c000:721a",
+      "phys": "0xC721A",
+      "end": "0xC724A",
+      "size": 49,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c724b",
+      "addr": "c000:724b",
+      "phys": "0xC724B",
+      "end": "0xC7271",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7272",
+      "addr": "c000:7272",
+      "phys": "0xC7272",
+      "end": "0xC728F",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7290",
+      "addr": "c000:7290",
+      "phys": "0xC7290",
+      "end": "0xC72B6",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c72b7",
+      "addr": "c000:72b7",
+      "phys": "0xC72B7",
+      "end": "0xC72D4",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c72d5",
+      "addr": "c000:72d5",
+      "phys": "0xC72D5",
+      "end": "0xC7308",
+      "size": 52,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7309",
+      "addr": "c000:7309",
+      "phys": "0xC7309",
+      "end": "0xC7375",
+      "size": 108,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7376",
+      "addr": "c000:7376",
+      "phys": "0xC7376",
+      "end": "0xC739E",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c739f",
+      "addr": "c000:739f",
+      "phys": "0xC739F",
+      "end": "0xC73B8",
+      "size": 26,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c73b9",
+      "addr": "c000:73b9",
+      "phys": "0xC73B9",
+      "end": "0xC740D",
+      "size": 85,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c740e",
+      "addr": "c000:740e",
+      "phys": "0xC740E",
+      "end": "0xC743A",
+      "size": 45,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c743b",
+      "addr": "c000:743b",
+      "phys": "0xC743B",
+      "end": "0xC746C",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c746d",
+      "addr": "c000:746d",
+      "phys": "0xC746D",
+      "end": "0xC7493",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7494",
+      "addr": "c000:7494",
+      "phys": "0xC7494",
+      "end": "0xC74D3",
+      "size": 64,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c74d4",
+      "addr": "c000:74d4",
+      "phys": "0xC74D4",
+      "end": "0xC7513",
+      "size": 64,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7514",
+      "addr": "c000:7514",
+      "phys": "0xC7514",
+      "end": "0xC7536",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7537",
+      "addr": "c000:7537",
+      "phys": "0xC7537",
+      "end": "0xC756B",
+      "size": 53,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c756c",
+      "addr": "c000:756c",
+      "phys": "0xC756C",
+      "end": "0xC75F0",
+      "size": 133,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c75f2",
+      "addr": "c000:75f2",
+      "phys": "0xC75F2",
+      "end": "0xC7748",
+      "size": 343,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c774a",
+      "addr": "c000:774a",
+      "phys": "0xC774A",
+      "end": "0xC7912",
+      "size": 455,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7913",
+      "addr": "c000:7913",
+      "phys": "0xC7913",
+      "end": "0xC7934",
+      "size": 34,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7935",
+      "addr": "c000:7935",
+      "phys": "0xC7935",
+      "end": "0xC794C",
+      "size": 24,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c794d",
+      "addr": "c000:794d",
+      "phys": "0xC794D",
+      "end": "0xC7A69",
+      "size": 285,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7a6a",
+      "addr": "c000:7a6a",
+      "phys": "0xC7A6A",
+      "end": "0xC7ADD",
+      "size": 115,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7ade",
+      "addr": "c726:087e",
+      "phys": "0xC7ADE",
+      "end": "0xC7B1A",
+      "size": 62,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7b1b",
+      "addr": "c000:7b1b",
+      "phys": "0xC7B1B",
+      "end": "0xC7B6A",
+      "size": 75,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7b6b",
+      "addr": "c000:7b6b",
+      "phys": "0xC7B6B",
+      "end": "0xC7CAF",
+      "size": 325,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7cb0",
+      "addr": "c000:7cb0",
+      "phys": "0xC7CB0",
+      "end": "0xC7E80",
+      "size": 464,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7e81",
+      "addr": "c000:7e81",
+      "phys": "0xC7E81",
+      "end": "0xC7EDD",
+      "size": 93,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7ede",
+      "addr": "c000:7ede",
+      "phys": "0xC7EDE",
+      "end": "0xC7F0F",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7f10",
+      "addr": "c000:7f10",
+      "phys": "0xC7F10",
+      "end": "0xC7F41",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7f42",
+      "addr": "c000:7f42",
+      "phys": "0xC7F42",
+      "end": "0xC7F63",
+      "size": 34,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7f64",
+      "addr": "c000:7f64",
+      "phys": "0xC7F64",
+      "end": "0xC7F85",
+      "size": 34,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7f86",
+      "addr": "c000:7f86",
+      "phys": "0xC7F86",
+      "end": "0xC7FA7",
+      "size": 34,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c7fa8",
+      "addr": "c000:7fa8",
+      "phys": "0xC7FA8",
+      "end": "0xC816A",
+      "size": 451,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c816b",
+      "addr": "c000:816b",
+      "phys": "0xC816B",
+      "end": "0xC8337",
+      "size": 461,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8338",
+      "addr": "c000:8338",
+      "phys": "0xC8338",
+      "end": "0xC837D",
+      "size": 70,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c837e",
+      "addr": "c000:837e",
+      "phys": "0xC837E",
+      "end": "0xC8586",
+      "size": 521,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8587",
+      "addr": "c000:8587",
+      "phys": "0xC8587",
+      "end": "0xC8672",
+      "size": 236,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8673",
+      "addr": "c000:8673",
+      "phys": "0xC8673",
+      "end": "0xC8858",
+      "size": 486,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8859",
+      "addr": "c000:8859",
+      "phys": "0xC8859",
+      "end": "0xC892B",
+      "size": 211,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c892c",
+      "addr": "c000:892c",
+      "phys": "0xC892C",
+      "end": "0xC8A65",
+      "size": 314,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8a66",
+      "addr": "c000:8a66",
+      "phys": "0xC8A66",
+      "end": "0xC8ABF",
+      "size": 90,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8ac0",
+      "addr": "c000:8ac0",
+      "phys": "0xC8AC0",
+      "end": "0xC8C1E",
+      "size": 351,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8c1f",
+      "addr": "c000:8c1f",
+      "phys": "0xC8C1F",
+      "end": "0xC8E4E",
+      "size": 560,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8e4f",
+      "addr": "c000:8e4f",
+      "phys": "0xC8E4F",
+      "end": "0xC8EBF",
+      "size": 113,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8ec0",
+      "addr": "c000:8ec0",
+      "phys": "0xC8EC0",
+      "end": "0xC8FAB",
+      "size": 236,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c8fac",
+      "addr": "c000:8fac",
+      "phys": "0xC8FAC",
+      "end": "0xC9171",
+      "size": 454,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9172",
+      "addr": "c000:9172",
+      "phys": "0xC9172",
+      "end": "0xC918F",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9190",
+      "addr": "c000:9190",
+      "phys": "0xC9190",
+      "end": "0xC91FC",
+      "size": 109,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c91fd",
+      "addr": "c000:91fd",
+      "phys": "0xC91FD",
+      "end": "0xC9279",
+      "size": 125,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c927a",
+      "addr": "c000:927a",
+      "phys": "0xC927A",
+      "end": "0xC93AC",
+      "size": 307,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c93ad",
+      "addr": "c000:93ad",
+      "phys": "0xC93AD",
+      "end": "0xC9521",
+      "size": 372,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9522",
+      "addr": "c000:9522",
+      "phys": "0xC9522",
+      "end": "0xC955B",
+      "size": 57,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c955c",
+      "addr": "c000:955c",
+      "phys": "0xC955C",
+      "end": "0xC95A6",
+      "size": 75,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c95a7",
+      "addr": "c955:0057",
+      "phys": "0xC95A7",
+      "end": "0xC997E",
+      "size": 984,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c997f",
+      "addr": "c000:997f",
+      "phys": "0xC997F",
+      "end": "0xC9AEC",
+      "size": 366,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9aed",
+      "addr": "c000:9aed",
+      "phys": "0xC9AED",
+      "end": "0xC9B16",
+      "size": 42,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9b17",
+      "addr": "c000:9b17",
+      "phys": "0xC9B17",
+      "end": "0xC9B83",
+      "size": 109,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9b84",
+      "addr": "c000:9b84",
+      "phys": "0xC9B84",
+      "end": "0xC9BE4",
+      "size": 97,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9be5",
+      "addr": "c000:9be5",
+      "phys": "0xC9BE5",
+      "end": "0xC9BFF",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9c00",
+      "addr": "c000:9c00",
+      "phys": "0xC9C00",
+      "end": "0xC9C2A",
+      "size": 43,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9c2b",
+      "addr": "c000:9c2b",
+      "phys": "0xC9C2B",
+      "end": "0xC9D26",
+      "size": 252,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9d28",
+      "addr": "c000:9d28",
+      "phys": "0xC9D28",
+      "end": "0xC9DA0",
+      "size": 121,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9da1",
+      "addr": "c000:9da1",
+      "phys": "0xC9DA1",
+      "end": "0xC9E09",
+      "size": 104,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9e0a",
+      "addr": "c000:9e0a",
+      "phys": "0xC9E0A",
+      "end": "0xC9E32",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9e33",
+      "addr": "c000:9e33",
+      "phys": "0xC9E33",
+      "end": "0xC9E5B",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9e5c",
+      "addr": "c000:9e5c",
+      "phys": "0xC9E5C",
+      "end": "0xC9E83",
+      "size": 40,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9e84",
+      "addr": "c000:9e84",
+      "phys": "0xC9E84",
+      "end": "0xC9E93",
+      "size": 16,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9e94",
+      "addr": "c000:9e94",
+      "phys": "0xC9E94",
+      "end": "0xC9EB6",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9eb8",
+      "addr": "c000:9eb8",
+      "phys": "0xC9EB8",
+      "end": "0xC9FD7",
+      "size": 288,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_c9fd8",
+      "addr": "c000:9fd8",
+      "phys": "0xC9FD8",
+      "end": "0xCA021",
+      "size": 74,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca022",
+      "addr": "c000:a022",
+      "phys": "0xCA022",
+      "end": "0xCA06D",
+      "size": 76,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_exec_ipc_poll_and_apply",
+      "addr": "c000:a06e",
+      "phys": "0xCA06E",
+      "end": "0xCA14B",
+      "size": 222,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_main_task_ca14c",
+      "addr": "c000:a14c",
+      "phys": "0xCA14C",
+      "end": "0xCA458",
+      "size": 781,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca45d",
+      "addr": "c000:a45d",
+      "phys": "0xCA45D",
+      "end": "0xCA4E7",
+      "size": 139,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca4e8",
+      "addr": "c000:a4e8",
+      "phys": "0xCA4E8",
+      "end": "0xCA61C",
+      "size": 309,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca61f",
+      "addr": "c000:a61f",
+      "phys": "0xCA61F",
+      "end": "0xCA64F",
+      "size": 49,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca650",
+      "addr": "c000:a650",
+      "phys": "0xCA650",
+      "end": "0xCA68B",
+      "size": 60,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca68e",
+      "addr": "c000:a68e",
+      "phys": "0xCA68E",
+      "end": "0xCA69F",
+      "size": 18,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca6a0",
+      "addr": "c000:a6a0",
+      "phys": "0xCA6A0",
+      "end": "0xCA6B1",
+      "size": 18,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca6b2",
+      "addr": "c000:a6b2",
+      "phys": "0xCA6B2",
+      "end": "0xCA6CC",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca6cd",
+      "addr": "c000:a6cd",
+      "phys": "0xCA6CD",
+      "end": "0xCA6E8",
+      "size": 28,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca6e9",
+      "addr": "c000:a6e9",
+      "phys": "0xCA6E9",
+      "end": "0xCA707",
+      "size": 31,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca708",
+      "addr": "c000:a708",
+      "phys": "0xCA708",
+      "end": "0xCA74B",
+      "size": 68,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_ca74c",
+      "addr": "c000:a74c",
+      "phys": "0xCA74C",
+      "end": "0xCA776",
+      "size": 43,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_oper_ivt_pic_init",
+      "addr": "c000:a78c",
+      "phys": "0xCA78C",
+      "end": "0xCA8B4",
+      "size": 297,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_a8b5",
+      "addr": "c000:a8b5",
+      "phys": "0xCA8B5",
+      "end": "0xCA8B6",
+      "size": 2,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_c000_a8b7",
+      "addr": "c000:a8b7",
+      "phys": "0xCA8B7",
+      "end": "0xCA8B8",
+      "size": 2,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_thunk_FUN_c000_a8be",
+      "addr": "c000:a8b9",
+      "phys": "0xCA8B9",
+      "end": "0xCA8BD",
+      "size": 5,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_oper_debug_trap_handler",
+      "addr": "c000:a8be",
+      "phys": "0xCA8BE",
+      "end": "0xCA93B",
+      "size": 126,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_01ce",
+      "addr": "ca77:01ce",
+      "phys": "0xCA93E",
+      "end": "0xCA9A5",
+      "size": 104,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0237",
+      "addr": "ca77:0237",
+      "phys": "0xCA9A7",
+      "end": "0xCA9AE",
+      "size": 8,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_023f",
+      "addr": "ca77:023f",
+      "phys": "0xCA9AF",
+      "end": "0xCA9B6",
+      "size": 8,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0247",
+      "addr": "ca77:0247",
+      "phys": "0xCA9B7",
+      "end": "0xCA9BE",
+      "size": 8,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_024f",
+      "addr": "ca77:024f",
+      "phys": "0xCA9BF",
+      "end": "0xCA9C7",
+      "size": 9,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0258",
+      "addr": "ca77:0258",
+      "phys": "0xCA9C8",
+      "end": "0xCA9D0",
+      "size": 9,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0261",
+      "addr": "ca77:0261",
+      "phys": "0xCA9D1",
+      "end": "0xCA9D9",
+      "size": 9,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_026a",
+      "addr": "ca77:026a",
+      "phys": "0xCA9DA",
+      "end": "0xCA9E2",
+      "size": 9,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0273",
+      "addr": "ca77:0273",
+      "phys": "0xCA9E3",
+      "end": "0xCA9EB",
+      "size": 9,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_027c",
+      "addr": "ca77:027c",
+      "phys": "0xCA9EC",
+      "end": "0xCA9F4",
+      "size": 9,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0285",
+      "addr": "ca77:0285",
+      "phys": "0xCA9F5",
+      "end": "0xCAA13",
+      "size": 23,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_02a4",
+      "addr": "ca77:02a4",
+      "phys": "0xCAA14",
+      "end": "0xCAA84",
+      "size": 113,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0315",
+      "addr": "ca77:0315",
+      "phys": "0xCAA85",
+      "end": "0xCAB00",
+      "size": 124,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0391",
+      "addr": "ca77:0391",
+      "phys": "0xCAB01",
+      "end": "0xCAB27",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_03b8",
+      "addr": "ca77:03b8",
+      "phys": "0xCAB28",
+      "end": "0xCAB56",
+      "size": 47,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_03e7",
+      "addr": "ca77:03e7",
+      "phys": "0xCAB57",
+      "end": "0xCAB6F",
+      "size": 25,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_0400",
+      "addr": "ca77:0400",
+      "phys": "0xCAB70",
+      "end": "0xCAB8A",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_FUN_ca77_041b",
+      "addr": "ca77:041b",
+      "phys": "0xCAB8B",
+      "end": "0xCABAF",
+      "size": 37,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/isrs_ca77.asm"
+    },
+    {
+      "name": "tbc_fn_cabb0",
+      "addr": "c000:abb0",
+      "phys": "0xCABB0",
+      "end": "0xCABCD",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cabce",
+      "addr": "c000:abce",
+      "phys": "0xCABCE",
+      "end": "0xCABE8",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cabe9",
+      "addr": "c000:abe9",
+      "phys": "0xCABE9",
+      "end": "0xCAC04",
+      "size": 28,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cac05",
+      "addr": "c000:ac05",
+      "phys": "0xCAC05",
+      "end": "0xCAF02",
+      "size": 765,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_caf03",
+      "addr": "c000:af03",
+      "phys": "0xCAF03",
+      "end": "0xCB1A0",
+      "size": 670,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cb1a1",
+      "addr": "c000:b1a1",
+      "phys": "0xCB1A1",
+      "end": "0xCB3F9",
+      "size": 601,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cb3fa",
+      "addr": "c000:b3fa",
+      "phys": "0xCB3FA",
+      "end": "0xCB696",
+      "size": 669,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cb697",
+      "addr": "c000:b697",
+      "phys": "0xCB697",
+      "end": "0xCB705",
+      "size": 110,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_exec_ipc_arm_rx_dma",
+      "addr": "c000:b707",
+      "phys": "0xCB707",
+      "end": "0xCB75D",
+      "size": 87,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_exec_ipc_send_msg",
+      "addr": "c000:b75e",
+      "phys": "0xCB75E",
+      "end": "0xCB82C",
+      "size": 207,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_cb82d",
+      "addr": "c000:b82d",
+      "phys": "0xCB82D",
+      "end": "0xCB890",
+      "size": 100,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_cb891",
+      "addr": "c000:b891",
+      "phys": "0xCB891",
+      "end": "0xCB8B0",
+      "size": 32,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_cb8b1",
+      "addr": "c000:b8b1",
+      "phys": "0xCB8B1",
+      "end": "0xCB8BD",
+      "size": 13,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_mcu_shm_init_banks",
+      "addr": "c000:b8bf",
+      "phys": "0xCB8BF",
+      "end": "0xCBA6A",
+      "size": 428,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cba6b",
+      "addr": "c000:ba6b",
+      "phys": "0xCBA6B",
+      "end": "0xCBC7F",
+      "size": 533,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cbc80",
+      "addr": "c198:a300",
+      "phys": "0xCBC80",
+      "end": "0xCBEC4",
+      "size": 578,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cbec5",
+      "addr": "c000:bec5",
+      "phys": "0xCBEC5",
+      "end": "0xCC01E",
+      "size": 346,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc01f",
+      "addr": "c000:c01f",
+      "phys": "0xCC01F",
+      "end": "0xCC082",
+      "size": 100,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc083",
+      "addr": "c000:c083",
+      "phys": "0xCC083",
+      "end": "0xCC1B4",
+      "size": 306,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc1b5",
+      "addr": "c000:c1b5",
+      "phys": "0xCC1B5",
+      "end": "0xCC212",
+      "size": 94,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc213",
+      "addr": "c000:c213",
+      "phys": "0xCC213",
+      "end": "0xCC31A",
+      "size": 264,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc31b",
+      "addr": "c000:c31b",
+      "phys": "0xCC31B",
+      "end": "0xCC3A0",
+      "size": 134,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc3a1",
+      "addr": "c000:c3a1",
+      "phys": "0xCC3A1",
+      "end": "0xCC3FB",
+      "size": 91,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc3fd",
+      "addr": "c000:c3fd",
+      "phys": "0xCC3FD",
+      "end": "0xCC4D9",
+      "size": 221,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc4da",
+      "addr": "c000:c4da",
+      "phys": "0xCC4DA",
+      "end": "0xCC62B",
+      "size": 338,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc62c",
+      "addr": "c000:c62c",
+      "phys": "0xCC62C",
+      "end": "0xCC6AE",
+      "size": 131,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc6af",
+      "addr": "c000:c6af",
+      "phys": "0xCC6AF",
+      "end": "0xCC719",
+      "size": 107,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc71a",
+      "addr": "c000:c71a",
+      "phys": "0xCC71A",
+      "end": "0xCC75F",
+      "size": 70,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc760",
+      "addr": "c006:c700",
+      "phys": "0xCC760",
+      "end": "0xCC7B5",
+      "size": 86,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc7b6",
+      "addr": "c000:c7b6",
+      "phys": "0xCC7B6",
+      "end": "0xCC84D",
+      "size": 152,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc84e",
+      "addr": "c000:c84e",
+      "phys": "0xCC84E",
+      "end": "0xCC8E0",
+      "size": 147,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc8e1",
+      "addr": "c000:c8e1",
+      "phys": "0xCC8E1",
+      "end": "0xCC974",
+      "size": 148,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc975",
+      "addr": "c000:c975",
+      "phys": "0xCC975",
+      "end": "0xCC9AD",
+      "size": 56,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc9ae",
+      "addr": "c000:c9ae",
+      "phys": "0xCC9AE",
+      "end": "0xCC9D2",
+      "size": 37,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_cc9d3",
+      "addr": "c000:c9d3",
+      "phys": "0xCC9D3",
+      "end": "0xCCC0C",
+      "size": 568,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_ipc_op_1e_ccc0_ccc0d",
+      "addr": "c000:cc0d",
+      "phys": "0xCCC0D",
+      "end": "0xCCC30",
+      "size": 36,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_15_ccc0_ccc31",
+      "addr": "c000:cc31",
+      "phys": "0xCCC31",
+      "end": "0xCCC7E",
+      "size": 78,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_16_ccc0_ccc7f",
+      "addr": "c000:cc7f",
+      "phys": "0xCCC7F",
+      "end": "0xCCCC8",
+      "size": 74,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cccc9",
+      "addr": "c4e4:7e89",
+      "phys": "0xCCCC9",
+      "end": "0xCCDA3",
+      "size": 219,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_1d_ccc0_ccda4",
+      "addr": "c000:cda4",
+      "phys": "0xCCDA4",
+      "end": "0xCCE56",
+      "size": 179,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cce57",
+      "addr": "c000:ce57",
+      "phys": "0xCCE57",
+      "end": "0xCCF34",
+      "size": 222,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ccf35",
+      "addr": "c000:cf35",
+      "phys": "0xCCF35",
+      "end": "0xCCF64",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ccf65",
+      "addr": "c000:cf65",
+      "phys": "0xCCF65",
+      "end": "0xCCF8D",
+      "size": 41,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_1f_ccc0_ccf8e",
+      "addr": "c000:cf8e",
+      "phys": "0xCCF8E",
+      "end": "0xCCFA8",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_20_ccc0_ccfa9",
+      "addr": "c000:cfa9",
+      "phys": "0xCCFA9",
+      "end": "0xCCFC3",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_44_ccfc_ccfc5",
+      "addr": "ccfc:0005",
+      "phys": "0xCCFC5",
+      "end": "0xCCFE7",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_45_ccfc_ccfe8",
+      "addr": "c000:cfe8",
+      "phys": "0xCCFE8",
+      "end": "0xCD00A",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_49_cd00_cd00b",
+      "addr": "c000:d00b",
+      "phys": "0xCD00B",
+      "end": "0xCD2B8",
+      "size": 686,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_4e_cd00_cd2b9",
+      "addr": "c000:d2b9",
+      "phys": "0xCD2B9",
+      "end": "0xCD2CF",
+      "size": 23,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cd2d0",
+      "addr": "c000:d2d0",
+      "phys": "0xCD2D0",
+      "end": "0xCD338",
+      "size": 105,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_4a_cd00_cd339",
+      "addr": "c000:d339",
+      "phys": "0xCD339",
+      "end": "0xCD34E",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_4b_cd00_cd34f",
+      "addr": "c000:d34f",
+      "phys": "0xCD34F",
+      "end": "0xCD364",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_4c_cd00_cd365",
+      "addr": "c000:d365",
+      "phys": "0xCD365",
+      "end": "0xCD3C8",
+      "size": 100,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_4d_cd00_cd3c9",
+      "addr": "c000:d3c9",
+      "phys": "0xCD3C9",
+      "end": "0xCD42C",
+      "size": 100,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_52_cd00_cd42d",
+      "addr": "c000:d42d",
+      "phys": "0xCD42D",
+      "end": "0xCD490",
+      "size": 100,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_4f_cd00_cd491",
+      "addr": "c000:d491",
+      "phys": "0xCD491",
+      "end": "0xCD4DC",
+      "size": 76,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_51_cd00_cd4dd",
+      "addr": "c000:d4dd",
+      "phys": "0xCD4DD",
+      "end": "0xCD528",
+      "size": 76,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cd529",
+      "addr": "c000:d529",
+      "phys": "0xCD529",
+      "end": "0xCD550",
+      "size": 40,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_50_cd00_cd551",
+      "addr": "c000:d551",
+      "phys": "0xCD551",
+      "end": "0xCD57E",
+      "size": 46,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cd57f",
+      "addr": "c000:d57f",
+      "phys": "0xCD57F",
+      "end": "0xCD5AA",
+      "size": 44,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_01_cd5a_cd5ab",
+      "addr": "c000:d5ab",
+      "phys": "0xCD5AB",
+      "end": "0xCD619",
+      "size": 111,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_04_cd5a_cd61a",
+      "addr": "c000:d61a",
+      "phys": "0xCD61A",
+      "end": "0xCD67D",
+      "size": 100,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_02_cd5a_cd67e",
+      "addr": "c000:d67e",
+      "phys": "0xCD67E",
+      "end": "0xCD6D7",
+      "size": 90,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cd6d8",
+      "addr": "c7cd:5a08",
+      "phys": "0xCD6D8",
+      "end": "0xCD6DE",
+      "size": 7,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_03_cd5a_cd6df",
+      "addr": "c000:d6df",
+      "phys": "0xCD6DF",
+      "end": "0xCD735",
+      "size": 87,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_05_cd5a_cd736",
+      "addr": "c000:d736",
+      "phys": "0xCD736",
+      "end": "0xCD77D",
+      "size": 72,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_41_cd77_cd77f",
+      "addr": "cd77:000f",
+      "phys": "0xCD77F",
+      "end": "0xCD799",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_42_cd77_cd79a",
+      "addr": "c000:d79a",
+      "phys": "0xCD79A",
+      "end": "0xCD7B5",
+      "size": 28,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cd7b6",
+      "addr": "c000:d7b6",
+      "phys": "0xCD7B6",
+      "end": "0xCD822",
+      "size": 109,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cd823",
+      "addr": "c000:d823",
+      "phys": "0xCD823",
+      "end": "0xCD94D",
+      "size": 299,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_58_cd94_cd94f",
+      "addr": "cd94:000f",
+      "phys": "0xCD94F",
+      "end": "0xCD963",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_5e_cd94_cd964",
+      "addr": "c000:d964",
+      "phys": "0xCD964",
+      "end": "0xCD995",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_5f_cd94_cd996",
+      "addr": "c000:d996",
+      "phys": "0xCD996",
+      "end": "0xCD9EF",
+      "size": 90,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_60_cd94_cd9f0",
+      "addr": "c000:d9f0",
+      "phys": "0xCD9F0",
+      "end": "0xCDA47",
+      "size": 88,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_62_cd94_cda48",
+      "addr": "c000:da48",
+      "phys": "0xCDA48",
+      "end": "0xCDA6F",
+      "size": 40,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_63_cd94_cda70",
+      "addr": "c000:da70",
+      "phys": "0xCDA70",
+      "end": "0xCDAB6",
+      "size": 71,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_64_cd94_cdab7",
+      "addr": "c000:dab7",
+      "phys": "0xCDAB7",
+      "end": "0xCDB3D",
+      "size": 135,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_61_cd94_cdb3e",
+      "addr": "c000:db3e",
+      "phys": "0xCDB3E",
+      "end": "0xCDB74",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_65_cd94_cdb75",
+      "addr": "cd94:0235",
+      "phys": "0xCDB75",
+      "end": "0xCDBE3",
+      "size": 111,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_66_cd94_cdbe4",
+      "addr": "cd94:02a4",
+      "phys": "0xCDBE4",
+      "end": "0xCDC6C",
+      "size": 137,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cdc6d",
+      "addr": "c000:dc6d",
+      "phys": "0xCDC6D",
+      "end": "0xCDD17",
+      "size": 171,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cdd18",
+      "addr": "c000:dd18",
+      "phys": "0xCDD18",
+      "end": "0xCDDF1",
+      "size": 218,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_67_cd94_cddf2",
+      "addr": "c000:ddf2",
+      "phys": "0xCDDF2",
+      "end": "0xCDE39",
+      "size": 72,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_69_cd94_cde3a",
+      "addr": "c000:de3a",
+      "phys": "0xCDE3A",
+      "end": "0xCDE69",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cde6a",
+      "addr": "c000:de6a",
+      "phys": "0xCDE6A",
+      "end": "0xCDE80",
+      "size": 23,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cde81",
+      "addr": "c000:de81",
+      "phys": "0xCDE81",
+      "end": "0xCDF42",
+      "size": 194,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_06_cdf4_cdf43",
+      "addr": "c000:df43",
+      "phys": "0xCDF43",
+      "end": "0xCDF72",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_07_cdf4_cdf73",
+      "addr": "c000:df73",
+      "phys": "0xCDF73",
+      "end": "0xCDFA0",
+      "size": 46,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_09_cdf4_cdfa1",
+      "addr": "c000:dfa1",
+      "phys": "0xCDFA1",
+      "end": "0xCDFF3",
+      "size": 83,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_6a_cdf4_cdff4",
+      "addr": "c000:dff4",
+      "phys": "0xCDFF4",
+      "end": "0xCE047",
+      "size": 84,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_0a_cdf4_ce048",
+      "addr": "c000:e048",
+      "phys": "0xCE048",
+      "end": "0xCE0CF",
+      "size": 136,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_0b_cdf4_ce0d0",
+      "addr": "c000:e0d0",
+      "phys": "0xCE0D0",
+      "end": "0xCE157",
+      "size": 136,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_0d_cdf4_ce158",
+      "addr": "c000:e158",
+      "phys": "0xCE158",
+      "end": "0xCE1DF",
+      "size": 136,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_0c_cdf4_ce1e0",
+      "addr": "c000:e1e0",
+      "phys": "0xCE1E0",
+      "end": "0xCE296",
+      "size": 183,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_0e_cdf4_ce297",
+      "addr": "c000:e297",
+      "phys": "0xCE297",
+      "end": "0xCE2F5",
+      "size": 95,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_0f_cdf4_ce2f6",
+      "addr": "c000:e2f6",
+      "phys": "0xCE2F6",
+      "end": "0xCE354",
+      "size": 95,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ce355",
+      "addr": "c000:e355",
+      "phys": "0xCE355",
+      "end": "0xCE381",
+      "size": 45,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ce382",
+      "addr": "c000:e382",
+      "phys": "0xCE382",
+      "end": "0xCE3F0",
+      "size": 111,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_10_cdf4_ce3f1",
+      "addr": "c000:e3f1",
+      "phys": "0xCE3F1",
+      "end": "0xCE45F",
+      "size": 111,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_11_cdf4_ce460",
+      "addr": "c000:e460",
+      "phys": "0xCE460",
+      "end": "0xCE4E7",
+      "size": 136,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_12_cdf4_ce4e8",
+      "addr": "c000:e4e8",
+      "phys": "0xCE4E8",
+      "end": "0xCE538",
+      "size": 81,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_13_cdf4_ce539",
+      "addr": "c000:e539",
+      "phys": "0xCE539",
+      "end": "0xCE559",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_14_cdf4_ce55a",
+      "addr": "c000:e55a",
+      "phys": "0xCE55A",
+      "end": "0xCE59B",
+      "size": 66,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_08_ce59_ce59d",
+      "addr": "ce59:000d",
+      "phys": "0xCE59D",
+      "end": "0xCE60A",
+      "size": 110,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ce60b",
+      "addr": "c9f8:468b",
+      "phys": "0xCE60B",
+      "end": "0xCE62E",
+      "size": 36,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_1b_ce59_ce62f",
+      "addr": "c000:e62f",
+      "phys": "0xCE62F",
+      "end": "0xCE71B",
+      "size": 237,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ce71c",
+      "addr": "c000:e71c",
+      "phys": "0xCE71C",
+      "end": "0xCE823",
+      "size": 264,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_1c_ce82_ce825",
+      "addr": "ce82:0005",
+      "phys": "0xCE825",
+      "end": "0xCE8BB",
+      "size": 151,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_48_ce82_ce8bc",
+      "addr": "c000:e8bc",
+      "phys": "0xCE8BC",
+      "end": "0xCE921",
+      "size": 102,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_46_ce82_ce922",
+      "addr": "c000:e922",
+      "phys": "0xCE922",
+      "end": "0xCE975",
+      "size": 84,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_47_ce82_ce976",
+      "addr": "c000:e976",
+      "phys": "0xCE976",
+      "end": "0xCE9D7",
+      "size": 98,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ce9d8",
+      "addr": "c000:e9d8",
+      "phys": "0xCE9D8",
+      "end": "0xCEA28",
+      "size": 81,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cea29",
+      "addr": "c000:ea29",
+      "phys": "0xCEA29",
+      "end": "0xCEAA1",
+      "size": 121,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_23_ceaa_ceaa3",
+      "addr": "ceaa:0003",
+      "phys": "0xCEAA3",
+      "end": "0xCEAA9",
+      "size": 7,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_ceaaa",
+      "addr": "cb01:3a9a",
+      "phys": "0xCEAAA",
+      "end": "0xCEABF",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_6b_ceaa_ceac0",
+      "addr": "c000:eac0",
+      "phys": "0xCEAC0",
+      "end": "0xCEAFF",
+      "size": 64,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_25_ceaa_ceb00",
+      "addr": "c000:eb00",
+      "phys": "0xCEB00",
+      "end": "0xCEB1C",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_29_ceaa_ceb1d",
+      "addr": "c000:eb1d",
+      "phys": "0xCEB1D",
+      "end": "0xCEB39",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_27_ceaa_ceb3a",
+      "addr": "c000:eb3a",
+      "phys": "0xCEB3A",
+      "end": "0xCEB4F",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_28_ceaa_ceb50",
+      "addr": "c000:eb50",
+      "phys": "0xCEB50",
+      "end": "0xCEB65",
+      "size": 22,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_33_ceaa_ceb66",
+      "addr": "c000:eb66",
+      "phys": "0xCEB66",
+      "end": "0xCEB93",
+      "size": 46,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_34_ceaa_ceb94",
+      "addr": "c000:eb94",
+      "phys": "0xCEB94",
+      "end": "0xCEBC1",
+      "size": 46,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_35_ceaa_cebc2",
+      "addr": "c000:ebc2",
+      "phys": "0xCEBC2",
+      "end": "0xCEBF1",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_36_ceaa_cebf2",
+      "addr": "c000:ebf2",
+      "phys": "0xCEBF2",
+      "end": "0xCEC21",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_37_ceaa_cec22",
+      "addr": "c000:ec22",
+      "phys": "0xCEC22",
+      "end": "0xCEC51",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_38_ceaa_cec52",
+      "addr": "c000:ec52",
+      "phys": "0xCEC52",
+      "end": "0xCEC81",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_39_ceaa_cec82",
+      "addr": "c000:ec82",
+      "phys": "0xCEC82",
+      "end": "0xCECB1",
+      "size": 48,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_3a_ceaa_cecb2",
+      "addr": "c000:ecb2",
+      "phys": "0xCECB2",
+      "end": "0xCECDD",
+      "size": 44,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_3b_ceaa_cecde",
+      "addr": "c000:ecde",
+      "phys": "0xCECDE",
+      "end": "0xCED09",
+      "size": 44,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_43_ceaa_ced0a",
+      "addr": "c000:ed0a",
+      "phys": "0xCED0A",
+      "end": "0xCED37",
+      "size": 46,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_3c_ceaa_ced38",
+      "addr": "c000:ed38",
+      "phys": "0xCED38",
+      "end": "0xCED58",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_40_ceaa_ced59",
+      "addr": "c000:ed59",
+      "phys": "0xCED59",
+      "end": "0xCED75",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_3e_ceaa_ced76",
+      "addr": "c000:ed76",
+      "phys": "0xCED76",
+      "end": "0xCED90",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_3f_ceaa_ced91",
+      "addr": "c000:ed91",
+      "phys": "0xCED91",
+      "end": "0xCEDAB",
+      "size": 27,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cedac",
+      "addr": "c000:edac",
+      "phys": "0xCEDAC",
+      "end": "0xCEE10",
+      "size": 101,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_24_cee1_cee11",
+      "addr": "cee1:0001",
+      "phys": "0xCEE11",
+      "end": "0xCF06E",
+      "size": 606,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cf06f",
+      "addr": "c000:f06f",
+      "phys": "0xCF06F",
+      "end": "0xCF0DC",
+      "size": 110,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_2a_cee1_cf0dd",
+      "addr": "cee1:02cd",
+      "phys": "0xCF0DD",
+      "end": "0xCF199",
+      "size": 189,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cf19a",
+      "addr": "cb00:419a",
+      "phys": "0xCF19A",
+      "end": "0xCF1A4",
+      "size": 11,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cf3d9",
+      "addr": "c7cd:7709",
+      "phys": "0xCF3D9",
+      "end": "0xCF59F",
+      "size": 487,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cf5a0",
+      "addr": "c000:f5a0",
+      "phys": "0xCF5A0",
+      "end": "0xCF5F9",
+      "size": 90,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cf5fa",
+      "addr": "c000:f5fa",
+      "phys": "0xCF5FA",
+      "end": "0xCF647",
+      "size": 78,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cf648",
+      "addr": "c000:f648",
+      "phys": "0xCF648",
+      "end": "0xCF742",
+      "size": 193,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_26_cee1_cf743",
+      "addr": "cee1:0933",
+      "phys": "0xCF743",
+      "end": "0xCFA07",
+      "size": 709,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_3d_cee1_cfa08",
+      "addr": "cee1:0bf8",
+      "phys": "0xCFA08",
+      "end": "0xCFD3B",
+      "size": 820,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cfd3c",
+      "addr": "c000:fd3c",
+      "phys": "0xCFD3C",
+      "end": "0xCFDD8",
+      "size": 157,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cfdd9",
+      "addr": "c000:fdd9",
+      "phys": "0xCFDD9",
+      "end": "0xCFE9F",
+      "size": 199,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cfea0",
+      "addr": "c000:fea0",
+      "phys": "0xCFEA0",
+      "end": "0xCFF64",
+      "size": 197,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cff65",
+      "addr": "c000:ff65",
+      "phys": "0xCFF65",
+      "end": "0xCFFE2",
+      "size": 126,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_cffe3",
+      "addr": "c000:ffe3",
+      "phys": "0xCFFE3",
+      "end": "0xD001D",
+      "size": 59,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d001e",
+      "addr": "d000:001e",
+      "phys": "0xD001E",
+      "end": "0xD0044",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d0045",
+      "addr": "d000:0045",
+      "phys": "0xD0045",
+      "end": "0xD00D8",
+      "size": 148,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_5c_cee1_d00d9",
+      "addr": "d000:00d9",
+      "phys": "0xD00D9",
+      "end": "0xD00E9",
+      "size": 17,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_5d_cee1_d00ea",
+      "addr": "d000:00ea",
+      "phys": "0xD00EA",
+      "end": "0xD017F",
+      "size": 150,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d0180",
+      "addr": "d000:0180",
+      "phys": "0xD0180",
+      "end": "0xD0257",
+      "size": 216,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d0258",
+      "addr": "d000:0258",
+      "phys": "0xD0258",
+      "end": "0xD03A3",
+      "size": 332,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d03a4",
+      "addr": "d000:03a4",
+      "phys": "0xD03A4",
+      "end": "0xD04DD",
+      "size": 313,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d04de",
+      "addr": "d000:04de",
+      "phys": "0xD04DE",
+      "end": "0xD04E2",
+      "size": 5,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d04e3",
+      "addr": "c406:c483",
+      "phys": "0xD04E3",
+      "end": "0xD0590",
+      "size": 173,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_2b_d059_d0591",
+      "addr": "d000:0591",
+      "phys": "0xD0591",
+      "end": "0xD06A0",
+      "size": 272,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_2e_d059_d06a1",
+      "addr": "d000:06a1",
+      "phys": "0xD06A1",
+      "end": "0xD0701",
+      "size": 97,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d0702",
+      "addr": "d000:0702",
+      "phys": "0xD0702",
+      "end": "0xD0725",
+      "size": 36,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d0726",
+      "addr": "d000:0726",
+      "phys": "0xD0726",
+      "end": "0xD07B3",
+      "size": 142,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d07b4",
+      "addr": "d000:07b4",
+      "phys": "0xD07B4",
+      "end": "0xD0819",
+      "size": 102,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_2c_d059_d081a",
+      "addr": "d000:081a",
+      "phys": "0xD081A",
+      "end": "0xD084B",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_2d_d059_d084c",
+      "addr": "d000:084c",
+      "phys": "0xD084C",
+      "end": "0xD087D",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_exec_ipc_dispatch_one",
+      "addr": "d000:087f",
+      "phys": "0xD087F",
+      "end": "0xD08F6",
+      "size": 120,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_d08f7",
+      "addr": "d000:08f7",
+      "phys": "0xD08F7",
+      "end": "0xD090B",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_exec_ipc_init_table",
+      "addr": "d000:090c",
+      "phys": "0xD090C",
+      "end": "0xD0E5B",
+      "size": 1360,
+      "rom": "lower",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_ipc_op_17_d0e5_d0e5d",
+      "addr": "d0e5:000d",
+      "phys": "0xD0E5D",
+      "end": "0xD0EEA",
+      "size": 142,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_18_d0e5_d0eeb",
+      "addr": "d000:0eeb",
+      "phys": "0xD0EEB",
+      "end": "0xD0F4C",
+      "size": 98,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_19_d0e5_d0f4d",
+      "addr": "d000:0f4d",
+      "phys": "0xD0F4D",
+      "end": "0xD0F95",
+      "size": 73,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_1a_d0e5_d0f96",
+      "addr": "d000:0f96",
+      "phys": "0xD0F96",
+      "end": "0xD0FCC",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_55_d0fc_d0fcd",
+      "addr": "d000:0fcd",
+      "phys": "0xD0FCD",
+      "end": "0xD0FFF",
+      "size": 51,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_fn_d1000",
+      "addr": "d000:1000",
+      "phys": "0xD1000",
+      "end": "0xD1020",
+      "size": 33,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_53_d0fc_d1021",
+      "addr": "d000:1021",
+      "phys": "0xD1021",
+      "end": "0xD1043",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_54_d0fc_d1044",
+      "addr": "d000:1044",
+      "phys": "0xD1044",
+      "end": "0xD106D",
+      "size": 42,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_56_d0fc_d106e",
+      "addr": "d000:106e",
+      "phys": "0xD106E",
+      "end": "0xD108B",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_57_d0fc_d108c",
+      "addr": "d000:108c",
+      "phys": "0xD108C",
+      "end": "0xD10A9",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_59_d0fc_d10aa",
+      "addr": "d000:10aa",
+      "phys": "0xD10AA",
+      "end": "0xD10BA",
+      "size": 17,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_5a_d0fc_d10bb",
+      "addr": "d000:10bb",
+      "phys": "0xD10BB",
+      "end": "0xD10CA",
+      "size": 16,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_5b_d0fc_d10cb",
+      "addr": "d000:10cb",
+      "phys": "0xD10CB",
+      "end": "0xD10DA",
+      "size": 16,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_32_d10d_d10db",
+      "addr": "d000:10db",
+      "phys": "0xD10DB",
+      "end": "0xD10EA",
+      "size": 16,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_31_d10d_d10eb",
+      "addr": "d000:10eb",
+      "phys": "0xD10EB",
+      "end": "0xD10FA",
+      "size": 16,
+      "rom": "lower",
+      "artifact": "re/tbc/src/ipc_handlers.c"
+    },
+    {
+      "name": "tbc_ipc_op_2f_d10f_d10fb",
+      "addr": "d10f:000b",
+      "phys": "0xD10FB",
+      "end": "0xD1643",
+      "size": 1353,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d1644",
+      "addr": "d000:1644",
+      "phys": "0xD1644",
+      "end": "0xD167A",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d167b",
+      "addr": "d000:167b",
+      "phys": "0xD167B",
+      "end": "0xD16BC",
+      "size": 66,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d16bd",
+      "addr": "d000:16bd",
+      "phys": "0xD16BD",
+      "end": "0xD16DA",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d16db",
+      "addr": "d000:16db",
+      "phys": "0xD16DB",
+      "end": "0xD1775",
+      "size": 155,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d1777",
+      "addr": "d000:1777",
+      "phys": "0xD1777",
+      "end": "0xD19F5",
+      "size": 639,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_ipc_op_30_d19f_d19f7",
+      "addr": "d19f:0007",
+      "phys": "0xD19F7",
+      "end": "0xD1E94",
+      "size": 1181,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_ipc_op_68_d19f_d1e95",
+      "addr": "d19f:04a5",
+      "phys": "0xD1E95",
+      "end": "0xD1F9B",
+      "size": 263,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d1f9c",
+      "addr": "d19f:05ac",
+      "phys": "0xD1F9C",
+      "end": "0xD2291",
+      "size": 758,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d2292",
+      "addr": "d000:2292",
+      "phys": "0xD2292",
+      "end": "0xD238B",
+      "size": 250,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d238d",
+      "addr": "d000:238d",
+      "phys": "0xD238D",
+      "end": "0xD2405",
+      "size": 121,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d2406",
+      "addr": "d000:2406",
+      "phys": "0xD2406",
+      "end": "0xD2489",
+      "size": 132,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d248a",
+      "addr": "d000:248a",
+      "phys": "0xD248A",
+      "end": "0xD24E7",
+      "size": 94,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d24e8",
+      "addr": "d000:24e8",
+      "phys": "0xD24E8",
+      "end": "0xD252A",
+      "size": 67,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d252b",
+      "addr": "d000:252b",
+      "phys": "0xD252B",
+      "end": "0xD2582",
+      "size": 88,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d2583",
+      "addr": "d000:2583",
+      "phys": "0xD2583",
+      "end": "0xD25D7",
+      "size": 85,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d25d9",
+      "addr": "d000:25d9",
+      "phys": "0xD25D9",
+      "end": "0xD27F6",
+      "size": 542,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d27f7",
+      "addr": "d000:27f7",
+      "phys": "0xD27F7",
+      "end": "0xD337E",
+      "size": 2951,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d337f",
+      "addr": "d000:337f",
+      "phys": "0xD337F",
+      "end": "0xD34EF",
+      "size": 369,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d34f0",
+      "addr": "d000:34f0",
+      "phys": "0xD34F0",
+      "end": "0xD35AB",
+      "size": 187,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d35ac",
+      "addr": "d000:35ac",
+      "phys": "0xD35AC",
+      "end": "0xD35D2",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d35d3",
+      "addr": "d000:35d3",
+      "phys": "0xD35D3",
+      "end": "0xD3630",
+      "size": 94,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_ipc_op_21_d363_d3631",
+      "addr": "d000:3631",
+      "phys": "0xD3631",
+      "end": "0xD37F2",
+      "size": 450,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d37f3",
+      "addr": "d000:37f3",
+      "phys": "0xD37F3",
+      "end": "0xD3887",
+      "size": 149,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_mcu_bank_sync_task",
+      "addr": "d388:0009",
+      "phys": "0xD3889",
+      "end": "0xD38E1",
+      "size": 89,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d38e6",
+      "addr": "d000:38e6",
+      "phys": "0xD38E6",
+      "end": "0xD39D7",
+      "size": 242,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d39dc",
+      "addr": "d000:39dc",
+      "phys": "0xD39DC",
+      "end": "0xD3A9F",
+      "size": 196,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3aa0",
+      "addr": "d000:3aa0",
+      "phys": "0xD3AA0",
+      "end": "0xD3AD6",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3ad7",
+      "addr": "d000:3ad7",
+      "phys": "0xD3AD7",
+      "end": "0xD3AE6",
+      "size": 16,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3ae7",
+      "addr": "d000:3ae7",
+      "phys": "0xD3AE7",
+      "end": "0xD3AEE",
+      "size": 8,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3aef",
+      "addr": "d000:3aef",
+      "phys": "0xD3AEF",
+      "end": "0xD3BF1",
+      "size": 259,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3bf2",
+      "addr": "d000:3bf2",
+      "phys": "0xD3BF2",
+      "end": "0xD3C51",
+      "size": 96,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3c52",
+      "addr": "d000:3c52",
+      "phys": "0xD3C52",
+      "end": "0xD3C7D",
+      "size": 44,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3c7e",
+      "addr": "d000:3c7e",
+      "phys": "0xD3C7E",
+      "end": "0xD3C92",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3c93",
+      "addr": "d000:3c93",
+      "phys": "0xD3C93",
+      "end": "0xD3CA7",
+      "size": 21,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3ca8",
+      "addr": "d000:3ca8",
+      "phys": "0xD3CA8",
+      "end": "0xD3D79",
+      "size": 209,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3d7a",
+      "addr": "d000:3d7a",
+      "phys": "0xD3D7A",
+      "end": "0xD3DAB",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3dac",
+      "addr": "d000:3dac",
+      "phys": "0xD3DAC",
+      "end": "0xD3DB6",
+      "size": 11,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3db7",
+      "addr": "d000:3db7",
+      "phys": "0xD3DB7",
+      "end": "0xD3E51",
+      "size": 155,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3e52",
+      "addr": "d000:3e52",
+      "phys": "0xD3E52",
+      "end": "0xD3E5E",
+      "size": 13,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3e5f",
+      "addr": "d000:3e5f",
+      "phys": "0xD3E5F",
+      "end": "0xD3E6F",
+      "size": 17,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3e70",
+      "addr": "d000:3e70",
+      "phys": "0xD3E70",
+      "end": "0xD3EC3",
+      "size": 84,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3ec6",
+      "addr": "d000:3ec6",
+      "phys": "0xD3EC6",
+      "end": "0xD3EF9",
+      "size": 52,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3efb",
+      "addr": "d000:3efb",
+      "phys": "0xD3EFB",
+      "end": "0xD3F18",
+      "size": 30,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3f19",
+      "addr": "d000:3f19",
+      "phys": "0xD3F19",
+      "end": "0xD3F4A",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3f4b",
+      "addr": "d000:3f4b",
+      "phys": "0xD3F4B",
+      "end": "0xD3F71",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3f72",
+      "addr": "d000:3f72",
+      "phys": "0xD3F72",
+      "end": "0xD3F98",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3f99",
+      "addr": "d000:3f99",
+      "phys": "0xD3F99",
+      "end": "0xD3FBF",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d3fc0",
+      "addr": "d000:3fc0",
+      "phys": "0xD3FC0",
+      "end": "0xD400A",
+      "size": 75,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d400b",
+      "addr": "d000:400b",
+      "phys": "0xD400B",
+      "end": "0xD4027",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d4028",
+      "addr": "d000:4028",
+      "phys": "0xD4028",
+      "end": "0xD4044",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d4045",
+      "addr": "d000:4045",
+      "phys": "0xD4045",
+      "end": "0xD405B",
+      "size": 23,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d405c",
+      "addr": "d000:405c",
+      "phys": "0xD405C",
+      "end": "0xD408D",
+      "size": 50,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d408e",
+      "addr": "d000:408e",
+      "phys": "0xD408E",
+      "end": "0xD40C4",
+      "size": 55,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d40c5",
+      "addr": "d000:40c5",
+      "phys": "0xD40C5",
+      "end": "0xD411D",
+      "size": 89,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d411e",
+      "addr": "d000:411e",
+      "phys": "0xD411E",
+      "end": "0xD4188",
+      "size": 107,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d4189",
+      "addr": "d000:4189",
+      "phys": "0xD4189",
+      "end": "0xD41A5",
+      "size": 29,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d41a6",
+      "addr": "d000:41a6",
+      "phys": "0xD41A6",
+      "end": "0xD41C8",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d41c9",
+      "addr": "d000:41c9",
+      "phys": "0xD41C9",
+      "end": "0xD41EF",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d41f0",
+      "addr": "d000:41f0",
+      "phys": "0xD41F0",
+      "end": "0xD4216",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d4217",
+      "addr": "d000:4217",
+      "phys": "0xD4217",
+      "end": "0xD423D",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d423e",
+      "addr": "d000:423e",
+      "phys": "0xD423E",
+      "end": "0xD426A",
+      "size": 45,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d426b",
+      "addr": "d000:426b",
+      "phys": "0xD426B",
+      "end": "0xD4291",
+      "size": 38,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d4292",
+      "addr": "d000:4292",
+      "phys": "0xD4292",
+      "end": "0xD42B8",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d42b9",
+      "addr": "d000:42b9",
+      "phys": "0xD42B9",
+      "end": "0xD42DF",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d42e0",
+      "addr": "d000:42e0",
+      "phys": "0xD42E0",
+      "end": "0xD4337",
+      "size": 88,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d4338",
+      "addr": "d000:4338",
+      "phys": "0xD4338",
+      "end": "0xD435E",
+      "size": 39,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_fn_d435f",
+      "addr": "d000:435f",
+      "phys": "0xD435F",
+      "end": "0xD4381",
+      "size": 35,
+      "rom": "lower",
+      "artifact": "re/tbc/src/mcu_acq_main.c"
+    },
+    {
+      "name": "tbc_oper_fw_stub",
+      "addr": "d000:fff0",
+      "phys": "0xDFFF0",
+      "end": "0xDFFF4",
+      "size": 5,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_thunk_FUN_c000_a8be_dfff5",
+      "addr": "d000:fff5",
+      "phys": "0xDFFF5",
+      "end": "0xDFFF9",
+      "size": 5,
+      "rom": "lower",
+      "artifact": "re/tbc/disasm/rtos_c0f7.asm"
+    },
+    {
+      "name": "tbc_post_exec_if_messages",
+      "addr": "e1a1:0006",
+      "phys": "0xE1A16",
+      "end": "0xE1B39",
+      "size": 291,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e1b3a",
+      "addr": "e000:1b3a",
+      "phys": "0xE1B3A",
+      "end": "0xE1EDD",
+      "size": 931,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_pcb_extended",
+      "addr": "e1a1:04ce",
+      "phys": "0xE1EDE",
+      "end": "0xE224C",
+      "size": 879,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e224d",
+      "addr": "e000:224d",
+      "phys": "0xE224D",
+      "end": "0xE2258",
+      "size": 12,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e225a",
+      "addr": "e225:000a",
+      "phys": "0xE225A",
+      "end": "0xE2655",
+      "size": 1020,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e2656",
+      "addr": "e000:2656",
+      "phys": "0xE2656",
+      "end": "0xE2843",
+      "size": 494,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e2844",
+      "addr": "e225:05f4",
+      "phys": "0xE2844",
+      "end": "0xE2CA6",
+      "size": 1122,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e2ca7",
+      "addr": "e225:0a57",
+      "phys": "0xE2CA7",
+      "end": "0xE2FA9",
+      "size": 771,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e2faa",
+      "addr": "de01:4f9a",
+      "phys": "0xE2FAA",
+      "end": "0xE3095",
+      "size": 236,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e3096",
+      "addr": "e225:0e46",
+      "phys": "0xE3096",
+      "end": "0xE33AD",
+      "size": 792,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e33ae",
+      "addr": "e000:33ae",
+      "phys": "0xE33AE",
+      "end": "0xE34F4",
+      "size": 327,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e34f6",
+      "addr": "e34f:0006",
+      "phys": "0xE34F6",
+      "end": "0xE3EA3",
+      "size": 2478,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e3ea4",
+      "addr": "e000:3ea4",
+      "phys": "0xE3EA4",
+      "end": "0xE3F0B",
+      "size": 104,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e3f0c",
+      "addr": "e000:3f0c",
+      "phys": "0xE3F0C",
+      "end": "0xE3F3F",
+      "size": 52,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e3f40",
+      "addr": "e000:3f40",
+      "phys": "0xE3F40",
+      "end": "0xE3F73",
+      "size": 52,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e3f74",
+      "addr": "e000:3f74",
+      "phys": "0xE3F74",
+      "end": "0xE4006",
+      "size": 147,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e4007",
+      "addr": "e000:4007",
+      "phys": "0xE4007",
+      "end": "0xE4064",
+      "size": 94,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e4065",
+      "addr": "e000:4065",
+      "phys": "0xE4065",
+      "end": "0xE40F0",
+      "size": 140,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e40f1",
+      "addr": "e000:40f1",
+      "phys": "0xE40F1",
+      "end": "0xE4171",
+      "size": 129,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e4172",
+      "addr": "e000:4172",
+      "phys": "0xE4172",
+      "end": "0xE42EC",
+      "size": 379,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_FUN_e000_42ee",
+      "addr": "e000:42ee",
+      "phys": "0xE42EE",
+      "end": "0xE4314",
+      "size": 39,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_FUN_e000_4315",
+      "addr": "e000:4315",
+      "phys": "0xE4315",
+      "end": "0xE43D0",
+      "size": 188,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_FUN_e000_43d1",
+      "addr": "e000:43d1",
+      "phys": "0xE43D1",
+      "end": "0xE43E9",
+      "size": 25,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_FUN_e000_43ea",
+      "addr": "e000:43ea",
+      "phys": "0xE43EA",
+      "end": "0xE43FE",
+      "size": 21,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_rom_fletcher16_lane",
+      "addr": "e000:43ff",
+      "phys": "0xE43FF",
+      "end": "0xE442B",
+      "size": 45,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_sram_test_bus",
+      "addr": "e000:442c",
+      "phys": "0xE442C",
+      "end": "0xE44A3",
+      "size": 120,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_sram_test_march",
+      "addr": "e000:44a4",
+      "phys": "0xE44A4",
+      "end": "0xE453E",
+      "size": 155,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_fn_e453f",
+      "addr": "e000:453f",
+      "phys": "0xE453F",
+      "end": "0xE45AE",
+      "size": 111,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e45af",
+      "addr": "e000:45af",
+      "phys": "0xE45AF",
+      "end": "0xE45CD",
+      "size": 31,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e45ce",
+      "addr": "e000:45ce",
+      "phys": "0xE45CE",
+      "end": "0xE4721",
+      "size": 340,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e4722",
+      "addr": "e000:4722",
+      "phys": "0xE4722",
+      "end": "0xE4A40",
+      "size": 799,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e4a41",
+      "addr": "e45c:0481",
+      "phys": "0xE4A41",
+      "end": "0xE57BE",
+      "size": 3454,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e57bf",
+      "addr": "e000:57bf",
+      "phys": "0xE57BF",
+      "end": "0xE5886",
+      "size": 200,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e5887",
+      "addr": "e000:5887",
+      "phys": "0xE5887",
+      "end": "0xE595A",
+      "size": 212,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_strobe_load_pipeline",
+      "addr": "e000:595b",
+      "phys": "0xE595B",
+      "end": "0xE5A47",
+      "size": 237,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_cal_adc_read",
+      "addr": "e000:5a48",
+      "phys": "0xE5A48",
+      "end": "0xE5A95",
+      "size": 78,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e5a96",
+      "addr": "e000:5a96",
+      "phys": "0xE5A96",
+      "end": "0xE609A",
+      "size": 1541,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_diag_exec_send",
+      "addr": "e000:609c",
+      "phys": "0xE609C",
+      "end": "0xE60F9",
+      "size": 94,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_e60fa",
+      "addr": "de06:809a",
+      "phys": "0xE60FA",
+      "end": "0xE61ED",
+      "size": 244,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_diag_exec_recv",
+      "addr": "e000:61ee",
+      "phys": "0xE61EE",
+      "end": "0xE62AF",
+      "size": 194,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_e62b0",
+      "addr": "e000:62b0",
+      "phys": "0xE62B0",
+      "end": "0xE62B8",
+      "size": 9,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_e62b9",
+      "addr": "e609:0229",
+      "phys": "0xE62B9",
+      "end": "0xE67DD",
+      "size": 1317,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_e67de",
+      "addr": "e609:074e",
+      "phys": "0xE67DE",
+      "end": "0xE6D1C",
+      "size": 1342,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_e6d1d",
+      "addr": "e000:6d1d",
+      "phys": "0xE6D1D",
+      "end": "0xE6D32",
+      "size": 22,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_diag_exec_init",
+      "addr": "e000:6d33",
+      "phys": "0xE6D33",
+      "end": "0xE6F56",
+      "size": 548,
+      "rom": "upper",
+      "artifact": "re/tbc/src/exec_ipc.c"
+    },
+    {
+      "name": "tbc_fn_e6f57",
+      "addr": "e000:6f57",
+      "phys": "0xE6F57",
+      "end": "0xE6FEC",
+      "size": 150,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e6fed",
+      "addr": "e000:6fed",
+      "phys": "0xE6FED",
+      "end": "0xE7072",
+      "size": 134,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e7073",
+      "addr": "e000:7073",
+      "phys": "0xE7073",
+      "end": "0xE732E",
+      "size": 700,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_post_interrupts_pcb",
+      "addr": "e733:0000",
+      "phys": "0xE7330",
+      "end": "0xE7ABD",
+      "size": 1932,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7abe",
+      "addr": "e000:7abe",
+      "phys": "0xE7ABE",
+      "end": "0xE7BDB",
+      "size": 286,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7bdc",
+      "addr": "e000:7bdc",
+      "phys": "0xE7BDC",
+      "end": "0xE7C1F",
+      "size": 68,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7c20",
+      "addr": "e000:7c20",
+      "phys": "0xE7C20",
+      "end": "0xE7C63",
+      "size": 68,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7c64",
+      "addr": "e000:7c64",
+      "phys": "0xE7C64",
+      "end": "0xE7CA7",
+      "size": 68,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7ca8",
+      "addr": "e000:7ca8",
+      "phys": "0xE7CA8",
+      "end": "0xE7CB1",
+      "size": 10,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7cb2",
+      "addr": "e000:7cb2",
+      "phys": "0xE7CB2",
+      "end": "0xE7CCE",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7ccf",
+      "addr": "e000:7ccf",
+      "phys": "0xE7CCF",
+      "end": "0xE7CEB",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7cec",
+      "addr": "e000:7cec",
+      "phys": "0xE7CEC",
+      "end": "0xE7D08",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7d09",
+      "addr": "e000:7d09",
+      "phys": "0xE7D09",
+      "end": "0xE7D25",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7d26",
+      "addr": "e000:7d26",
+      "phys": "0xE7D26",
+      "end": "0xE7D42",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7d43",
+      "addr": "e000:7d43",
+      "phys": "0xE7D43",
+      "end": "0xE7D5F",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7d60",
+      "addr": "e000:7d60",
+      "phys": "0xE7D60",
+      "end": "0xE7D7C",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7d7d",
+      "addr": "e000:7d7d",
+      "phys": "0xE7D7D",
+      "end": "0xE7D99",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7d9a",
+      "addr": "e000:7d9a",
+      "phys": "0xE7D9A",
+      "end": "0xE7DEF",
+      "size": 86,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7df0",
+      "addr": "e000:7df0",
+      "phys": "0xE7DF0",
+      "end": "0xE7EF5",
+      "size": 262,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e7ef6",
+      "addr": "e000:7ef6",
+      "phys": "0xE7EF6",
+      "end": "0xE800C",
+      "size": 279,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e800e",
+      "addr": "e800:000e",
+      "phys": "0xE800E",
+      "end": "0xE8272",
+      "size": 613,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_e8273",
+      "addr": "e000:8273",
+      "phys": "0xE8273",
+      "end": "0xE83DF",
+      "size": 365,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_timer0",
+      "addr": "e000:83e0",
+      "phys": "0xE83E0",
+      "end": "0xE8477",
+      "size": 152,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_timer1",
+      "addr": "e847:0008",
+      "phys": "0xE8478",
+      "end": "0xE861C",
+      "size": 421,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_timer2",
+      "addr": "e847:01ad",
+      "phys": "0xE861D",
+      "end": "0xE87BF",
+      "size": 419,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_exerciser_sds_plot_sweep",
+      "addr": "e87c:0000",
+      "phys": "0xE87C0",
+      "end": "0xE8AD1",
+      "size": 786,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e8ad2",
+      "addr": "e87c:0312",
+      "phys": "0xE8AD2",
+      "end": "0xE9014",
+      "size": 1347,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e9015",
+      "addr": "e87c:0855",
+      "phys": "0xE9015",
+      "end": "0xE98E1",
+      "size": 2253,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e98e2",
+      "addr": "e87c:1122",
+      "phys": "0xE98E2",
+      "end": "0xE9BC0",
+      "size": 735,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e9bc1",
+      "addr": "e000:9bc1",
+      "phys": "0xE9BC1",
+      "end": "0xE9CDC",
+      "size": 284,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_e9cdd",
+      "addr": "e87c:151d",
+      "phys": "0xE9CDD",
+      "end": "0xEA32B",
+      "size": 1615,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea32c",
+      "addr": "e000:a32c",
+      "phys": "0xEA32C",
+      "end": "0xEA351",
+      "size": 38,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_corct_table_load_linear",
+      "addr": "e000:a352",
+      "phys": "0xEA352",
+      "end": "0xEA3DA",
+      "size": 137,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea3dc",
+      "addr": "e000:a3dc",
+      "phys": "0xEA3DC",
+      "end": "0xEA409",
+      "size": 46,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea40a",
+      "addr": "e000:a40a",
+      "phys": "0xEA40A",
+      "end": "0xEA43C",
+      "size": 51,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea43d",
+      "addr": "e000:a43d",
+      "phys": "0xEA43D",
+      "end": "0xEA477",
+      "size": 59,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea478",
+      "addr": "e000:a478",
+      "phys": "0xEA478",
+      "end": "0xEA53E",
+      "size": 199,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea53f",
+      "addr": "e000:a53f",
+      "phys": "0xEA53F",
+      "end": "0xEA612",
+      "size": 212,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea613",
+      "addr": "e000:a613",
+      "phys": "0xEA613",
+      "end": "0xEA634",
+      "size": 34,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea635",
+      "addr": "e000:a635",
+      "phys": "0xEA635",
+      "end": "0xEA66A",
+      "size": 54,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea66b",
+      "addr": "e000:a66b",
+      "phys": "0xEA66B",
+      "end": "0xEA685",
+      "size": 27,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea686",
+      "addr": "e000:a686",
+      "phys": "0xEA686",
+      "end": "0xEA6A1",
+      "size": 28,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ea6a2",
+      "addr": "e000:a6a2",
+      "phys": "0xEA6A2",
+      "end": "0xEAA08",
+      "size": 871,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_eaa09",
+      "addr": "e000:aa09",
+      "phys": "0xEAA09",
+      "end": "0xEAA62",
+      "size": 90,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_eaa63",
+      "addr": "e000:aa63",
+      "phys": "0xEAA63",
+      "end": "0xEAC41",
+      "size": 479,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_eac42",
+      "addr": "e000:ac42",
+      "phys": "0xEAC42",
+      "end": "0xEAD40",
+      "size": 255,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ead41",
+      "addr": "e000:ad41",
+      "phys": "0xEAD41",
+      "end": "0xEAD5F",
+      "size": 31,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ead60",
+      "addr": "e000:ad60",
+      "phys": "0xEAD60",
+      "end": "0xEAD7C",
+      "size": 29,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_ead7d",
+      "addr": "e000:ad7d",
+      "phys": "0xEAD7D",
+      "end": "0xEADE1",
+      "size": 101,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_exerciser.c"
+    },
+    {
+      "name": "tbc_fn_eade2",
+      "addr": "e000:ade2",
+      "phys": "0xEADE2",
+      "end": "0xEADF0",
+      "size": 15,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eadf1",
+      "addr": "e000:adf1",
+      "phys": "0xEADF1",
+      "end": "0xEADFF",
+      "size": 15,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eae00",
+      "addr": "e000:ae00",
+      "phys": "0xEAE00",
+      "end": "0xEAE22",
+      "size": 35,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eae23",
+      "addr": "e000:ae23",
+      "phys": "0xEAE23",
+      "end": "0xEAE29",
+      "size": 7,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eae2a",
+      "addr": "e000:ae2a",
+      "phys": "0xEAE2A",
+      "end": "0xEAE73",
+      "size": 74,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eae74",
+      "addr": "e000:ae74",
+      "phys": "0xEAE74",
+      "end": "0xEAEA4",
+      "size": 49,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaea5",
+      "addr": "e000:aea5",
+      "phys": "0xEAEA5",
+      "end": "0xEAEB3",
+      "size": 15,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaeb4",
+      "addr": "e000:aeb4",
+      "phys": "0xEAEB4",
+      "end": "0xEAECC",
+      "size": 25,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaecd",
+      "addr": "e000:aecd",
+      "phys": "0xEAECD",
+      "end": "0xEAEE5",
+      "size": 25,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaee6",
+      "addr": "e000:aee6",
+      "phys": "0xEAEE6",
+      "end": "0xEAEF4",
+      "size": 15,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaef5",
+      "addr": "e000:aef5",
+      "phys": "0xEAEF5",
+      "end": "0xEAF05",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaf06",
+      "addr": "e000:af06",
+      "phys": "0xEAF06",
+      "end": "0xEAF2E",
+      "size": 41,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaf2f",
+      "addr": "e000:af2f",
+      "phys": "0xEAF2F",
+      "end": "0xEAF57",
+      "size": 41,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaf58",
+      "addr": "e000:af58",
+      "phys": "0xEAF58",
+      "end": "0xEAF5C",
+      "size": 5,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaf5e",
+      "addr": "e000:af5e",
+      "phys": "0xEAF5E",
+      "end": "0xEAFD9",
+      "size": 122,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eafda",
+      "addr": "e000:afda",
+      "phys": "0xEAFDA",
+      "end": "0xEAFF2",
+      "size": 25,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eaff3",
+      "addr": "e000:aff3",
+      "phys": "0xEAFF3",
+      "end": "0xEB01D",
+      "size": 43,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb01e",
+      "addr": "e000:b01e",
+      "phys": "0xEB01E",
+      "end": "0xEB071",
+      "size": 84,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb072",
+      "addr": "e000:b072",
+      "phys": "0xEB072",
+      "end": "0xEB097",
+      "size": 38,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb098",
+      "addr": "e000:b098",
+      "phys": "0xEB098",
+      "end": "0xEB0E7",
+      "size": 80,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb0e8",
+      "addr": "e000:b0e8",
+      "phys": "0xEB0E8",
+      "end": "0xEB105",
+      "size": 30,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb106",
+      "addr": "e000:b106",
+      "phys": "0xEB106",
+      "end": "0xEB1B2",
+      "size": 173,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb1b3",
+      "addr": "e000:b1b3",
+      "phys": "0xEB1B3",
+      "end": "0xEB1D7",
+      "size": 37,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb1d8",
+      "addr": "e000:b1d8",
+      "phys": "0xEB1D8",
+      "end": "0xEB208",
+      "size": 48,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb209",
+      "addr": "e000:b209",
+      "phys": "0xEB209",
+      "end": "0xEB226",
+      "size": 30,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb227",
+      "addr": "e000:b227",
+      "phys": "0xEB227",
+      "end": "0xEB3A5",
+      "size": 382,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb3a6",
+      "addr": "e000:b3a6",
+      "phys": "0xEB3A6",
+      "end": "0xEB3C5",
+      "size": 32,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb3c6",
+      "addr": "e000:b3c6",
+      "phys": "0xEB3C6",
+      "end": "0xEB42A",
+      "size": 99,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb42c",
+      "addr": "e000:b42c",
+      "phys": "0xEB42C",
+      "end": "0xEB44C",
+      "size": 33,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb44d",
+      "addr": "e000:b44d",
+      "phys": "0xEB44D",
+      "end": "0xEB455",
+      "size": 9,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb456",
+      "addr": "e000:b456",
+      "phys": "0xEB456",
+      "end": "0xEB45B",
+      "size": 6,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb45c",
+      "addr": "e000:b45c",
+      "phys": "0xEB45C",
+      "end": "0xEB45F",
+      "size": 4,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb460",
+      "addr": "e000:b460",
+      "phys": "0xEB460",
+      "end": "0xEB481",
+      "size": 34,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb482",
+      "addr": "e000:b482",
+      "phys": "0xEB482",
+      "end": "0xEB499",
+      "size": 24,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb49a",
+      "addr": "de00:d49a",
+      "phys": "0xEB49A",
+      "end": "0xEB4E4",
+      "size": 75,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb4e5",
+      "addr": "e000:b4e5",
+      "phys": "0xEB4E5",
+      "end": "0xEB506",
+      "size": 34,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb507",
+      "addr": "e000:b507",
+      "phys": "0xEB507",
+      "end": "0xEB524",
+      "size": 30,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb525",
+      "addr": "e000:b525",
+      "phys": "0xEB525",
+      "end": "0xEB668",
+      "size": 315,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb669",
+      "addr": "e000:b669",
+      "phys": "0xEB669",
+      "end": "0xEB699",
+      "size": 49,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb69a",
+      "addr": "e000:b69a",
+      "phys": "0xEB69A",
+      "end": "0xEB6C0",
+      "size": 39,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb6c1",
+      "addr": "e000:b6c1",
+      "phys": "0xEB6C1",
+      "end": "0xEB6E5",
+      "size": 37,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb6e6",
+      "addr": "e000:b6e6",
+      "phys": "0xEB6E6",
+      "end": "0xEB758",
+      "size": 113,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb759",
+      "addr": "e000:b759",
+      "phys": "0xEB759",
+      "end": "0xEB773",
+      "size": 27,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb774",
+      "addr": "e000:b774",
+      "phys": "0xEB774",
+      "end": "0xEB7F8",
+      "size": 133,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb7f9",
+      "addr": "e000:b7f9",
+      "phys": "0xEB7F9",
+      "end": "0xEB81F",
+      "size": 39,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb820",
+      "addr": "e000:b820",
+      "phys": "0xEB820",
+      "end": "0xEB8AE",
+      "size": 143,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb8af",
+      "addr": "e000:b8af",
+      "phys": "0xEB8AF",
+      "end": "0xEB90C",
+      "size": 94,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb90d",
+      "addr": "e000:b90d",
+      "phys": "0xEB90D",
+      "end": "0xEB9F0",
+      "size": 228,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_eb9f1",
+      "addr": "e000:b9f1",
+      "phys": "0xEB9F1",
+      "end": "0xEBAC1",
+      "size": 209,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_post_exec_if_ctrl",
+      "addr": "e000:bac2",
+      "phys": "0xEBAC2",
+      "end": "0xEBB69",
+      "size": 168,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_exec_if_dma",
+      "addr": "e000:bb6a",
+      "phys": "0xEBB6A",
+      "end": "0xEC1DD",
+      "size": 1651,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_exec_if_data_lines",
+      "addr": "e000:c1de",
+      "phys": "0xEC1DE",
+      "end": "0xEC312",
+      "size": 309,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ec313",
+      "addr": "e000:c313",
+      "phys": "0xEC313",
+      "end": "0xEC63F",
+      "size": 813,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_post_exec_if_handshake",
+      "addr": "e000:c640",
+      "phys": "0xEC640",
+      "end": "0xEC779",
+      "size": 314,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ec77a",
+      "addr": "e000:c77a",
+      "phys": "0xEC77A",
+      "end": "0xEC7E9",
+      "size": 112,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ec7ea",
+      "addr": "e000:c7ea",
+      "phys": "0xEC7EA",
+      "end": "0xEC982",
+      "size": 409,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ec983",
+      "addr": "ec77:0213",
+      "phys": "0xEC983",
+      "end": "0xECD77",
+      "size": 1013,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ecd78",
+      "addr": "ec77:0608",
+      "phys": "0xECD78",
+      "end": "0xED44A",
+      "size": 1747,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_diag_pipeline_shift_test",
+      "addr": "e000:d44b",
+      "phys": "0xED44B",
+      "end": "0xED54C",
+      "size": 258,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ed54d",
+      "addr": "e000:d54d",
+      "phys": "0xED54D",
+      "end": "0xED651",
+      "size": 261,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ed652",
+      "addr": "e000:d652",
+      "phys": "0xED652",
+      "end": "0xED743",
+      "size": 242,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ed744",
+      "addr": "ec77:0fd4",
+      "phys": "0xED744",
+      "end": "0xED9CF",
+      "size": 652,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ed9d0",
+      "addr": "e000:d9d0",
+      "phys": "0xED9D0",
+      "end": "0xEDAC9",
+      "size": 250,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_edaca",
+      "addr": "e000:daca",
+      "phys": "0xEDACA",
+      "end": "0xEDC47",
+      "size": 382,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_edc48",
+      "addr": "edac:0188",
+      "phys": "0xEDC48",
+      "end": "0xEDE76",
+      "size": 559,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ede77",
+      "addr": "e000:de77",
+      "phys": "0xEDE77",
+      "end": "0xEE2E4",
+      "size": 1134,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ee2e5",
+      "addr": "e000:e2e5",
+      "phys": "0xEE2E5",
+      "end": "0xEE523",
+      "size": 575,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ee524",
+      "addr": "e000:e524",
+      "phys": "0xEE524",
+      "end": "0xEE586",
+      "size": 98,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ee587",
+      "addr": "ee52:0067",
+      "phys": "0xEE587",
+      "end": "0xEE7A3",
+      "size": 539,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ee7a4",
+      "addr": "e000:e7a4",
+      "phys": "0xEE7A4",
+      "end": "0xEE7ED",
+      "size": 74,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ee7ee",
+      "addr": "e000:e7ee",
+      "phys": "0xEE7EE",
+      "end": "0xEE871",
+      "size": 132,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_fn_ee872",
+      "addr": "ee52:0352",
+      "phys": "0xEE872",
+      "end": "0xEEE53",
+      "size": 1506,
+      "rom": "upper",
+      "artifact": "re/tbc/src/diag_post_tests.c"
+    },
+    {
+      "name": "tbc_diag_main",
+      "addr": "e000:ee54",
+      "phys": "0xEEE54",
+      "end": "0xEEF3F",
+      "size": 236,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_eef44",
+      "addr": "e000:ef44",
+      "phys": "0xEEF44",
+      "end": "0xEF036",
+      "size": 243,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef037",
+      "addr": "e000:f037",
+      "phys": "0xEF037",
+      "end": "0xEF2B6",
+      "size": 640,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef2b7",
+      "addr": "e000:f2b7",
+      "phys": "0xEF2B7",
+      "end": "0xEF3E9",
+      "size": 306,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef3ea",
+      "addr": "e000:f3ea",
+      "phys": "0xEF3EA",
+      "end": "0xEF3F7",
+      "size": 14,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef3f8",
+      "addr": "e9d7:5688",
+      "phys": "0xEF3F8",
+      "end": "0xEF6A6",
+      "size": 686,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef6a7",
+      "addr": "e000:f6a7",
+      "phys": "0xEF6A7",
+      "end": "0xEF6CD",
+      "size": 39,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_diag_exerciser_enter",
+      "addr": "e000:f6ce",
+      "phys": "0xEF6CE",
+      "end": "0xEF6F1",
+      "size": 36,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef6f2",
+      "addr": "e000:f6f2",
+      "phys": "0xEF6F2",
+      "end": "0xEF772",
+      "size": 129,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef773",
+      "addr": "e000:f773",
+      "phys": "0xEF773",
+      "end": "0xEF7DE",
+      "size": 108,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef7df",
+      "addr": "e000:f7df",
+      "phys": "0xEF7DF",
+      "end": "0xEF818",
+      "size": 58,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef819",
+      "addr": "e000:f819",
+      "phys": "0xEF819",
+      "end": "0xEF90B",
+      "size": 243,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef90c",
+      "addr": "e000:f90c",
+      "phys": "0xEF90C",
+      "end": "0xEF95B",
+      "size": 80,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef95c",
+      "addr": "e000:f95c",
+      "phys": "0xEF95C",
+      "end": "0xEF99C",
+      "size": 65,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef99d",
+      "addr": "e000:f99d",
+      "phys": "0xEF99D",
+      "end": "0xEF9AC",
+      "size": 16,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_diag_extended_enter",
+      "addr": "e000:f9ad",
+      "phys": "0xEF9AD",
+      "end": "0xEF9D5",
+      "size": 40,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_ef9d6",
+      "addr": "e000:f9d6",
+      "phys": "0xEF9D6",
+      "end": "0xEFB24",
+      "size": 335,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_efb25",
+      "addr": "e000:fb25",
+      "phys": "0xEFB25",
+      "end": "0xEFC8D",
+      "size": 361,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_efc8e",
+      "addr": "e000:fc8e",
+      "phys": "0xEFC8E",
+      "end": "0xEFDAB",
+      "size": 286,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_run_power_on_self_test",
+      "addr": "e000:fdac",
+      "phys": "0xEFDAC",
+      "end": "0xEFE52",
+      "size": 167,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_efe53",
+      "addr": "e000:fe53",
+      "phys": "0xEFE53",
+      "end": "0xEFF48",
+      "size": 246,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_eff49",
+      "addr": "e000:ff49",
+      "phys": "0xEFF49",
+      "end": "0xF0037",
+      "size": 239,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0038",
+      "addr": "f000:0038",
+      "phys": "0xF0038",
+      "end": "0xF009E",
+      "size": 103,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f009f",
+      "addr": "f009:000f",
+      "phys": "0xF009F",
+      "end": "0xF0146",
+      "size": 168,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0147",
+      "addr": "f000:0147",
+      "phys": "0xF0147",
+      "end": "0xF01B3",
+      "size": 109,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f01b4",
+      "addr": "f000:01b4",
+      "phys": "0xF01B4",
+      "end": "0xF0211",
+      "size": 94,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0212",
+      "addr": "f000:0212",
+      "phys": "0xF0212",
+      "end": "0xF026F",
+      "size": 94,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0270",
+      "addr": "f000:0270",
+      "phys": "0xF0270",
+      "end": "0xF02D5",
+      "size": 102,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f02d6",
+      "addr": "f000:02d6",
+      "phys": "0xF02D6",
+      "end": "0xF031C",
+      "size": 71,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f031d",
+      "addr": "f000:031d",
+      "phys": "0xF031D",
+      "end": "0xF0337",
+      "size": 27,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0338",
+      "addr": "e903:7308",
+      "phys": "0xF0338",
+      "end": "0xF038D",
+      "size": 86,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f038e",
+      "addr": "f000:038e",
+      "phys": "0xF038E",
+      "end": "0xF03DC",
+      "size": 79,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f03dd",
+      "addr": "f000:03dd",
+      "phys": "0xF03DD",
+      "end": "0xF042D",
+      "size": 81,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f042e",
+      "addr": "f000:042e",
+      "phys": "0xF042E",
+      "end": "0xF045D",
+      "size": 48,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f045e",
+      "addr": "f000:045e",
+      "phys": "0xF045E",
+      "end": "0xF0496",
+      "size": 57,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0497",
+      "addr": "f000:0497",
+      "phys": "0xF0497",
+      "end": "0xF04CB",
+      "size": 53,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f04cc",
+      "addr": "f000:04cc",
+      "phys": "0xF04CC",
+      "end": "0xF04DB",
+      "size": 16,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f04dc",
+      "addr": "f000:04dc",
+      "phys": "0xF04DC",
+      "end": "0xF04EB",
+      "size": 15,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_diag_init_globals",
+      "addr": "f000:04ec",
+      "phys": "0xF04EC",
+      "end": "0xF052F",
+      "size": 68,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_fn_f0530",
+      "addr": "e903:7500",
+      "phys": "0xF0530",
+      "end": "0xF0642",
+      "size": 275,
+      "rom": "upper",
+      "artifact": "re/tbc/src/boot_post_diag.c"
+    },
+    {
+      "name": "tbc_rom_copy_init_data_upper",
+      "addr": "f000:0644",
+      "phys": "0xF0644",
+      "end": "0xF06B0",
+      "size": 109,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_FUN_f000_06b2",
+      "addr": "f000:06b2",
+      "phys": "0xF06B2",
+      "end": "0xF06B3",
+      "size": 2,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_FUN_f000_06b4",
+      "addr": "f000:06b4",
+      "phys": "0xF06B4",
+      "end": "0xF06B5",
+      "size": 2,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_0",
+      "addr": "F06B:0006",
+      "phys": "0xF06B6",
+      "end": "0xF06C6",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_1",
+      "addr": "F06B:0017",
+      "phys": "0xF06C7",
+      "end": "0xF06D7",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_2",
+      "addr": "F06B:0028",
+      "phys": "0xF06D8",
+      "end": "0xF06E8",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_3",
+      "addr": "F06B:0039",
+      "phys": "0xF06E9",
+      "end": "0xF06F9",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_4",
+      "addr": "F06B:004A",
+      "phys": "0xF06FA",
+      "end": "0xF070A",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_5",
+      "addr": "F06B:005B",
+      "phys": "0xF070B",
+      "end": "0xF071B",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_6",
+      "addr": "F06B:006C",
+      "phys": "0xF071C",
+      "end": "0xF072C",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_7",
+      "addr": "F06B:007D",
+      "phys": "0xF072D",
+      "end": "0xF073D",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_8",
+      "addr": "F06B:008E",
+      "phys": "0xF073E",
+      "end": "0xF074E",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_upper_isr_thunk_9",
+      "addr": "F06B:009F",
+      "phys": "0xF074F",
+      "end": "0xF075F",
+      "size": 17,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_fn_f075c",
+      "addr": "f075:000c",
+      "phys": "0xF075C",
+      "end": "0xF0773",
+      "size": 24,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_f077a",
+      "addr": "f000:077a",
+      "phys": "0xF077A",
+      "end": "0xF079C",
+      "size": 35,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_pipeline_shift_24bit",
+      "addr": "f000:079d",
+      "phys": "0xF079D",
+      "end": "0xF07EA",
+      "size": 78,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_fn_f07eb",
+      "addr": "f000:07eb",
+      "phys": "0xF07EB",
+      "end": "0xF0843",
+      "size": 89,
+      "rom": "upper",
+      "artifact": "re/tbc/src/crt_runtime.c"
+    },
+    {
+      "name": "tbc_boot_entry",
+      "addr": "ffc0:0000",
+      "phys": "0xFFC00",
+      "end": "0xFFD9D",
+      "size": 306,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_warm_reentry_stub",
+      "addr": "f000:ffa0",
+      "phys": "0xFFFA0",
+      "end": "0xFFFBB",
+      "size": 28,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_warm_reentry_vector",
+      "addr": "f000:ffe0",
+      "phys": "0xFFFE0",
+      "end": "0xFFFE4",
+      "size": 5,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    },
+    {
+      "name": "tbc_reset_vector",
+      "addr": "ffff:0000",
+      "phys": "0xFFFF0",
+      "end": "0xFFFF4",
+      "size": 5,
+      "rom": "upper",
+      "artifact": "re/tbc/disasm/boot_ffc0.asm"
+    }
+  ],
+  "rtos_syscalls": [
+    {
+      "num": "0x00",
+      "addr": "C0F7:00E7",
+      "phys": "0xC1057",
+      "name": "sys_00_tick_advance"
+    },
+    {
+      "num": "0x01",
+      "addr": "C0F7:0191",
+      "phys": "0xC1101",
+      "name": "sys_01_task_create"
+    },
+    {
+      "num": "0x02",
+      "addr": "C0F7:01D0",
+      "phys": "0xC1140",
+      "name": "sys_02_task_delete"
+    },
+    {
+      "num": "0x03",
+      "addr": "C0F7:01F2",
+      "phys": "0xC1162",
+      "name": "sys_03_task_suspend"
+    },
+    {
+      "num": "0x04",
+      "addr": "C0F7:021F",
+      "phys": "0xC118F",
+      "name": "sys_04_sem_create"
+    },
+    {
+      "num": "0x05",
+      "addr": "C0F7:0254",
+      "phys": "0xC11C4",
+      "name": "sys_05_yield_resched"
+    },
+    {
+      "num": "0x06",
+      "addr": "C0F7:0258",
+      "phys": "0xC11C8",
+      "name": "sys_06_sem_wait"
+    },
+    {
+      "num": "0x07",
+      "addr": "C0F7:02A4",
+      "phys": "0xC1214",
+      "name": "sys_07_sem_signal"
+    },
+    {
+      "num": "0x08",
+      "addr": "C0F7:02D6",
+      "phys": "0xC1246",
+      "name": "sys_08_sem_poll"
+    },
+    {
+      "num": "0x09",
+      "addr": "C0F7:02FB",
+      "phys": "0xC126B",
+      "name": "sys_09_sleep_ticks"
+    },
+    {
+      "num": "0x0A",
+      "addr": "C0F7:031B",
+      "phys": "0xC128B",
+      "name": "sys_0A_sleep_sec"
+    },
+    {
+      "num": "0x0B",
+      "addr": "C0F7:0344",
+      "phys": "0xC12B4",
+      "name": "sys_0B_sleep_min"
+    },
+    {
+      "num": "0x0C",
+      "addr": "C0F7:036B",
+      "phys": "0xC12DB",
+      "name": "sys_0C_get_time"
+    },
+    {
+      "num": "0x0D",
+      "addr": "C0F7:0386",
+      "phys": "0xC12F6",
+      "name": "sys_0D_set_time"
+    },
+    {
+      "num": "0x0E",
+      "addr": "C0F7:0395",
+      "phys": "0xC1305",
+      "name": "sys_0E_queue_create"
+    },
+    {
+      "num": "0x0F",
+      "addr": "C0F7:03B2",
+      "phys": "0xC1322",
+      "name": "sys_0F_queue_send"
+    },
+    {
+      "num": "0x10",
+      "addr": "C0F7:03D1",
+      "phys": "0xC1341",
+      "name": "sys_10_queue_recv"
+    },
+    {
+      "num": "0x11",
+      "addr": "C0F7:03E8",
+      "phys": "0xC1358",
+      "name": "sys_11_event_wait"
+    },
+    {
+      "num": "0x12",
+      "addr": "C0F7:0415",
+      "phys": "0xC1385",
+      "name": "sys_12_event_signal"
+    },
+    {
+      "num": "0x13",
+      "addr": "C0F7:043E",
+      "phys": "0xC13AE",
+      "name": "sys_13_mutex_lock"
+    },
+    {
+      "num": "0x14",
+      "addr": "C0F7:048C",
+      "phys": "0xC13FC",
+      "name": "sys_14_mutex_unlock"
+    },
+    {
+      "num": "0x15",
+      "addr": "C0F7:04C4",
+      "phys": "0xC1434",
+      "name": "sys_15_mem_alloc"
+    },
+    {
+      "num": "0x16",
+      "addr": "C0F7:04DC",
+      "phys": "0xC144C",
+      "name": "sys_16_mem_free"
+    },
+    {
+      "num": "0x17",
+      "addr": "C0F7:04E3",
+      "phys": "0xC1453",
+      "name": "sys_17_heap_init"
+    },
+    {
+      "num": "0x18",
+      "addr": "C0F7:04EA",
+      "phys": "0xC145A",
+      "name": "sys_18_sched_ctrl"
+    },
+    {
+      "num": "0x19",
+      "addr": "C0F7:07FF",
+      "phys": "0xC176F",
+      "name": "sys_19_get_tcb_stat"
+    },
+    {
+      "num": "0x1A",
+      "addr": "C0F7:0831",
+      "phys": "0xC17A1",
+      "name": "sys_1A_set_prio"
+    },
+    {
+      "num": "0x1B",
+      "addr": "C0F7:030D",
+      "phys": "0xC127D",
+      "name": "sys_1B_delay_cancel"
+    }
+  ],
+  "exec_ipc_opcodes": [
+    {
+      "opcode": "0x00",
+      "handler": "D087:0087",
+      "phys": "0xD08F7",
+      "module": "D087"
+    },
+    {
+      "opcode": "0x01",
+      "handler": "CD5A:000B",
+      "phys": "0xCD5AB",
+      "module": "CD5A"
+    },
+    {
+      "opcode": "0x02",
+      "handler": "CD5A:00DE",
+      "phys": "0xCD67E",
+      "module": "CD5A"
+    },
+    {
+      "opcode": "0x03",
+      "handler": "CD5A:013F",
+      "phys": "0xCD6DF",
+      "module": "CD5A"
+    },
+    {
+      "opcode": "0x04",
+      "handler": "CD5A:007A",
+      "phys": "0xCD61A",
+      "module": "CD5A"
+    },
+    {
+      "opcode": "0x05",
+      "handler": "CD5A:0196",
+      "phys": "0xCD736",
+      "module": "CD5A"
+    },
+    {
+      "opcode": "0x06",
+      "handler": "CDF4:0003",
+      "phys": "0xCDF43",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x07",
+      "handler": "CDF4:0033",
+      "phys": "0xCDF73",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x08",
+      "handler": "CE59:000D",
+      "phys": "0xCE59D",
+      "module": "CE59"
+    },
+    {
+      "opcode": "0x09",
+      "handler": "CDF4:0061",
+      "phys": "0xCDFA1",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x0A",
+      "handler": "CDF4:0108",
+      "phys": "0xCE048",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x0B",
+      "handler": "CDF4:0190",
+      "phys": "0xCE0D0",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x0C",
+      "handler": "CDF4:02A0",
+      "phys": "0xCE1E0",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x0D",
+      "handler": "CDF4:0218",
+      "phys": "0xCE158",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x0E",
+      "handler": "CDF4:0357",
+      "phys": "0xCE297",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x0F",
+      "handler": "CDF4:03B6",
+      "phys": "0xCE2F6",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x10",
+      "handler": "CDF4:04B1",
+      "phys": "0xCE3F1",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x11",
+      "handler": "CDF4:0520",
+      "phys": "0xCE460",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x12",
+      "handler": "CDF4:05A8",
+      "phys": "0xCE4E8",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x13",
+      "handler": "CDF4:05F9",
+      "phys": "0xCE539",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x14",
+      "handler": "CDF4:061A",
+      "phys": "0xCE55A",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x15",
+      "handler": "CCC0:0031",
+      "phys": "0xCCC31",
+      "module": "CCC0"
+    },
+    {
+      "opcode": "0x16",
+      "handler": "CCC0:007F",
+      "phys": "0xCCC7F",
+      "module": "CCC0"
+    },
+    {
+      "opcode": "0x17",
+      "handler": "D0E5:000D",
+      "phys": "0xD0E5D",
+      "module": "D0E5"
+    },
+    {
+      "opcode": "0x18",
+      "handler": "D0E5:009B",
+      "phys": "0xD0EEB",
+      "module": "D0E5"
+    },
+    {
+      "opcode": "0x19",
+      "handler": "D0E5:00FD",
+      "phys": "0xD0F4D",
+      "module": "D0E5"
+    },
+    {
+      "opcode": "0x1A",
+      "handler": "D0E5:0146",
+      "phys": "0xD0F96",
+      "module": "D0E5"
+    },
+    {
+      "opcode": "0x1B",
+      "handler": "CE59:009F",
+      "phys": "0xCE62F",
+      "module": "CE59"
+    },
+    {
+      "opcode": "0x1C",
+      "handler": "CE82:0005",
+      "phys": "0xCE825",
+      "module": "CE82"
+    },
+    {
+      "opcode": "0x1D",
+      "handler": "CCC0:01A4",
+      "phys": "0xCCDA4",
+      "module": "CCC0"
+    },
+    {
+      "opcode": "0x1E",
+      "handler": "CCC0:000D",
+      "phys": "0xCCC0D",
+      "module": "CCC0"
+    },
+    {
+      "opcode": "0x1F",
+      "handler": "CCC0:038E",
+      "phys": "0xCCF8E",
+      "module": "CCC0"
+    },
+    {
+      "opcode": "0x20",
+      "handler": "CCC0:03A9",
+      "phys": "0xCCFA9",
+      "module": "CCC0"
+    },
+    {
+      "opcode": "0x21",
+      "handler": "D363:0001",
+      "phys": "0xD3631",
+      "module": "D363"
+    },
+    {
+      "opcode": "0x22",
+      "handler": "C2A0:0183",
+      "phys": "0xC2B83",
+      "module": "C2A0"
+    },
+    {
+      "opcode": "0x23",
+      "handler": "CEAA:0003",
+      "phys": "0xCEAA3",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x24",
+      "handler": "CEE1:0001",
+      "phys": "0xCEE11",
+      "module": "CEE1"
+    },
+    {
+      "opcode": "0x25",
+      "handler": "CEAA:0060",
+      "phys": "0xCEB00",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x26",
+      "handler": "CEE1:0933",
+      "phys": "0xCF743",
+      "module": "CEE1"
+    },
+    {
+      "opcode": "0x27",
+      "handler": "CEAA:009A",
+      "phys": "0xCEB3A",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x28",
+      "handler": "CEAA:00B0",
+      "phys": "0xCEB50",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x29",
+      "handler": "CEAA:007D",
+      "phys": "0xCEB1D",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x2A",
+      "handler": "CEE1:02CD",
+      "phys": "0xCF0DD",
+      "module": "CEE1"
+    },
+    {
+      "opcode": "0x2B",
+      "handler": "D059:0001",
+      "phys": "0xD0591",
+      "module": "D059"
+    },
+    {
+      "opcode": "0x2C",
+      "handler": "D059:028A",
+      "phys": "0xD081A",
+      "module": "D059"
+    },
+    {
+      "opcode": "0x2D",
+      "handler": "D059:02BC",
+      "phys": "0xD084C",
+      "module": "D059"
+    },
+    {
+      "opcode": "0x2E",
+      "handler": "D059:0111",
+      "phys": "0xD06A1",
+      "module": "D059"
+    },
+    {
+      "opcode": "0x2F",
+      "handler": "D10F:000B",
+      "phys": "0xD10FB",
+      "module": "D10F"
+    },
+    {
+      "opcode": "0x30",
+      "handler": "D19F:0007",
+      "phys": "0xD19F7",
+      "module": "D19F"
+    },
+    {
+      "opcode": "0x31",
+      "handler": "D10D:001B",
+      "phys": "0xD10EB",
+      "module": "D10D"
+    },
+    {
+      "opcode": "0x32",
+      "handler": "D10D:000B",
+      "phys": "0xD10DB",
+      "module": "D10D"
+    },
+    {
+      "opcode": "0x33",
+      "handler": "CEAA:00C6",
+      "phys": "0xCEB66",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x34",
+      "handler": "CEAA:00F4",
+      "phys": "0xCEB94",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x35",
+      "handler": "CEAA:0122",
+      "phys": "0xCEBC2",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x36",
+      "handler": "CEAA:0152",
+      "phys": "0xCEBF2",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x37",
+      "handler": "CEAA:0182",
+      "phys": "0xCEC22",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x38",
+      "handler": "CEAA:01B2",
+      "phys": "0xCEC52",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x39",
+      "handler": "CEAA:01E2",
+      "phys": "0xCEC82",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x3A",
+      "handler": "CEAA:0212",
+      "phys": "0xCECB2",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x3B",
+      "handler": "CEAA:023E",
+      "phys": "0xCECDE",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x3C",
+      "handler": "CEAA:0298",
+      "phys": "0xCED38",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x3D",
+      "handler": "CEE1:0BF8",
+      "phys": "0xCFA08",
+      "module": "CEE1"
+    },
+    {
+      "opcode": "0x3E",
+      "handler": "CEAA:02D6",
+      "phys": "0xCED76",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x3F",
+      "handler": "CEAA:02F1",
+      "phys": "0xCED91",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x40",
+      "handler": "CEAA:02B9",
+      "phys": "0xCED59",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x41",
+      "handler": "CD77:000F",
+      "phys": "0xCD77F",
+      "module": "CD77"
+    },
+    {
+      "opcode": "0x42",
+      "handler": "CD77:002A",
+      "phys": "0xCD79A",
+      "module": "CD77"
+    },
+    {
+      "opcode": "0x43",
+      "handler": "CEAA:026A",
+      "phys": "0xCED0A",
+      "module": "CEAA"
+    },
+    {
+      "opcode": "0x44",
+      "handler": "CCFC:0005",
+      "phys": "0xCCFC5",
+      "module": "CCFC"
+    },
+    {
+      "opcode": "0x45",
+      "handler": "CCFC:0028",
+      "phys": "0xCCFE8",
+      "module": "CCFC"
+    },
+    {
+      "opcode": "0x46",
+      "handler": "CE82:0102",
+      "phys": "0xCE922",
+      "module": "CE82"
+    },
+    {
+      "opcode": "0x47",
+      "handler": "CE82:0156",
+      "phys": "0xCE976",
+      "module": "CE82"
+    },
+    {
+      "opcode": "0x48",
+      "handler": "CE82:009C",
+      "phys": "0xCE8BC",
+      "module": "CE82"
+    },
+    {
+      "opcode": "0x49",
+      "handler": "CD00:000B",
+      "phys": "0xCD00B",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x4A",
+      "handler": "CD00:0339",
+      "phys": "0xCD339",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x4B",
+      "handler": "CD00:034F",
+      "phys": "0xCD34F",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x4C",
+      "handler": "CD00:0365",
+      "phys": "0xCD365",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x4D",
+      "handler": "CD00:03C9",
+      "phys": "0xCD3C9",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x4E",
+      "handler": "CD00:02B9",
+      "phys": "0xCD2B9",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x4F",
+      "handler": "CD00:0491",
+      "phys": "0xCD491",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x50",
+      "handler": "CD00:0551",
+      "phys": "0xCD551",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x51",
+      "handler": "CD00:04DD",
+      "phys": "0xCD4DD",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x52",
+      "handler": "CD00:042D",
+      "phys": "0xCD42D",
+      "module": "CD00"
+    },
+    {
+      "opcode": "0x53",
+      "handler": "D0FC:0061",
+      "phys": "0xD1021",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x54",
+      "handler": "D0FC:0084",
+      "phys": "0xD1044",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x55",
+      "handler": "D0FC:000D",
+      "phys": "0xD0FCD",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x56",
+      "handler": "D0FC:00AE",
+      "phys": "0xD106E",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x57",
+      "handler": "D0FC:00CC",
+      "phys": "0xD108C",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x58",
+      "handler": "CD94:000F",
+      "phys": "0xCD94F",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x59",
+      "handler": "D0FC:00EA",
+      "phys": "0xD10AA",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x5A",
+      "handler": "D0FC:00FB",
+      "phys": "0xD10BB",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x5B",
+      "handler": "D0FC:010B",
+      "phys": "0xD10CB",
+      "module": "D0FC"
+    },
+    {
+      "opcode": "0x5C",
+      "handler": "CEE1:12C9",
+      "phys": "0xD00D9",
+      "module": "CEE1"
+    },
+    {
+      "opcode": "0x5D",
+      "handler": "CEE1:12DA",
+      "phys": "0xD00EA",
+      "module": "CEE1"
+    },
+    {
+      "opcode": "0x5E",
+      "handler": "CD94:0024",
+      "phys": "0xCD964",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x5F",
+      "handler": "CD94:0056",
+      "phys": "0xCD996",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x60",
+      "handler": "CD94:00B0",
+      "phys": "0xCD9F0",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x61",
+      "handler": "CD94:01FE",
+      "phys": "0xCDB3E",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x62",
+      "handler": "CD94:0108",
+      "phys": "0xCDA48",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x63",
+      "handler": "CD94:0130",
+      "phys": "0xCDA70",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x64",
+      "handler": "CD94:0177",
+      "phys": "0xCDAB7",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x65",
+      "handler": "CD94:0235",
+      "phys": "0xCDB75",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x66",
+      "handler": "CD94:02A4",
+      "phys": "0xCDBE4",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x67",
+      "handler": "CD94:04B2",
+      "phys": "0xCDDF2",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x68",
+      "handler": "D19F:04A5",
+      "phys": "0xD1E95",
+      "module": "D19F"
+    },
+    {
+      "opcode": "0x69",
+      "handler": "CD94:04FA",
+      "phys": "0xCDE3A",
+      "module": "CD94"
+    },
+    {
+      "opcode": "0x6A",
+      "handler": "CDF4:00B4",
+      "phys": "0xCDFF4",
+      "module": "CDF4"
+    },
+    {
+      "opcode": "0x6B",
+      "handler": "CEAA:0020",
+      "phys": "0xCEAC0",
+      "module": "CEAA"
+    }
+  ],
+  "coverage_summary": {
+    "total_bytes": 262144,
+    "code_bytes": 141163,
+    "data_bytes": 7508,
+    "header_bytes": 136,
+    "vector_bytes": 20,
+    "padding_bytes": 113317,
+    "unaccounted_bytes": 0,
+    "functions_total": 769,
+    "functions_covered": 769
+  }
+}

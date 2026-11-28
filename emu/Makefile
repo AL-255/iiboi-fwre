@@ -19,6 +19,7 @@ CORE_SRCS := \
     src/board_tbc.c \
     src/board_acqm.c \
     src/video_out.c \
+    src/front_panel.c \
     src/machine.c
 
 CORE_OBJS := $(CORE_SRCS:.c=.o)

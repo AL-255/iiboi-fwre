@@ -371,6 +371,15 @@ static uint8_t exp_io_read8(void *ctx, uint16_t port) {
     case 0x0A20: return (uint8_t)(exp->dsy_ipc_ext[0] & 0xFFU);
     case 0x0A22: return (uint8_t)(exp->dsy_ipc_ext[1] & 0xFFU);
 
+    /* Front-Panel Rotary Encoders & LED Drivers (0x2028..0x203C) */
+    case 0x2028: return exp->fp_ctrl0;
+    case 0x202C: return (uint8_t)(exp->fp_enc[0] & 0x3FU);
+    case 0x202E: return (uint8_t)(exp->fp_enc[1] & 0x3FU);
+    case 0x2030: return exp->fp_status;
+    case 0x2038: return exp->fp_led_ctrl[0];
+    case 0x203A: return exp->fp_led_ctrl[1];
+    case 0x203C: return exp->fp_led_ctrl[2];
+
     /* 8253 PIT */
     case 0x3100: return pit_read_ch(&exp->pit, 0);
     case 0x3102: return pit_read_ch(&exp->pit, 1);
@@ -382,8 +391,15 @@ static uint8_t exp_io_read8(void *ctx, uint16_t port) {
         exp->pic[0].irr &= (uint8_t)~(1U << 2);
         return 0x00;
 
-    /* Intel 8279 KBD/DISP */
+    /* Intel 8279 KBD/DISP (0x3300=Data, 0x3302=Cmd/Status) */
     case 0x3300: {
+        if (exp->k8279_read_sensor) {
+            uint8_t v = exp->k8279_sensor[exp->k8279_sensor_addr & 0x07U];
+            if (exp->k8279_auto_inc) {
+                exp->k8279_sensor_addr = (uint8_t)((exp->k8279_sensor_addr + 1U) & 0x07U);
+            }
+            return v;
+        }
         uint8_t v = exp->k8279_disp[exp->k8279_addr & 0x0FU];
         if (exp->k8279_auto_inc) {
             exp->k8279_addr = (uint8_t)((exp->k8279_addr + 1U) & 0x0FU);
@@ -391,11 +407,19 @@ static uint8_t exp_io_read8(void *ctx, uint16_t port) {
         return v;
     }
     case 0x3302:
-        return 0x00; /* Status: FIFO empty, ready */
+        return exp->k8279_status;
 
-    /* Misc system ports */
+    /* Misc system & Aux/Touch/Button ports (0x3400, 0x3700..0x370C, 0x3720/0x3722) */
     case 0x3400: return exp->aux_latch_3400;
+    case 0x3700: return exp->aux_stat_3700[0];
+    case 0x3702: return exp->aux_stat_3700[1];
+    case 0x3704: return exp->aux_stat_3700[2];
+    case 0x3706: return exp->aux_stat_3700[3];
+    case 0x3708: return exp->aux_stat_3700[4];
+    case 0x370A: return exp->aux_stat_3700[5];
+    case 0x370C: return exp->aux_stat_3700[6];
     case 0x3720: return (uint8_t)(exp->aux_irq_stat & 0xFFU);
+    case 0x3722: return exp->aux_irq_ctrl;
     case 0x3800: return (uint8_t)(exp->beeper_tone & 0xFFU);
     case 0x3900: return exp->diag_jumpers;
 
@@ -512,6 +536,21 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     case 0x0A20: exp->dsy_ipc_ext[0] = (uint16_t)((exp->dsy_ipc_ext[0] & 0xFF00U) | val); return;
     case 0x0A22: exp->dsy_ipc_ext[1] = (uint16_t)((exp->dsy_ipc_ext[1] & 0xFF00U) | val); return;
 
+    /* Front-Panel Rotary Encoders & LED Drivers (0x2028..0x203C) */
+    case 0x2028:
+        exp->fp_ctrl0 = val;
+        if (val & 0x02U) {
+            /* Reset strobe on bit 1 */
+            exp->fp_status &= (uint8_t)~0x01U;
+        }
+        return;
+    case 0x202C: exp->fp_enc[0] = (uint8_t)(val & 0x3FU); return;
+    case 0x202E: exp->fp_enc[1] = (uint8_t)(val & 0x3FU); return;
+    case 0x2030: exp->fp_status = val; return;
+    case 0x2038: exp->fp_led_ctrl[0] = val; return;
+    case 0x203A: exp->fp_led_ctrl[1] = val; return;
+    case 0x203C: exp->fp_led_ctrl[2] = val; return;
+
     /* 8253 PIT */
     case 0x3100: pit_write_ch(&exp->pit, 0, val); return;
     case 0x3102: pit_write_ch(&exp->pit, 1, val); return;
@@ -523,7 +562,7 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
         exp->pic[0].irr &= (uint8_t)~(1U << 2);
         return;
 
-    /* Intel 8279 KBD/DISP */
+    /* Intel 8279 KBD/DISP (0x3300=Data, 0x3302=Cmd/Status) */
     case 0x3300:
         exp->k8279_disp[exp->k8279_addr & 0x0FU] = val;
         if (exp->k8279_auto_inc) {
@@ -534,18 +573,44 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
         uint8_t cmd = (uint8_t)(val & 0xE0U);
         if (cmd == 0x00U) {
             exp->k8279_mode = val;
-        } else if (cmd == 0x80U || cmd == 0x90U) {
-            exp->k8279_addr     = (uint8_t)(val & 0x0FU);
-            exp->k8279_auto_inc = (val & 0x10U) != 0;
+        } else if (cmd == 0x40U) {
+            /* 0x40..0x5F: Read FIFO / Sensor RAM (0x50 = auto-increment from addr 0) */
+            exp->k8279_read_sensor = true;
+            exp->k8279_sensor_addr = (uint8_t)(val & 0x07U);
+            exp->k8279_auto_inc    = (val & 0x10U) != 0;
+        } else if (cmd == 0x60U) {
+            /* 0x60..0x7F: Read Display RAM */
+            exp->k8279_read_sensor = false;
+            exp->k8279_addr        = (uint8_t)(val & 0x0FU);
+            exp->k8279_auto_inc    = (val & 0x10U) != 0;
+        } else if (cmd == 0x80U) {
+            /* 0x80..0x9F: Write Display RAM (0x90 = auto-increment from addr 0) */
+            exp->k8279_read_sensor = false;
+            exp->k8279_addr        = (uint8_t)(val & 0x0FU);
+            exp->k8279_auto_inc    = (val & 0x10U) != 0;
         } else if (cmd == 0xC0U) {
+            /* Clear Display / FIFO / Status */
             memset(exp->k8279_disp, 0, sizeof(exp->k8279_disp));
+            exp->k8279_status = 0x00U;
+        } else if (cmd == 0xE0U) {
+            /* End Interrupt / Error Mode Set */
+            exp->k8279_status &= (uint8_t)~0x0FU;
+            exp->pic[0].irr &= (uint8_t)~(1U << 4);
         }
         return;
     }
 
-    /* Misc system ports */
+    /* Misc system & Aux/Touch/Button ports */
     case 0x3400: exp->aux_latch_3400 = val; return;
+    case 0x3700: exp->aux_stat_3700[0] = val; return;
+    case 0x3702: exp->aux_stat_3700[1] = val; return;
+    case 0x3704: exp->aux_stat_3700[2] = val; return;
+    case 0x3706: exp->aux_stat_3700[3] = val; return;
+    case 0x3708: exp->aux_stat_3700[4] = val; return;
+    case 0x370A: exp->aux_stat_3700[5] = val; return;
+    case 0x370C: exp->aux_stat_3700[6] = val; return;
     case 0x3720: exp->aux_irq_stat = (uint16_t)((exp->aux_irq_stat & 0xFF00U) | val); return;
+    case 0x3722: exp->aux_irq_ctrl = val; return;
     case 0x3800: exp->beeper_tone = (uint16_t)((exp->beeper_tone & 0xFF00U) | val); return;
     case 0x3900: exp->diag_jumpers = val; return;
 
@@ -745,9 +810,28 @@ void board_exp_reset(board_exp_t *exp) {
 
     memset(&exp->pit, 0, sizeof(exp->pit));
     memset(exp->k8279_disp, 0, sizeof(exp->k8279_disp));
-    exp->k8279_addr     = 0;
-    exp->k8279_mode     = 0;
-    exp->k8279_auto_inc = false;
+    /* Sensor RAM idle state:
+     *   Bytes 0..5 = 0x00 (no IR touchscreen beams broken; active-high)
+     *   Bytes 6..7 = 0xFF (all 11 front-panel pushbuttons released; active-low) */
+    memset(exp->k8279_sensor, 0, 6);
+    exp->k8279_sensor[6]    = 0xFFU;
+    exp->k8279_sensor[7]    = 0xFFU;
+    exp->k8279_addr         = 0;
+    exp->k8279_sensor_addr  = 0;
+    exp->k8279_mode         = 0;
+    exp->k8279_status       = 0;
+    exp->k8279_auto_inc     = false;
+    exp->k8279_read_sensor  = false;
+
+    exp->fp_ctrl0           = 0;
+    exp->fp_enc[0]          = 0;
+    exp->fp_enc[1]          = 0;
+    exp->fp_status          = 0;
+    memset(exp->fp_led_ctrl, 0, sizeof(exp->fp_led_ctrl));
+    exp->touch_active       = false;
+    exp->touch_row          = -1;
+    exp->touch_col          = -1;
+    exp->fp_btn_mask        = 0;
 
     memset(&exp->duart, 0, sizeof(exp->duart));
     memset(&exp->gpib, 0, sizeof(exp->gpib));
@@ -758,7 +842,9 @@ void board_exp_reset(board_exp_t *exp) {
     exp->diag_led        = 0;
     exp->beeper_tone     = 0;
     exp->aux_latch_3400  = 0;
+    memset(exp->aux_stat_3700, 0, sizeof(exp->aux_stat_3700));
     exp->aux_irq_stat    = 0;
+    exp->aux_irq_ctrl    = 0;
     exp->dsy_ipc_ctrl    = 0;
     exp->dsy_ipc_ext[0]  = 0;
     exp->dsy_ipc_ext[1]  = 0;
@@ -794,6 +880,12 @@ int board_exp_step(board_exp_t *exp, int max_cycles) {
 
         pit_step(exp, cyc);
 
+        /* Forward DSY->EXP IBCS IRQ onto Slave1 IR6 (INT 0x2E) */
+        if (exp->ipc && exp->ipc->dsy_irq_to_exp) {
+            exp->ipc->dsy_irq_to_exp = false;
+            board_exp_raise_irq(exp, 1, 6);
+        }
+
         total += cyc;
     }
     return total;
@@ -821,4 +913,102 @@ void board_exp_gpib_rx(board_exp_t *exp, uint8_t ch) {
     if (exp->gpib.imr0 & 0x20U) {
         board_exp_raise_irq(exp, 2, 2); /* Slave2 IR2 -> vector 0x3A */
     }
+}
+
+/* ============================================================================
+ * Front-Panel Hardware Input / LED Helpers
+ *
+ * Verified against re/exp/src/common/hw_drivers.c:
+ *   - 8279 Sensor Matrix (cmd 0x50 -> 8 bytes @ 0x3300, IRQ = Master IR4 / INT 0x24):
+ *       * 11 Front-Panel Buttons: bits 0x30..0x36 (byte 6), 0x38..0x3B (byte 7), active-low
+ *       * 11x22 IR Touchscreen:   row bits 0x20..0x2A (row = 0x2A - bit),
+ *                                 col bits 0x0A..0x1F (col = 0x1F - bit), active-high
+ *   - 8279 Display RAM (cmd 0x90 -> 8 bytes @ 0x3300):
+ *       * 8 Front-Panel LEDs mapped via F5F3:10FA = {0,1,2,3,4,7,5,6}
+ *   - Rotary Encoders (0x202C / 0x202E, IRQ = Slave2 IR0 / INT 0x38):
+ *       * 6-bit counters [0..63], signed wrap-around delta in [-32, +31]
+ * ============================================================================ */
+
+void board_exp_set_button(board_exp_t *exp, int btn_idx, bool pressed) {
+    if (!exp || btn_idx < 0 || btn_idx >= EXP_FP_NUM_BUTTONS) return;
+
+    /* Map btn_idx 0..10 to 8279 sensor bit index: 0..6 -> 0x30..0x36, 7..10 -> 0x38..0x3B */
+    int bit_pos = (btn_idx < 7) ? (0x30 + btn_idx) : (0x38 + (btn_idx - 7));
+    int byte_i  = bit_pos >> 3;
+    uint8_t mask = (uint8_t)(1U << (bit_pos & 7));
+
+    if (pressed) {
+        exp->k8279_sensor[byte_i] &= (uint8_t)~mask; /* active-low */
+        exp->fp_btn_mask |= (uint16_t)(1U << btn_idx);
+    } else {
+        exp->k8279_sensor[byte_i] |= mask;
+        exp->fp_btn_mask &= (uint16_t)~(1U << btn_idx);
+    }
+
+    exp->k8279_status |= 0x01U; /* Sensor matrix change pending */
+    board_exp_raise_irq(exp, 0, 4); /* Master IR4 -> INT 0x24 */
+}
+
+void board_exp_set_touch(board_exp_t *exp, bool active, int row, int col) {
+    if (!exp) return;
+
+    /* Clear all IR touchscreen beam bits (bytes 0..5) */
+    memset(exp->k8279_sensor, 0, 6);
+
+    if (active) {
+        if (row < 0) row = 0;
+        if (row >= EXP_TOUCH_ROWS) row = EXP_TOUCH_ROWS - 1;
+        if (col < 0) col = 0;
+        if (col >= EXP_TOUCH_COLS) col = EXP_TOUCH_COLS - 1;
+
+        /* Firmware decodes row = 0x2A - bit (0x20..0x2A), col = 0x1F - bit (0x0A..0x1F) */
+        int row_bit = 0x2A - row;
+        int col_bit = 0x1F - col;
+
+        exp->k8279_sensor[row_bit >> 3] |= (uint8_t)(1U << (row_bit & 7));
+        exp->k8279_sensor[col_bit >> 3] |= (uint8_t)(1U << (col_bit & 7));
+
+        exp->touch_active = true;
+        exp->touch_row    = row;
+        exp->touch_col    = col;
+
+        /* Mirror touch coordinates into Aux status registers (0x3700/0x3706/0x3720) */
+        exp->aux_stat_3700[0] = (uint8_t)(((row & 0x0FU) << 4) | (col & 0x0FU));
+        exp->aux_stat_3700[3] = (uint8_t)(0x80U | (col & 0x1FU));
+        exp->aux_irq_stat    |= 0x08U;
+    } else {
+        exp->touch_active = false;
+        exp->touch_row    = -1;
+        exp->touch_col    = -1;
+        exp->aux_stat_3700[3] &= (uint8_t)~0x80U;
+        exp->aux_irq_stat     &= (uint16_t)~0x08U;
+    }
+
+    exp->k8279_status |= 0x01U;
+    board_exp_raise_irq(exp, 0, 4); /* Master IR4 -> INT 0x24 */
+}
+
+void board_exp_turn_knob(board_exp_t *exp, int knob_idx, int delta) {
+    if (!exp || knob_idx < 0 || knob_idx > 1 || delta == 0) return;
+
+    int cur = (int)(exp->fp_enc[knob_idx] & 0x3FU);
+    int nxt = (cur + delta) & 0x3F;
+    exp->fp_enc[knob_idx] = (uint8_t)nxt;
+
+    /* Raise Slave2 IR0 (INT 0x38 -> front_panel_knob_isr @ F736:0000) */
+    board_exp_raise_irq(exp, 2, 0);
+}
+
+uint8_t board_exp_get_8279_leds(const board_exp_t *exp) {
+    if (!exp) return 0;
+    /* F5F3:10FA maps logical LED 0..7 to bit positions {0,1,2,3,4,7,5,6} in k8279_disp[0] */
+    static const uint8_t led_bit[8] = { 0, 1, 2, 3, 4, 7, 5, 6 };
+    uint8_t raw = exp->k8279_disp[0];
+    uint8_t out = 0;
+    for (int i = 0; i < 8; i++) {
+        if (raw & (1U << led_bit[i])) {
+            out |= (uint8_t)(1U << i);
+        }
+    }
+    return out;
 }

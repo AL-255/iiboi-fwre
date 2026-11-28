@@ -36,6 +36,7 @@ typedef struct {
     uint8_t     ctrl2;            /* 0x0012 (bit7=unblank, [2:0]=serial shift) */
     uint32_t    serial_shift_reg; /* Captured 24-bit boot config / 8-bit DAC */
     uint32_t    serial_shift_bits;
+    uint8_t     crt_intensity;    /* Latched CRT intensity DAC (0..255, default 224) */
 
     /* PCS1: MC6845 / HD6345 CRTC (0x0080/0x0082) */
     uint8_t     crtc_idx;

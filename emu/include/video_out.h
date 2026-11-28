@@ -14,12 +14,23 @@
  * Each bit plane has stride 0x60 (96 bytes = 768 bits) per column.
  * ============================================================================ */
 
-#define VIDEO_WIDTH   DSY_FB_COLS   /* 560 */
-#define VIDEO_HEIGHT  DSY_FB_ROWS   /* 704 */
+#define VIDEO_WIDTH   DSY_FB_COLS   /* 560 native horizontal scan columns */
+#define VIDEO_HEIGHT  DSY_FB_ROWS   /* 704 native vertical dots per column */
 
-/* Render DSY Bit Plane 1, Bit Plane 2, Trace Plane + Color Map LUT into RGB24 buffer
- * (size VIDEO_WIDTH * VIDEO_HEIGHT * 3 bytes). Returns number of non-background pixels. */
+/* Authentic Tektronix 11801 landscape CRT viewport (upright left-to-right) */
+#define VIDEO_CRT_W   704
+#define VIDEO_CRT_H   560
+
+/* Render DSY Bit Plane 1, Bit Plane 2, Trace Plane + Color Map LUT + CRT Intensity
+ * into native 560x704 upright RGB24 buffer. Returns number of non-background pixels. */
 uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24);
+
+/* Render DSY CRT into a landscape RGB24 viewport (e.g. 704x560) with upright left-to-right
+ * orientation, Color Map LUT, CRT Intensity DAC, user brightness (0..255), and subtle
+ * Tektronix CRT phosphor/graticule aesthetics. Returns active pixel count. */
+uint32_t video_render_crt_landscape(const board_dsy_t *dsy, uint8_t *rgb24,
+                                    int dst_w, int dst_h,
+                                    uint8_t user_brightness, bool show_graticule);
 
 /* Write current DSY framebuffer to a binary P6 PPM image file. Returns 0 on success. */
 int video_dump_ppm(const board_dsy_t *dsy, const char *path);

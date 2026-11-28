@@ -28,22 +28,24 @@ emu/
 │   ├── board_dsy.h        # Display Subsystem board
 │   ├── board_tbc.h        # Time Base Controller board
 │   ├── board_acqm.h       # Acquisition MPU board
-│   ├── video_out.h        # 560x704 CRT renderer (PPM + optional SDL2)
+│   ├── video_out.h        # 560x704 upright CRT + 704x560 landscape CRT renderer
+│   ├── front_panel.h      # Interactive 1160x720 Tektronix 11801 front-panel GUI
 │   └── machine.h          # Multi-processor machine glue
 ├── src/
 │   ├── cpu_x86.c          # 80186/80286 real-mode + 80287 FPU core
 │   ├── i186_pcb.c         # 80186 integrated PCB (CS, Timers 0-2, DMA 0-1, PIC)
 │   ├── cpu_6809.c         # Motorola MC6809 core
 │   ├── ipc_bus.c          # IPC FIFOs
-│   ├── board_exp.c        # EXP board & peripherals
-│   ├── board_dsy.c        # DSY board & video/CRTC/IBCS peripherals
+│   ├── board_exp.c        # EXP board & front-panel/8279/encoder/touch peripherals
+│   ├── board_dsy.c        # DSY board & video/CRTC/LUT/DAC/IBCS peripherals
 │   ├── board_tbc.c        # TBC board & timebase/arbiter peripherals
 │   ├── board_acqm.c       # ACQM board & FPGA/ADC/EEPROM peripherals
-│   ├── video_out.c        # PPM export & optional SDL2 display
+│   ├── video_out.c        # Upright & landscape CRT compositor + PPM export
+│   ├── front_panel.c      # Software RGB24 + SDL2 interactive Tektronix 11801 front panel
 │   ├── machine.c          # Lockstep multi-CPU scheduler
 │   └── main.c             # CLI frontend
 └── tests/
-    └── test_boot.c        # Automated standalone & integrated boot test suite
+    └── test_boot.c        # Automated boot, POST, CRT & front-panel GUI test suite
 ```
 
 ## Building
@@ -74,11 +76,27 @@ make clean
 ./tek11801_emu --fw-dir ../firmware --boards exp --cycles 50000000 --rs232-cmd "ID?"
 ```
 
-### Interactive SDL2 Display
+### Interactive SDL2 Front-Panel GUI
 ```bash
-./tek11801_emu --fw-dir ../firmware --boards all --acqm-bypass --sdl --scale 1
+./tek11801_emu --fw-dir ../firmware --boards all --acqm-bypass --exp-bypass --gui --scale 1
 ```
-Press `Esc` or close the window to exit.
+Opens the interactive **1160×720 Tektronix 11801 Front-Panel GUI** featuring a recessed **704×560 landscape CRT** (upright left-to-right), working **11×22 infrared touchscreen**, **11 tactile pushbuttons with live LEDs**, **dual rotary knobs + CRT intensity knob**, **3 sampling-head bay indicators**, and a compact live CPU/POST/input status bar.
+
+### Headless Front-Panel Snapshot (No X11/Wayland Required)
+```bash
+./tek11801_emu --fw-dir ../firmware --boards all --cycles 20000000 \
+               --acqm-bypass --exp-bypass --panel-dump tek11801_panel.ppm
+```
+
+### Interactive GUI Controls & Hardware Port Mapping
+
+| Control | Mouse / Keyboard | Exact Tektronix 11801 Hardware Wiring (verified against `re/exp/` & `re/dsy/`) |
+|---|---|---|
+| **CRT Touchscreen** | Click / drag directly on CRT | Maps pixel `(x,y)` -> 11×22 IR grid `(row 0..10, col 0..21)` -> Intel 8279 Sensor RAM (`0x3300`/`0x3302` cmd `0x50`: row bits `0x20..0x2A`, col bits `0x0A..0x1F`, active-high) + Master PIC IR4 (`INT 0x24`) + aux status mirror (`0x3700`/`0x3706`/`0x3720`) |
+| **Major Menu & Acq Buttons** | Click button or press `1`..`5`, `C`, `A`, `H`, `Space`, `S`, `E` | 11 front-panel pushbuttons (`WAVEFORM`, `TRIGGER`, `MEASURE`, `UTILITY`, `STORE`, `CLR MENU`, `AUTOSET`, `HARDCOPY`, `RUN/STOP`, `SINGLE`, `ENHANCED`) -> Intel 8279 Sensor RAM bits `0x30..0x36`, `0x38..0x3B` (active-low) + Master PIC IR4 (`INT 0x24`) |
+| **Front-Panel LEDs** | Live indicator dots | Driven by EXP 8279 Display RAM (`0x3300` cmd `0x90`, bit table `F5F3:10FA` `{0,1,2,3,4,7,5,6}`), `0x2038..0x203C` (`IO_FP_LED_CTRL_0..2`), and `0x8002` (`IO_DIAG_LED_PORT`) |
+| **Knob 1 / Knob 2** | Mouse wheel, click-drag, `[-]`/`[+]` buttons, or `[` / `]` and `;` / `'` | 6-bit wrap-around shaft encoders (`0..63`) at `0x202C` (`IO_FP_ENC_LO`) and `0x202E` (`IO_FP_ENC_HI`) + Slave2 PIC IR0 (`INT 0x38` -> `front_panel_knob_isr @ F736:0000`) |
+| **CRT Intensity / Graticule** | Intensity knob or `-` / `=`, `G` to toggle graticule | Scales DSY CRT phosphor brightness alongside `DSY_CTRL2` (`0x0012`) serial shift DAC & Color Map LUT (`0x0192..0x019E`); `Esc` quits |
 
 ### CLI Options
 | Flag | Description |
@@ -86,8 +104,9 @@ Press `Esc` or close the window to exit.
 | `--fw-dir <dir>` | Path to glued firmware binaries (default: `../firmware`) |
 | `--boards <list>` | Comma-separated subset of `all,exp,dsy,tbc,acqm` (default: `all`) |
 | `--cycles <N>` | Total x86 cycles to run in headless mode (default: `50000000`) |
-| `--dump-ppm <file>` | Write the 560×704 DSY CRT framebuffer to a binary P6 PPM image |
-| `--sdl` | Open an interactive SDL2 display window (when built with SDL2) |
+| `--dump-ppm <file>` | Write the native 560×704 DSY CRT framebuffer to a binary P6 PPM image |
+| `--panel-dump <file>` | Software-render the full 1160×720 front panel + live CRT to a P6 PPM (works headlessly) |
+| `--gui`, `--sdl` | Open the interactive SDL2 Tektronix 11801 front-panel GUI (when built with SDL2) |
 | `--scale <N>` | Integer scaling factor for SDL2 window (default: `1`) |
 | `--rs232-cmd <str>` | Queue an ASCII command (e.g. `ID?`) into EXP SCN2681 RS-232 RX |
 | `--acqm-bypass` | Assert ACQM jumper bit 0 to bypass the Executive boot handshake |
@@ -97,13 +116,13 @@ Press `Esc` or close the window to exit.
 
 ## Verified Boot Milestones & Known Limits
 
-All 5 real glued ROMs in `firmware/` boot and execute under `make test` (**26/26 passing in <2s**):
+All 5 real glued ROMs in `firmware/` boot and execute under `make test` (**42/42 passing in <2s**):
 
 - **EXP (80286 + 80287)**:
   - Normal POST mode: Passes 14 consecutive POST stages (`0x1F`..`0x12`: 16-bit walking-1 RAM, BHE#/A0 byte-enable isolation, 192 KiB RAM march, system status `0x8040` / MMU bank mirror, Common + Bank 0 + Bank 1 ROM location & interleaved Fletcher-16 checksums, 8253 PIT Ch0 `INT 0x22` & Ch1 `INT 0x38`). Stops at POST `0x11` (board-level hardware expansion RAM/peripheral check).
   - POST-bypass mode (`--exp-bypass`): Boots directly into **Hunter & Ready VRTX/86 Rev. 3.04** (`VRTX_INIT` + `VRTX_GO`), switches tasks across Bank 0 (`MMU=0x01`) and Bank 1 (`MMU=0x05`), executes 80287 FPU instructions, and services 50 Hz 8253 PIT ticks via cascaded 8259A PICs with 0 undefined opcodes.
 - **DSY (80186)**:
-  - Configures MC6845 CRTC (`R1=0x2C`, `R6=0x23`), passes RAMless SRAM walking-1 & 5-pass march, renders the `"Diagnostics in Progress"` banner to Bit Plane 1 (775 active pixels, exportable via `--dump-ppm` to a 560×704 P6 PPM), passes C Kernel POST tests `0xFD..0xF8` (U612/U602 ROM location & Fletcher-16 checksums, DMA0, DMA1), and enters Timer 0 (`0xF7`, subtest 1 passes; subtest 2's tight 9–14 iteration cycle-calibration window is sensitive to exact per-instruction 80186 bus-cycle timing).
+  - Configures MC6845 CRTC (`R1=0x2C`, `R6=0x23`), passes RAMless SRAM walking-1 & 5-pass march, renders the upright `"Diagnostics in Progress"` banner to Bit Plane 1, passes **all 9 C Kernel POST tests `0xFD..0xF5`** (U612/U602 ROM location & Fletcher-16 checksums, DMA0, DMA1, Timer 0, Timer 1, Timer 2), and enters Executive Communication (`0xF4`).
 - **TBC (80186)**:
   - Passes CPU register walking patterns, 80186 Chip-Select readback, relocates PCB via `RELREG=0x337F` to memory `0x37F00`, passes stackless U400/U410 ROM Fletcher-16 checksums and Static RAM tests, enters C POST (`EEE5`), passes Timer 0/1/2 tests (124k+ IRQs), and reaches the Interrupt Controller / PCB test (`E733`).
 - **ACQM (MC6809)**:

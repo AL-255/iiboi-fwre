@@ -1,5 +1,6 @@
 #include "machine.h"
 #include "video_out.h"
+#include "front_panel.h"
 #include "emu_common.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,8 +20,9 @@ static void print_usage(const char *prog) {
         "  --fw-dir <dir>       Firmware directory (default: ../firmware)\n"
         "  --boards <list>      Comma-separated: all,exp,dsy,tbc,acqm (default: all)\n"
         "  --cycles <N>         Total x86 cycles to execute (default: 50000000)\n"
-        "  --dump-ppm <file>    Dump DSY framebuffer to PPM image on exit\n"
-        "  --sdl                Open interactive SDL2 window (if built with SDL2)\n"
+        "  --dump-ppm <file>    Dump native 560x704 DSY CRT framebuffer to PPM on exit\n"
+        "  --panel-dump <file>  Dump full 1160x720 front-panel + live CRT PPM (headless)\n"
+        "  --gui, --sdl         Open interactive Tektronix 11801 SDL2 front-panel GUI\n"
         "  --scale <N>          SDL2 window integer scale (default: 1)\n"
         "  --rs232-cmd <str>    Queue ASCII command string into EXP RS-232 RX\n"
         "  --acqm-bypass        Set ACQM bypass-exec-handshake jumper (bit 0)\n"
@@ -44,10 +46,11 @@ static uint32_t parse_boards(const char *s) {
 int main(int argc, char **argv) {
     const char *fw_dir = "../firmware";
     const char *ppm_path = NULL;
+    const char *panel_dump_path = NULL;
     const char *rs232_cmd = NULL;
     uint32_t boards = TEK_BOARD_ALL;
     uint64_t total_cycles = 50000000ULL;
-    bool use_sdl = false;
+    bool use_gui = false;
     bool trace = false;
     bool acqm_bypass = false;
     bool exp_bypass = false;
@@ -62,10 +65,12 @@ int main(int argc, char **argv) {
             total_cycles = strtoull(argv[++i], NULL, 0);
         } else if (strcmp(argv[i], "--dump-ppm") == 0 && i + 1 < argc) {
             ppm_path = argv[++i];
+        } else if (strcmp(argv[i], "--panel-dump") == 0 && i + 1 < argc) {
+            panel_dump_path = argv[++i];
         } else if (strcmp(argv[i], "--rs232-cmd") == 0 && i + 1 < argc) {
             rs232_cmd = argv[++i];
-        } else if (strcmp(argv[i], "--sdl") == 0) {
-            use_sdl = true;
+        } else if (strcmp(argv[i], "--gui") == 0 || strcmp(argv[i], "--sdl") == 0) {
+            use_gui = true;
         } else if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc) {
             sdl_scale = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--acqm-bypass") == 0) {
@@ -123,32 +128,41 @@ int main(int argc, char **argv) {
         board_exp_rs232_rx(&m->exp, '\r');
     }
 
-    video_sdl_t *sdl = NULL;
-    if (use_sdl) {
-        sdl = video_sdl_create("Tektronix 11801 Digital Sampling Oscilloscope", sdl_scale);
+    front_panel_state_t fp;
+    front_panel_init(&fp);
+
+    front_panel_sdl_t *sdl = NULL;
+    if (use_gui) {
+        sdl = front_panel_sdl_create("Tektronix 11801 Digital Sampling Oscilloscope", sdl_scale);
+        if (!sdl) {
+            use_gui = false;
+        }
     }
 
     const int slice = 4000;
     uint64_t ran = 0;
-    uint64_t next_frame = 200000;
+    uint64_t next_frame = 120000;
 
-    while (use_sdl ? !video_sdl_poll_quit(sdl) : (ran < total_cycles)) {
+    while (use_gui ? !front_panel_sdl_poll(sdl, &fp, m) : (ran < total_cycles)) {
         tek11801_step_slice(m, slice);
         ran += (uint64_t)slice;
 
         if (sdl && ran >= next_frame) {
-            video_sdl_present(sdl, &m->dsy);
-            next_frame = ran + 200000;
+            front_panel_sdl_present(sdl, &fp, m);
+            next_frame = ran + 120000;
         }
     }
 
     if (ppm_path && (boards & TEK_BOARD_DSY)) {
         video_dump_ppm(&m->dsy, ppm_path);
     }
+    if (panel_dump_path) {
+        front_panel_dump_ppm(&fp, m, panel_dump_path);
+    }
 
     tek11801_print_status(m);
 
-    if (sdl) video_sdl_destroy(sdl);
+    if (sdl) front_panel_sdl_destroy(sdl);
     free(m);
     return 0;
 }

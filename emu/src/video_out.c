@@ -44,11 +44,16 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
         }
     }
 
+    /* CRT Intensity DAC scaling from DSY_CTRL2 serial shift DAC (0x0012):
+     * Keep a gentle visible floor (55%..100%) so early boot banners are always legible. */
+    uint32_t dac_scale = 140U + ((uint32_t)dsy->crt_intensity * 115U) / 255U;
+
     /* Vertical-scan CRT:
-     *   Column col = 0..559 (horizontal X)
-     *   Row    row = 0..703 (vertical Y)
+     *   Column col = 0..559 (horizontal X, left-to-right)
+     *   Row    row = 0..703 (vertical Y, top-to-bottom)
      *   Each column occupies 0x60 (96) bytes = 768 bits in Bit Plane 1 & 2.
      *   Within each 16-bit little-endian word, MSB (bit 15) is the top-most pixel.
+     *   Verified against real DSY ROM: "Diagnostics in Progress" reads upright left-to-right.
      */
     for (int col = 0; col < VIDEO_WIDTH; col++) {
         uint32_t col_off = (uint32_t)col * DSY_COL_STRIDE;
@@ -89,6 +94,12 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
                 default_palette_rgb(idx, &r, &g, &b);
             }
 
+            if (idx != 0) {
+                r = (uint8_t)(((uint32_t)r * dac_scale) >> 8);
+                g = (uint8_t)(((uint32_t)g * dac_scale) >> 8);
+                b = (uint8_t)(((uint32_t)b * dac_scale) >> 8);
+            }
+
             size_t out_pos = ((size_t)row * VIDEO_WIDTH + (size_t)col) * 3;
             rgb24[out_pos + 0] = r;
             rgb24[out_pos + 1] = g;
@@ -97,6 +108,92 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
     }
 
     return non_bg;
+}
+
+uint32_t video_render_crt_landscape(const board_dsy_t *dsy, uint8_t *rgb24,
+                                    int dst_w, int dst_h,
+                                    uint8_t user_brightness, bool show_graticule) {
+    if (!dsy || !rgb24 || dst_w <= 0 || dst_h <= 0) return 0;
+
+    static uint8_t native_rgb[VIDEO_WIDTH * VIDEO_HEIGHT * 3];
+    uint32_t active = video_render_rgb24(dsy, native_rgb);
+
+    /* User brightness knob multiplier: [0.35 .. 1.20] in 8.8 fixed point */
+    uint32_t bright_fp = 90U + ((uint32_t)user_brightness * 218U) / 255U;
+
+    /* Resample 560x704 upright native framebuffer into landscape dst_w x dst_h
+     * using max-preserving area sampling so thin 1-pixel text strokes stay crisp. */
+    for (int dy = 0; dy < dst_h; dy++) {
+        int sy0 = (dy * VIDEO_HEIGHT) / dst_h;
+        int sy1 = ((dy + 1) * VIDEO_HEIGHT + dst_h - 1) / dst_h;
+        if (sy1 <= sy0) sy1 = sy0 + 1;
+        if (sy1 > VIDEO_HEIGHT) sy1 = VIDEO_HEIGHT;
+
+        /* Subtle CRT scanline modulation (very light so text remains razor sharp) */
+        uint32_t scan_fp = (dy & 1) ? 242U : 256U;
+
+        /* Subtle graticule horizontal division lines (8 vertical divisions) */
+        bool grat_h = show_graticule && (dy == dst_h / 2 || (dy % (dst_h / 8)) == 0);
+
+        for (int dx = 0; dx < dst_w; dx++) {
+            int sx = (dx * VIDEO_WIDTH) / dst_w;
+            if (sx >= VIDEO_WIDTH) sx = VIDEO_WIDTH - 1;
+
+            /* Peak-blend across vertical source span so 1px horizontal strokes never drop */
+            uint32_t r_max = 0, g_max = 0, b_max = 0;
+            uint32_t r_sum = 0, g_sum = 0, b_sum = 0;
+            uint32_t cnt = 0;
+            for (int sy = sy0; sy < sy1; sy++) {
+                size_t sp = ((size_t)sy * VIDEO_WIDTH + (size_t)sx) * 3;
+                uint32_t sr = native_rgb[sp + 0];
+                uint32_t sg = native_rgb[sp + 1];
+                uint32_t sb = native_rgb[sp + 2];
+                if (sr > r_max) r_max = sr;
+                if (sg > g_max) g_max = sg;
+                if (sb > b_max) b_max = sb;
+                r_sum += sr; g_sum += sg; b_sum += sb;
+                cnt++;
+            }
+            /* 70% peak + 30% average gives crisp, legible phosphor text */
+            uint32_t r = (r_max * 7U + (r_sum / cnt) * 3U) / 10U;
+            uint32_t g = (g_max * 7U + (g_sum / cnt) * 3U) / 10U;
+            uint32_t b = (b_max * 7U + (b_sum / cnt) * 3U) / 10U;
+
+            bool is_bg = (r <= 14U && g <= 18U && b <= 22U);
+
+            if (is_bg) {
+                /* Subtle Tektronix dark phosphor background with faint graticule */
+                bool grat_v = show_graticule && (dx == dst_w / 2 || (dx % (dst_w / 10)) == 0);
+                if (grat_h || grat_v) {
+                    bool major = (dx == dst_w / 2 || dy == dst_h / 2);
+                    r = major ? 18U : 13U;
+                    g = major ? 34U : 23U;
+                    b = major ? 32U : 24U;
+                } else {
+                    r = 8U; g = 14U; b = 17U;
+                }
+            } else {
+                r = (r * bright_fp) >> 8;
+                g = (g * bright_fp) >> 8;
+                b = (b * bright_fp) >> 8;
+            }
+
+            r = (r * scan_fp) >> 8;
+            g = (g * scan_fp) >> 8;
+            b = (b * scan_fp) >> 8;
+
+            if (r > 255U) r = 255U;
+            if (g > 255U) g = 255U;
+            if (b > 255U) b = 255U;
+
+            size_t dp = ((size_t)dy * (size_t)dst_w + (size_t)dx) * 3;
+            rgb24[dp + 0] = (uint8_t)r;
+            rgb24[dp + 1] = (uint8_t)g;
+            rgb24[dp + 2] = (uint8_t)b;
+        }
+    }
+
+    return active;
 }
 
 int video_dump_ppm(const board_dsy_t *dsy, const char *path) {

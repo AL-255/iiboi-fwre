@@ -1,5 +1,6 @@
 #include "machine.h"
 #include "video_out.h"
+#include "front_panel.h"
 #include "emu_common.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,8 +83,12 @@ static void test_dsy_boot(const char *fw_dir) {
           "DSY configured MC6845 CRTC (R1=0x%02X, R6=0x%02X)", m->dsy.crtc_regs[1], m->dsy.crtc_regs[6]);
     CHECK(active_px > 500, "DSY rendered boot banner to Bit Plane 1 (%u active pixels)", active_px);
     CHECK(m->dsy.reached_c_post, "DSY passed RAMless POST and entered C kernel POST (F12C)");
+    CHECK((m->dsy.diag_latch & 0x00FFU) == 0x00F4U || m->dsy.diag_latch == 0x0300U,
+          "DSY passed all 9 C kernel POST tests (0xFD..0xF5 incl. Timer 0/1/2) -> Exec Comm (DIAG=0x%04X)",
+          m->dsy.diag_latch);
     CHECK(video_dump_ppm(&m->dsy, "/tmp/tek11801_dsy_boot.ppm") == 0,
           "DSY dumped framebuffer to /tmp/tek11801_dsy_boot.ppm");
+    remove("/tmp/tek11801_dsy_boot.ppm");
 
     free(m);
 }
@@ -196,6 +201,110 @@ static void test_integrated_4cpu(const char *fw_dir) {
     free(m);
 }
 
+static void test_front_panel_and_crt(const char *fw_dir) {
+    printf("\n--- Test 6: Front-Panel GUI, CRT Orientation, Touch, Buttons & Rotary Knobs ---\n");
+    tek11801_t *m = (tek11801_t *)calloc(1, sizeof(*m));
+    tek11801_init(m, TEK_BOARD_EXP | TEK_BOARD_DSY);
+    CHECK(tek11801_load_firmware(m, fw_dir) == 0, "EXP + DSY ROMs loaded for GUI test");
+    tek11801_reset(m);
+
+    /* Boot DSY far enough to render "Diagnostics in Progress" & test Timer 0 POST */
+    for (int i = 0; i < 4000; i++) {
+        board_dsy_step(&m->dsy, 5000);
+    }
+
+    /* (a) Verify CRT upright orientation, plane compositing (BP1, BP2, Trace, LUT) & landscape render */
+    m->dsy.bitplane2[1] = 0x80U;                   /* col=0, row=0 -> BP2 bit 15 (MSB of LE word 0) */
+    m->dsy.traceplane[DSY_COL_STRIDE + 1] = 0x80U; /* col=1, row=0 -> Trace plane bit 15 */
+    m->dsy.cmap_lut[1] = 0x0F80U;                  /* idx=2 (BP2): bright orange (R=255, G=136, B=0) */
+    m->dsy.crt_intensity = 255;
+
+    uint8_t *crt_land = (uint8_t *)malloc((size_t)VIDEO_CRT_W * VIDEO_CRT_H * 3);
+    uint32_t crt_active = video_render_crt_landscape(&m->dsy, crt_land, VIDEO_CRT_W, VIDEO_CRT_H, 210, true);
+    CHECK(crt_active > 500, "CRT landscape 704x560 composited live DSY planes (%u active px)", crt_active);
+    /* Top-left pixel (col=0, row=0) should carry orange LUT color from BP2 */
+    CHECK(crt_land[0] > 150 && crt_land[1] > 60 && crt_land[2] < 30,
+          "CRT Color Map LUT applied to Bit Plane 2 (RGB=%u,%u,%u)",
+          crt_land[0], crt_land[1], crt_land[2]);
+    free(crt_land);
+
+    front_panel_state_t fp;
+    front_panel_init(&fp);
+
+    /* (b) Touchscreen click on CRT -> 8279 sensor matrix (0x3300/0x3302) + Master IR4 + 0x3700/0x3720 */
+    m->exp.pic[0].irr = 0;
+    int click_x = PANEL_CRT_X + PANEL_CRT_W / 2;
+    int click_y = PANEL_CRT_Y + PANEL_CRT_H / 2;
+    int exp_row = 0, exp_col = 0;
+    CHECK(front_panel_crt_pixel_to_grid(click_x, click_y, &exp_row, &exp_col),
+          "CRT click mapped to 11x22 IR grid (row=%d, col=%d)", exp_row, exp_col);
+    front_panel_mouse_down(&fp, m, click_x, click_y);
+    CHECK(m->exp.touch_active && m->exp.touch_row == exp_row && m->exp.touch_col == exp_col,
+          "Touch click updated EXP touch state (row=%d, col=%d)", m->exp.touch_row, m->exp.touch_col);
+    CHECK((m->exp.pic[0].irr & (1U << 4)) != 0, "Touch click raised EXP Master PIC IR4 (INT 0x24)");
+    CHECK((m->exp.aux_irq_stat & 0x08U) != 0 && (m->exp.aux_stat_3700[3] & 0x80U) != 0,
+          "Touch click mirrored to EXP aux ports 0x3700/0x3706/0x3720");
+
+    /* Read back 8-byte 8279 sensor matrix via real I/O ports 0x3302 (cmd 0x50) and 0x3300 */
+    m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
+    uint8_t sram[8];
+    for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
+    int rbit = 0x2A - exp_row;
+    int cbit = 0x1F - exp_col;
+    CHECK(((sram[rbit >> 3] >> (rbit & 7)) & 1U) == 1U &&
+          ((sram[cbit >> 3] >> (cbit & 7)) & 1U) == 1U,
+          "EXP 8279 Sensor RAM (0x3300) contains active-high IR row/col bits");
+    front_panel_mouse_up(&fp, m, click_x, click_y);
+    CHECK(!m->exp.touch_active, "Touch release cleared active IR touch state");
+
+    /* (c) Front-panel button press -> 8279 sensor matrix active-low bit + Master IR4 */
+    m->exp.pic[0].irr = 0;
+    /* Click WAVEFORM button (index 0, rect {788, 84, 108, 46}) */
+    front_panel_mouse_down(&fp, m, 820, 100);
+    m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
+    for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
+    CHECK((sram[6] & 0x01U) == 0U && (m->exp.pic[0].irr & (1U << 4)) != 0,
+          "Front-panel button 0 (WAVEFORM) cleared active-low 8279 bit 0x30 & raised Master IR4");
+    front_panel_mouse_up(&fp, m, 820, 100);
+    m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
+    for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
+    CHECK((sram[6] & 0x01U) == 1U, "Front-panel button 0 release restored 8279 bit 0x30 = 1");
+
+    /* (d) Rotary knobs -> EXP 0x202C / 0x202E 6-bit encoder counters + Slave2 IR0 (INT 0x38) */
+    m->exp.pic[2].irr = 0;
+    uint8_t k0_before = m->exp.cpu.io_read8(&m->exp, 0x202CU);
+    front_panel_mouse_wheel(&fp, m, 848, 398, 3); /* Knob 1 +3 */
+    uint8_t k0_after = m->exp.cpu.io_read8(&m->exp, 0x202CU);
+    CHECK(((k0_after - k0_before) & 0x3FU) == 3U && (m->exp.pic[2].irr & 0x01U) != 0,
+          "Knob 1 wheel +3 updated port 0x202C (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",
+          k0_before, k0_after);
+
+    m->exp.pic[2].irr = 0;
+    uint8_t k1_before = m->exp.cpu.io_read8(&m->exp, 0x202EU);
+    front_panel_mouse_wheel(&fp, m, 976, 398, -2); /* Knob 2 -2 (6-bit wrap) */
+    uint8_t k1_after = m->exp.cpu.io_read8(&m->exp, 0x202EU);
+    CHECK(((k1_before - k1_after) & 0x3FU) == 2U && (m->exp.pic[2].irr & 0x01U) != 0,
+          "Knob 2 wheel -2 wrapped port 0x202E (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",
+          k1_before, k1_after);
+
+    /* (e) Full 1160x720 front-panel headless software PPM render */
+    const char *panel_ppm = "/tmp/tek11801_panel_test.ppm";
+    CHECK(front_panel_dump_ppm(&fp, m, panel_ppm) == 0,
+          "Headless front-panel software render dumped %dx%d PPM", PANEL_WIDTH, PANEL_HEIGHT);
+    FILE *pf = fopen(panel_ppm, "rb");
+    long psz = 0;
+    if (pf) {
+        fseek(pf, 0, SEEK_END);
+        psz = ftell(pf);
+        fclose(pf);
+    }
+    CHECK(psz > (long)(PANEL_WIDTH * PANEL_HEIGHT * 3),
+          "Front-panel PPM size valid (%ld bytes)", psz);
+    remove(panel_ppm);
+
+    free(m);
+}
+
 int main(int argc, char **argv) {
     const char *fw_dir = (argc > 1) ? argv[1] : "../firmware";
     g_emu_log_level = EMU_LOG_WARN;
@@ -207,6 +316,7 @@ int main(int argc, char **argv) {
     test_exp_boot(fw_dir);
     test_exp_vrtx_boot(fw_dir);
     test_integrated_4cpu(fw_dir);
+    test_front_panel_and_crt(fw_dir);
 
     printf("\n========================================\n");
     printf("TOTAL: %d passed, %d failed\n", g_pass, g_fail);

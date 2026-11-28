@@ -88,6 +88,13 @@ static void dsy_write_ctrl2(board_dsy_t *dsy, uint8_t val) {
         dsy->serial_shift_reg = (dsy->serial_shift_reg << 1) | (uint32_t)(val & 0x01U);
         dsy->serial_shift_bits++;
     }
+    /* Rising edge on bit 2 (STROBE) latches 8-bit CRT intensity DAC */
+    if (!(old & 0x04U) && (val & 0x04U)) {
+        uint8_t dac = (uint8_t)(dsy->serial_shift_reg & 0xFFU);
+        if (dac >= 0x20U) {
+            dsy->crt_intensity = dac;
+        }
+    }
     dsy->ctrl2 = val;
     dsy->vid_regs[0x12 >> 1] = val;
 }
@@ -133,7 +140,11 @@ static uint8_t dsy_io_read8(void *ctx, uint16_t port) {
         return (uint8_t)(v & 0xFFU);
     }
     if (port == 0x0300U) {
-        return (uint8_t)(dsy->ibcs_status & 0xFFU);
+        uint16_t st = dsy->ibcs_status;
+        if (dsy->ipc && ipc_fifo_count(&dsy->ipc->exp_to_dsy) > 0) {
+            st |= 0x0001U;
+        }
+        return (uint8_t)(st & 0xFFU);
     }
 
     return 0x00;
@@ -245,7 +256,11 @@ static uint16_t dsy_io_read16(void *ctx, uint16_t port) {
         return v;
     }
     if (port == 0x0300U) {
-        return dsy->ibcs_status;
+        uint16_t st = dsy->ibcs_status;
+        if (dsy->ipc && ipc_fifo_count(&dsy->ipc->exp_to_dsy) > 0) {
+            st |= 0x0001U;
+        }
+        return st;
     }
 
     return (uint16_t)dsy_io_read8(ctx, port);
@@ -365,6 +380,7 @@ void board_dsy_reset(board_dsy_t *dsy) {
     dsy->ctrl2             = 0;
     dsy->serial_shift_reg  = 0;
     dsy->serial_shift_bits = 0;
+    dsy->crt_intensity     = 224;
 
     dsy->crtc_idx        = 0;
     memset(dsy->crtc_regs, 0, sizeof(dsy->crtc_regs));

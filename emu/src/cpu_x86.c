@@ -1959,14 +1959,14 @@ int x86_step(x86_cpu_t *cpu) {
             modrm_t m; decode_modrm(cpu, seg_ovr, &m);
             cpu->regs[m.reg] = mem_r16(cpu, m.seg, m.off);
             cpu->sregs[X86_SEG_ES] = mem_r16(cpu, m.seg, (uint16_t)(m.off + 2U));
-            cycles = 18;
+            cycles = (cpu->model == X86_MODEL_80186) ? 22 : 18;
             break;
         }
         case 0xC5: { /* LDS */
             modrm_t m; decode_modrm(cpu, seg_ovr, &m);
             cpu->regs[m.reg] = mem_r16(cpu, m.seg, m.off);
             cpu->sregs[X86_SEG_DS] = mem_r16(cpu, m.seg, (uint16_t)(m.off + 2U));
-            cycles = 18;
+            cycles = (cpu->model == X86_MODEL_80186) ? 22 : 18;
             break;
         }
         case 0xC6: { /* MOV r/m8, imm8 */
@@ -2385,8 +2385,8 @@ int x86_step(x86_cpu_t *cpu) {
         case 0xFF: {
             modrm_t m; decode_modrm(cpu, seg_ovr, &m);
             switch (m.reg) {
-                case 0: rm_w16(cpu, &m, inc16(cpu, rm_r16(cpu, &m))); cycles = (m.mod == 3) ? 3 : 10; break;
-                case 1: rm_w16(cpu, &m, dec16(cpu, rm_r16(cpu, &m))); cycles = (m.mod == 3) ? 3 : 10; break;
+                case 0: rm_w16(cpu, &m, inc16(cpu, rm_r16(cpu, &m))); cycles = (m.mod == 3) ? 3 : ((cpu->model == X86_MODEL_80186) ? 20 : 10); break;
+                case 1: rm_w16(cpu, &m, dec16(cpu, rm_r16(cpu, &m))); cycles = (m.mod == 3) ? 3 : ((cpu->model == X86_MODEL_80186) ? 20 : 10); break;
                 case 2: { /* CALL r/m16 */
                     uint16_t target = rm_r16(cpu, &m);
                     push16(cpu, cpu->ip);

@@ -1,0 +1,80 @@
+#ifndef TEK11801_FRONT_PANEL_H
+#define TEK11801_FRONT_PANEL_H
+
+#include <stdint.h>
+#include <stdbool.h>
+#include "machine.h"
+#include "video_out.h"
+
+/* ============================================================================
+ * Tektronix 11801 Interactive Front-Panel GUI (Software RGB24 + Optional SDL2)
+ *
+ * Renders the full Tektronix 11801 Digital Sampling Oscilloscope front panel:
+ *   - Recessed 704x560 landscape CRT (upright left-to-right, Color Map LUT + DAC)
+ *   - Working 11x22 infrared touchscreen (click/drag on CRT -> 8279 + Master IR4)
+ *   - 11 tactile front-panel pushbuttons + live LEDs (8279 + 0x2038..0x203C + 0x8002)
+ *   - 2 primary rotary encoders (0x202C/0x202E + Slave2 IR0) + CRT Intensity knob
+ *   - 3 sampling-head plug-in bay indicators + live CPU/POST/input status bar
+ * ============================================================================ */
+
+#define PANEL_WIDTH   1160
+#define PANEL_HEIGHT  720
+
+/* CRT active viewport geometry within the 1160x720 front panel */
+#define PANEL_CRT_X   38
+#define PANEL_CRT_Y   68
+#define PANEL_CRT_W   VIDEO_CRT_W   /* 704 */
+#define PANEL_CRT_H   VIDEO_CRT_H   /* 560 */
+
+typedef struct {
+    int x, y, w, h;
+} fp_rect_t;
+
+typedef struct {
+    /* Interactive UI state */
+    uint8_t   crt_brightness;       /* 0..255 (default 210) */
+    bool      show_graticule;       /* Toggleable faint CRT graticule */
+    int       hover_btn;            /* -1 or 0..10 */
+    int       pressed_btn;          /* -1 or 0..10 (mouse hold) */
+    int       drag_knob;            /* -1 = none, 0 = Knob 1, 1 = Knob 2, 2 = Intensity */
+    int       drag_last_x;
+    int       drag_last_y;
+    int       drag_accum;
+    bool      touch_dragging;
+    int       touch_px_x;           /* Last CRT touch pixel X (0..PANEL_CRT_W-1) */
+    int       touch_px_y;           /* Last CRT touch pixel Y (0..PANEL_CRT_H-1) */
+    uint32_t  touch_fade_frames;    /* Visual touch feedback persistence */
+    int       last_btn_idx;         /* Last pressed button index for status bar */
+    uint32_t  frame_counter;
+} front_panel_state_t;
+
+/* Initialize front-panel UI state with defaults */
+void front_panel_init(front_panel_state_t *fp);
+
+/* Hit-test & input dispatch helpers (usable both from SDL2 events and unit tests) */
+bool front_panel_crt_pixel_to_grid(int panel_x, int panel_y, int *out_row, int *out_col);
+int  front_panel_hit_button(int panel_x, int panel_y);
+int  front_panel_hit_knob(int panel_x, int panel_y);
+int  front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta);
+
+/* Feed synthetic pointer/wheel events into the front panel & live emulator hardware */
+void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y);
+void front_panel_mouse_move(front_panel_state_t *fp, tek11801_t *m, int x, int y);
+void front_panel_mouse_up(front_panel_state_t *fp, tek11801_t *m, int x, int y);
+void front_panel_mouse_wheel(front_panel_state_t *fp, tek11801_t *m, int x, int y, int wheel_y);
+
+/* Pure software render of the full 1160x720 front panel + live CRT into RGB24 buffer */
+void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m, uint8_t *rgb24);
+
+/* Headless PPM snapshot of the complete front panel + live CRT (works without SDL2/X11) */
+int  front_panel_dump_ppm(const front_panel_state_t *fp, const tek11801_t *m, const char *path);
+
+/* Optional interactive SDL2 front-panel window */
+typedef struct front_panel_sdl front_panel_sdl_t;
+
+front_panel_sdl_t *front_panel_sdl_create(const char *title, int scale);
+bool               front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11801_t *m);
+void               front_panel_sdl_present(front_panel_sdl_t *sdl, front_panel_state_t *fp, const tek11801_t *m);
+void               front_panel_sdl_destroy(front_panel_sdl_t *sdl);
+
+#endif /* TEK11801_FRONT_PANEL_H */

@@ -1,0 +1,272 @@
+{
+  "instrument": "Tektronix 11801",
+  "generated_at": "2026-11-28T20:51:09Z",
+  "raw_rom_count": 21,
+  "images": [
+    {
+      "output": "acqm_6809.bin",
+      "subsystem": "ACQM",
+      "description": "Acquisition MPU (Board A25)",
+      "cpu": "Motorola 6809",
+      "data_bus_bits": 8,
+      "base_address": "0x0000",
+      "end_address": "0xFFFF",
+      "reset_vector": "0x82EF (from 0xFFFE..0xFFFF)",
+      "size_bytes": 65536,
+      "sha256": "cf5ad5462c3aceb938beb7214e6ed88e0e403ec55e3606d9b89a8612f4ef0c9f",
+      "crc32": "de69c255",
+      "segments": [
+        {
+          "address_range": "0x0000..0xFFFF",
+          "mode": "8bit",
+          "chip": {
+            "filename": "160-4288-05.bin",
+            "socket": "A25U611",
+            "b6": "0xf0",
+            "fletcher16": "0xf622"
+          }
+        }
+      ]
+    },
+    {
+      "output": "dsy_80186.bin",
+      "subsystem": "DSY",
+      "description": "Display Subsystem",
+      "cpu": "Intel 80186",
+      "data_bus_bits": 16,
+      "base_address": "0xE0000",
+      "end_address": "0xFFFFF",
+      "reset_vector": "FFC0:0000 (from FFFF:0000)",
+      "size_bytes": 131072,
+      "sha256": "41168dab64871989e47ab82283618834fd72d812c8786be8ac87338993bf0036",
+      "crc32": "91e23da5",
+      "segments": [
+        {
+          "address_range": "0xE0000..0xFFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5503-02.bin",
+            "socket": "U612",
+            "b6": "0xf8",
+            "fletcher16": "0x1539"
+          },
+          "odd_msb": {
+            "filename": "160-5502-02.bin",
+            "socket": "U602",
+            "b6": "0xf9",
+            "fletcher16": "0x1fe6"
+          }
+        }
+      ]
+    },
+    {
+      "output": "tbc_80186.bin",
+      "subsystem": "TBC",
+      "description": "Time Base Controller",
+      "cpu": "Intel 80186",
+      "data_bus_bits": 16,
+      "base_address": "0xC0000",
+      "end_address": "0xFFFFF",
+      "reset_vector": "FFC0:0000 (from FFFF:0000)",
+      "size_bytes": 262144,
+      "sha256": "91e4004d3e6729a757145c02216a16f119de584e1bc122d21a4fbca96887a030",
+      "crc32": "47ceaa85",
+      "segments": [
+        {
+          "address_range": "0xC0000..0xDFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-4394-05.bin",
+            "socket": "U300",
+            "b6": "0xd8",
+            "fletcher16": "0x2b55"
+          },
+          "odd_msb": {
+            "filename": "160-4385-05.bin",
+            "socket": "U310",
+            "b6": "0xd9",
+            "fletcher16": "0xbe5d"
+          }
+        },
+        {
+          "address_range": "0xE0000..0xFFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-4384-05.bin",
+            "socket": "U400",
+            "b6": "0xf8",
+            "fletcher16": "0xe3c3"
+          },
+          "odd_msb": {
+            "filename": "160-4386-05.bin",
+            "socket": "U410",
+            "b6": "0xf9",
+            "fletcher16": "0x1983"
+          }
+        }
+      ]
+    },
+    {
+      "output": "exp_bank0_80286.bin",
+      "subsystem": "EXP",
+      "description": "Executive Processor \u2014 ROM Bank 0 (I/O port 0x00 bits[3:2] = 0) + common 0xE0000..0xFFFFF",
+      "cpu": "Intel 80286 (real mode with external MMU bank switching)",
+      "data_bus_bits": 16,
+      "bank": 0,
+      "base_address": "0x80000",
+      "end_address": "0xFFFFF",
+      "reset_vector": "E006:0000 (from FFFF:0000)",
+      "size_bytes": 524288,
+      "sha256": "58e232d1be86a7e346ac8b502b11cd9c68396a5af06993c042d8d61434ece7f5",
+      "crc32": "72571821",
+      "segments": [
+        {
+          "address_range": "0x80000..0x9FFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-6518-02.bin",
+            "socket": "U240 Mem Xpn",
+            "b6": "0x98",
+            "fletcher16": "0xdecb"
+          },
+          "odd_msb": {
+            "filename": "160-6517-02.bin",
+            "socket": "U230 Mem Xpn",
+            "b6": "0x99",
+            "fletcher16": "0xfdc4"
+          }
+        },
+        {
+          "address_range": "0xA0000..0xBFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5414-04.bin",
+            "socket": "U210 Mem Xpn",
+            "b6": "0xb8",
+            "fletcher16": "0x23e5"
+          },
+          "odd_msb": {
+            "filename": "160-5415-04.bin",
+            "socket": "U220 Mem Xpn",
+            "b6": "0xb9",
+            "fletcher16": "0xb740"
+          }
+        },
+        {
+          "address_range": "0xC0000..0xDFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5481-04.bin",
+            "socket": "U630",
+            "b6": "0xd8",
+            "fletcher16": "0x943e"
+          },
+          "odd_msb": {
+            "filename": "160-5482-04.bin",
+            "socket": "U730",
+            "b6": "0xd9",
+            "fletcher16": "0xa5c8"
+          }
+        },
+        {
+          "address_range": "0xE0000..0xFFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5494-04.bin",
+            "socket": "U250",
+            "b6": "0xfa",
+            "fletcher16": "0xade4"
+          },
+          "odd_msb": {
+            "filename": "160-5495-04.bin",
+            "socket": "U240",
+            "b6": "0xfb",
+            "fletcher16": "0x26c5"
+          },
+          "note": "Common boot/kernel window mapped in both Bank 0 and Bank 1"
+        }
+      ]
+    },
+    {
+      "output": "exp_bank1_80286.bin",
+      "subsystem": "EXP",
+      "description": "Executive Processor \u2014 ROM Bank 1 (I/O port 0x00 bits[3:2] = 1) + common 0xE0000..0xFFFFF",
+      "cpu": "Intel 80286 (real mode with external MMU bank switching)",
+      "data_bus_bits": 16,
+      "bank": 1,
+      "base_address": "0x80000",
+      "end_address": "0xFFFFF",
+      "reset_vector": "E006:0000 (from FFFF:0000)",
+      "size_bytes": 524288,
+      "sha256": "fc74ff5fe370d51a2c4fdd01525aa9e32b9f2cddee99004b9979ab28ba99ce03",
+      "crc32": "4d34b0b1",
+      "segments": [
+        {
+          "address_range": "0x80000..0x9FFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5483-04.bin",
+            "socket": "U620",
+            "b6": "0x9a",
+            "fletcher16": "0xb9db"
+          },
+          "odd_msb": {
+            "filename": "160-5484-04.bin",
+            "socket": "U720",
+            "b6": "0x9b",
+            "fletcher16": "0x90e5"
+          }
+        },
+        {
+          "address_range": "0xA0000..0xBFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5485-04.bin",
+            "socket": "U612",
+            "b6": "0xba",
+            "fletcher16": "0xf901"
+          },
+          "odd_msb": {
+            "filename": "160-5486-04.bin",
+            "socket": "U712",
+            "b6": "0xbb",
+            "fletcher16": "0x6c65"
+          }
+        },
+        {
+          "address_range": "0xC0000..0xDFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5487-04.bin",
+            "socket": "U600",
+            "b6": "0xda",
+            "fletcher16": "0xd097"
+          },
+          "odd_msb": {
+            "filename": "160-5620-04.bin",
+            "socket": "U700",
+            "b6": "0xdb",
+            "fletcher16": "0x295c"
+          }
+        },
+        {
+          "address_range": "0xE0000..0xFFFFF",
+          "mode": "16bit_interleaved",
+          "even_lsb": {
+            "filename": "160-5494-04.bin",
+            "socket": "U250",
+            "b6": "0xfa",
+            "fletcher16": "0xade4"
+          },
+          "odd_msb": {
+            "filename": "160-5495-04.bin",
+            "socket": "U240",
+            "b6": "0xfb",
+            "fletcher16": "0x26c5"
+          },
+          "note": "Common boot/kernel window mapped in both Bank 0 and Bank 1"
+        }
+      ]
+    }
+  ]
+}

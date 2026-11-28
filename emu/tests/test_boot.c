@@ -268,7 +268,23 @@ static void test_front_panel_and_crt(const char *fw_dir) {
     front_panel_state_t fp;
     front_panel_init(&fp);
 
-    /* (b) Touchscreen click on CRT -> 8279 sensor matrix (0x3300/0x3302) + Master IR4 + 0x3700/0x3720 */
+    /* (b) Touchscreen X/Y axis mapping & 8279 sensor matrix (0x3300/0x3302) + Master IR4 + 0x3700/0x3720
+     *   row = 0 (left) .. 10 (right)  [11 horizontal X beams]
+     *   col = 0 (top)  .. 21 (bottom) [22 vertical Y beams] */
+    int tl_r = -1, tl_c = -1, tr_r = -1, tr_c = -1, bl_r = -1, bl_c = -1, br_r = -1, br_c = -1;
+    CHECK(front_panel_crt_pixel_to_grid(PANEL_CRT_X + 2, PANEL_CRT_Y + 2, &tl_r, &tl_c) &&
+          tl_r == 0 && tl_c == 0,
+          "CRT top-left mapped to (row=0, col=0) [got (%d,%d)]", tl_r, tl_c);
+    CHECK(front_panel_crt_pixel_to_grid(PANEL_CRT_X + PANEL_CRT_W - 2, PANEL_CRT_Y + 2, &tr_r, &tr_c) &&
+          tr_r == EXP_TOUCH_ROWS - 1 && tr_c == 0,
+          "CRT top-right mapped to (row=10, col=0) [got (%d,%d)]", tr_r, tr_c);
+    CHECK(front_panel_crt_pixel_to_grid(PANEL_CRT_X + 2, PANEL_CRT_Y + PANEL_CRT_H - 2, &bl_r, &bl_c) &&
+          bl_r == 0 && bl_c == EXP_TOUCH_COLS - 1,
+          "CRT bottom-left mapped to (row=0, col=21) [got (%d,%d)]", bl_r, bl_c);
+    CHECK(front_panel_crt_pixel_to_grid(PANEL_CRT_X + PANEL_CRT_W - 2, PANEL_CRT_Y + PANEL_CRT_H - 2, &br_r, &br_c) &&
+          br_r == EXP_TOUCH_ROWS - 1 && br_c == EXP_TOUCH_COLS - 1,
+          "CRT bottom-right mapped to (row=10, col=21) [got (%d,%d)]", br_r, br_c);
+
     m->exp.pic[0].irr = 0;
     int click_x = PANEL_CRT_X + PANEL_CRT_W / 2;
     int click_y = PANEL_CRT_Y + PANEL_CRT_H / 2;
@@ -350,6 +366,74 @@ static void test_front_panel_and_crt(const char *fw_dir) {
     free(m);
 }
 
+static void test_full_boot_main_window(const char *fw_dir) {
+    printf("\n=== TEST 8: Full Non-Bypass 4-Board Boot to Live Main Oscilloscope Window ===\n");
+    tek11801_t *m = (tek11801_t *)calloc(1, sizeof(*m));
+    CHECK(m != NULL, "Allocated tek11801_t for full boot acceptance test");
+    if (!m) return;
+
+    tek11801_init(m, TEK_BOARD_ALL);
+    CHECK(tek11801_load_firmware(m, fw_dir) == 0, "Loaded all 4 unmodified firmware ROMs");
+    tek11801_reset(m);
+
+    /* Strictly NO bypasses: normal hardware POST jumpers (EXP 0x3900=0x03, ACQM jumpers=0xFF) */
+    CHECK(m->exp.diag_jumpers == 0x03U, "EXP normal POST jumpers active (0x3900 = 0x03)");
+    for (int s = 0; s < 80000; s++) {
+        tek11801_step_slice(m, 4000);
+    }
+
+    uint8_t *rgb = (uint8_t *)malloc((size_t)DSY_FB_COLS * DSY_FB_ROWS * 3);
+    uint32_t px = rgb ? video_render_rgb24(&m->dsy, rgb) : 0;
+    free(rgb);
+
+    CHECK(m->exp.reached_vrtx_go && ((m->exp.mmu_ctrl >> 2) & 3U) == 1U,
+          "EXP passed all 24 POSTs & booted 20-task operational VRTX (BANK=%u, FPU=%llu)",
+          (unsigned)((m->exp.mmu_ctrl >> 2) & 3U), (unsigned long long)m->exp.cpu.fpu.op_count);
+    CHECK(m->dsy.reached_dsymain && (m->dsy.ctrl2 & 0x80U) != 0,
+          "DSY passed POST/Comm Test & entered live dsymain() (DIAG=%04X, ctrl2=%02X)",
+          m->dsy.diag_latch, m->dsy.ctrl2);
+    CHECK(m->tbc.reached_oper_fw && !m->tbc.cpu.halted,
+          "TBC passed all 10 POSTs & running operational FW (LED=%04X, irqs=%llu)",
+          m->tbc.diag_leds, (unsigned long long)m->tbc.cpu.irq_count);
+    CHECK(m->acqm.reached_main && m->acqm.fpga_bits_loaded == 18000U,
+          "ACQM passed POST, TBC dual-port handshake & loaded 18000-bit XC2018 FPGA (LED=%02X)",
+          m->acqm.diag_led);
+    CHECK(px > 30000U,
+          "Live Tektronix 11801 main oscilloscope graticule & menus rendered (%u active px)", px);
+
+    /* Verify live interactive CRT touch, front-panel button, and rotary knob */
+    front_panel_state_t fp;
+    front_panel_init(&fp);
+    uint64_t e2d_before = m->ipc.dsy_packets_to_dsy;
+    int sx = PANEL_CRT_X + PANEL_CRT_W / 4;
+    int sy = PANEL_CRT_Y + (PANEL_CRT_H * 85) / 100;
+    front_panel_mouse_down(&fp, m, sx, sy);
+    for (int s = 0; s < 400; s++) tek11801_step_slice(m, 4000);
+    front_panel_mouse_up(&fp, m, sx, sy);
+    for (int s = 0; s < 1000; s++) tek11801_step_slice(m, 4000);
+    CHECK(m->ipc.dsy_packets_to_dsy > e2d_before,
+          "Live CRT touchscreen click updated main window (+%llu DSY packets)",
+          (unsigned long long)(m->ipc.dsy_packets_to_dsy - e2d_before));
+
+    uint64_t e2d_btn = m->ipc.dsy_packets_to_dsy;
+    board_exp_set_button(&m->exp, 1, true); /* TRIGGER */
+    for (int s = 0; s < 400; s++) tek11801_step_slice(m, 4000);
+    board_exp_set_button(&m->exp, 1, false);
+    for (int s = 0; s < 1000; s++) tek11801_step_slice(m, 4000);
+    CHECK(m->ipc.dsy_packets_to_dsy > e2d_btn,
+          "Live front-panel TRIGGER button updated main window (+%llu DSY packets)",
+          (unsigned long long)(m->ipc.dsy_packets_to_dsy - e2d_btn));
+
+    uint64_t e2d_knob = m->ipc.dsy_packets_to_dsy;
+    board_exp_turn_knob(&m->exp, 0, 4);
+    for (int s = 0; s < 2000; s++) tek11801_step_slice(m, 4000);
+    CHECK(m->ipc.dsy_packets_to_dsy > e2d_knob,
+          "Live rotary KNOB 1 turn updated main window (+%llu DSY packets)",
+          (unsigned long long)(m->ipc.dsy_packets_to_dsy - e2d_knob));
+
+    free(m);
+}
+
 int main(int argc, char **argv) {
     const char *fw_dir = (argc > 1) ? argv[1] : "../firmware";
     g_emu_log_level = EMU_LOG_WARN;
@@ -362,6 +446,7 @@ int main(int argc, char **argv) {
     test_exp_vrtx_boot(fw_dir);
     test_integrated_4cpu(fw_dir);
     test_front_panel_and_crt(fw_dir);
+    test_full_boot_main_window(fw_dir);
 
     printf("\n========================================\n");
     printf("TOTAL: %d passed, %d failed\n", g_pass, g_fail);

@@ -56,6 +56,10 @@ typedef struct {
     /* PCS4..6: IBCS Executive Interface */
     uint16_t    ibcs_status;
     uint16_t    ibcs_last_cmd;
+    uint16_t    ibcs_loop_fifo[64];
+    uint8_t     ibcs_loop_head;
+    uint8_t     ibcs_loop_tail;
+    uint8_t     ibcs_loop_count;
 
     /* Boot milestone tracking */
     bool        reached_c_post;

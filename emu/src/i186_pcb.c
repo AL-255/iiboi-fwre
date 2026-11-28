@@ -441,7 +441,13 @@ void i186_pcb_write16(i186_pcb_t *pcb, uint8_t off, uint16_t val) {
         case 0x2A: pcb->primsk = val & 0x0007U; break;
         case 0x2C: pcb->inserv = val & 0x00FDU; break;
         case 0x2E: pcb->reqst  = val & 0x00FDU; break;
-        case 0x30: pcb->insts  = val; break;
+        case 0x30:
+            pcb->insts = val & 0x8007U;
+            if (pcb->insts & 7U)
+                pcb->reqst |= (uint16_t)(1U << I186_INT_BIT_TMR);
+            else
+                pcb->reqst &= (uint16_t)~(1U << I186_INT_BIT_TMR);
+            break;
         case 0x32:
             pcb->tcucon = val & 0x000FU;
             pcb_sync_con_to_imask(pcb, I186_INT_BIT_TMR, pcb->tcucon);

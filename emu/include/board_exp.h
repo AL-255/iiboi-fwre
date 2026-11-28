@@ -85,8 +85,10 @@ typedef struct {
     /* 3x Cascaded 8259A PICs: 0=Master(0x0900), 1=Slave1(0x0200), 2=Slave2(0x0400) */
     pic8259_t   pic[3];
 
-    /* 8253 PIT (0x3100..0x3106) */
+    /* 8253 PIT (0x3100..0x3106) & U352B DIAGNSIG / PIT ack latch (0x3200) */
     pit8253_t   pit;
+    uint8_t     diag_ctrl_3200; /* Bit 5 = PIT CH1 50 Hz cascade, Bit 6 = PIT CH2 DRAM refresh RAS */
+    bool        centronics_inte; /* 8255 PPI (0x6206 BSR 0x0D/0x0C) Master IR6 INT 0x26 enable */
 
     /* 8279 Keyboard/Display Controller (0x3300/0x3302) + Master IR4 (INT 0x24)
      *   Display RAM (8/16 bytes, cmd 0x90): front-panel LEDs (bits 0..7 via F5F3:10FA)

@@ -27,9 +27,10 @@ typedef struct {
     bool         dsy_irq_to_exp;
     bool         exp_irq_to_dsy;
 
-    /* EXP <-> TBC IBCS link */
+    /* EXP <-> TBC IBCS link (tbc_to_exp_addr carries 9-bit word offset for A15 MMU RAG) */
     ipc_fifo16_t exp_to_tbc;
     ipc_fifo16_t tbc_to_exp;
+    ipc_fifo16_t tbc_to_exp_addr;
     bool         tbc_irq_to_exp;
     bool         exp_irq_to_tbc;
 

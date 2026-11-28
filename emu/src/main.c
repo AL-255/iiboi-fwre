@@ -31,8 +31,8 @@ static void print_usage(const char *prog) {
         "  --fast               Start GUI in unthrottled Fast Mode (full host CPU speed)\n"
         "  --rs232-cmd <str>    Queue ASCII command string into EXP RS-232 RX\n"
         "  --acqm-bypass        Set ACQM bypass-exec-handshake jumper (bit 0)\n"
-        "  --exp-bypass         Set EXP POST bypass jumper (0x3900 = 0x00, default in --gui)\n"
-        "  --full-post          Keep EXP hardware POST jumpers (0x3900 = 0x03) even in --gui\n"
+        "  --exp-bypass         Set EXP POST bypass jumper (0x3900 = 0x00, optional)\n"
+        "  --full-post          Keep EXP hardware POST jumpers (0x3900 = 0x03, default)\n"
         "  --trace              Enable verbose CPU instruction trace\n"
         "  --quiet              Suppress info logs\n"
         "  --help               Show this help\n",
@@ -103,10 +103,8 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* In interactive --gui mode, default to POST-bypass so the 11801 boots past
-     * board-level POST directly through VRTX/86 + DSY Comm Test into the live UI. */
-    if (use_gui && !full_post) {
-        exp_bypass = true;
+    if (full_post) {
+        exp_bypass = false;
     }
 
     tek11801_t *m = (tek11801_t *)calloc(1, sizeof(*m));

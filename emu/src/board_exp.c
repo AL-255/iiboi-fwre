@@ -193,7 +193,22 @@ void board_exp_raise_irq(board_exp_t *exp, int pic_idx, int irq_line) {
 
 static void pit_write_ctrl(pit8253_t *pit, uint8_t val) {
     int sc = (val >> 6) & 0x03;
-    if (sc == 3) return; /* Read-back not used */
+    if (sc == 3) {
+        /* Intel 8254 Read-Back Command: bit 5 = 0 latches count for selected channels (bits 1..3) */
+        if ((val & 0x20U) == 0) {
+            for (int ch = 0; ch < 3; ch++) {
+                if (val & (1U << (ch + 1))) {
+                    pit_ch_t *c = &pit->ch[ch];
+                    if (!c->latched) {
+                        c->latch    = c->count;
+                        c->latched  = true;
+                        c->rw_hi_rd = false;
+                    }
+                }
+            }
+        }
+        return;
+    }
     pit_ch_t *c = &pit->ch[sc];
     uint8_t rw = (uint8_t)((val >> 4) & 0x03U);
     if (rw == 0) {
@@ -264,12 +279,21 @@ static uint8_t pit_read_ch(pit8253_t *pit, int ch) {
 }
 
 static void pit_step(board_exp_t *exp, int cpu_cycles) {
+    bool ch0_wrapped = false;
     for (int i = 0; i < 3; i++) {
         pit_ch_t *c = &exp->pit.ch[i];
         if (!c->enabled) continue;
-        c->tick_acc += (uint32_t)cpu_cycles;
-        uint32_t ticks = c->tick_acc / 4U;
-        c->tick_acc %= 4U;
+        uint32_t ticks = 0;
+        if (i == 1 && (exp->diag_ctrl_3200 & 0x20U) != 0) {
+            /* U352B bit 5 (0x3200 & 0x20): cascade PIT CH1 from PIT CH0 output (50 Hz knob poll) */
+            ticks = ch0_wrapped ? 1U : 0U;
+        } else {
+            c->tick_acc += (uint32_t)cpu_cycles;
+            /* CH0 clocked at 2 MHz (CPU/4); CH2 clocked at 2 MHz normally, or DRAM refresh RAS when 0x3200 bit 6 = 1 */
+            uint32_t div = (i == 2 && (exp->diag_ctrl_3200 & 0x40U)) ? 16U : 4U;
+            ticks = c->tick_acc / div;
+            c->tick_acc %= div;
+        }
         if (ticks == 0) continue;
 
         uint32_t period = (c->reload == 0) ? 65536U : (uint32_t)c->reload;
@@ -278,10 +302,13 @@ static void pit_step(board_exp_t *exp, int cpu_cycles) {
         if (ticks >= cur) {
             /* Counter wrapped */
             if (i == 0) {
+                ch0_wrapped = true;
                 exp->pit_tick_count++;
                 board_exp_raise_irq(exp, 0, 2); /* Master IR2 -> vector 0x22 */
             } else if (i == 1) {
                 board_exp_raise_irq(exp, 2, 0); /* Slave2 IR0 -> vector 0x38 */
+            } else if (i == 2) {
+                board_exp_raise_irq(exp, 2, 1); /* Slave2 IR1 -> vector 0x39 */
             }
             if (c->mode == 0) {
                 /* Mode 0: Interrupt on Terminal Count (one-shot) */
@@ -504,14 +531,53 @@ static uint8_t exp_io_read8(void *ctx, uint16_t port) {
     return 0x00;
 }
 
+static void exp_adma_exec_ch0(board_exp_t *exp) {
+    /* Intel/Siemens 82258A ADMA Channel 0 Command Block at CPR0 (0x0A20/0x0A22):
+     *   [+0] Command word, [+2..+4] 24-bit Src, [+6..+8] 24-bit Dst, [+10] Byte count */
+    uint32_t cpr = (((uint32_t)(exp->dsy_ipc_ext[1] & 0x0FU)) << 16) | exp->dsy_ipc_ext[0];
+    if (cpr + 12U <= EXP_RAM_SIZE) {
+        uint16_t src_lo = (uint16_t)exp->ram[cpr + 2]  | ((uint16_t)exp->ram[cpr + 3] << 8);
+        uint16_t src_hi = (uint16_t)exp->ram[cpr + 4]  | ((uint16_t)exp->ram[cpr + 5] << 8);
+        uint16_t dst_lo = (uint16_t)exp->ram[cpr + 6]  | ((uint16_t)exp->ram[cpr + 7] << 8);
+        uint16_t dst_hi = (uint16_t)exp->ram[cpr + 8]  | ((uint16_t)exp->ram[cpr + 9] << 8);
+        uint16_t cnt    = (uint16_t)exp->ram[cpr + 10] | ((uint16_t)exp->ram[cpr + 11] << 8);
+        uint32_t src = (((uint32_t)(src_hi & 0x0FU)) << 16) | src_lo;
+        uint32_t dst = (((uint32_t)(dst_hi & 0x0FU)) << 16) | dst_lo;
+        if (cnt > 0 && cnt <= 4096U && src + cnt <= EXP_RAM_SIZE && dst + cnt <= EXP_RAM_SIZE) {
+            memmove(&exp->ram[dst], &exp->ram[src], cnt);
+        }
+    }
+    board_exp_raise_irq(exp, 1, 6); /* Slave1 IR6 -> INT 0x2E */
+}
+
+static void exp_sys_mem_cfg_write16(board_exp_t *exp, uint16_t val) {
+    uint16_t prev = exp->sys_mem_cfg;
+    exp->sys_mem_cfg = val;
+    /* A15 MMU diagnostic DTalk pulse (0x1E -> 0x1A): SMR bit 2 + Slave1 IR2 (INT 0x2A) */
+    if ((prev & 0xFFU) == 0x1EU && (val & 0xFFU) == 0x1AU) {
+        exp->smr_status |= 0x0004U;
+        board_exp_raise_irq(exp, 1, 2);
+    }
+    /* A15 MMU diagnostic RAG pulse (0x8A -> 0x9A): SMR bit 4 + Slave1 IR1 (INT 0x29) */
+    if ((prev & 0xFFU) == 0x8AU && (val & 0xFFU) == 0x9AU) {
+        exp->smr_status |= 0x0010U;
+        board_exp_raise_irq(exp, 1, 1);
+    }
+}
+
 static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     board_exp_t *exp = (board_exp_t *)ctx;
 
     switch (port) {
-    /* MMU Bank Control Latch */
-    case 0x0000:
+    /* MMU Bank Control Latch (bits 3:2 = ROM bank, bit 5 = GPSIG -> TBC INT3) */
+    case 0x0000: {
+        uint8_t prev = exp->mmu_ctrl;
         exp->mmu_ctrl = val;
+        if (exp->ipc && ((prev ^ val) & 0x20U) != 0) {
+            exp->ipc->exp_irq_to_tbc = true;
+        }
         return;
+    }
 
     /* 3x 8259A PICs */
     case 0x0900: pic_write_cmd(exp, 0, val); return;
@@ -524,6 +590,9 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     /* 82258 ADMA Controller (0x0A00=GMR, 0x0A08=GCR, 0x0A20/0x0A22=CPR0L/H) */
     case 0x0A00:
         exp->dsy_ipc_ctrl = (uint16_t)((exp->dsy_ipc_ctrl & 0xFF00U) | val);
+        if ((val & 0x02U) != 0) {
+            exp_adma_exec_ch0(exp);
+        }
         return;
     case 0x0A08:
         exp->adma_gcr = (uint16_t)((exp->adma_gcr & 0xFF00U) | val);
@@ -547,7 +616,12 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     case 0x2030: exp->fp_status = val; return;
     case 0x2038: exp->fp_led_ctrl[0] = val; return;
     case 0x203A: exp->fp_led_ctrl[1] = val; return;
-    case 0x203C: exp->fp_led_ctrl[2] = val; return;
+    case 0x203C:
+        exp->fp_led_ctrl[2] = val;
+        if ((val & 0x01U) != 0) {
+            board_exp_raise_irq(exp, 1, 4); /* Slave1 IR4 -> INT 0x2C */
+        }
+        return;
 
     /* 8253 PIT */
     case 0x3100: pit_write_ch(&exp->pit, 0, val); return;
@@ -555,8 +629,9 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     case 0x3104: pit_write_ch(&exp->pit, 2, val); return;
     case 0x3106: pit_write_ctrl(&exp->pit, val); return;
 
-    /* PIT IRQ Acknowledge */
+    /* PIT IRQ Acknowledge & U352B DIAGNSIG latch (bit 6 = PIT CH2 refresh RAS gate) */
     case 0x3200:
+        exp->diag_ctrl_3200 = val;
         exp->pic[0].irr &= (uint8_t)~(1U << 2);
         return;
 
@@ -616,7 +691,12 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     case 0x3708: exp->aux_stat_3700[4] = val; return;
     case 0x370A: exp->aux_stat_3700[5] = val; return;
     case 0x370C: exp->aux_stat_3700[6] = val; return;
-    case 0x3720: exp->aux_irq_stat = (uint16_t)((exp->aux_irq_stat & 0xFF00U) | val); return;
+    case 0x3720:
+        exp->aux_irq_stat = (uint16_t)((exp->aux_irq_stat & 0xFF00U) | val);
+        if ((exp->aux_irq_ctrl & 0x10U) != 0 && (val & 0x02U) != 0) {
+            board_exp_raise_irq(exp, 2, 6); /* Slave2 IR6 -> INT 0x3E */
+        }
+        return;
     case 0x3722: exp->aux_irq_ctrl = val; return;
     case 0x3800: exp->beeper_tone = (uint16_t)((exp->beeper_tone & 0xFF00U) | val); return;
     case 0x3900: exp->diag_jumpers = val; return;
@@ -661,7 +741,18 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     }
     case 0x4206:
         exp->rs232_tx_count++;
-        if (exp->rs232_tx_cb) {
+        /* SCN2681 MR2A bits 7:6 == 10 (0x80): local loopback into RX FIFO + Slave2 IR4 (INT 0x3C) */
+        if ((exp->duart.mr[1] & 0xC0U) == 0x80U) {
+            if (exp->duart.rx_count < 256U) {
+                exp->duart.rx_buf[exp->duart.rx_tail] = val;
+                exp->duart.rx_tail = (exp->duart.rx_tail + 1U) & 0xFFU;
+                exp->duart.rx_count++;
+            }
+            exp->duart.isr |= 0x02U; /* RxRDYA */
+            if ((exp->duart.imr & 0x02U) != 0) {
+                board_exp_raise_irq(exp, 2, 4); /* Slave2 IR4 -> INT 0x3C */
+            }
+        } else if (exp->rs232_tx_cb) {
             exp->rs232_tx_cb(exp->rs232_tx_ctx, val);
         }
         return;
@@ -672,6 +763,23 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     case 0x421A: exp->duart.opcr = val; return;
     case 0x421C: exp->duart.opr |= val; return;
     case 0x421E: exp->duart.opr &= (uint8_t)~val; return;
+
+    /* Centronics Parallel Port (8255 PPI @ 0x6200..0x6206 -> Master IR6 INT 0x26) */
+    case 0x6200:
+        if (exp->centronics_inte) {
+            board_exp_raise_irq(exp, 0, 6); /* Master IR6 -> INT 0x26 */
+        }
+        return;
+    case 0x6206:
+        if ((val & 0x80U) == 0) {
+            /* 8255 BSR command: PC6 (0x0D/0x0C) = INTEA */
+            if (((val >> 1) & 0x07U) == 6U) {
+                exp->centronics_inte = (val & 0x01U) != 0;
+            }
+        } else {
+            exp->centronics_inte = false;
+        }
+        return;
 
     /* Diagnostic LED Latch */
     case 0x8002:
@@ -687,9 +795,9 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
         break;
     }
 
-    /* WCA / System Memory Config */
+    /* WCA / System Memory Config (0x1980: A15 MMU diagnostic strobe & memory config) */
     if (port == 0x1980) {
-        exp->sys_mem_cfg = (uint16_t)((exp->sys_mem_cfg & 0xFF00U) | val);
+        exp_sys_mem_cfg_write16(exp, (uint16_t)((exp->sys_mem_cfg & 0xFF00U) | val));
         return;
     }
     if (port == 0x1981) {
@@ -759,6 +867,30 @@ static void exp_sag_poll_read(board_exp_t *exp) {
             board_exp_raise_irq(exp, 1, 2); /* Slave1 IR2 = INT 0x2A */
         }
     }
+
+    /* A15 MMU Random Address Generator (RAG): deliver committed TBC->EXP packet into
+     * Waveform RAM block selected by IO_WCA_CMD_REG (0x181C: 1 KiB block index in 0x40000..0x7FFFF),
+     * using the 9-bit word offset from TBC MCS0/MCS1 (0x38000 + 2*word_off),
+     * then assert SMR bit 4 (RAG Done) + Slave1 IR1 (INT 0x29). */
+    if (exp->ipc->tbc_irq_to_exp && (exp->smr_status & 0x0010U) == 0 &&
+        ipc_fifo_count(&exp->ipc->tbc_to_exp) > 0) {
+        uint16_t rag_blk = exp->wca_regs[(0x181CU >> 1) & 63U] & 0x00FFU;
+        uint32_t base_off = ((uint32_t)rag_blk << 10) & 0x3FFFEU;
+        uint32_t idx = 0;
+        uint16_t w = 0, woff = 0;
+        while (idx < 512U && ipc_fifo_pop(&exp->ipc->tbc_to_exp, &w)) {
+            if (!ipc_fifo_pop(&exp->ipc->tbc_to_exp_addr, &woff)) {
+                woff = (uint16_t)idx;
+            }
+            uint32_t phys = 0x40000U + ((base_off + ((uint32_t)(woff & 0x01FFU) << 1)) & 0x3FFFEU);
+            exp->ram[phys]     = (uint8_t)(w & 0xFFU);
+            exp->ram[phys + 1] = (uint8_t)(w >> 8);
+            idx++;
+        }
+        exp->ipc->tbc_irq_to_exp = false;
+        exp->smr_status |= 0x0010U; /* RAG Done */
+        board_exp_raise_irq(exp, 1, 1); /* Slave1 IR1 = INT 0x29 */
+    }
 }
 
 static void exp_smr_write16(board_exp_t *exp, uint16_t val) {
@@ -824,7 +956,7 @@ static void exp_smr_write16(board_exp_t *exp, uint16_t val) {
 
     /* Bit 11 (0x0800): SAG Write Digitizer / TBC */
     if (val & 0x0800U) {
-        if (normal_mode && exp->ipc) {
+        if (normal_mode && !wca_test_mode && exp->ipc) {
             uint16_t count = (uint16_t)(mlr - ac);
             if (count == 0) count = 1;
             if (count > IPC_FIFO_CAP) count = IPC_FIFO_CAP;
@@ -873,14 +1005,19 @@ static void exp_io_write16(void *ctx, uint16_t port, uint16_t val) {
     board_exp_t *exp = (board_exp_t *)ctx;
 
     switch (port) {
-    case 0x0A00: exp->dsy_ipc_ctrl = val; return;
+    case 0x0A00:
+        exp->dsy_ipc_ctrl = val;
+        if ((val & 0x02U) != 0) {
+            exp_adma_exec_ch0(exp);
+        }
+        return;
     case 0x0A08: exp->adma_gcr = val; return;
     case 0x0A20: exp->dsy_ipc_ext[0] = val; return;
     case 0x0A22: exp->dsy_ipc_ext[1] = val; return;
     case 0x1000: exp->wca_u724_mode = val; return;
     case 0x1860: exp_smr_write16(exp, val); return;
     case 0x1900: exp->wca_mode = val; return;
-    case 0x1980: exp->sys_mem_cfg = val; return;
+    case 0x1980: exp_sys_mem_cfg_write16(exp, val); return;
     case 0x3720: exp->aux_irq_stat = val; return;
     case 0x3800: exp->beeper_tone = val; return;
     default:

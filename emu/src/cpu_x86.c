@@ -2244,14 +2244,14 @@ int x86_step(x86_cpu_t *cpu) {
                 }
                 case 6: { /* DIV r/m8 */
                     if (v == 0) {
-                        cpu->ip = start_ip;
+                        if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                         x86_raise_int(cpu, 0U);
                     } else {
                         uint16_t num = cpu->regs[X86_REG_AX];
                         uint16_t q = num / v;
                         uint16_t r = num % v;
                         if (q > 0xFFU) {
-                            cpu->ip = start_ip;
+                            if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                             x86_raise_int(cpu, 0U);
                         } else {
                             set_r8(cpu, 0, (uint8_t)q);
@@ -2264,18 +2264,18 @@ int x86_step(x86_cpu_t *cpu) {
                 case 7: { /* IDIV r/m8 */
                     int8_t d = (int8_t)v;
                     if (d == 0) {
-                        cpu->ip = start_ip;
+                        if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                         x86_raise_int(cpu, 0U);
                     } else {
                         int16_t num = (int16_t)cpu->regs[X86_REG_AX];
                         if (num == -32768 && d == -1) {
-                            cpu->ip = start_ip;
+                            if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                             x86_raise_int(cpu, 0U);
                         } else {
                             int32_t q = (int32_t)num / (int32_t)d;
                             int32_t r = (int32_t)num % (int32_t)d;
                             if (q < -128 || q > 127) {
-                                cpu->ip = start_ip;
+                                if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                                 x86_raise_int(cpu, 0U);
                             } else {
                                 set_r8(cpu, 0, (uint8_t)(int8_t)q);
@@ -2326,14 +2326,14 @@ int x86_step(x86_cpu_t *cpu) {
                 }
                 case 6: { /* DIV r/m16 */
                     if (v == 0) {
-                        cpu->ip = start_ip;
+                        if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                         x86_raise_int(cpu, 0U);
                     } else {
                         uint32_t num = ((uint32_t)cpu->regs[X86_REG_DX] << 16) | cpu->regs[X86_REG_AX];
                         uint32_t q = num / v;
                         uint32_t r = num % v;
                         if (q > 0xFFFFU) {
-                            cpu->ip = start_ip;
+                            if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                             x86_raise_int(cpu, 0U);
                         } else {
                             cpu->regs[X86_REG_AX] = (uint16_t)q;
@@ -2346,18 +2346,18 @@ int x86_step(x86_cpu_t *cpu) {
                 case 7: { /* IDIV r/m16 */
                     int16_t d = (int16_t)v;
                     if (d == 0) {
-                        cpu->ip = start_ip;
+                        if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                         x86_raise_int(cpu, 0U);
                     } else {
                         int32_t num = (int32_t)(((uint32_t)cpu->regs[X86_REG_DX] << 16) | cpu->regs[X86_REG_AX]);
                         if (num == (int32_t)0x80000000U && d == -1) {
-                            cpu->ip = start_ip;
+                            if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                             x86_raise_int(cpu, 0U);
                         } else {
                             int64_t q = (int64_t)num / (int64_t)d;
                             int64_t r = (int64_t)num % (int64_t)d;
                             if (q < -32768 || q > 32767) {
-                                cpu->ip = start_ip;
+                                if (cpu->model != X86_MODEL_80186) cpu->ip = start_ip;
                                 x86_raise_int(cpu, 0U);
                             } else {
                                 cpu->regs[X86_REG_AX] = (uint16_t)(int16_t)q;
@@ -2437,6 +2437,9 @@ int x86_step(x86_cpu_t *cpu) {
             cpu->undef_op_count++;
             cpu->last_undef_pc = insn_phys;
             cpu->last_undef_op = op;
+            if (cpu->model == X86_MODEL_80186) {
+                x86_raise_int(cpu, 6U);
+            }
             cycles = 4;
             break;
     }

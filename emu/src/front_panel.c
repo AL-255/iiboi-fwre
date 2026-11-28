@@ -329,16 +329,17 @@ bool front_panel_crt_pixel_to_grid(int panel_x, int panel_y, int *out_row, int *
     }
     int rx = panel_x - PANEL_CRT_X;
     int ry = panel_y - PANEL_CRT_Y;
-    /* Hardware 11x22 IR touchscreen matrix orientation (verified live on Extended Diagnostics):
-     *   row = 10 (top) .. 0 (bottom)   [Cartesian Y-up matching vertical-scan CRT]
-     *   col = 21 (left) .. 0 (right)
+    /* Hardware 11x22 IR touchscreen matrix orientation (verified against EXP F5F3:06D1/078E
+     * and live Extended Diagnostics soft-key hits):
+     *   row = 0 (left) .. 10 (right)  [11 horizontal X beams, 8279 bits 0x2A..0x20]
+     *   col = 0 (top)  .. 21 (bottom) [22 vertical Y beams,   8279 bits 0x1F..0x0A]
      */
-    int col = (EXP_TOUCH_COLS - 1) - (rx * EXP_TOUCH_COLS) / PANEL_CRT_W;
-    int row = (EXP_TOUCH_ROWS - 1) - (ry * EXP_TOUCH_ROWS) / PANEL_CRT_H;
-    if (col < 0) col = 0;
-    if (col >= EXP_TOUCH_COLS) col = EXP_TOUCH_COLS - 1;
+    int row = (rx * EXP_TOUCH_ROWS) / PANEL_CRT_W;
+    int col = (ry * EXP_TOUCH_COLS) / PANEL_CRT_H;
     if (row < 0) row = 0;
     if (row >= EXP_TOUCH_ROWS) row = EXP_TOUCH_ROWS - 1;
+    if (col < 0) col = 0;
+    if (col >= EXP_TOUCH_COLS) col = EXP_TOUCH_COLS - 1;
     if (out_row) *out_row = row;
     if (out_col) *out_col = col;
     return true;

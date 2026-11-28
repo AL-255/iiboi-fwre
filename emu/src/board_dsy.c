@@ -255,6 +255,12 @@ static uint16_t dsy_io_read16(void *ctx, uint16_t port) {
     }
     if (port == 0x0200U || port == 0x0202U || port == 0x0280U) {
         if ((dsy->ctrl2 & 0x10U) == 0) {
+            if (dsy->ibcs_loop_count > 0) {
+                uint16_t v = dsy->ibcs_loop_fifo[dsy->ibcs_loop_head];
+                dsy->ibcs_loop_head = (uint8_t)((dsy->ibcs_loop_head + 1U) & 63U);
+                dsy->ibcs_loop_count--;
+                return v;
+            }
             return dsy->ibcs_last_cmd;
         }
         uint16_t v = 0;
@@ -312,7 +318,13 @@ static void dsy_io_write16(void *ctx, uint16_t port, uint16_t val) {
     }
     if (port == 0x0200U || port == 0x0202U || port == 0x0280U) {
         dsy->ibcs_last_cmd = val;
-        if ((dsy->ctrl2 & 0x10U) != 0 && dsy->ipc) {
+        if ((dsy->ctrl2 & 0x10U) == 0) {
+            if (dsy->ibcs_loop_count < 64U) {
+                dsy->ibcs_loop_fifo[dsy->ibcs_loop_tail] = val;
+                dsy->ibcs_loop_tail = (uint8_t)((dsy->ibcs_loop_tail + 1U) & 63U);
+                dsy->ibcs_loop_count++;
+            }
+        } else if (dsy->ipc) {
             ipc_fifo_push(&dsy->ipc->dsy_to_exp, val);
             dsy->ipc->dsy_packets_to_exp++;
             dsy->ipc->dsy_irq_to_exp = true;
@@ -399,6 +411,9 @@ void board_dsy_reset(board_dsy_t *dsy) {
     memset(dsy->cmap_lut, 0, sizeof(dsy->cmap_lut));
     dsy->ibcs_status      = 0;
     dsy->ibcs_last_cmd    = 0;
+    dsy->ibcs_loop_head   = 0;
+    dsy->ibcs_loop_tail   = 0;
+    dsy->ibcs_loop_count  = 0;
 
     dsy->reached_c_post  = false;
     dsy->reached_dsymain = false;
@@ -416,9 +431,13 @@ int board_dsy_step(board_dsy_t *dsy, int max_cycles) {
         if (cs == 0xF12CU) dsy->reached_c_post  = true;
         if (cs == 0xE841U) dsy->reached_dsymain = true;
 
-        /* Drive DMA0 DRQ when EXP->DSY FIFO has data; DMA1 DRQ when ready to TX */
-        bool rx_drq = (dsy->ipc != NULL) && (ipc_fifo_count(&dsy->ipc->exp_to_dsy) > 0);
-        bool tx_drq = (dsy->ipc == NULL) || (ipc_fifo_count(&dsy->ipc->dsy_to_exp) < IPC_FIFO_CAP);
+        /* Drive DMA0 DRQ when EXP->DSY FIFO (or local loopback FIFO when LOOPBACKEN(L)=0) has data */
+        bool rx_drq = ((dsy->ctrl2 & 0x10U) == 0)
+            ? (dsy->ibcs_loop_count > 0)
+            : ((dsy->ipc != NULL) && (ipc_fifo_count(&dsy->ipc->exp_to_dsy) > 0));
+        bool tx_drq = ((dsy->ctrl2 & 0x10U) == 0)
+            ? (dsy->ibcs_loop_count < 64U)
+            : ((dsy->ipc == NULL) || (ipc_fifo_count(&dsy->ipc->dsy_to_exp) < IPC_FIFO_CAP));
         i186_pcb_set_drq(&dsy->pcb, 0, rx_drq);
         i186_pcb_set_drq(&dsy->pcb, 1, tx_drq);
 

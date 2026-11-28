@@ -39,6 +39,16 @@ typedef struct {
     /* PCS4/PCS5 (0x30200..0x302FF): 34-bank MCU Shared-Memory Arbiter */
     uint16_t    arb_regs[128];
 
+    /* Executive Interface (IBCS) loopback & DMA handshake state */
+    bool        exec_drq0;          /* PCS0+0x10 bit 9  (0x0200): RX DMA0 request */
+    bool        exec_drq1;          /* PCS0+0x10 bit 11 (0x0800): TX DMA1 request */
+    uint16_t    exec_loop_data;     /* Latched 16-bit data written to 0x38000..0x3BFFE */
+    uint16_t    exec_loop_addr;     /* Latched 13-bit word addr ((a-0x38000)>>1)&0x1FFF */
+    bool        exec_loop_sel_addr; /* true after 0x30016 read, false after 0x30018 read */
+    bool        exec_tx_commit_armed; /* One-shot TX commit armed by 0x30010 = 0x000F */
+    uint32_t    exec_dma_pace;      /* IBCS DMA1 word pacing counter */
+    bool        int3_latched;       /* External GPSIG / INT3 latch (acked by read 0x3001A) */
+
     /* Boot milestone tracking */
     bool        pcb_relocated;
     bool        reached_c_post;
@@ -51,5 +61,6 @@ void board_tbc_init(board_tbc_t *tbc, ipc_bus_t *ipc);
 int  board_tbc_load_rom(board_tbc_t *tbc, const char *rom_path);
 void board_tbc_reset(board_tbc_t *tbc);
 int  board_tbc_step(board_tbc_t *tbc, int max_cycles);
+void board_tbc_raise_gpsig_int3(board_tbc_t *tbc);
 
 #endif /* TEK11801_BOARD_TBC_H */

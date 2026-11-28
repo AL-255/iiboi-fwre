@@ -133,8 +133,11 @@ static uint8_t dsy_io_read8(void *ctx, uint16_t port) {
         return (port & 1U) ? (uint8_t)(w >> 8) : (uint8_t)(w & 0xFFU);
     }
 
-    /* PCS4..6: IBCS ports */
+    /* PCS4..6: IBCS ports (DSY_CTRL2 bit 4 = LOOPBACKEN(L), active-low) */
     if (port == 0x0200U || port == 0x0202U || port == 0x0280U) {
+        if ((dsy->ctrl2 & 0x10U) == 0) {
+            return (uint8_t)(dsy->ibcs_last_cmd & 0xFFU);
+        }
         uint16_t v = 0;
         if (dsy->ipc) ipc_fifo_pop(&dsy->ipc->exp_to_dsy, &v);
         return (uint8_t)(v & 0xFFU);
@@ -210,10 +213,10 @@ static void dsy_io_write8(void *ctx, uint16_t port, uint8_t val) {
         return;
     }
 
-    /* PCS4..6: IBCS ports */
+    /* PCS4..6: IBCS ports (DSY_CTRL2 bit 4 = LOOPBACKEN(L), active-low) */
     if (port == 0x0200U || port == 0x0202U || port == 0x0280U) {
         dsy->ibcs_last_cmd = val;
-        if (dsy->ipc) {
+        if ((dsy->ctrl2 & 0x10U) != 0 && dsy->ipc) {
             ipc_fifo_push(&dsy->ipc->dsy_to_exp, (uint16_t)val);
             dsy->ipc->dsy_packets_to_exp++;
             dsy->ipc->dsy_irq_to_exp = true;
@@ -251,6 +254,9 @@ static uint16_t dsy_io_read16(void *ctx, uint16_t port) {
         return dsy->cmap_lut[((port - 0x0192U) >> 1) & 0x07U];
     }
     if (port == 0x0200U || port == 0x0202U || port == 0x0280U) {
+        if ((dsy->ctrl2 & 0x10U) == 0) {
+            return dsy->ibcs_last_cmd;
+        }
         uint16_t v = 0;
         if (dsy->ipc) ipc_fifo_pop(&dsy->ipc->exp_to_dsy, &v);
         return v;
@@ -306,7 +312,7 @@ static void dsy_io_write16(void *ctx, uint16_t port, uint16_t val) {
     }
     if (port == 0x0200U || port == 0x0202U || port == 0x0280U) {
         dsy->ibcs_last_cmd = val;
-        if (dsy->ipc) {
+        if ((dsy->ctrl2 & 0x10U) != 0 && dsy->ipc) {
             ipc_fifo_push(&dsy->ipc->dsy_to_exp, val);
             dsy->ipc->dsy_packets_to_exp++;
             dsy->ipc->dsy_irq_to_exp = true;

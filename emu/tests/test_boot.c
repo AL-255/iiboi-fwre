@@ -221,6 +221,20 @@ static void test_integrated_4cpu(const char *fw_dir) {
     CHECK(m->exp.reached_vrtx_go, "EXP reached VRTX_GO alongside live DSY");
     CHECK((m->dsy.diag_latch & 0xFF00U) != 0x0100U,
           "DSY stayed healthy with EXP VRTX running (DIAG=0x%04X, no DSY KERNEL FAILURE)", m->dsy.diag_latch);
+    CHECK((m->dsy.diag_latch & 0x0300U) == 0x0300U && m->ipc.dsy_packets_to_dsy >= 32,
+          "EXP & DSY completed 32-word E561X Comm Test over A15 MMU SAG (DIAG=0x%04X, pkts=%llu)",
+          m->dsy.diag_latch, (unsigned long long)m->ipc.dsy_packets_to_dsy);
+
+    /* Continue booting past Comm Test & Self-Test into the live interactive 11801 UI */
+    for (int i = 0; i < 55000; i++) {
+        tek11801_step_slice(m, 4000);
+    }
+    uint8_t *ui_rgb = (uint8_t *)malloc((size_t)VIDEO_WIDTH * VIDEO_HEIGHT * 3);
+    uint32_t ui_px = video_render_rgb24(&m->dsy, ui_rgb);
+    free(ui_rgb);
+    CHECK(m->dsy.cpu.irq_count >= 100 && ui_px > 20000,
+          "Booted past Comm Test into live 11801 UI (DSY irqs=%llu, %u active CRT pixels)",
+          (unsigned long long)m->dsy.cpu.irq_count, ui_px);
     free(m);
 }
 
@@ -236,17 +250,16 @@ static void test_front_panel_and_crt(const char *fw_dir) {
         board_dsy_step(&m->dsy, 5000);
     }
 
-    /* (a) Verify CRT upright orientation, plane compositing (BP1, BP2, Trace, LUT) & landscape render */
-    m->dsy.bitplane2[1] = 0x80U;                       /* col=0, row=0 -> BP2 bit 15 (MSB of LE word 0) */
-    m->dsy.traceplane[4 * DSY_COL_STRIDE + 1] = 0x80U; /* col=4, row=0 -> Trace plane bit 15 */
-    m->dsy.cmap_lut[1] = 0x0F80U;                  /* idx=2 (BP2): bright orange (R=255, G=136, B=0) */
+    /* (a) Verify CRT upright Y-up orientation, plane compositing (BP1, BP2, LUT) & portrait render */
+    m->dsy.bitplane2[43 * 2 + 1] = 0x80U;              /* col=0, fb_y=703 (top-left) -> BP2 bit 15 */
+    m->dsy.cmap_lut[1] = 0x0F80U;                      /* idx=2 (BP2): bright orange (R=255, G=136, B=0) */
     m->dsy.crt_intensity = 255;
 
     uint8_t *crt_port = (uint8_t *)malloc((size_t)VIDEO_CRT_W * VIDEO_CRT_H * 3);
     uint32_t crt_active = video_render_crt_landscape(&m->dsy, crt_port, VIDEO_CRT_W, VIDEO_CRT_H, 210, true);
     CHECK(crt_active > 500, "CRT portrait %dx%d composited live DSY planes (%u active px)",
           VIDEO_CRT_W, VIDEO_CRT_H, crt_active);
-    /* Top-left pixel (col=0, row=0) should carry orange LUT color from BP2 */
+    /* Top-left pixel (col=0, fb_y=703) should carry orange LUT color from BP2 */
     CHECK(crt_port[0] > 150 && crt_port[1] > 60 && crt_port[2] < 30,
           "CRT Color Map LUT applied to Bit Plane 2 (RGB=%u,%u,%u)",
           crt_port[0], crt_port[1], crt_port[2]);

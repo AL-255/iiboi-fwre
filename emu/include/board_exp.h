@@ -121,9 +121,16 @@ typedef struct {
     /* TMS9914A GPIB (0x4100..0x410E) */
     gpib9914_t  gpib;
 
-    /* WCA / System / Misc registers */
+    /* WCA / A15 MMU Gate Array (0x1800..0x187E, 0x1860=SMR) & A16 WCA (0x1000..0x1008) */
     uint16_t    wca_regs[64];
-    uint16_t    wca_mode;
+    uint16_t    wca_u724_mode;  /* Port 0x1000: A16 WCA Mode Select Latch U724 (0=transparent, bit2=test) */
+    uint16_t    wca_mode;       /* Port 0x1900: A15 MMU Diagnostics U530 (0x0005=normal, 0/4=isolated) */
+    uint16_t    smr_mode;       /* 0x1860 writable mode bits (0x00E3) */
+    uint16_t    smr_status;     /* 0x1860 W1C status bits: bit2=DTalk, bit3=SAG, bit4=RAG */
+    bool        sag_read_pending;
+    uint16_t    sag_ac;
+    uint16_t    sag_mlr;
+    uint16_t    sag_mpr;
     uint16_t    sys_mem_cfg;    /* Port 0x1980: bit 8 = expanded RAM */
     uint8_t     diag_jumpers;   /* Port 0x3900: bits[1:0] (3=normal, 0=bypass) */
     uint8_t     diag_led;       /* Port 0x8002 */

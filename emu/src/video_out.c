@@ -48,18 +48,18 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
      * Keep a gentle visible floor (55%..100%) so early boot banners are always legible. */
     uint32_t dac_scale = 140U + ((uint32_t)dsy->crt_intensity * 115U) / 255U;
 
-    /* Vertical-scan CRT:
+    /* Vertical-scan CRT (Cartesian Y-up: beam sweeps bottom-to-top per 070-7041-00 p. 4-18):
      *   Column col = 0..559 (horizontal X, left-to-right)
-     *   Row    row = 0..703 (vertical Y, top-to-bottom)
+     *   Screen row = 0..703 (top-to-bottom) maps to framebuffer y = 703 - row (bottom-to-top)
      *   Each column occupies 0x60 (96) bytes = 768 bits in Bit Plane 1 & 2.
-     *   Within each 16-bit little-endian word, MSB (bit 15) is the top-most pixel.
-     *   Verified against real DSY ROM: "Diagnostics in Progress" reads upright left-to-right.
+     *   Within each 16-bit little-endian word, bit 15 is the highest Y pixel and bit 0 is lowest Y.
      */
     for (int col = 0; col < VIDEO_WIDTH; col++) {
         uint32_t col_off = (uint32_t)col * DSY_COL_STRIDE;
         for (int row = 0; row < VIDEO_HEIGHT; row++) {
-            int word_idx = row >> 4;
-            int bit_idx  = 15 - (row & 15);
+            int fb_y     = (VIDEO_HEIGHT - 1) - row;
+            int word_idx = fb_y >> 4;
+            int bit_idx  = fb_y & 15;
             uint32_t addr = col_off + (uint32_t)(word_idx << 1);
 
             uint16_t w1 = (uint16_t)dsy->bitplane1[addr] | ((uint16_t)dsy->bitplane1[addr + 1] << 8);
@@ -68,14 +68,8 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
             int p1 = (w1 >> bit_idx) & 1;
             int p2 = (w2 >> bit_idx) & 1;
 
-            /* Trace plane stores waveform persistence words (idle sentinel = 0x1000) */
+            /* Trace plane (0x70000..0x7FFFF) holds VRS min/max structures, not 1bpp pixels */
             int pt = 0;
-            if (addr + 1 < DSY_MCS_BANK_SIZE) {
-                uint16_t wt = (uint16_t)dsy->traceplane[addr] | ((uint16_t)dsy->traceplane[addr + 1] << 8);
-                if (wt != 0 && wt != 0x1000 && ((wt >> bit_idx) & 1)) {
-                    pt = 1;
-                }
-            }
 
             int idx = p1 | (p2 << 1) | (pt << 2);
             if (idx != 0) non_bg++;

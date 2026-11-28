@@ -78,9 +78,9 @@ make clean
 
 ### Interactive SDL2 Front-Panel GUI
 ```bash
-./tek11801_emu --fw-dir ../firmware --boards all --acqm-bypass --exp-bypass --gui --scale 1
+./tek11801_emu --fw-dir ../firmware --boards all --gui
 ```
-Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI** modeled on the real hardware front panel, featuring a recessed **448×564 portrait CRT** (exact 560:704 aspect ratio of the vertically mounted 9" CRT), working **11×22 infrared touchscreen**, **11 tactile pushbuttons with backlit yellow-green indicators**, **2 stacked primary rotary knobs + CRT intensity knob**, **4 vertical sampling-head plug-in bays (`CH 1/2`..`CH 7/8`)**, BNC/SMA jacks, and a compact bottom telemetry bar with a clickable **`FAST MODE`** toggle.
+Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI** modeled on the real hardware front panel, featuring a recessed **448×564 portrait CRT** (exact 560:704 aspect ratio of the vertically mounted 9" CRT, Cartesian Y-up scanline order), working **11×22 infrared touchscreen** (calibrated to real hardware IR matrix), **11 tactile pushbuttons with backlit yellow-green indicators**, **2 stacked primary rotary knobs + CRT intensity knob**, **4 vertical sampling-head plug-in bays (`CH 1/2`..`CH 7/8`)**, BNC/SMA jacks, and a compact bottom telemetry bar with a clickable **`FAST MODE`** toggle (`F` / `Tab` / `--fast`). In `--gui` mode, EXP boots past board-level POST through VRTX/86, completes the 32-word `E561X` Display Comm Test over the emulated A15 MMU Gate Array (`0x1840/1842/1846/1860`), and renders the live interactive Tektronix 11801 UI.
 
 ### Headless Front-Panel Snapshot (No X11/Wayland Required)
 ```bash
@@ -112,13 +112,14 @@ Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI
 | `--fast` | Start the interactive GUI in unthrottled Fast Mode (full host CPU speed) |
 | `--rs232-cmd <str>` | Queue an ASCII command (e.g. `ID?`) into EXP SCN2681 RS-232 RX |
 | `--acqm-bypass` | Assert ACQM jumper bit 0 to bypass the Executive boot handshake |
-| `--exp-bypass` | Set EXP POST bypass jumper (`0x3900 = 0x00`) to boot directly into VRTX/86 |
+| `--exp-bypass` | Set EXP POST bypass jumper (`0x3900 = 0x00`, enabled by default in `--gui`) |
+| `--full-post` | Keep EXP hardware POST jumpers (`0x3900 = 0x03`) even in `--gui` mode |
 | `--trace` | Enable verbose per-instruction CPU trace output |
 | `--quiet` | Reduce log verbosity to warnings/errors only |
 
 ## Verified Boot Milestones & Known Limits
 
-All 5 real glued ROMs in `firmware/` boot and execute under `make test` (**50/50 passing in <2s**):
+All 5 real glued ROMs in `firmware/` boot and execute under `make test` (**52/52 passing in <4s**):
 
 - **EXP (80286 + 80287)**:
   - Normal POST mode: Passes 14 consecutive POST stages (`0x1F`..`0x12`: 16-bit walking-1 RAM, BHE#/A0 byte-enable isolation, 192 KiB RAM march, system status `0x8040` / MMU bank mirror, Common + Bank 0 + Bank 1 ROM location & interleaved Fletcher-16 checksums, 8253 PIT Ch0 `INT 0x22` & Ch1 `INT 0x38`). Stops at POST `0x11` (board-level hardware expansion RAM/peripheral check).

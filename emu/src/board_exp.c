@@ -599,7 +599,16 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     }
 
     /* Misc system & Aux/Touch/Button ports */
-    case 0x3400: exp->aux_latch_3400 = val; return;
+    case 0x3400: {
+        uint8_t prev = exp->aux_latch_3400;
+        exp->aux_latch_3400 = val;
+        /* Rising edge on bit 0 (IRDIS(L) 0->1) re-enables A9 Touch Panel IR LEDs -> 8279 Master IR4 */
+        if (((prev & 0x01U) == 0) && ((val & 0x01U) != 0)) {
+            exp->k8279_status |= 0x01U;
+            board_exp_raise_irq(exp, 0, 4);
+        }
+        return;
+    }
     case 0x3700: exp->aux_stat_3700[0] = val; return;
     case 0x3702: exp->aux_stat_3700[1] = val; return;
     case 0x3704: exp->aux_stat_3700[2] = val; return;
@@ -701,6 +710,138 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     }
 }
 
+/* ============================================================================
+ * A15 MMU Gate Array (U210) Sequential Address Generator (SAG) & SMR (0x1860)
+ *
+ * Verified against re/exp/src/common/vrtx_kernel.c (F1C8), hw_drivers.c (F1D1),
+ * isrs_and_ivt.asm (INT 0x28/0x29/0x2A), and Tek 11801 Diagnostics Manual (E561X):
+ *   - 0x1840: SAG Address Counter (AC) — starting 16-bit word offset
+ *   - 0x1842: SAG Message Length Register (MLR) — stop 16-bit word offset
+ *   - 0x1846: SAG Message Pointer Register (MPR) — 32-byte block index in 0x40000..0x7FFFF
+ *   - Physical byte address in EXP Waveform RAM (0x40000..0x7FFFF):
+ *       phys = 0x40000 + (((MPR << 5) + (word_idx << 1)) & 0x3FFFF)
+ *   - 0x1860 (SMR):
+ *       Read:  (smr_mode & 0x00E3) | (smr_status & 0x001C)
+ *       Write: bit 2/3/4 = W1C status/IRQ ack (DTalk / SAG / RAG)
+ *              bit 9  (0x0200) = SAG Write Display (Waveform RAM -> exp_to_dsy)
+ *              bit 10 (0x0400) = SAG Read Display  (dsy_to_exp -> Waveform RAM)
+ *              bit 11 (0x0800) = SAG Write TBC/Dig (Waveform RAM -> exp_to_tbc)
+ * ============================================================================ */
+
+static uint32_t exp_sag_phys_addr(uint16_t mpr, uint16_t word_idx) {
+    uint32_t off = (((uint32_t)mpr << 5) + ((uint32_t)word_idx << 1)) & 0x3FFFEU;
+    return 0x40000U + off;
+}
+
+static void exp_sag_poll_read(board_exp_t *exp) {
+    if (!exp->ipc) return;
+
+    /* Drain incoming DSY->EXP words into Waveform RAM if a SAG Read Display is armed */
+    while (exp->sag_read_pending && ipc_fifo_count(&exp->ipc->dsy_to_exp) > 0) {
+        uint16_t w = 0;
+        if (!ipc_fifo_pop(&exp->ipc->dsy_to_exp, &w)) break;
+        uint32_t phys = exp_sag_phys_addr(exp->sag_mpr, exp->sag_ac);
+        exp->ram[phys]     = (uint8_t)(w & 0xFFU);
+        exp->ram[phys + 1] = (uint8_t)(w >> 8);
+        exp->sag_ac++;
+        if (exp->sag_ac == exp->sag_mlr) {
+            exp->sag_read_pending = false;
+            exp->wca_regs[(0x1840U >> 1) & 63U] = exp->sag_ac;
+            exp->smr_status |= 0x0008U; /* SAG Done */
+            board_exp_raise_irq(exp, 1, 0); /* Slave1 IR0 = INT 0x28 */
+        }
+    }
+
+    /* Assert Display Talk Request (SMR bit 2 + Slave1 IR2 = INT 0x2A) whenever DSY has unread data */
+    if (!exp->sag_read_pending && ipc_fifo_count(&exp->ipc->dsy_to_exp) > 0) {
+        if ((exp->smr_status & 0x0004U) == 0) {
+            exp->smr_status |= 0x0004U;
+            board_exp_raise_irq(exp, 1, 2); /* Slave1 IR2 = INT 0x2A */
+        }
+    }
+}
+
+static void exp_smr_write16(board_exp_t *exp, uint16_t val) {
+    if (val == 0x007FU) {
+        exp->smr_mode         = 0;
+        exp->smr_status       = 0;
+        exp->sag_read_pending = false;
+        exp->pic[1].irr      &= (uint8_t)~0x07U; /* Deassert Slave1 IR0/IR1/IR2 */
+        return;
+    }
+
+    exp->smr_mode = (uint16_t)(val & 0x00E3U);
+    /* Write-1-to-clear status bits 2 (DTalk->IR2), 3 (SAG->IR0), 4 (RAG->IR1) */
+    exp->smr_status &= (uint16_t)~(val & 0x001CU);
+    if (val & 0x0004U) exp->pic[1].irr &= (uint8_t)~(1U << 2);
+    if (val & 0x0008U) exp->pic[1].irr &= (uint8_t)~(1U << 0);
+    if (val & 0x0010U) exp->pic[1].irr &= (uint8_t)~(1U << 1);
+
+    uint16_t ac  = exp->wca_regs[(0x1840U >> 1) & 63U];
+    uint16_t mlr = exp->wca_regs[(0x1842U >> 1) & 63U];
+    uint16_t mpr = exp->wca_regs[(0x1846U >> 1) & 63U];
+    /* Port 0x1900 (U530): bit 0 = normal mode (0x0005); Port 0x1000 (WCA U724): bit 2 = WCA test mode */
+    bool normal_mode = ((exp->wca_mode & 0x0001U) != 0);
+    bool wca_test_mode = ((exp->wca_u724_mode & 0x0004U) != 0);
+
+    /* Bit 9 (0x0200): SAG Write Display (Waveform RAM -> DSY IBCS_CMD_PORT 0x0200) */
+    if (val & 0x0200U) {
+        if (normal_mode && !wca_test_mode && exp->ipc) {
+            uint16_t count = (uint16_t)(mlr - ac);
+            if (count == 0) count = 1;
+            if (count > IPC_FIFO_CAP) count = IPC_FIFO_CAP;
+            for (uint16_t i = 0; i < count; i++) {
+                uint32_t phys = exp_sag_phys_addr(mpr, (uint16_t)(ac + i));
+                uint16_t w = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
+                ipc_fifo_push(&exp->ipc->exp_to_dsy, w);
+            }
+            exp->ipc->dsy_packets_to_dsy++;
+            exp->ipc->exp_irq_to_dsy = true;
+        }
+        exp->wca_regs[(0x1840U >> 1) & 63U] = mlr;
+        exp->smr_status |= 0x0008U; /* SAG Done */
+        board_exp_raise_irq(exp, 1, 0); /* Slave1 IR0 = INT 0x28 */
+    }
+
+    /* Bit 10 (0x0400): SAG Read Display (DSY -> Waveform RAM) */
+    if (val & 0x0400U) {
+        if (!normal_mode) {
+            exp->smr_status |= 0x0008U;
+            board_exp_raise_irq(exp, 1, 0);
+        } else {
+            exp->sag_ac  = ac;
+            exp->sag_mlr = mlr;
+            exp->sag_mpr = mpr;
+            if (exp->sag_ac == exp->sag_mlr) {
+                exp->smr_status |= 0x0008U;
+                board_exp_raise_irq(exp, 1, 0);
+            } else {
+                exp->sag_read_pending = true;
+                exp_sag_poll_read(exp);
+            }
+        }
+    }
+
+    /* Bit 11 (0x0800): SAG Write Digitizer / TBC */
+    if (val & 0x0800U) {
+        if (normal_mode && exp->ipc) {
+            uint16_t count = (uint16_t)(mlr - ac);
+            if (count == 0) count = 1;
+            if (count > IPC_FIFO_CAP) count = IPC_FIFO_CAP;
+            for (uint16_t i = 0; i < count; i++) {
+                uint32_t phys = exp_sag_phys_addr(mpr, (uint16_t)(ac + i));
+                uint16_t w = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
+                ipc_fifo_push(&exp->ipc->exp_to_tbc, w);
+            }
+            exp->ipc->tbc_packets_to_tbc++;
+            exp->ipc->exp_irq_to_tbc = true;
+        }
+        exp->wca_regs[(0x1840U >> 1) & 63U] = mlr;
+        exp->smr_status |= 0x0008U; /* SAG Done */
+        board_exp_raise_irq(exp, 1, 0); /* Slave1 IR0 = INT 0x28 */
+    }
+}
+
 static uint16_t exp_io_read16(void *ctx, uint16_t port) {
     board_exp_t *exp = (board_exp_t *)ctx;
 
@@ -709,6 +850,10 @@ static uint16_t exp_io_read16(void *ctx, uint16_t port) {
     case 0x0A08: return exp->adma_gcr;
     case 0x0A20: return exp->dsy_ipc_ext[0];
     case 0x0A22: return exp->dsy_ipc_ext[1];
+    case 0x1000: return exp->wca_u724_mode;
+    case 0x1860:
+        exp_sag_poll_read(exp);
+        return (uint16_t)((exp->smr_mode & 0x00E3U) | (exp->smr_status & 0x001CU));
     case 0x1900: return exp->wca_mode;
     case 0x1980: return exp->sys_mem_cfg;
     case 0x3720: return exp->aux_irq_stat;
@@ -732,6 +877,8 @@ static void exp_io_write16(void *ctx, uint16_t port, uint16_t val) {
     case 0x0A08: exp->adma_gcr = val; return;
     case 0x0A20: exp->dsy_ipc_ext[0] = val; return;
     case 0x0A22: exp->dsy_ipc_ext[1] = val; return;
+    case 0x1000: exp->wca_u724_mode = val; return;
+    case 0x1860: exp_smr_write16(exp, val); return;
     case 0x1900: exp->wca_mode = val; return;
     case 0x1980: exp->sys_mem_cfg = val; return;
     case 0x3720: exp->aux_irq_stat = val; return;
@@ -834,8 +981,16 @@ void board_exp_reset(board_exp_t *exp) {
     exp->aux_irq_stat    = 0;
     exp->aux_irq_ctrl    = 0;
     exp->dsy_ipc_ctrl    = 0;
+    exp->adma_gcr        = 0;
     exp->dsy_ipc_ext[0]  = 0;
     exp->dsy_ipc_ext[1]  = 0;
+    exp->smr_mode        = 0;
+    exp->smr_status      = 0;
+    exp->wca_u724_mode   = 0;
+    exp->sag_read_pending = false;
+    exp->sag_ac          = 0;
+    exp->sag_mlr         = 0;
+    exp->sag_mpr         = 0;
 
     exp->led_history_len   = 0;
     exp->reached_vrtx_init = false;
@@ -868,11 +1023,8 @@ int board_exp_step(board_exp_t *exp, int max_cycles) {
 
         pit_step(exp, cyc);
 
-        /* Forward DSY->EXP IBCS IRQ onto Slave1 IR6 (INT 0x2E) */
-        if (exp->ipc && exp->ipc->dsy_irq_to_exp) {
-            exp->ipc->dsy_irq_to_exp = false;
-            board_exp_raise_irq(exp, 1, 6);
-        }
+        /* Poll A15 MMU SAG Read Display & Display Talk Request (Slave1 IR2 / INT 0x2A) */
+        exp_sag_poll_read(exp);
 
         total += cyc;
     }

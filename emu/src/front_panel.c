@@ -329,8 +329,12 @@ bool front_panel_crt_pixel_to_grid(int panel_x, int panel_y, int *out_row, int *
     }
     int rx = panel_x - PANEL_CRT_X;
     int ry = panel_y - PANEL_CRT_Y;
-    int col = (rx * EXP_TOUCH_COLS) / PANEL_CRT_W;
-    int row = (ry * EXP_TOUCH_ROWS) / PANEL_CRT_H;
+    /* Hardware 11x22 IR touchscreen matrix orientation (verified live on Extended Diagnostics):
+     *   row = 10 (top) .. 0 (bottom)   [Cartesian Y-up matching vertical-scan CRT]
+     *   col = 21 (left) .. 0 (right)
+     */
+    int col = (EXP_TOUCH_COLS - 1) - (rx * EXP_TOUCH_COLS) / PANEL_CRT_W;
+    int row = (EXP_TOUCH_ROWS - 1) - (ry * EXP_TOUCH_ROWS) / PANEL_CRT_H;
     if (col < 0) col = 0;
     if (col >= EXP_TOUCH_COLS) col = EXP_TOUCH_COLS - 1;
     if (row < 0) row = 0;

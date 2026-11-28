@@ -1,0 +1,3998 @@
+{
+  "subsystem": "ACQM",
+  "board": "A25 (Acquisition MPU)",
+  "cpu": "Motorola MC6809",
+  "firmware": "firmware/acqm_6809.bin",
+  "part_number": "160-4288-05",
+  "fletcher16": "0xF622",
+  "banking": {
+    "window": "0x8000..0xFFFF",
+    "control_register": "0x6830",
+    "bank_select_bit": 7,
+    "bank0_file_range": "0x0000..0x7FFF",
+    "bank1_file_range": "0x8000..0xFFFF",
+    "fpga_bitstream": {
+      "bank": 0,
+      "cpu_addr": "0xF720..0xFFE9",
+      "file_offset": "0x7720..0x7FE9",
+      "size_bytes": 2250,
+      "chip": "Xilinx XC2018 LCA"
+    }
+  },
+  "vectors": {
+    "RSVD": {
+      "vector_addr": "0xFFF0",
+      "target": "0x3F3F"
+    },
+    "SWI3": {
+      "vector_addr": "0xFFF2",
+      "target": "0x8145",
+      "name": "unused_swi_isr"
+    },
+    "SWI2": {
+      "vector_addr": "0xFFF4",
+      "target": "0x8145",
+      "name": "unused_swi_isr"
+    },
+    "FIRQ": {
+      "vector_addr": "0xFFF6",
+      "target": "0x814A",
+      "name": "firq_veneer"
+    },
+    "IRQ": {
+      "vector_addr": "0xFFF8",
+      "target": "0x8152",
+      "name": "irq_veneer"
+    },
+    "SWI": {
+      "vector_addr": "0xFFFA",
+      "target": "0x8146",
+      "name": "swi_veneer"
+    },
+    "NMI": {
+      "vector_addr": "0xFFFC",
+      "target": "0x8156",
+      "name": "nmi_veneer"
+    },
+    "RESET": {
+      "vector_addr": "0xFFFE",
+      "target": "0x82EF",
+      "name": "reset_entry"
+    }
+  },
+  "mmio_registers": [
+    {
+      "addr": "0x6000",
+      "name": "ACQ_STATUS_FPGA_REG"
+    },
+    {
+      "addr": "0x6004",
+      "name": "MEAS_TRANS_CNT_REG"
+    },
+    {
+      "addr": "0x6008",
+      "name": "ACQ_CTRL_REG"
+    },
+    {
+      "addr": "0x600C",
+      "name": "WFM_ADDR_CTR_A"
+    },
+    {
+      "addr": "0x600E",
+      "name": "WFM_ADDR_CTR_B"
+    },
+    {
+      "addr": "0x6800",
+      "name": "EEPROM_HEAD1_CS"
+    },
+    {
+      "addr": "0x6804",
+      "name": "EEPROM_HEAD2_CS"
+    },
+    {
+      "addr": "0x6810",
+      "name": "DIAG_LED_SWITCH_REG"
+    },
+    {
+      "addr": "0x6820",
+      "name": "BOARD_CTRL_6820"
+    },
+    {
+      "addr": "0x6830",
+      "name": "SYS_CTRL_BANK_REG"
+    },
+    {
+      "addr": "0x6C00",
+      "name": "EXEC_IRQ_ACK_REG"
+    },
+    {
+      "addr": "0x6C10",
+      "name": "EXEC_INT_REG"
+    },
+    {
+      "addr": "0x6C20",
+      "name": "MEAS_CTRL_6C20"
+    },
+    {
+      "addr": "0x6C30",
+      "name": "DOT_FILTER_SLOPE_REG"
+    },
+    {
+      "addr": "0x6C40",
+      "name": "STROBE_CTRL_6C40"
+    },
+    {
+      "addr": "0x6C50",
+      "name": "STROBE_CTRL_6C50"
+    },
+    {
+      "addr": "0x6C60",
+      "name": "CHB_ACQ_CLR_REG"
+    },
+    {
+      "addr": "0x6C70",
+      "name": "CHA_ACQ_CLR_REG"
+    },
+    {
+      "addr": "0x7000",
+      "name": "DIAG_ADC_DATA_START"
+    },
+    {
+      "addr": "0x7004",
+      "name": "INPUT_MUX_GAIN_REG"
+    },
+    {
+      "addr": "0x7008",
+      "name": "MISC_ANALOG_CTRL_REG"
+    },
+    {
+      "addr": "0x700C",
+      "name": "DIAG_ADC_MUX_REG"
+    },
+    {
+      "addr": "0x7010",
+      "name": "DIAG_ADC_STATUS_REG"
+    },
+    {
+      "addr": "0x7018",
+      "name": "VAR_GAIN_DAC_A"
+    },
+    {
+      "addr": "0x7400",
+      "name": "DAC_MUX_BASE"
+    },
+    {
+      "addr": "0x7402",
+      "name": "SH_DAC_CTRL_7402"
+    },
+    {
+      "addr": "0x7404",
+      "name": "SH_DAC_CTRL_7404"
+    },
+    {
+      "addr": "0x7408",
+      "name": "SH_DAC_CTRL_7408"
+    },
+    {
+      "addr": "0x740D",
+      "name": "DAC_COMP_REF_A_DATA"
+    },
+    {
+      "addr": "0x7411",
+      "name": "DAC_COMP_REF_B_DATA"
+    },
+    {
+      "addr": "0x7415",
+      "name": "DAC_SIG_OFFS_A_DATA"
+    },
+    {
+      "addr": "0x7419",
+      "name": "DAC_SIG_OFFS_B_DATA"
+    },
+    {
+      "addr": "0x741C",
+      "name": "SH_DAC_CTRL_741C"
+    }
+  ],
+  "ram_globals": [
+    {
+      "addr": "0x2A5C",
+      "name": "ACQM_MAILBOX.ch_state[4]",
+      "desc": "Acquisition channel state array"
+    },
+    {
+      "addr": "0x2A60",
+      "name": "ACQM_MAILBOX.head_status_delta",
+      "desc": "Changed sampling head sense bits"
+    },
+    {
+      "addr": "0x2A61",
+      "name": "ACQM_MAILBOX.head_status_cur",
+      "desc": "Debounced sampling head sense bits"
+    },
+    {
+      "addr": "0x2A62",
+      "name": "ACQM_MAILBOX.cha_wfm_count_le",
+      "desc": "Channel A waveform dot count (little-endian)"
+    },
+    {
+      "addr": "0x2A64",
+      "name": "ACQM_MAILBOX.chb_wfm_count_le",
+      "desc": "Channel B waveform dot count (little-endian)"
+    },
+    {
+      "addr": "0x2A66",
+      "name": "ACQM_MAILBOX.head1_eeprom[148]",
+      "desc": "Sampling Head 1 (Ch 1/2) EEPROM cache"
+    },
+    {
+      "addr": "0x2AFA",
+      "name": "ACQM_MAILBOX.head2_eeprom[148]",
+      "desc": "Sampling Head 2 (Ch 3/4) EEPROM cache"
+    },
+    {
+      "addr": "0x2B8E",
+      "name": "ACQM_MAILBOX.err_word0",
+      "desc": "Global error/status word"
+    },
+    {
+      "addr": "0x2B92",
+      "name": "ACQM_MAILBOX.ch_err_words[4]",
+      "desc": "Per-channel error/status words"
+    },
+    {
+      "addr": "0x2BA2",
+      "name": "ACQM_MAILBOX.status_flags",
+      "desc": "ACQM->Exec status flags / boot magic (0x3412/0xDCFE)"
+    },
+    {
+      "addr": "0x2BA4",
+      "name": "ACQM_MAILBOX.rx_cmd_pending",
+      "desc": "Exec->ACQM command pending flag"
+    },
+    {
+      "addr": "0x2BA5",
+      "name": "ACQM_MAILBOX.rx_cmd_tag",
+      "desc": "Active Exec command tag"
+    },
+    {
+      "addr": "0x2BA6",
+      "name": "ACQM_MAILBOX.tx_msg_ready",
+      "desc": "ACQM->Exec outgoing message type (0=free)"
+    },
+    {
+      "addr": "0x2BA7",
+      "name": "ACQM_MAILBOX.exec_irq_pending",
+      "desc": "Bit 0: pulse EXEC_INT_REG when DPRAM free"
+    },
+    {
+      "addr": "0x2BA8",
+      "name": "ACQM_MAILBOX.rx_payload[16]",
+      "desc": "Exec->ACQM incoming command payload (32 B)"
+    },
+    {
+      "addr": "0x2BC8",
+      "name": "ACQM_MAILBOX.tx_payload[64]",
+      "desc": "ACQM->Exec outgoing message payload (128 B)"
+    },
+    {
+      "addr": "0x3C5A",
+      "name": "IPC_RX_LOCAL_BUF",
+      "desc": "Local byte-swapped copy of incoming Executive command"
+    },
+    {
+      "addr": "0x3CE0",
+      "name": "BANK_STACK_TOP",
+      "desc": "Initial top of cross-bank call stack"
+    },
+    {
+      "addr": "0x3D75",
+      "name": "EXEC_INT_ENABLE_MASK",
+      "desc": "Executive interrupt enable mask"
+    },
+    {
+      "addr": "0x3F7C",
+      "name": "BANK_STACK_PTR",
+      "desc": "Current cross-bank call stack pointer"
+    },
+    {
+      "addr": "0x3F80",
+      "name": "LED_SHADOW",
+      "desc": "Shadow of DIAG_LED_SWITCH_REG ($6810)"
+    },
+    {
+      "addr": "0x3F85",
+      "name": "IPC_CMD_WORD_COUNTS[60]",
+      "desc": "Word count per Executive IPC opcode (1..59)"
+    },
+    {
+      "addr": "0x3FCF",
+      "name": "FAR_CALL_TABLE[80]",
+      "desc": "RAM copy of Bank 0 (0..39) and Bank 1 (40..79) far-call tables"
+    },
+    {
+      "addr": "0x40BF",
+      "name": "INTERLEAVE_MODE",
+      "desc": "Dual-channel interleave flag (0x80=A->B, 0x40=B->A)"
+    },
+    {
+      "addr": "0x40DC",
+      "name": "PENDING_STATUS_WORD",
+      "desc": "Pending status bits to merge into $2BA2"
+    },
+    {
+      "addr": "0x40DF",
+      "name": "IPC_CMD_HANDLERS[60]",
+      "desc": "Function pointer dispatch table for opcodes 1..59"
+    },
+    {
+      "addr": "0x41D0",
+      "name": "TIMER_TICK_COUNT",
+      "desc": "16-bit IRQ heartbeat/timer tick counter"
+    },
+    {
+      "addr": "0x41D3",
+      "name": "DOT_FILTER_SHADOW",
+      "desc": "Shadow of DOT_FILTER_SLOPE_REG ($6C30)"
+    },
+    {
+      "addr": "0x41D4",
+      "name": "ACQ_DONE_FLAGS",
+      "desc": "Bit 0=Ch A done, Bit 1=Ch B done"
+    },
+    {
+      "addr": "0x41EF",
+      "name": "CUR_ROM_BANK_SHADOW",
+      "desc": "Shadow of active ROM bank (0x00 or 0x80)"
+    },
+    {
+      "addr": "0x4213",
+      "name": "BYPASS_EXEC_FLAG",
+      "desc": "Active-low jumper bit 0 of $6810"
+    },
+    {
+      "addr": "0x427D",
+      "name": "DIAG_RESULT_TABLE[64]",
+      "desc": "64 x 13-byte diagnostic test result records"
+    },
+    {
+      "addr": "0x45CB",
+      "name": "ACQM_OPERATING_MODE",
+      "desc": "0=wait, 1=POST, 2=ExtDiag, 0xFF=Normal"
+    },
+    {
+      "addr": "0x45D2",
+      "name": "BURNIN_MODE_FLAG",
+      "desc": "Active-low jumper bit 3 of $6810"
+    },
+    {
+      "addr": "0x5FDF",
+      "name": "MAIN_STACK_TOP",
+      "desc": "Initial 6809 hardware stack pointer (S)"
+    }
+  ],
+  "far_call_table": [
+    {
+      "id": 0,
+      "ram_slot": "0x3FCF",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x83F1",
+      "name": "firq_handler"
+    },
+    {
+      "id": 1,
+      "ram_slot": "0x3FD2",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x8426",
+      "name": "irq_handler"
+    },
+    {
+      "id": 2,
+      "ram_slot": "0x3FD5",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x8582",
+      "name": "nmi_handler"
+    },
+    {
+      "id": 3,
+      "ram_slot": "0x3FD8",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAAAD",
+      "name": "exec_irq_ack"
+    },
+    {
+      "id": 4,
+      "ram_slot": "0x3FDB",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAEE0",
+      "name": "exec_int_trigger"
+    },
+    {
+      "id": 5,
+      "ram_slot": "0x3FDE",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAFA5",
+      "name": "read_all_head_eeproms"
+    },
+    {
+      "id": 6,
+      "ram_slot": "0x3FE1",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x90EC",
+      "name": "load_fpga_bitstream"
+    },
+    {
+      "id": 7,
+      "ram_slot": "0x3FE4",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x89F0",
+      "name": "init_acq_hw_defaults"
+    },
+    {
+      "id": 8,
+      "ram_slot": "0x3FE7",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x93A8",
+      "name": "init_cal_state"
+    },
+    {
+      "id": 9,
+      "ram_slot": "0x3FEA",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9130",
+      "name": "init_cmd_tables"
+    },
+    {
+      "id": 10,
+      "ram_slot": "0x3FED",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9BC5",
+      "name": "ipc_send_msg"
+    },
+    {
+      "id": 11,
+      "ram_slot": "0x3FF0",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAB58",
+      "name": "read_acq_status"
+    },
+    {
+      "id": 12,
+      "ram_slot": "0x3FF3",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xACCA",
+      "name": "set_acq_ctrl_bits"
+    },
+    {
+      "id": 13,
+      "ram_slot": "0x3FF6",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAC6C",
+      "name": "set_input_mux"
+    },
+    {
+      "id": 14,
+      "ram_slot": "0x3FF9",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xACF0",
+      "name": "bank0_fn_ACF0"
+    },
+    {
+      "id": 15,
+      "ram_slot": "0x3FFC",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xADFF",
+      "name": "bank0_fn_ADFF"
+    },
+    {
+      "id": 16,
+      "ram_slot": "0x3FFF",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xADAA",
+      "name": "bank0_fn_ADAA"
+    },
+    {
+      "id": 17,
+      "ram_slot": "0x4002",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAEA9",
+      "name": "write_dac_mux"
+    },
+    {
+      "id": 18,
+      "ram_slot": "0x4005",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAEEB",
+      "name": "set_meas_filter_slope"
+    },
+    {
+      "id": 19,
+      "ram_slot": "0x4008",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xAAFE",
+      "name": "read_wfm_dot_count"
+    },
+    {
+      "id": 20,
+      "ram_slot": "0x400B",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xDF52",
+      "name": "eeprom_read_word"
+    },
+    {
+      "id": 21,
+      "ram_slot": "0x400E",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xDF91",
+      "name": "eeprom_write_word"
+    },
+    {
+      "id": 22,
+      "ram_slot": "0x4011",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x85A2",
+      "name": "swi_handler"
+    },
+    {
+      "id": 23,
+      "ram_slot": "0x4014",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xE188",
+      "name": "cal_exerciser_menu"
+    },
+    {
+      "id": 24,
+      "ram_slot": "0x4017",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 25,
+      "ram_slot": "0x401A",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xBFB7",
+      "name": "bank0_fn_BFB7"
+    },
+    {
+      "id": 26,
+      "ram_slot": "0x401D",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xBD2A",
+      "name": "bank0_fn_BD2A"
+    },
+    {
+      "id": 27,
+      "ram_slot": "0x4020",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xE02C",
+      "name": "eeprom_ewen"
+    },
+    {
+      "id": 28,
+      "ram_slot": "0x4023",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0xE04A",
+      "name": "eeprom_ewds"
+    },
+    {
+      "id": 29,
+      "ram_slot": "0x4026",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 30,
+      "ram_slot": "0x4029",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 31,
+      "ram_slot": "0x402C",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 32,
+      "ram_slot": "0x402F",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 33,
+      "ram_slot": "0x4032",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 34,
+      "ram_slot": "0x4035",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 35,
+      "ram_slot": "0x4038",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 36,
+      "ram_slot": "0x403B",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 37,
+      "ram_slot": "0x403E",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 38,
+      "ram_slot": "0x4041",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 39,
+      "ram_slot": "0x4044",
+      "bank": 0,
+      "bank_byte": "0x00",
+      "target": "0x9629",
+      "name": "fatal_blink_leds"
+    },
+    {
+      "id": 40,
+      "ram_slot": "0x4047",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x83C5",
+      "name": "diag_ipc_dispatch"
+    },
+    {
+      "id": 41,
+      "ram_slot": "0x404A",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x92C5",
+      "name": "bank1_fn_92C5"
+    },
+    {
+      "id": 42,
+      "ram_slot": "0x404D",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBC5E",
+      "name": "bank1_fn_BC5E"
+    },
+    {
+      "id": 43,
+      "ram_slot": "0x4050",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBA69",
+      "name": "bank1_fn_BA69"
+    },
+    {
+      "id": 44,
+      "ram_slot": "0x4053",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBA45",
+      "name": "bank1_fn_BA45"
+    },
+    {
+      "id": 45,
+      "ram_slot": "0x4056",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBCB1",
+      "name": "bank1_fn_BCB1"
+    },
+    {
+      "id": 46,
+      "ram_slot": "0x4059",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBC23",
+      "name": "bank1_fn_BC23"
+    },
+    {
+      "id": 47,
+      "ram_slot": "0x405C",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBA8A",
+      "name": "bank1_fn_BA8A"
+    },
+    {
+      "id": 48,
+      "ram_slot": "0x405F",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBAA9",
+      "name": "bank1_fn_BAA9"
+    },
+    {
+      "id": 49,
+      "ram_slot": "0x4062",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBAC8",
+      "name": "bank1_fn_BAC8"
+    },
+    {
+      "id": 50,
+      "ram_slot": "0x4065",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xBAEE",
+      "name": "bank1_fn_BAEE"
+    },
+    {
+      "id": 51,
+      "ram_slot": "0x4068",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0xDC18",
+      "name": "bank1_fn_DC18"
+    },
+    {
+      "id": 52,
+      "ram_slot": "0x406B",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 53,
+      "ram_slot": "0x406E",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 54,
+      "ram_slot": "0x4071",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 55,
+      "ram_slot": "0x4074",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 56,
+      "ram_slot": "0x4077",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 57,
+      "ram_slot": "0x407A",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 58,
+      "ram_slot": "0x407D",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 59,
+      "ram_slot": "0x4080",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 60,
+      "ram_slot": "0x4083",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 61,
+      "ram_slot": "0x4086",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 62,
+      "ram_slot": "0x4089",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 63,
+      "ram_slot": "0x408C",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 64,
+      "ram_slot": "0x408F",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 65,
+      "ram_slot": "0x4092",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 66,
+      "ram_slot": "0x4095",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 67,
+      "ram_slot": "0x4098",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 68,
+      "ram_slot": "0x409B",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 69,
+      "ram_slot": "0x409E",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 70,
+      "ram_slot": "0x40A1",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 71,
+      "ram_slot": "0x40A4",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 72,
+      "ram_slot": "0x40A7",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 73,
+      "ram_slot": "0x40AA",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 74,
+      "ram_slot": "0x40AD",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 75,
+      "ram_slot": "0x40B0",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 76,
+      "ram_slot": "0x40B3",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 77,
+      "ram_slot": "0x40B6",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 78,
+      "ram_slot": "0x40B9",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    },
+    {
+      "id": 79,
+      "ram_slot": "0x40BC",
+      "bank": 1,
+      "bank_byte": "0x80",
+      "target": "0x8ACE",
+      "name": "fatal_blink_leds_b1"
+    }
+  ],
+  "bank0_functions": [
+    {
+      "addr": "0x80A8",
+      "name": "far_call",
+      "desc": "Cross-bank trampoline: D=func_id(0..79), 5,S=has_arg, 6,S=arg1"
+    },
+    {
+      "addr": "0x8126",
+      "name": "set_cc_reg",
+      "desc": "EXG B,CC; RTS \u2014 restore/save interrupt mask in CC"
+    },
+    {
+      "addr": "0x8129",
+      "name": "word_copy",
+      "desc": "Copy count 16-bit words: D=src, 6,S=dst, 8,S=word_count"
+    },
+    {
+      "addr": "0x8145",
+      "name": "unused_swi_isr",
+      "desc": "SWI2/SWI3 vector: immediate RTI"
+    },
+    {
+      "addr": "0x8146",
+      "name": "swi_veneer",
+      "desc": "SWI vector -> fatal_blink_leds"
+    },
+    {
+      "addr": "0x814A",
+      "name": "firq_veneer",
+      "desc": "FIRQ vector: save all regs, call firq_handler, restore, RTI"
+    },
+    {
+      "addr": "0x8152",
+      "name": "irq_veneer",
+      "desc": "IRQ vector: call irq_handler, RTI"
+    },
+    {
+      "addr": "0x8156",
+      "name": "nmi_veneer",
+      "desc": "NMI vector: call nmi_handler, RTI"
+    },
+    {
+      "addr": "0x815A",
+      "name": "enable_irq",
+      "desc": "ANDCC #$EF \u2014 clear IRQ mask (I=0)"
+    },
+    {
+      "addr": "0x815D",
+      "name": "enable_firq",
+      "desc": "ANDCC #$BF \u2014 clear FIRQ mask (F=0)"
+    },
+    {
+      "addr": "0x8160",
+      "name": "disable_irq",
+      "desc": "ORCC #$10 \u2014 set IRQ mask (I=1)"
+    },
+    {
+      "addr": "0x8163",
+      "name": "disable_firq",
+      "desc": "ORCC #$40 \u2014 set FIRQ mask (F=1)"
+    },
+    {
+      "addr": "0x8166",
+      "name": "get_sp",
+      "desc": "Return caller SP in D"
+    },
+    {
+      "addr": "0x816C",
+      "name": "set_sp",
+      "desc": "Set hardware SP from D, preserving return address"
+    },
+    {
+      "addr": "0x8173",
+      "name": "swap_bytes",
+      "desc": "EXG A,B; RTS \u2014 16-bit big-endian <-> little-endian byte swap"
+    },
+    {
+      "addr": "0x8176",
+      "name": "read_rom_header",
+      "desc": "Copy 7-byte Tektronix ROM header from Bank 0 $8000..$8006"
+    },
+    {
+      "addr": "0x8198",
+      "name": "calc_rom_fletcher16",
+      "desc": "Compute Fletcher-16 over Bank 0 ($8002..$FFFF) + Bank 1 ($8000..$FFFF)"
+    },
+    {
+      "addr": "0x81F2",
+      "name": "post_rom_fail_halt",
+      "desc": "POST failure: write $F6 to LEDs ($6810) and halt"
+    },
+    {
+      "addr": "0x81FA",
+      "name": "post_ram_fail_scope_loop",
+      "desc": "POST failure: write $F5 to LEDs ($6810) and loop R/W on failing addr ,Y"
+    },
+    {
+      "addr": "0x8206",
+      "name": "post_ram_walking_ones",
+      "desc": "Walking-1 bit test on probe addresses $0000, $0001, $4000"
+    },
+    {
+      "addr": "0x825A",
+      "name": "post_ram_march_test",
+      "desc": "5-pass march test (AA/CC/F0/55/AA) on Y..Y+U"
+    },
+    {
+      "addr": "0x82EF",
+      "name": "reset_entry",
+      "desc": "Hardware RESET vector ($FFFE): POST, ROM/RAM tests, copy far-call tables, -> main()"
+    },
+    {
+      "addr": "0x8328",
+      "name": "post_after_walk1",
+      "desc": "POST continuation: switch Bank 0, march test $0000..$2A07"
+    },
+    {
+      "addr": "0x834B",
+      "name": "post_after_march1",
+      "desc": "POST continuation: march test $2A08..$2BA1"
+    },
+    {
+      "addr": "0x8365",
+      "name": "post_after_march2",
+      "desc": "POST continuation: march test $2C48..$5FFF (skips IPC mailbox)"
+    },
+    {
+      "addr": "0x837D",
+      "name": "post_copy_far_tables",
+      "desc": "POST continuation: copy Bank 0 & Bank 1 far-call tables, jump to main()"
+    },
+    {
+      "addr": "0x83B4",
+      "name": "enter_bank0_normal_mode",
+      "desc": "Select Bank 0, reset SP=$5FDF, jump to Bank 0 normal mode"
+    },
+    {
+      "addr": "0x83C5",
+      "name": "calc_ch_buf_offset",
+      "desc": "Compute channel waveform buffer offset"
+    },
+    {
+      "addr": "0x83E4",
+      "name": "get_ch_acq_flag",
+      "desc": "Return channel acquisition active flag"
+    },
+    {
+      "addr": "0x83F1",
+      "name": "firq_handler",
+      "desc": "FIRQ C handler: periodic timer, head sense debounce, diag ADC monitor, status flush"
+    },
+    {
+      "addr": "0x8426",
+      "name": "irq_handler",
+      "desc": "IRQ C handler: Ch A/B acq done, timer tick, incoming Exec IPC RX ($2BA4)"
+    },
+    {
+      "addr": "0x8582",
+      "name": "nmi_handler",
+      "desc": "NMI C handler: urgent Executive status flush"
+    },
+    {
+      "addr": "0x85A2",
+      "name": "swi_handler",
+      "desc": "SWI C handler -> fatal_blink_leds"
+    },
+    {
+      "addr": "0x85A6",
+      "name": "empty_rts_stub",
+      "desc": "Null RTS stub"
+    },
+    {
+      "addr": "0x85A7",
+      "name": "acq_normal_main_loop",
+      "desc": "Bank 0 normal acquisition background loop"
+    },
+    {
+      "addr": "0x85FA",
+      "name": "firq_periodic_tick",
+      "desc": "Periodic FIRQ tick housekeeping"
+    },
+    {
+      "addr": "0x8643",
+      "name": "far_diag_ipc_dispatch",
+      "desc": "Far-call ID 40 -> Bank 1 diag_ipc_dispatch (opcodes 0x26..0x3B)"
+    },
+    {
+      "addr": "0x8650",
+      "name": "far_b1_get_diag_status",
+      "desc": "Far-call ID 41 -> Bank 1 0x92C5"
+    },
+    {
+      "addr": "0x865D",
+      "name": "far_b1_console_clear",
+      "desc": "Far-call ID 42 -> Bank 1 0xBC5E"
+    },
+    {
+      "addr": "0x866A",
+      "name": "far_b1_console_flush",
+      "desc": "Far-call ID 43 -> Bank 1 0xBA69"
+    },
+    {
+      "addr": "0x8677",
+      "name": "far_b1_console_prompt_choice",
+      "desc": "Far-call ID 45 -> Bank 1 0xBCB1"
+    },
+    {
+      "addr": "0x8684",
+      "name": "far_b1_console_print_menu",
+      "desc": "Far-call ID 46 -> Bank 1 0xBC23"
+    },
+    {
+      "addr": "0x8691",
+      "name": "far_b1_printf_arg1",
+      "desc": "Far-call ID 47 -> Bank 1 0xBA8A (console print 1 arg)"
+    },
+    {
+      "addr": "0x86C3",
+      "name": "far_b1_printf_arg2",
+      "desc": "Far-call ID 48 -> Bank 1 0xBAA9 (console print 2 args)"
+    },
+    {
+      "addr": "0x86F5",
+      "name": "far_b1_printf_arg3",
+      "desc": "Far-call ID 49 -> Bank 1 0xBAC8 (console print 3 args)"
+    },
+    {
+      "addr": "0x8731",
+      "name": "far_b1_printf_arg4",
+      "desc": "Far-call ID 50 -> Bank 1 0xBAEE (console print 4 args)"
+    },
+    {
+      "addr": "0x876D",
+      "name": "far_b1_sprintf_wrapper",
+      "desc": "Far-call ID 51 -> Bank 1 0xDC18 (sprintf)"
+    },
+    {
+      "addr": "0x87BE",
+      "name": "acq_reset_channels",
+      "desc": "Reset acquisition channel state and hardware"
+    },
+    {
+      "addr": "0x8849",
+      "name": "acq_arm_channel",
+      "desc": "Arm selected acquisition channel"
+    },
+    {
+      "addr": "0x88DE",
+      "name": "acq_config_channel",
+      "desc": "Configure channel acquisition parameters"
+    },
+    {
+      "addr": "0x89F0",
+      "name": "init_acq_hw_defaults",
+      "desc": "Initialize acquisition hardware, nominal IEEE-754 cal constants, mailbox"
+    },
+    {
+      "addr": "0x8DBB",
+      "name": "init_head_descriptors",
+      "desc": "Initialize sampling head descriptor tables"
+    },
+    {
+      "addr": "0x8F15",
+      "name": "init_dac_defaults",
+      "desc": "Load default DAC calibration values"
+    },
+    {
+      "addr": "0x8F61",
+      "name": "init_meas_defaults",
+      "desc": "Initialize measurement subsystem defaults"
+    },
+    {
+      "addr": "0x90EC",
+      "name": "load_fpga_bitstream",
+      "desc": "Shift 2,250-byte Xilinx XC2018 bitstream ($F720..$FFE9) LSB-first to $6000"
+    },
+    {
+      "addr": "0x9130",
+      "name": "init_cmd_tables",
+      "desc": "Populate 59-opcode Executive IPC dispatch tables ($3F85, $40DF)"
+    },
+    {
+      "addr": "0x93A8",
+      "name": "init_cal_state",
+      "desc": "Initialize calibration state flags and channel descriptors"
+    },
+    {
+      "addr": "0x941A",
+      "name": "apply_cal_constants",
+      "desc": "Apply calibration constants to channel DACs"
+    },
+    {
+      "addr": "0x95AC",
+      "name": "compute_dac_code",
+      "desc": "Compute 16-bit DAC code from float offset/slope"
+    },
+    {
+      "addr": "0x9626",
+      "name": "noop_handler",
+      "desc": "No-op command handler (RTS)"
+    },
+    {
+      "addr": "0x9629",
+      "name": "fatal_blink_leds",
+      "desc": "Fatal error trap: toggle all 8 LEDs ($6810) forever"
+    },
+    {
+      "addr": "0x965F",
+      "name": "scale_and_clamp_dac",
+      "desc": "Scale float voltage to clamped 12/16-bit DAC value"
+    },
+    {
+      "addr": "0x9768",
+      "name": "check_channel_bounds",
+      "desc": "Validate channel index and mode bounds"
+    },
+    {
+      "addr": "0x9782",
+      "name": "update_head_status_word",
+      "desc": "Update sampling head status bits in mailbox"
+    },
+    {
+      "addr": "0x97B8",
+      "name": "service_deferred_tasks",
+      "desc": "Service deferred FIRQ/background acquisition tasks"
+    },
+    {
+      "addr": "0x97DC",
+      "name": "clear_channel_error",
+      "desc": "Clear per-channel error flag in mailbox"
+    },
+    {
+      "addr": "0x9802",
+      "name": "set_channel_error",
+      "desc": "Record channel error code and notify Executive"
+    },
+    {
+      "addr": "0x98EE",
+      "name": "check_adc_alarm",
+      "desc": "Check diagnostic ADC reading against limits"
+    },
+    {
+      "addr": "0x990A",
+      "name": "poll_supply_voltages",
+      "desc": "Poll power supply rail voltages via Diagnostic ADC"
+    },
+    {
+      "addr": "0x9991",
+      "name": "diag_adc_monitor",
+      "desc": "Periodic FIRQ Diagnostic ADC & temperature monitor"
+    },
+    {
+      "addr": "0x9AC1",
+      "name": "ipc_flush_status",
+      "desc": "Merge $40DC into $2BA2 and pulse $6C10 when DPRAM busy ($6000 bit 7) clear"
+    },
+    {
+      "addr": "0x9B01",
+      "name": "ipc_rx_isr",
+      "desc": "Receive & dispatch Executive IPC command from $2BA8 (endian-swapped)"
+    },
+    {
+      "addr": "0x9BC5",
+      "name": "ipc_send_msg",
+      "desc": "Transmit ACQM -> Executive IPC message via $2BC8..$2C47"
+    },
+    {
+      "addr": "0x9C4E",
+      "name": "ipc_cmd_08_stop_acq",
+      "desc": "IPC opcode 0x08: Stop acquisition on both channels"
+    },
+    {
+      "addr": "0x9C99",
+      "name": "ipc_cmd_01_start_acq",
+      "desc": "IPC opcode 0x01: Start/arm acquisition"
+    },
+    {
+      "addr": "0x9DA8",
+      "name": "ipc_cmd_22_set_acq_mode",
+      "desc": "IPC opcode 0x22: Configure acquisition/interleave mode"
+    },
+    {
+      "addr": "0x9FFB",
+      "name": "ipc_helper_clear_status",
+      "desc": "Helper: clear pending status flags"
+    },
+    {
+      "addr": "0xA011",
+      "name": "ipc_cmd_23_set_int_mask",
+      "desc": "IPC opcode 0x23: Set Executive interrupt enable mask"
+    },
+    {
+      "addr": "0xA027",
+      "name": "ipc_cmd_05_reset_acq",
+      "desc": "IPC opcode 0x05: Reset acquisition state"
+    },
+    {
+      "addr": "0xA083",
+      "name": "ipc_cmd_06_config_ch",
+      "desc": "IPC opcode 0x06: Configure channel gain/mux/offset"
+    },
+    {
+      "addr": "0xA168",
+      "name": "ipc_cmd_07_config_meas",
+      "desc": "IPC opcode 0x07: Configure measurement comparator & filter"
+    },
+    {
+      "addr": "0xA1F2",
+      "name": "ipc_cmd_04_set_strobe",
+      "desc": "IPC opcode 0x04: Set strobe timing control ($6C40/$6C50)"
+    },
+    {
+      "addr": "0xA227",
+      "name": "ipc_cmd_0A_set_input_mux",
+      "desc": "IPC opcode 0x0A: Set analog input mux ($7004)"
+    },
+    {
+      "addr": "0xA254",
+      "name": "ipc_cmd_02_set_gain",
+      "desc": "IPC opcode 0x02: Set channel vertical gain & attenuator"
+    },
+    {
+      "addr": "0xA34A",
+      "name": "ipc_cmd_20_set_var_gain",
+      "desc": "IPC opcode 0x20: Set variable gain DAC"
+    },
+    {
+      "addr": "0xA3C0",
+      "name": "ipc_cmd_0C_set_sig_offset",
+      "desc": "IPC opcode 0x0C: Set signal offset DAC"
+    },
+    {
+      "addr": "0xA3ED",
+      "name": "ipc_cmd_21_set_oscor",
+      "desc": "IPC opcode 0x21: Set offset correction DAC"
+    },
+    {
+      "addr": "0xA479",
+      "name": "ipc_cmd_03_set_comp_ref",
+      "desc": "IPC opcode 0x03: Set comparator reference level"
+    },
+    {
+      "addr": "0xA4F9",
+      "name": "ipc_cmd_0B_set_filter_slope",
+      "desc": "IPC opcode 0x0B: Set dot filter and transition slope"
+    },
+    {
+      "addr": "0xA554",
+      "name": "ipc_cmd_16_set_head_ctrl",
+      "desc": "IPC opcode 0x16: Set sampling head control register"
+    },
+    {
+      "addr": "0xA5C7",
+      "name": "ipc_cmd_18_head_func_1",
+      "desc": "IPC opcode 0x18: Sampling head control function 1"
+    },
+    {
+      "addr": "0xA5E1",
+      "name": "ipc_cmd_1B_head_func_2",
+      "desc": "IPC opcode 0x1B: Sampling head control function 2"
+    },
+    {
+      "addr": "0xA5FD",
+      "name": "ipc_cmd_1A_head_func_3",
+      "desc": "IPC opcode 0x1A: Sampling head control function 3"
+    },
+    {
+      "addr": "0xA617",
+      "name": "ipc_cmd_17_head_func_4",
+      "desc": "IPC opcode 0x17: Sampling head control function 4"
+    },
+    {
+      "addr": "0xA631",
+      "name": "ipc_cmd_19_head_func_5",
+      "desc": "IPC opcode 0x19: Sampling head control function 5"
+    },
+    {
+      "addr": "0xA64B",
+      "name": "ipc_cmd_1F_head_dac_cfg",
+      "desc": "IPC opcode 0x1F: Configure sampling head DACs"
+    },
+    {
+      "addr": "0xA741",
+      "name": "ipc_cmd_11_read_head_eeprom",
+      "desc": "IPC opcode 0x11: Read sampling head EEPROM block"
+    },
+    {
+      "addr": "0xA80A",
+      "name": "ipc_cmd_12_write_head_eeprom",
+      "desc": "IPC opcode 0x12: Write sampling head EEPROM block"
+    },
+    {
+      "addr": "0xA8C2",
+      "name": "ipc_cmd_13_verify_head_eeprom",
+      "desc": "IPC opcode 0x13: Verify sampling head EEPROM checksum"
+    },
+    {
+      "addr": "0xA976",
+      "name": "ipc_cmd_14_eeprom_ewen",
+      "desc": "IPC opcode 0x14: Enable sampling head EEPROM write"
+    },
+    {
+      "addr": "0xA992",
+      "name": "ipc_cmd_15_eeprom_ewds",
+      "desc": "IPC opcode 0x15: Disable sampling head EEPROM write"
+    },
+    {
+      "addr": "0xA9AC",
+      "name": "ipc_cmd_1C_read_diag_adc",
+      "desc": "IPC opcode 0x1C: Read diagnostic ADC node"
+    },
+    {
+      "addr": "0xAA6D",
+      "name": "ipc_cmd_1D_set_misc_analog",
+      "desc": "IPC opcode 0x1D: Set misc analog control bits"
+    },
+    {
+      "addr": "0xAA93",
+      "name": "ipc_cmd_1E_set_board_ctrl",
+      "desc": "IPC opcode 0x1E: Set board control register ($6820)"
+    },
+    {
+      "addr": "0xAAAD",
+      "name": "exec_irq_ack",
+      "desc": "Write 1 to $6C00 to clear incoming Executive IRQ"
+    },
+    {
+      "addr": "0xAAB4",
+      "name": "debounce_head_sense",
+      "desc": "Debounce sampling head presence bits into $4168/$4169"
+    },
+    {
+      "addr": "0xAAFE",
+      "name": "read_wfm_dot_count",
+      "desc": "Read Ch A/B waveform address counter ($600C/$600E) minus dot-filter delay"
+    },
+    {
+      "addr": "0xAB58",
+      "name": "read_acq_status",
+      "desc": "Read ACQ_STATUS_FPGA_REG ($6000)"
+    },
+    {
+      "addr": "0xAB5E",
+      "name": "set_var_gain_dac",
+      "desc": "Program variable gain DAC ($7018/$701A) and mux"
+    },
+    {
+      "addr": "0xABD5",
+      "name": "set_led_pattern",
+      "desc": "Write active-low LED pattern to $6810 and shadow $3F80"
+    },
+    {
+      "addr": "0xABF9",
+      "name": "read_head_sense_raw",
+      "desc": "Read raw sampling head sense lines from $3C4A and ~$6810[7:4]"
+    },
+    {
+      "addr": "0xAC44",
+      "name": "read_diag_adc",
+      "desc": "Select mux ($700C), start ($7000=1), poll ($7010 bit 0), read 8-bit ADC"
+    },
+    {
+      "addr": "0xAC6C",
+      "name": "set_input_mux",
+      "desc": "Select inverted 3-bit input source for Ch A/B in $7004"
+    },
+    {
+      "addr": "0xACAD",
+      "name": "write_sig_offset_dac",
+      "desc": "Write 16-bit Signal Offset DAC ($7415/$7419) and trigger (+2)"
+    },
+    {
+      "addr": "0xACCA",
+      "name": "set_acq_ctrl_bits",
+      "desc": "Set or clear bitmask in ACQ_CTRL_REG ($6008)"
+    },
+    {
+      "addr": "0xACF0",
+      "name": "set_gain_stage_and_dac",
+      "desc": "Program attenuator ($7004[7:6]) and var gain DAC ($7018/$701A)"
+    },
+    {
+      "addr": "0xADAA",
+      "name": "set_oscor_dac",
+      "desc": "Program offset correction DAC for channel"
+    },
+    {
+      "addr": "0xADFF",
+      "name": "set_head_strobe_dac",
+      "desc": "Program sampling head strobe/bias DAC"
+    },
+    {
+      "addr": "0xAE8C",
+      "name": "write_comp_ref_dac",
+      "desc": "Write 16-bit Comparator Reference DAC ($740D/$7411) and trigger (+2)"
+    },
+    {
+      "addr": "0xAEA9",
+      "name": "write_dac_mux",
+      "desc": "Write byte to DAC/S-H control mux at $7400 + offset"
+    },
+    {
+      "addr": "0xAEBA",
+      "name": "set_misc_analog_bits",
+      "desc": "Set or clear bitmask in MISC_ANALOG_CTRL_REG ($7008)"
+    },
+    {
+      "addr": "0xAEE0",
+      "name": "exec_int_trigger",
+      "desc": "Write value to EXEC_INT_REG ($6C10) to interrupt 80286 Executive"
+    },
+    {
+      "addr": "0xAEEB",
+      "name": "set_meas_filter_slope",
+      "desc": "Configure MEAS_TRANS_CNT_REG ($6004) & DOT_FILTER_SLOPE_REG ($6C30)"
+    },
+    {
+      "addr": "0xAFA5",
+      "name": "read_all_head_eeproms",
+      "desc": "Read both Sampling Head EEPROMs into $2A66/$2AFA and validate"
+    },
+    {
+      "addr": "0xB087",
+      "name": "validate_head_eeprom",
+      "desc": "Validate sampling head EEPROM header and checksum"
+    },
+    {
+      "addr": "0xB1CF",
+      "name": "ipc_cmd_24_run_cal",
+      "desc": "IPC opcode 0x24: Run internal calibration sequence"
+    },
+    {
+      "addr": "0xB34F",
+      "name": "ipc_cmd_0E_cal_mode_on",
+      "desc": "IPC opcode 0x0E: Enable calibration acquisition mode"
+    },
+    {
+      "addr": "0xB35E",
+      "name": "ipc_cmd_0F_cal_mode_off",
+      "desc": "IPC opcode 0x0F: Disable calibration acquisition mode"
+    },
+    {
+      "addr": "0xB36E",
+      "name": "process_head_change",
+      "desc": "Handle sampling head insertion/removal event"
+    },
+    {
+      "addr": "0xB5FC",
+      "name": "load_head_cal_params",
+      "desc": "Load calibration parameters from sampling head EEPROM"
+    },
+    {
+      "addr": "0xB692",
+      "name": "ipc_cmd_0D_sync_heads",
+      "desc": "IPC opcode 0x0D: Rescan and synchronize sampling heads"
+    },
+    {
+      "addr": "0xB6AC",
+      "name": "configure_head_path",
+      "desc": "Configure analog path for detected sampling head type"
+    },
+    {
+      "addr": "0xB7D2",
+      "name": "ipc_cmd_10_set_cal_src",
+      "desc": "IPC opcode 0x10: Select internal calibration reference source"
+    },
+    {
+      "addr": "0xB7F1",
+      "name": "select_cal_reference",
+      "desc": "Configure internal +2V/-2V/+16mV/GND calibration switches"
+    },
+    {
+      "addr": "0xB855",
+      "name": "measure_wfm_average",
+      "desc": "Acquire and average waveform samples for calibration"
+    },
+    {
+      "addr": "0xB8E8",
+      "name": "wait_acq_complete",
+      "desc": "Poll channel acquisition completion with timeout"
+    },
+    {
+      "addr": "0xB93D",
+      "name": "compute_wfm_mean_std",
+      "desc": "Compute mean level of acquired waveform buffer"
+    },
+    {
+      "addr": "0xB9BE",
+      "name": "clear_wfm_buffer",
+      "desc": "Zero waveform RAM buffer before calibration acquire"
+    },
+    {
+      "addr": "0xBA06",
+      "name": "ipc_cmd_09_read_status",
+      "desc": "IPC opcode 0x09: Return ACQM status & dot counts"
+    },
+    {
+      "addr": "0xBB3D",
+      "name": "update_diag_leds",
+      "desc": "Update diagnostic LED state machine (4-way switch)"
+    },
+    {
+      "addr": "0xBCCA",
+      "name": "b0_sub_BCCA",
+      "desc": "Bank 0 subroutine @ $BCCA"
+    },
+    {
+      "addr": "0xBD2A",
+      "name": "cal_run_all_channels",
+      "desc": "Run full 4-part internal calibration on both channels (far-call ID 26)"
+    },
+    {
+      "addr": "0xBD91",
+      "name": "b0_sub_BD91",
+      "desc": "Bank 0 subroutine @ $BD91"
+    },
+    {
+      "addr": "0xBE40",
+      "name": "b0_sub_BE40",
+      "desc": "Bank 0 subroutine @ $BE40"
+    },
+    {
+      "addr": "0xBF0F",
+      "name": "b0_sub_BF0F",
+      "desc": "Bank 0 subroutine @ $BF0F"
+    },
+    {
+      "addr": "0xBF3A",
+      "name": "b0_sub_BF3A",
+      "desc": "Bank 0 subroutine @ $BF3A"
+    },
+    {
+      "addr": "0xBF67",
+      "name": "b0_sub_BF67",
+      "desc": "Bank 0 subroutine @ $BF67"
+    },
+    {
+      "addr": "0xBFB7",
+      "name": "cal_dispatch_part",
+      "desc": "Dispatch calibration part 1..5 via jump table (far-call ID 25)"
+    },
+    {
+      "addr": "0xC370",
+      "name": "b0_sub_C370",
+      "desc": "Bank 0 subroutine @ $C370"
+    },
+    {
+      "addr": "0xC3EE",
+      "name": "cal_part1_comp_ref",
+      "desc": "Calibration Part 1: Comparator Reference intercept & slope (POS/NEG)"
+    },
+    {
+      "addr": "0xC57E",
+      "name": "b0_sub_C57E",
+      "desc": "Bank 0 subroutine @ $C57E"
+    },
+    {
+      "addr": "0xCA13",
+      "name": "b0_sub_CA13",
+      "desc": "Bank 0 subroutine @ $CA13"
+    },
+    {
+      "addr": "0xCA71",
+      "name": "cal_part2_sig_offset",
+      "desc": "Calibration Part 2: Signal Offset intercept & slope (x2 / x20)"
+    },
+    {
+      "addr": "0xCCD3",
+      "name": "b0_sub_CCD3",
+      "desc": "Bank 0 subroutine @ $CCD3"
+    },
+    {
+      "addr": "0xCF5A",
+      "name": "b0_sub_CF5A",
+      "desc": "Bank 0 subroutine @ $CF5A"
+    },
+    {
+      "addr": "0xD1C7",
+      "name": "cal_part3_oscor_zero",
+      "desc": "Calibration Part 3: Offset Correction zero table (6 ranges x2/x20)"
+    },
+    {
+      "addr": "0xD46D",
+      "name": "b0_sub_D46D",
+      "desc": "Bank 0 subroutine @ $D46D"
+    },
+    {
+      "addr": "0xD4C8",
+      "name": "cal_part4_net_gain",
+      "desc": "Calibration Part 4: Net Gain calibration (4 stages x2/x20)"
+    },
+    {
+      "addr": "0xD6B9",
+      "name": "b0_sub_D6B9",
+      "desc": "Bank 0 subroutine @ $D6B9"
+    },
+    {
+      "addr": "0xD7CE",
+      "name": "b0_sub_D7CE",
+      "desc": "Bank 0 subroutine @ $D7CE"
+    },
+    {
+      "addr": "0xD9F3",
+      "name": "b0_sub_D9F3",
+      "desc": "Bank 0 subroutine @ $D9F3"
+    },
+    {
+      "addr": "0xDBE4",
+      "name": "b0_sub_DBE4",
+      "desc": "Bank 0 subroutine @ $DBE4"
+    },
+    {
+      "addr": "0xDC4F",
+      "name": "b0_sub_DC4F",
+      "desc": "Bank 0 subroutine @ $DC4F"
+    },
+    {
+      "addr": "0xDD5D",
+      "name": "b0_sub_DD5D",
+      "desc": "Bank 0 subroutine @ $DD5D"
+    },
+    {
+      "addr": "0xDE69",
+      "name": "b0_sub_DE69",
+      "desc": "Bank 0 subroutine @ $DE69"
+    },
+    {
+      "addr": "0xDED5",
+      "name": "b0_sub_DED5",
+      "desc": "Bank 0 subroutine @ $DED5"
+    },
+    {
+      "addr": "0xDF38",
+      "name": "b0_sub_DF38",
+      "desc": "Bank 0 subroutine @ $DF38"
+    },
+    {
+      "addr": "0xDF52",
+      "name": "eeprom_read_word",
+      "desc": "NMC9306/9346 Microwire READ 16-bit word (Start+10+6-bit addr)"
+    },
+    {
+      "addr": "0xDF91",
+      "name": "eeprom_write_word",
+      "desc": "NMC9306/9346 Microwire WRITE 16-bit word + busy poll"
+    },
+    {
+      "addr": "0xDFEE",
+      "name": "b0_sub_DFEE",
+      "desc": "Bank 0 subroutine @ $DFEE"
+    },
+    {
+      "addr": "0xE02C",
+      "name": "eeprom_ewen",
+      "desc": "NMC9306/9346 Microwire EWEN (Erase/Write Enable)"
+    },
+    {
+      "addr": "0xE04A",
+      "name": "eeprom_ewds",
+      "desc": "NMC9306/9346 Microwire EWDS (Erase/Write Disable)"
+    },
+    {
+      "addr": "0xE068",
+      "name": "eeprom_shift_out",
+      "desc": "Bit-bang MSB-first serial shift out on $6800+4*head (CS/SK/DI/OE)"
+    },
+    {
+      "addr": "0xE0E0",
+      "name": "eeprom_shift_in16",
+      "desc": "Bit-bang MSB-first 16-bit read from $6800 bit 0/1 (DO)"
+    },
+    {
+      "addr": "0xE150",
+      "name": "eeprom_wait_ready",
+      "desc": "Poll NMC9306/9346 DO line until internal write cycle completes"
+    },
+    {
+      "addr": "0xE188",
+      "name": "cal_exerciser_menu",
+      "desc": "Interactive Calibration exerciser (Comp Ref / Sig Offset / Oscor / Gain)"
+    },
+    {
+      "addr": "0xE2E9",
+      "name": "cal_print_comp_ref",
+      "desc": "Print Comparator Reference calibration results"
+    },
+    {
+      "addr": "0xE301",
+      "name": "b0_sub_E301",
+      "desc": "Bank 0 subroutine @ $E301"
+    },
+    {
+      "addr": "0xE3B0",
+      "name": "cal_print_sig_offset",
+      "desc": "Print Signal Offset calibration results"
+    },
+    {
+      "addr": "0xE40A",
+      "name": "b0_sub_E40A",
+      "desc": "Bank 0 subroutine @ $E40A"
+    },
+    {
+      "addr": "0xE4E0",
+      "name": "cal_print_oscor",
+      "desc": "Print Offset Correction calibration results"
+    },
+    {
+      "addr": "0xE507",
+      "name": "b0_sub_E507",
+      "desc": "Bank 0 subroutine @ $E507"
+    },
+    {
+      "addr": "0xE630",
+      "name": "cal_print_gain",
+      "desc": "Print Net Gain calibration results"
+    },
+    {
+      "addr": "0xE693",
+      "name": "b0_sub_E693",
+      "desc": "Bank 0 subroutine @ $E693"
+    },
+    {
+      "addr": "0xE804",
+      "name": "b0_sub_E804",
+      "desc": "Bank 0 subroutine @ $E804"
+    },
+    {
+      "addr": "0xE821",
+      "name": "crt_b0_E821",
+      "desc": "Bank 0 C/float runtime helper @ $E821"
+    },
+    {
+      "addr": "0xE83D",
+      "name": "crt_b0_E83D",
+      "desc": "Bank 0 C/float runtime helper @ $E83D"
+    },
+    {
+      "addr": "0xE89F",
+      "name": "crt_b0_E89F",
+      "desc": "Bank 0 C/float runtime helper @ $E89F"
+    },
+    {
+      "addr": "0xE8C6",
+      "name": "crt_b0_E8C6",
+      "desc": "Bank 0 C/float runtime helper @ $E8C6"
+    },
+    {
+      "addr": "0xE8CE",
+      "name": "crt_b0_E8CE",
+      "desc": "Bank 0 C/float runtime helper @ $E8CE"
+    },
+    {
+      "addr": "0xE8E1",
+      "name": "crt_b0_E8E1",
+      "desc": "Bank 0 C/float runtime helper @ $E8E1"
+    },
+    {
+      "addr": "0xE93D",
+      "name": "crt_b0_E93D",
+      "desc": "Bank 0 C/float runtime helper @ $E93D"
+    },
+    {
+      "addr": "0xEA56",
+      "name": "crt_b0_EA56",
+      "desc": "Bank 0 C/float runtime helper @ $EA56"
+    },
+    {
+      "addr": "0xEA5C",
+      "name": "crt_b0_EA5C",
+      "desc": "Bank 0 C/float runtime helper @ $EA5C"
+    },
+    {
+      "addr": "0xEA91",
+      "name": "crt_b0_EA91",
+      "desc": "Bank 0 C/float runtime helper @ $EA91"
+    },
+    {
+      "addr": "0xEAB8",
+      "name": "crt_b0_EAB8",
+      "desc": "Bank 0 C/float runtime helper @ $EAB8"
+    },
+    {
+      "addr": "0xEAC2",
+      "name": "crt_b0_EAC2",
+      "desc": "Bank 0 C/float runtime helper @ $EAC2"
+    },
+    {
+      "addr": "0xEACA",
+      "name": "crt_b0_EACA",
+      "desc": "Bank 0 C/float runtime helper @ $EACA"
+    },
+    {
+      "addr": "0xEB3F",
+      "name": "crt_b0_EB3F",
+      "desc": "Bank 0 C/float runtime helper @ $EB3F"
+    },
+    {
+      "addr": "0xEC07",
+      "name": "crt_b0_EC07",
+      "desc": "Bank 0 C/float runtime helper @ $EC07"
+    },
+    {
+      "addr": "0xEC81",
+      "name": "crt_b0_EC81",
+      "desc": "Bank 0 C/float runtime helper @ $EC81"
+    },
+    {
+      "addr": "0xECFE",
+      "name": "crt_b0_ECFE",
+      "desc": "Bank 0 C/float runtime helper @ $ECFE"
+    },
+    {
+      "addr": "0xED54",
+      "name": "crt_b0_ED54",
+      "desc": "Bank 0 C/float runtime helper @ $ED54"
+    },
+    {
+      "addr": "0xED7A",
+      "name": "crt_b0_ED7A",
+      "desc": "Bank 0 C/float runtime helper @ $ED7A"
+    },
+    {
+      "addr": "0xED84",
+      "name": "crt_b0_ED84",
+      "desc": "Bank 0 C/float runtime helper @ $ED84"
+    },
+    {
+      "addr": "0xED8C",
+      "name": "crt_b0_ED8C",
+      "desc": "Bank 0 C/float runtime helper @ $ED8C"
+    },
+    {
+      "addr": "0xEDF5",
+      "name": "crt_b0_EDF5",
+      "desc": "Bank 0 C/float runtime helper @ $EDF5"
+    },
+    {
+      "addr": "0xEE9A",
+      "name": "crt_b0_EE9A",
+      "desc": "Bank 0 C/float runtime helper @ $EE9A"
+    },
+    {
+      "addr": "0xEEAA",
+      "name": "crt_b0_EEAA",
+      "desc": "Bank 0 C/float runtime helper @ $EEAA"
+    },
+    {
+      "addr": "0xEEAB",
+      "name": "crt_b0_EEAB",
+      "desc": "Bank 0 C/float runtime helper @ $EEAB"
+    },
+    {
+      "addr": "0xEEE0",
+      "name": "crt_b0_EEE0",
+      "desc": "Bank 0 C/float runtime helper @ $EEE0"
+    },
+    {
+      "addr": "0xEF29",
+      "name": "crt_b0_EF29",
+      "desc": "Bank 0 C/float runtime helper @ $EF29"
+    },
+    {
+      "addr": "0xEF30",
+      "name": "crt_b0_EF30",
+      "desc": "Bank 0 C/float runtime helper @ $EF30"
+    },
+    {
+      "addr": "0xEF3A",
+      "name": "crt_b0_EF3A",
+      "desc": "Bank 0 C/float runtime helper @ $EF3A"
+    },
+    {
+      "addr": "0xEF40",
+      "name": "crt_b0_EF40",
+      "desc": "Bank 0 C/float runtime helper @ $EF40"
+    },
+    {
+      "addr": "0xEF55",
+      "name": "crt_b0_EF55",
+      "desc": "Bank 0 C/float runtime helper @ $EF55"
+    },
+    {
+      "addr": "0xEF5B",
+      "name": "crt_b0_EF5B",
+      "desc": "Bank 0 C/float runtime helper @ $EF5B"
+    },
+    {
+      "addr": "0xEFD5",
+      "name": "crt_b0_EFD5",
+      "desc": "Bank 0 C/float runtime helper @ $EFD5"
+    },
+    {
+      "addr": "0xEFDB",
+      "name": "crt_b0_EFDB",
+      "desc": "Bank 0 C/float runtime helper @ $EFDB"
+    },
+    {
+      "addr": "0xEFF7",
+      "name": "crt_b0_EFF7",
+      "desc": "Bank 0 C/float runtime helper @ $EFF7"
+    },
+    {
+      "addr": "0xEFFD",
+      "name": "crt_b0_EFFD",
+      "desc": "Bank 0 C/float runtime helper @ $EFFD"
+    },
+    {
+      "addr": "0xF003",
+      "name": "crt_b0_F003",
+      "desc": "Bank 0 C/float runtime helper @ $F003"
+    },
+    {
+      "addr": "0xF009",
+      "name": "crt_b0_F009",
+      "desc": "Bank 0 C/float runtime helper @ $F009"
+    },
+    {
+      "addr": "0xF010",
+      "name": "crt_b0_F010",
+      "desc": "Bank 0 C/float runtime helper @ $F010"
+    },
+    {
+      "addr": "0xF02B",
+      "name": "crt_b0_F02B",
+      "desc": "Bank 0 C/float runtime helper @ $F02B"
+    },
+    {
+      "addr": "0xF059",
+      "name": "crt_b0_F059",
+      "desc": "Bank 0 C/float runtime helper @ $F059"
+    },
+    {
+      "addr": "0xF05D",
+      "name": "crt_b0_F05D",
+      "desc": "Bank 0 C/float runtime helper @ $F05D"
+    },
+    {
+      "addr": "0xF073",
+      "name": "crt_b0_F073",
+      "desc": "Bank 0 C/float runtime helper @ $F073"
+    },
+    {
+      "addr": "0xF08D",
+      "name": "crt_b0_F08D",
+      "desc": "Bank 0 C/float runtime helper @ $F08D"
+    },
+    {
+      "addr": "0xF0B9",
+      "name": "crt_b0_F0B9",
+      "desc": "Bank 0 C/float runtime helper @ $F0B9"
+    },
+    {
+      "addr": "0xF0F6",
+      "name": "crt_b0_F0F6",
+      "desc": "Bank 0 C/float runtime helper @ $F0F6"
+    },
+    {
+      "addr": "0xF100",
+      "name": "crt_b0_F100",
+      "desc": "Bank 0 C/float runtime helper @ $F100"
+    },
+    {
+      "addr": "0xF106",
+      "name": "crt_b0_F106",
+      "desc": "Bank 0 C/float runtime helper @ $F106"
+    },
+    {
+      "addr": "0xF119",
+      "name": "crt_b0_F119",
+      "desc": "Bank 0 C/float runtime helper @ $F119"
+    },
+    {
+      "addr": "0xF190",
+      "name": "crt_b0_F190",
+      "desc": "Bank 0 C/float runtime helper @ $F190"
+    },
+    {
+      "addr": "0xF196",
+      "name": "crt_b0_F196",
+      "desc": "Bank 0 C/float runtime helper @ $F196"
+    },
+    {
+      "addr": "0xF19D",
+      "name": "crt_b0_F19D",
+      "desc": "Bank 0 C/float runtime helper @ $F19D"
+    },
+    {
+      "addr": "0xF1B4",
+      "name": "crt_b0_F1B4",
+      "desc": "Bank 0 C/float runtime helper @ $F1B4"
+    },
+    {
+      "addr": "0xF1CD",
+      "name": "crt_b0_F1CD",
+      "desc": "Bank 0 C/float runtime helper @ $F1CD"
+    },
+    {
+      "addr": "0xF1F6",
+      "name": "crt_b0_F1F6",
+      "desc": "Bank 0 C/float runtime helper @ $F1F6"
+    },
+    {
+      "addr": "0xF200",
+      "name": "crt_b0_F200",
+      "desc": "Bank 0 C/float runtime helper @ $F200"
+    },
+    {
+      "addr": "0xF206",
+      "name": "crt_b0_F206",
+      "desc": "Bank 0 C/float runtime helper @ $F206"
+    },
+    {
+      "addr": "0xF22A",
+      "name": "crt_b0_F22A",
+      "desc": "Bank 0 C/float runtime helper @ $F22A"
+    },
+    {
+      "addr": "0xF239",
+      "name": "crt_b0_F239",
+      "desc": "Bank 0 C/float runtime helper @ $F239"
+    },
+    {
+      "addr": "0xF290",
+      "name": "crt_b0_F290",
+      "desc": "Bank 0 C/float runtime helper @ $F290"
+    },
+    {
+      "addr": "0xF2A8",
+      "name": "crt_b0_F2A8",
+      "desc": "Bank 0 C/float runtime helper @ $F2A8"
+    },
+    {
+      "addr": "0xF2B0",
+      "name": "crt_b0_F2B0",
+      "desc": "Bank 0 C/float runtime helper @ $F2B0"
+    },
+    {
+      "addr": "0xF2B9",
+      "name": "crt_b0_F2B9",
+      "desc": "Bank 0 C/float runtime helper @ $F2B9"
+    }
+  ],
+  "bank1_functions": [
+    {
+      "addr": "0x80A8",
+      "name": "far_call",
+      "desc": "Cross-bank trampoline: D=func_id(0..79), 5,S=has_arg, 6,S=arg1"
+    },
+    {
+      "addr": "0x8126",
+      "name": "set_cc_reg",
+      "desc": "EXG B,CC; RTS \u2014 restore/save interrupt mask in CC"
+    },
+    {
+      "addr": "0x8129",
+      "name": "word_copy",
+      "desc": "Copy count 16-bit words: D=src, 6,S=dst, 8,S=word_count"
+    },
+    {
+      "addr": "0x8145",
+      "name": "unused_swi_isr",
+      "desc": "SWI2/SWI3 vector: immediate RTI"
+    },
+    {
+      "addr": "0x8146",
+      "name": "swi_veneer",
+      "desc": "SWI vector -> fatal_blink_leds"
+    },
+    {
+      "addr": "0x814A",
+      "name": "firq_veneer",
+      "desc": "FIRQ vector: save all regs, call firq_handler, restore, RTI"
+    },
+    {
+      "addr": "0x8152",
+      "name": "irq_veneer",
+      "desc": "IRQ vector: call irq_handler, RTI"
+    },
+    {
+      "addr": "0x8156",
+      "name": "nmi_veneer",
+      "desc": "NMI vector: call nmi_handler, RTI"
+    },
+    {
+      "addr": "0x815A",
+      "name": "enable_irq",
+      "desc": "ANDCC #$EF \u2014 clear IRQ mask (I=0)"
+    },
+    {
+      "addr": "0x815D",
+      "name": "enable_firq",
+      "desc": "ANDCC #$BF \u2014 clear FIRQ mask (F=0)"
+    },
+    {
+      "addr": "0x8160",
+      "name": "disable_irq",
+      "desc": "ORCC #$10 \u2014 set IRQ mask (I=1)"
+    },
+    {
+      "addr": "0x8163",
+      "name": "disable_firq",
+      "desc": "ORCC #$40 \u2014 set FIRQ mask (F=1)"
+    },
+    {
+      "addr": "0x8166",
+      "name": "get_sp",
+      "desc": "Return caller SP in D"
+    },
+    {
+      "addr": "0x816C",
+      "name": "set_sp",
+      "desc": "Set hardware SP from D, preserving return address"
+    },
+    {
+      "addr": "0x8173",
+      "name": "swap_bytes",
+      "desc": "EXG A,B; RTS \u2014 16-bit big-endian <-> little-endian byte swap"
+    },
+    {
+      "addr": "0x8176",
+      "name": "read_rom_header",
+      "desc": "Copy 7-byte Tektronix ROM header from Bank 0 $8000..$8006"
+    },
+    {
+      "addr": "0x8198",
+      "name": "calc_rom_fletcher16",
+      "desc": "Compute Fletcher-16 over Bank 0 ($8002..$FFFF) + Bank 1 ($8000..$FFFF)"
+    },
+    {
+      "addr": "0x81F2",
+      "name": "post_rom_fail_halt",
+      "desc": "POST failure: write $F6 to LEDs ($6810) and halt"
+    },
+    {
+      "addr": "0x81FA",
+      "name": "post_ram_fail_scope_loop",
+      "desc": "POST failure: write $F5 to LEDs ($6810) and loop R/W on failing addr ,Y"
+    },
+    {
+      "addr": "0x8206",
+      "name": "post_ram_walking_ones",
+      "desc": "Walking-1 bit test on probe addresses $0000, $0001, $4000"
+    },
+    {
+      "addr": "0x825A",
+      "name": "post_ram_march_test",
+      "desc": "5-pass march test (AA/CC/F0/55/AA) on Y..Y+U"
+    },
+    {
+      "addr": "0x82EF",
+      "name": "reset_entry",
+      "desc": "Hardware RESET vector ($FFFE): POST, ROM/RAM tests, copy far-call tables, -> main()"
+    },
+    {
+      "addr": "0x8328",
+      "name": "post_after_walk1",
+      "desc": "POST continuation: switch Bank 0, march test $0000..$2A07"
+    },
+    {
+      "addr": "0x834B",
+      "name": "post_after_march1",
+      "desc": "POST continuation: march test $2A08..$2BA1"
+    },
+    {
+      "addr": "0x8365",
+      "name": "post_after_march2",
+      "desc": "POST continuation: march test $2C48..$5FFF (skips IPC mailbox)"
+    },
+    {
+      "addr": "0x837D",
+      "name": "post_copy_far_tables",
+      "desc": "POST continuation: copy Bank 0 & Bank 1 far-call tables, jump to main()"
+    },
+    {
+      "addr": "0x83B4",
+      "name": "enter_bank0_normal_mode",
+      "desc": "Select Bank 0, reset SP=$5FDF, jump to Bank 0 normal mode"
+    },
+    {
+      "addr": "0x83C5",
+      "name": "diag_ipc_dispatch",
+      "desc": "Dispatch Bank 1 diagnostic IPC opcodes 0x26..0x3B via jump table $EFDC"
+    },
+    {
+      "addr": "0x83DD",
+      "name": "cmd_enter_ext_diag",
+      "desc": "Opcode 0x2B: Enter Extended Diagnostics mode ($45CB = 2)"
+    },
+    {
+      "addr": "0x8411",
+      "name": "cmd_exit_diag_normal",
+      "desc": "Opcode 0x30: Exit Diagnostics -> Normal Acquisition mode ($45CB = $FF)"
+    },
+    {
+      "addr": "0x841B",
+      "name": "cmd_enter_post_diag",
+      "desc": "Opcode 0x26: Enter Power-On Self-Test mode ($45CB = 1)"
+    },
+    {
+      "addr": "0x844F",
+      "name": "cmd_27_diag_exec_cmd",
+      "desc": "Opcode 0x27: Diagnostic command / console input from Executive"
+    },
+    {
+      "addr": "0x84B9",
+      "name": "cmd_28_select_test",
+      "desc": "Opcode 0x28: Select diagnostic test/group ID"
+    },
+    {
+      "addr": "0x8557",
+      "name": "cmd_29_run_selected",
+      "desc": "Opcode 0x29: Run selected self-test or exerciser"
+    },
+    {
+      "addr": "0x8602",
+      "name": "cmd_2A_stop_test",
+      "desc": "Opcode 0x2A: Stop running diagnostic loop"
+    },
+    {
+      "addr": "0x860C",
+      "name": "cmd_2C_loop_mode",
+      "desc": "Opcode 0x2C: Set diagnostic loop mode"
+    },
+    {
+      "addr": "0x8616",
+      "name": "cmd_2D_loop_on_fail",
+      "desc": "Opcode 0x2D: Set loop-until-fail mode"
+    },
+    {
+      "addr": "0x8620",
+      "name": "cmd_2E_get_tree",
+      "desc": "Opcode 0x2E: Request diagnostic group/test tree"
+    },
+    {
+      "addr": "0x863B",
+      "name": "cmd_2F_clear_results",
+      "desc": "Opcode 0x2F: Clear diagnostic test result table"
+    },
+    {
+      "addr": "0x8645",
+      "name": "cmd_31_abort_exerciser",
+      "desc": "Opcode 0x31: Abort active interactive exerciser"
+    },
+    {
+      "addr": "0x864F",
+      "name": "cmd_32_step_exerciser",
+      "desc": "Opcode 0x32: Single-step exerciser"
+    },
+    {
+      "addr": "0x8659",
+      "name": "cmd_33_read_mem_word",
+      "desc": "Opcode 0x33: Diagnostic read 16-bit memory/MMIO word"
+    },
+    {
+      "addr": "0x868B",
+      "name": "cmd_34_write_mem_byte",
+      "desc": "Opcode 0x34: Diagnostic write 8-bit memory/MMIO byte"
+    },
+    {
+      "addr": "0x869C",
+      "name": "cmd_35_read_mem_byte",
+      "desc": "Opcode 0x35: Diagnostic read 8-bit memory/MMIO byte"
+    },
+    {
+      "addr": "0x86B0",
+      "name": "cmd_36_write_mem_word",
+      "desc": "Opcode 0x36: Diagnostic write 16-bit memory/MMIO word"
+    },
+    {
+      "addr": "0x86E2",
+      "name": "cmd_37_get_fru_report",
+      "desc": "Opcode 0x37: Request probable failing FRU list"
+    },
+    {
+      "addr": "0x86F6",
+      "name": "cmd_38_set_diag_param",
+      "desc": "Opcode 0x38: Set diagnostic test parameter"
+    },
+    {
+      "addr": "0x8728",
+      "name": "cmd_39_get_diag_result",
+      "desc": "Opcode 0x39: Query single test result record"
+    },
+    {
+      "addr": "0x8739",
+      "name": "cmd_3A_set_console_key",
+      "desc": "Opcode 0x3A: Deliver interactive console keystroke"
+    },
+    {
+      "addr": "0x875B",
+      "name": "cmd_3B_console_line_rx",
+      "desc": "Opcode 0x3B: Deliver interactive console text line"
+    },
+    {
+      "addr": "0x8894",
+      "name": "far_firq_stub",
+      "desc": "Far-call ID 0 -> Bank 0 firq_handler"
+    },
+    {
+      "addr": "0x889E",
+      "name": "far_irq_stub",
+      "desc": "Far-call ID 1 -> Bank 0 irq_handler"
+    },
+    {
+      "addr": "0x88AB",
+      "name": "far_nmi_stub",
+      "desc": "Far-call ID 2 -> Bank 0 nmi_handler"
+    },
+    {
+      "addr": "0x88B8",
+      "name": "far_exec_irq_ack",
+      "desc": "Far-call ID 3 -> Bank 0 exec_irq_ack"
+    },
+    {
+      "addr": "0x88C5",
+      "name": "far_exec_int_trigger",
+      "desc": "Far-call ID 4 -> Bank 0 exec_int_trigger"
+    },
+    {
+      "addr": "0x88DC",
+      "name": "far_read_all_head_eeproms",
+      "desc": "Far-call ID 5 -> Bank 0 read_all_head_eeproms"
+    },
+    {
+      "addr": "0x88E9",
+      "name": "far_load_fpga_bitstream",
+      "desc": "Far-call ID 6 -> Bank 0 load_fpga_bitstream"
+    },
+    {
+      "addr": "0x88F6",
+      "name": "far_init_acq_hw_defaults",
+      "desc": "Far-call ID 7 -> Bank 0 init_acq_hw_defaults"
+    },
+    {
+      "addr": "0x8903",
+      "name": "far_init_cal_state",
+      "desc": "Far-call ID 8 -> Bank 0 init_cal_state"
+    },
+    {
+      "addr": "0x8910",
+      "name": "far_init_cmd_tables",
+      "desc": "Far-call ID 9 -> Bank 0 init_cmd_tables"
+    },
+    {
+      "addr": "0x891D",
+      "name": "far_ipc_send_msg",
+      "desc": "Far-call ID 10 -> Bank 0 ipc_send_msg"
+    },
+    {
+      "addr": "0x8938",
+      "name": "far_read_acq_status",
+      "desc": "Far-call ID 11 -> Bank 0 read_acq_status"
+    },
+    {
+      "addr": "0x8945",
+      "name": "far_set_acq_ctrl_bits",
+      "desc": "Far-call ID 12 -> Bank 0 set_acq_ctrl_bits"
+    },
+    {
+      "addr": "0x8961",
+      "name": "far_set_input_mux",
+      "desc": "Far-call ID 13 -> Bank 0 set_input_mux"
+    },
+    {
+      "addr": "0x897D",
+      "name": "far_set_gain_stage_and_dac",
+      "desc": "Far-call ID 14 -> Bank 0 set_gain_stage_and_dac"
+    },
+    {
+      "addr": "0x8999",
+      "name": "far_set_head_strobe_dac",
+      "desc": "Far-call ID 15 -> Bank 0 set_head_strobe_dac"
+    },
+    {
+      "addr": "0x89B4",
+      "name": "far_set_oscor_dac",
+      "desc": "Far-call ID 16 -> Bank 0 set_oscor_dac"
+    },
+    {
+      "addr": "0x89D4",
+      "name": "far_write_dac_mux",
+      "desc": "Far-call ID 17 -> Bank 0 write_dac_mux"
+    },
+    {
+      "addr": "0x89F0",
+      "name": "far_set_meas_filter_slope",
+      "desc": "Far-call ID 18 -> Bank 0 set_meas_filter_slope"
+    },
+    {
+      "addr": "0x8A0C",
+      "name": "far_read_wfm_dot_count",
+      "desc": "Far-call ID 19 -> Bank 0 read_wfm_dot_count"
+    },
+    {
+      "addr": "0x8A23",
+      "name": "far_eeprom_read_word",
+      "desc": "Far-call ID 20 -> Bank 0 eeprom_read_word"
+    },
+    {
+      "addr": "0x8A3D",
+      "name": "far_eeprom_write_word",
+      "desc": "Far-call ID 21 -> Bank 0 eeprom_write_word"
+    },
+    {
+      "addr": "0x8A5B",
+      "name": "far_swi_stub",
+      "desc": "Far-call ID 22 -> Bank 0 swi_handler"
+    },
+    {
+      "addr": "0x8A68",
+      "name": "far_cal_exerciser_menu",
+      "desc": "Far-call ID 23 -> Bank 0 cal_exerciser_menu (Test 21: Calibration)"
+    },
+    {
+      "addr": "0x8A7E",
+      "name": "far_cal_dispatch_part",
+      "desc": "Far-call ID 25 -> Bank 0 cal_dispatch_part"
+    },
+    {
+      "addr": "0x8A95",
+      "name": "far_cal_run_all_channels",
+      "desc": "Far-call ID 26 -> Bank 0 cal_run_all_channels"
+    },
+    {
+      "addr": "0x8AA2",
+      "name": "far_eeprom_ewen",
+      "desc": "Far-call ID 27 -> Bank 0 eeprom_ewen"
+    },
+    {
+      "addr": "0x8AB8",
+      "name": "far_eeprom_ewds",
+      "desc": "Far-call ID 28 -> Bank 0 eeprom_ewds"
+    },
+    {
+      "addr": "0x8ACE",
+      "name": "fatal_blink_leds_b1",
+      "desc": "Bank 1 fatal error trap: blink all 8 LEDs ($6810) forever"
+    },
+    {
+      "addr": "0x8B04",
+      "name": "b1_sub_8B04",
+      "desc": "Bank 1 subroutine @ $8B04"
+    },
+    {
+      "addr": "0x8B21",
+      "name": "b1_sub_8B21",
+      "desc": "Bank 1 subroutine @ $8B21"
+    },
+    {
+      "addr": "0x8B3E",
+      "name": "b1_sub_8B3E",
+      "desc": "Bank 1 subroutine @ $8B3E"
+    },
+    {
+      "addr": "0x8B62",
+      "name": "b1_sub_8B62",
+      "desc": "Bank 1 subroutine @ $8B62"
+    },
+    {
+      "addr": "0x8B66",
+      "name": "acqm_main",
+      "desc": "Bank 1 C main(): jumpers, Exec handshake, FPGA load, HW init, diag/normal loop"
+    },
+    {
+      "addr": "0x8CBE",
+      "name": "exec_boot_handshake",
+      "desc": "Wait Exec IRQ, bitwise-invert 35 words at $2BA2, pulse $6C10"
+    },
+    {
+      "addr": "0x8D12",
+      "name": "boot_handshake_irq_isr",
+      "desc": "Temporary IRQ handler during Executive boot handshake"
+    },
+    {
+      "addr": "0x8D26",
+      "name": "init_diag_results",
+      "desc": "Clear 64 x 13-byte diagnostic result records at $427D to '0' (PASS)"
+    },
+    {
+      "addr": "0x8D56",
+      "name": "burnin_loop",
+      "desc": "Board jumper ($45D2) continuous RAM & register burn-in loop"
+    },
+    {
+      "addr": "0x8E1A",
+      "name": "run_all_self_tests",
+      "desc": "Execute all automated self-tests (type=0x01) in DIAG_TESTS[]"
+    },
+    {
+      "addr": "0x8EBE",
+      "name": "send_diag_tree",
+      "desc": "Transmit diagnostic group/test hierarchy and results to Executive"
+    },
+    {
+      "addr": "0x90DD",
+      "name": "b1_sub_90DD",
+      "desc": "Bank 1 subroutine @ $90DD"
+    },
+    {
+      "addr": "0x90E6",
+      "name": "run_single_test",
+      "desc": "Execute selected diagnostic test (once / loop / loop-until-fail)"
+    },
+    {
+      "addr": "0x9236",
+      "name": "report_failing_frus",
+      "desc": "Send probable failing board/FRU names ($EF72) for failed test"
+    },
+    {
+      "addr": "0x92C5",
+      "name": "get_diag_abort_flag",
+      "desc": "Return diagnostic abort/stop flag (far-call ID 41)"
+    },
+    {
+      "addr": "0x92E7",
+      "name": "b1_sub_92E7",
+      "desc": "Bank 1 subroutine @ $92E7"
+    },
+    {
+      "addr": "0x9302",
+      "name": "swap_float32",
+      "desc": "Byte-swap 32-bit IEEE-754 float between 6809 and 80286"
+    },
+    {
+      "addr": "0x9329",
+      "name": "b1_sub_9329",
+      "desc": "Bank 1 subroutine @ $9329"
+    },
+    {
+      "addr": "0x9343",
+      "name": "test_18_dig_cntrl",
+      "desc": "Self-Test 18: Digital Control registers & strobes"
+    },
+    {
+      "addr": "0x9522",
+      "name": "test_03_rom_loc",
+      "desc": "Self-Test 3: ROM Location / header part-number check"
+    },
+    {
+      "addr": "0x959A",
+      "name": "test_04_rom_check",
+      "desc": "Self-Test 4: ROM Fletcher-16 checksum verification"
+    },
+    {
+      "addr": "0x9614",
+      "name": "test_05_ram_data",
+      "desc": "Self-Test 5: Waveform & SRAM data bus walking-1/0 test"
+    },
+    {
+      "addr": "0x9678",
+      "name": "test_06_ram_address",
+      "desc": "Self-Test 6: Waveform & SRAM address uniqueness test"
+    },
+    {
+      "addr": "0x96DC",
+      "name": "test_07_timer",
+      "desc": "Self-Test 7: Interrupt / Timer heartbeat tick verification"
+    },
+    {
+      "addr": "0x97BE",
+      "name": "b1_sub_97BE",
+      "desc": "Bank 1 subroutine @ $97BE"
+    },
+    {
+      "addr": "0x97DB",
+      "name": "test_28_sig_path_a",
+      "desc": "Self-Test 28: Signal Path Channel A"
+    },
+    {
+      "addr": "0x97EA",
+      "name": "test_29_sig_path_b",
+      "desc": "Self-Test 29: Signal Path Channel B"
+    },
+    {
+      "addr": "0x97FA",
+      "name": "sig_path_channel_test",
+      "desc": "Common Signal Path self-test engine for Ch A / Ch B"
+    },
+    {
+      "addr": "0x9E5B",
+      "name": "test_08_strobes",
+      "desc": "Self-Test 8: Acquisition Strobes & counter verification"
+    },
+    {
+      "addr": "0xA076",
+      "name": "test_09_gain",
+      "desc": "Self-Test 9: Variable Gain DAC & attenuator check"
+    },
+    {
+      "addr": "0xA0C2",
+      "name": "test_10_offset",
+      "desc": "Self-Test 10: Signal Offset DAC linearity check"
+    },
+    {
+      "addr": "0xA10B",
+      "name": "test_11_correction",
+      "desc": "Self-Test 11: Offset Correction DAC check"
+    },
+    {
+      "addr": "0xA157",
+      "name": "test_19_diag_adc",
+      "desc": "Self-Test 19: Diagnostic ADC mux & conversion check"
+    },
+    {
+      "addr": "0xA2B6",
+      "name": "b1_sub_A2B6",
+      "desc": "Bank 1 subroutine @ $A2B6"
+    },
+    {
+      "addr": "0xA453",
+      "name": "b1_sub_A453",
+      "desc": "Bank 1 subroutine @ $A453"
+    },
+    {
+      "addr": "0xA4B5",
+      "name": "b1_sub_A4B5",
+      "desc": "Bank 1 subroutine @ $A4B5"
+    },
+    {
+      "addr": "0xA4CF",
+      "name": "b1_sub_A4CF",
+      "desc": "Bank 1 subroutine @ $A4CF"
+    },
+    {
+      "addr": "0xA56B",
+      "name": "b1_sub_A56B",
+      "desc": "Bank 1 subroutine @ $A56B"
+    },
+    {
+      "addr": "0xA58A",
+      "name": "b1_sub_A58A",
+      "desc": "Bank 1 subroutine @ $A58A"
+    },
+    {
+      "addr": "0xA593",
+      "name": "test_20_eeprom",
+      "desc": "Self-Test 20: Sampling Head Microwire EEPROM check"
+    },
+    {
+      "addr": "0xA74B",
+      "name": "test_17_cntrl_func_5",
+      "desc": "Self-Test 17: Sampling Head Control Function 5"
+    },
+    {
+      "addr": "0xA79A",
+      "name": "test_15_cntrl_func_4",
+      "desc": "Self-Test 15: Sampling Head Control Function 4"
+    },
+    {
+      "addr": "0xA82F",
+      "name": "test_14_cntrl_func_3",
+      "desc": "Self-Test 14: Sampling Head Control Function 3"
+    },
+    {
+      "addr": "0xA8C5",
+      "name": "test_13_cntrl_func_2",
+      "desc": "Self-Test 13: Sampling Head Control Function 2"
+    },
+    {
+      "addr": "0xA95B",
+      "name": "test_12_cntrl_func_1",
+      "desc": "Self-Test 12: Sampling Head Control Function 1"
+    },
+    {
+      "addr": "0xA9EE",
+      "name": "test_25_filter_a",
+      "desc": "Self-Test 25: Measurement Dot Filter Channel A"
+    },
+    {
+      "addr": "0xAAAB",
+      "name": "test_26_filter_b",
+      "desc": "Self-Test 26: Measurement Dot Filter Channel B"
+    },
+    {
+      "addr": "0xAB69",
+      "name": "test_27_interleave_ab",
+      "desc": "Self-Test 27: Measurement A->B / B->A Interleave"
+    },
+    {
+      "addr": "0xAED4",
+      "name": "test_16_ref_level",
+      "desc": "Self-Test 16: Measurement Reference Level comparator"
+    },
+    {
+      "addr": "0xAF1D",
+      "name": "b1_sub_AF1D",
+      "desc": "Bank 1 subroutine @ $AF1D"
+    },
+    {
+      "addr": "0xB0E7",
+      "name": "b1_sub_B0E7",
+      "desc": "Bank 1 subroutine @ $B0E7"
+    },
+    {
+      "addr": "0xB342",
+      "name": "b1_sub_B342",
+      "desc": "Bank 1 subroutine @ $B342"
+    },
+    {
+      "addr": "0xB90D",
+      "name": "b1_sub_B90D",
+      "desc": "Bank 1 subroutine @ $B90D"
+    },
+    {
+      "addr": "0xB9DF",
+      "name": "b1_sub_B9DF",
+      "desc": "Bank 1 subroutine @ $B9DF"
+    },
+    {
+      "addr": "0xBA1A",
+      "name": "b1_sub_BA1A",
+      "desc": "Bank 1 subroutine @ $BA1A"
+    },
+    {
+      "addr": "0xBA2A",
+      "name": "b1_sub_BA2A",
+      "desc": "Bank 1 subroutine @ $BA2A"
+    },
+    {
+      "addr": "0xBA45",
+      "name": "console_puts",
+      "desc": "Send string to Executive diagnostic console (far-call ID 44)"
+    },
+    {
+      "addr": "0xBA69",
+      "name": "console_flush",
+      "desc": "Flush console output buffer to Executive (far-call ID 43)"
+    },
+    {
+      "addr": "0xBA8A",
+      "name": "console_printf_1",
+      "desc": "Formatted console output with 1 arg (far-call ID 47)"
+    },
+    {
+      "addr": "0xBAA9",
+      "name": "console_printf_2",
+      "desc": "Formatted console output with 2 args (far-call ID 48)"
+    },
+    {
+      "addr": "0xBAC8",
+      "name": "console_printf_3",
+      "desc": "Formatted console output with 3 args (far-call ID 49)"
+    },
+    {
+      "addr": "0xBAEE",
+      "name": "console_printf_4",
+      "desc": "Formatted console output with 4 args (far-call ID 50)"
+    },
+    {
+      "addr": "0xBB0A",
+      "name": "b1_sub_BB0A",
+      "desc": "Bank 1 subroutine @ $BB0A"
+    },
+    {
+      "addr": "0xBB40",
+      "name": "b1_sub_BB40",
+      "desc": "Bank 1 subroutine @ $BB40"
+    },
+    {
+      "addr": "0xBB76",
+      "name": "b1_sub_BB76",
+      "desc": "Bank 1 subroutine @ $BB76"
+    },
+    {
+      "addr": "0xBBEC",
+      "name": "b1_sub_BBEC",
+      "desc": "Bank 1 subroutine @ $BBEC"
+    },
+    {
+      "addr": "0xBC23",
+      "name": "console_print_menu",
+      "desc": "Display null-terminated menu string list (far-call ID 46)"
+    },
+    {
+      "addr": "0xBC46",
+      "name": "b1_sub_BC46",
+      "desc": "Bank 1 subroutine @ $BC46"
+    },
+    {
+      "addr": "0xBC5E",
+      "name": "console_clear",
+      "desc": "Clear Executive diagnostic console screen (far-call ID 42)"
+    },
+    {
+      "addr": "0xBC85",
+      "name": "b1_sub_BC85",
+      "desc": "Bank 1 subroutine @ $BC85"
+    },
+    {
+      "addr": "0xBCB1",
+      "name": "console_prompt_choice",
+      "desc": "Prompt user and validate single-char choice (far-call ID 45)"
+    },
+    {
+      "addr": "0xBCEE",
+      "name": "exerciser_22_dacs",
+      "desc": "Exerciser 22: Interactive DACs exerciser menu"
+    },
+    {
+      "addr": "0xBEDA",
+      "name": "b1_sub_BEDA",
+      "desc": "Bank 1 subroutine @ $BEDA"
+    },
+    {
+      "addr": "0xC121",
+      "name": "b1_sub_C121",
+      "desc": "Bank 1 subroutine @ $C121"
+    },
+    {
+      "addr": "0xC2BA",
+      "name": "b1_sub_C2BA",
+      "desc": "Bank 1 subroutine @ $C2BA"
+    },
+    {
+      "addr": "0xC3B9",
+      "name": "b1_sub_C3B9",
+      "desc": "Bank 1 subroutine @ $C3B9"
+    },
+    {
+      "addr": "0xC4D6",
+      "name": "b1_sub_C4D6",
+      "desc": "Bank 1 subroutine @ $C4D6"
+    },
+    {
+      "addr": "0xC611",
+      "name": "b1_sub_C611",
+      "desc": "Bank 1 subroutine @ $C611"
+    },
+    {
+      "addr": "0xC75A",
+      "name": "exerciser_24_meas_sys",
+      "desc": "Exerciser 24: Interactive Measurement System exerciser"
+    },
+    {
+      "addr": "0xC7BA",
+      "name": "b1_sub_C7BA",
+      "desc": "Bank 1 subroutine @ $C7BA"
+    },
+    {
+      "addr": "0xC8D0",
+      "name": "b1_sub_C8D0",
+      "desc": "Bank 1 subroutine @ $C8D0"
+    },
+    {
+      "addr": "0xCA80",
+      "name": "exerciser_31_ms_lvl_ver",
+      "desc": "Exerciser 31: Measurement Level Verification exerciser"
+    },
+    {
+      "addr": "0xD087",
+      "name": "b1_sub_D087",
+      "desc": "Bank 1 subroutine @ $D087"
+    },
+    {
+      "addr": "0xD0AC",
+      "name": "exerciser_30_registers",
+      "desc": "Exerciser 30: Interactive Hardware Registers exerciser"
+    },
+    {
+      "addr": "0xD10C",
+      "name": "b1_sub_D10C",
+      "desc": "Bank 1 subroutine @ $D10C"
+    },
+    {
+      "addr": "0xD20A",
+      "name": "b1_sub_D20A",
+      "desc": "Bank 1 subroutine @ $D20A"
+    },
+    {
+      "addr": "0xD22A",
+      "name": "b1_sub_D22A",
+      "desc": "Bank 1 subroutine @ $D22A"
+    },
+    {
+      "addr": "0xD30D",
+      "name": "b1_sub_D30D",
+      "desc": "Bank 1 subroutine @ $D30D"
+    },
+    {
+      "addr": "0xD37A",
+      "name": "exerciser_23_signal_path",
+      "desc": "Exerciser 23: Interactive Signal Path exerciser"
+    },
+    {
+      "addr": "0xD41E",
+      "name": "b1_sub_D41E",
+      "desc": "Bank 1 subroutine @ $D41E"
+    },
+    {
+      "addr": "0xD46A",
+      "name": "b1_sub_D46A",
+      "desc": "Bank 1 subroutine @ $D46A"
+    },
+    {
+      "addr": "0xD4D2",
+      "name": "b1_sub_D4D2",
+      "desc": "Bank 1 subroutine @ $D4D2"
+    },
+    {
+      "addr": "0xD532",
+      "name": "b1_sub_D532",
+      "desc": "Bank 1 subroutine @ $D532"
+    },
+    {
+      "addr": "0xD66E",
+      "name": "b1_sub_D66E",
+      "desc": "Bank 1 subroutine @ $D66E"
+    },
+    {
+      "addr": "0xD749",
+      "name": "b1_sub_D749",
+      "desc": "Bank 1 subroutine @ $D749"
+    },
+    {
+      "addr": "0xD7E1",
+      "name": "b1_sub_D7E1",
+      "desc": "Bank 1 subroutine @ $D7E1"
+    },
+    {
+      "addr": "0xD863",
+      "name": "b1_sub_D863",
+      "desc": "Bank 1 subroutine @ $D863"
+    },
+    {
+      "addr": "0xD883",
+      "name": "b1_sub_D883",
+      "desc": "Bank 1 subroutine @ $D883"
+    },
+    {
+      "addr": "0xD8A2",
+      "name": "b1_sub_D8A2",
+      "desc": "Bank 1 subroutine @ $D8A2"
+    },
+    {
+      "addr": "0xDB4A",
+      "name": "b1_sub_DB4A",
+      "desc": "Bank 1 subroutine @ $DB4A"
+    },
+    {
+      "addr": "0xDB68",
+      "name": "b1_sub_DB68",
+      "desc": "Bank 1 subroutine @ $DB68"
+    },
+    {
+      "addr": "0xDBDB",
+      "name": "b1_sub_DBDB",
+      "desc": "Bank 1 subroutine @ $DBDB"
+    },
+    {
+      "addr": "0xDC18",
+      "name": "sprintf_b1",
+      "desc": "sprintf(buf, fmt, ...) entry point (far-call ID 51)"
+    },
+    {
+      "addr": "0xDC2C",
+      "name": "crt_b1_DC2C",
+      "desc": "Bank 1 C/float runtime helper @ $DC2C"
+    },
+    {
+      "addr": "0xDC48",
+      "name": "crt_b1_DC48",
+      "desc": "Bank 1 C/float runtime helper @ $DC48"
+    },
+    {
+      "addr": "0xDCA8",
+      "name": "crt_b1_DCA8",
+      "desc": "Bank 1 C/float runtime helper @ $DCA8"
+    },
+    {
+      "addr": "0xDCC5",
+      "name": "crt_b1_DCC5",
+      "desc": "Bank 1 C/float runtime helper @ $DCC5"
+    },
+    {
+      "addr": "0xDCCF",
+      "name": "crt_b1_DCCF",
+      "desc": "Bank 1 C/float runtime helper @ $DCCF"
+    },
+    {
+      "addr": "0xDCD7",
+      "name": "crt_b1_DCD7",
+      "desc": "Bank 1 C/float runtime helper @ $DCD7"
+    },
+    {
+      "addr": "0xDCEA",
+      "name": "crt_b1_DCEA",
+      "desc": "Bank 1 C/float runtime helper @ $DCEA"
+    },
+    {
+      "addr": "0xDD46",
+      "name": "crt_b1_DD46",
+      "desc": "Bank 1 C/float runtime helper @ $DD46"
+    },
+    {
+      "addr": "0xDE5F",
+      "name": "crt_b1_DE5F",
+      "desc": "Bank 1 C/float runtime helper @ $DE5F"
+    },
+    {
+      "addr": "0xDE65",
+      "name": "crt_b1_DE65",
+      "desc": "Bank 1 C/float runtime helper @ $DE65"
+    },
+    {
+      "addr": "0xDE9A",
+      "name": "crt_b1_DE9A",
+      "desc": "Bank 1 C/float runtime helper @ $DE9A"
+    },
+    {
+      "addr": "0xDEC1",
+      "name": "crt_b1_DEC1",
+      "desc": "Bank 1 C/float runtime helper @ $DEC1"
+    },
+    {
+      "addr": "0xDECB",
+      "name": "crt_b1_DECB",
+      "desc": "Bank 1 C/float runtime helper @ $DECB"
+    },
+    {
+      "addr": "0xDED3",
+      "name": "crt_b1_DED3",
+      "desc": "Bank 1 C/float runtime helper @ $DED3"
+    },
+    {
+      "addr": "0xDF48",
+      "name": "crt_b1_DF48",
+      "desc": "Bank 1 C/float runtime helper @ $DF48"
+    },
+    {
+      "addr": "0xE002",
+      "name": "crt_b1_E002",
+      "desc": "Bank 1 C/float runtime helper @ $E002"
+    },
+    {
+      "addr": "0xE010",
+      "name": "crt_b1_E010",
+      "desc": "Bank 1 C/float runtime helper @ $E010"
+    },
+    {
+      "addr": "0xE08A",
+      "name": "crt_b1_E08A",
+      "desc": "Bank 1 C/float runtime helper @ $E08A"
+    },
+    {
+      "addr": "0xE107",
+      "name": "crt_b1_E107",
+      "desc": "Bank 1 C/float runtime helper @ $E107"
+    },
+    {
+      "addr": "0xE15D",
+      "name": "crt_b1_E15D",
+      "desc": "Bank 1 C/float runtime helper @ $E15D"
+    },
+    {
+      "addr": "0xE17C",
+      "name": "crt_b1_E17C",
+      "desc": "Bank 1 C/float runtime helper @ $E17C"
+    },
+    {
+      "addr": "0xE18D",
+      "name": "crt_b1_E18D",
+      "desc": "Bank 1 C/float runtime helper @ $E18D"
+    },
+    {
+      "addr": "0xE195",
+      "name": "crt_b1_E195",
+      "desc": "Bank 1 C/float runtime helper @ $E195"
+    },
+    {
+      "addr": "0xE1FE",
+      "name": "crt_b1_E1FE",
+      "desc": "Bank 1 C/float runtime helper @ $E1FE"
+    },
+    {
+      "addr": "0xE2A2",
+      "name": "crt_b1_E2A2",
+      "desc": "Bank 1 C/float runtime helper @ $E2A2"
+    },
+    {
+      "addr": "0xE2A9",
+      "name": "crt_b1_E2A9",
+      "desc": "Bank 1 C/float runtime helper @ $E2A9"
+    },
+    {
+      "addr": "0xE2BA",
+      "name": "crt_b1_E2BA",
+      "desc": "Bank 1 C/float runtime helper @ $E2BA"
+    },
+    {
+      "addr": "0xE2C0",
+      "name": "crt_b1_E2C0",
+      "desc": "Bank 1 C/float runtime helper @ $E2C0"
+    },
+    {
+      "addr": "0xE2CB",
+      "name": "crt_b1_E2CB",
+      "desc": "Bank 1 C/float runtime helper @ $E2CB"
+    },
+    {
+      "addr": "0xE2D5",
+      "name": "crt_b1_E2D5",
+      "desc": "Bank 1 C/float runtime helper @ $E2D5"
+    },
+    {
+      "addr": "0xE2DB",
+      "name": "crt_b1_E2DB",
+      "desc": "Bank 1 C/float runtime helper @ $E2DB"
+    },
+    {
+      "addr": "0xE35B",
+      "name": "crt_b1_E35B",
+      "desc": "Bank 1 C/float runtime helper @ $E35B"
+    },
+    {
+      "addr": "0xE377",
+      "name": "crt_b1_E377",
+      "desc": "Bank 1 C/float runtime helper @ $E377"
+    },
+    {
+      "addr": "0xE37D",
+      "name": "crt_b1_E37D",
+      "desc": "Bank 1 C/float runtime helper @ $E37D"
+    },
+    {
+      "addr": "0xE383",
+      "name": "crt_b1_E383",
+      "desc": "Bank 1 C/float runtime helper @ $E383"
+    },
+    {
+      "addr": "0xE389",
+      "name": "crt_b1_E389",
+      "desc": "Bank 1 C/float runtime helper @ $E389"
+    },
+    {
+      "addr": "0xE390",
+      "name": "crt_b1_E390",
+      "desc": "Bank 1 C/float runtime helper @ $E390"
+    },
+    {
+      "addr": "0xE3AB",
+      "name": "crt_b1_E3AB",
+      "desc": "Bank 1 C/float runtime helper @ $E3AB"
+    },
+    {
+      "addr": "0xE3D9",
+      "name": "crt_b1_E3D9",
+      "desc": "Bank 1 C/float runtime helper @ $E3D9"
+    },
+    {
+      "addr": "0xE3DD",
+      "name": "crt_b1_E3DD",
+      "desc": "Bank 1 C/float runtime helper @ $E3DD"
+    },
+    {
+      "addr": "0xE3F3",
+      "name": "crt_b1_E3F3",
+      "desc": "Bank 1 C/float runtime helper @ $E3F3"
+    },
+    {
+      "addr": "0xE40D",
+      "name": "crt_b1_E40D",
+      "desc": "Bank 1 C/float runtime helper @ $E40D"
+    },
+    {
+      "addr": "0xE439",
+      "name": "crt_b1_E439",
+      "desc": "Bank 1 C/float runtime helper @ $E439"
+    },
+    {
+      "addr": "0xE497",
+      "name": "crt_b1_E497",
+      "desc": "Bank 1 C/float runtime helper @ $E497"
+    },
+    {
+      "addr": "0xE50E",
+      "name": "doprnt_b1",
+      "desc": "Core printf/sprintf formatter (_doprnt, 22-entry jump table at $E644)"
+    },
+    {
+      "addr": "0xEBB7",
+      "name": "crt_b1_EBB7",
+      "desc": "Bank 1 C/float runtime helper @ $EBB7"
+    },
+    {
+      "addr": "0xEC4C",
+      "name": "crt_b1_EC4C",
+      "desc": "Bank 1 C/float runtime helper @ $EC4C"
+    },
+    {
+      "addr": "0xEC67",
+      "name": "crt_b1_EC67",
+      "desc": "Bank 1 C/float runtime helper @ $EC67"
+    },
+    {
+      "addr": "0xEC9B",
+      "name": "crt_b1_EC9B",
+      "desc": "Bank 1 C/float runtime helper @ $EC9B"
+    },
+    {
+      "addr": "0xECB6",
+      "name": "crt_b1_ECB6",
+      "desc": "Bank 1 C/float runtime helper @ $ECB6"
+    },
+    {
+      "addr": "0xECD9",
+      "name": "crt_b1_ECD9",
+      "desc": "Bank 1 C/float runtime helper @ $ECD9"
+    },
+    {
+      "addr": "0xECEA",
+      "name": "crt_b1_ECEA",
+      "desc": "Bank 1 C/float runtime helper @ $ECEA"
+    },
+    {
+      "addr": "0xED1F",
+      "name": "crt_b1_ED1F",
+      "desc": "Bank 1 C/float runtime helper @ $ED1F"
+    },
+    {
+      "addr": "0xED68",
+      "name": "crt_b1_ED68",
+      "desc": "Bank 1 C/float runtime helper @ $ED68"
+    },
+    {
+      "addr": "0xED78",
+      "name": "crt_b1_ED78",
+      "desc": "Bank 1 C/float runtime helper @ $ED78"
+    },
+    {
+      "addr": "0xED87",
+      "name": "crt_b1_ED87",
+      "desc": "Bank 1 C/float runtime helper @ $ED87"
+    },
+    {
+      "addr": "0xED90",
+      "name": "crt_b1_ED90",
+      "desc": "Bank 1 C/float runtime helper @ $ED90"
+    },
+    {
+      "addr": "0xEDA8",
+      "name": "crt_b1_EDA8",
+      "desc": "Bank 1 C/float runtime helper @ $EDA8"
+    }
+  ],
+  "diagnostic_groups": [
+    {
+      "id": 0,
+      "addr": "0xEE6A",
+      "name": "UNUSABLE",
+      "test_ids": [],
+      "flags": 0
+    },
+    {
+      "id": 1,
+      "addr": "0xEE75",
+      "name": "Memory",
+      "test_ids": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "flags": 6
+    },
+    {
+      "id": 2,
+      "addr": "0xEE80",
+      "name": "Interrupt",
+      "test_ids": [
+        7
+      ],
+      "flags": 1
+    },
+    {
+      "id": 3,
+      "addr": "0xEE8B",
+      "name": "Control",
+      "test_ids": [
+        18
+      ],
+      "flags": 6
+    },
+    {
+      "id": 4,
+      "addr": "0xEE96",
+      "name": "Signal Path",
+      "test_ids": [
+        19,
+        8,
+        9,
+        10,
+        11,
+        28,
+        29
+      ],
+      "flags": 1
+    },
+    {
+      "id": 5,
+      "addr": "0xEEA1",
+      "name": "Measurement",
+      "test_ids": [
+        16,
+        25,
+        26,
+        27
+      ],
+      "flags": 1
+    },
+    {
+      "id": 6,
+      "addr": "0xEEAC",
+      "name": "Sample Head",
+      "test_ids": [
+        12,
+        13,
+        14,
+        15,
+        17,
+        20
+      ],
+      "flags": 1
+    },
+    {
+      "id": 7,
+      "addr": "0xEEB7",
+      "name": "Exercisers",
+      "test_ids": [
+        21,
+        22,
+        23,
+        24,
+        30,
+        31
+      ],
+      "flags": 1
+    }
+  ],
+  "diagnostic_tests": [
+    {
+      "id": 0,
+      "addr": "0xEECD",
+      "name": "UNUSABLE",
+      "handler": "0x0000",
+      "type": "0x00",
+      "kind": "unused"
+    },
+    {
+      "id": 1,
+      "addr": "0xEED2",
+      "name": " ",
+      "handler": "0x0000",
+      "type": "0x00",
+      "kind": "unused"
+    },
+    {
+      "id": 2,
+      "addr": "0xEED7",
+      "name": " ",
+      "handler": "0x0000",
+      "type": "0x00",
+      "kind": "unused"
+    },
+    {
+      "id": 3,
+      "addr": "0xEEDC",
+      "name": "ROM Loc  ",
+      "handler": "0x9522",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 4,
+      "addr": "0xEEE1",
+      "name": "ROM Check",
+      "handler": "0x959A",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 5,
+      "addr": "0xEEE6",
+      "name": "RAM Data",
+      "handler": "0x9614",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 6,
+      "addr": "0xEEEB",
+      "name": "RAM Address",
+      "handler": "0x9678",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 7,
+      "addr": "0xEEF0",
+      "name": "Timer",
+      "handler": "0x96DC",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 8,
+      "addr": "0xEEF5",
+      "name": "Strobes",
+      "handler": "0x9E5B",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 9,
+      "addr": "0xEEFA",
+      "name": "Gain",
+      "handler": "0xA076",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 10,
+      "addr": "0xEEFF",
+      "name": "Offset",
+      "handler": "0xA0C2",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 11,
+      "addr": "0xEF04",
+      "name": "Correction",
+      "handler": "0xA10B",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 12,
+      "addr": "0xEF09",
+      "name": "Cntrl Func 1",
+      "handler": "0xA95B",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 13,
+      "addr": "0xEF0E",
+      "name": "Cntrl Func 2",
+      "handler": "0xA8C5",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 14,
+      "addr": "0xEF13",
+      "name": "Cntrl Func 3",
+      "handler": "0xA82F",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 15,
+      "addr": "0xEF18",
+      "name": "Cntrl Func 4",
+      "handler": "0xA79A",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 16,
+      "addr": "0xEF1D",
+      "name": "Ref Level",
+      "handler": "0xAED4",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 17,
+      "addr": "0xEF22",
+      "name": "Cntrl Func 5",
+      "handler": "0xA74B",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 18,
+      "addr": "0xEF27",
+      "name": "Dig Cntrl",
+      "handler": "0x9343",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 19,
+      "addr": "0xEF2C",
+      "name": "Diag ADC",
+      "handler": "0xA157",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 20,
+      "addr": "0xEF31",
+      "name": "EEPROM",
+      "handler": "0xA593",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 21,
+      "addr": "0xEF36",
+      "name": "Calibration",
+      "handler": "0x8A68",
+      "type": "0x35",
+      "kind": "exerciser"
+    },
+    {
+      "id": 22,
+      "addr": "0xEF3B",
+      "name": "DACs",
+      "handler": "0xBCEE",
+      "type": "0x35",
+      "kind": "exerciser"
+    },
+    {
+      "id": 23,
+      "addr": "0xEF40",
+      "name": "Signal Path",
+      "handler": "0xD37A",
+      "type": "0x35",
+      "kind": "exerciser"
+    },
+    {
+      "id": 24,
+      "addr": "0xEF45",
+      "name": "Meas Sys",
+      "handler": "0xC75A",
+      "type": "0x35",
+      "kind": "exerciser"
+    },
+    {
+      "id": 25,
+      "addr": "0xEF4A",
+      "name": "Filter A",
+      "handler": "0xA9EE",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 26,
+      "addr": "0xEF4F",
+      "name": "Filter B",
+      "handler": "0xAAAB",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 27,
+      "addr": "0xEF54",
+      "name": "A->B B->A",
+      "handler": "0xAB69",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 28,
+      "addr": "0xEF59",
+      "name": "Sig Path A",
+      "handler": "0x97DB",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 29,
+      "addr": "0xEF5E",
+      "name": "Sig Path B",
+      "handler": "0x97EA",
+      "type": "0x01",
+      "kind": "self_test"
+    },
+    {
+      "id": 30,
+      "addr": "0xEF63",
+      "name": "Registers",
+      "handler": "0xD0AC",
+      "type": "0x35",
+      "kind": "exerciser"
+    },
+    {
+      "id": 31,
+      "addr": "0xEF68",
+      "name": "Ms Lvl Ver",
+      "handler": "0xCA80",
+      "type": "0x35",
+      "kind": "exerciser"
+    }
+  ],
+  "data_tables": [
+    {
+      "bank": 0,
+      "cpu_addr": "0x8000..0x802F",
+      "file_offset": "0x0000..0x002F",
+      "size": 48,
+      "name": "bank0_rom_header",
+      "desc": "Tektronix ROM header (Fletcher-16 0xF622, P/N 4288, tag 0xF0, copyright)"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0x8030..0x80A7",
+      "file_offset": "0x0030..0x00A7",
+      "size": 120,
+      "name": "bank0_far_call_table",
+      "desc": "Bank 0 far-call export table (40 entries x 3 bytes)"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0x82E7..0x82EE",
+      "file_offset": "0x02E7..0x02EE",
+      "size": 8,
+      "name": "bank0_post_jump_table",
+      "desc": "POST RAM test continuation jump table (4 x uint16_t)"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0xF2DE..0xF335",
+      "file_offset": "0x72DE..0x7335",
+      "size": 88,
+      "name": "bank0_sens_dac_timing_table",
+      "desc": "Vertical sensitivity, DAC & timing lookup tables (44 words)"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0xF336..0xF387",
+      "file_offset": "0x7336..0x7387",
+      "size": 82,
+      "name": "bank0_mmio_ptr_table",
+      "desc": "MMIO register pointer table (41 x uint16_t)"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0xF388..0xF41E",
+      "file_offset": "0x7388..0x741E",
+      "size": 151,
+      "name": "bank0_cal_desc_and_menu_ptrs",
+      "desc": "Calibration/ADC descriptor tuples & calibration menu pointer table"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0xF41F..0xF6E8",
+      "file_offset": "0x741F..0x76E8",
+      "size": 714,
+      "name": "bank0_string_pool",
+      "desc": "Calibration & sampling head ASCII string pool"
+    },
+    {
+      "bank": 0,
+      "cpu_addr": "0xF720..0xFFE9",
+      "file_offset": "0x7720..0x7FE9",
+      "size": 2250,
+      "name": "xc2018_fpga_bitstream",
+      "desc": "Embedded Xilinx XC2018 LCA configuration bitstream (18,000 bits)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0x8000..0x802F",
+      "file_offset": "0x8000..0x802F",
+      "size": 48,
+      "name": "bank1_header_reserved",
+      "desc": "Bank 1 reserved header slot (zero-filled)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0x8030..0x80A7",
+      "file_offset": "0x8030..0x80A7",
+      "size": 120,
+      "name": "bank1_far_call_table",
+      "desc": "Bank 1 far-call export table (40 entries x 3 bytes)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0x82E7..0x82EE",
+      "file_offset": "0x82E7..0x82EE",
+      "size": 8,
+      "name": "bank1_post_jump_table",
+      "desc": "POST RAM test continuation jump table (Bank 1 copy)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEDC0..0xEE17",
+      "file_offset": "0xEDC0..0xEE17",
+      "size": 88,
+      "name": "bank1_sens_dac_timing_table",
+      "desc": "Vertical sensitivity, DAC & timing lookup tables (Bank 1 copy)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEE18..0xEE69",
+      "file_offset": "0xEE18..0xEE69",
+      "size": 82,
+      "name": "bank1_mmio_ptr_table",
+      "desc": "MMIO register pointer table (41 x uint16_t, Bank 1 copy)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEE6A..0xEECB",
+      "file_offset": "0xEE6A..0xEECB",
+      "size": 98,
+      "name": "diag_group_table",
+      "desc": "Diagnostic group descriptor table (8 groups x 11 bytes + terminator)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEECC..0xEF73",
+      "file_offset": "0xEECC..0xEF73",
+      "size": 168,
+      "name": "diag_test_table",
+      "desc": "Diagnostic test descriptor table (32 tests x 5 bytes + terminator)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEF74..0xEF7B",
+      "file_offset": "0xEF74..0xEF7B",
+      "size": 8,
+      "name": "fru_name_ptr_table",
+      "desc": "Probable failing FRU board name pointer table (4 entries)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEF7C..0xEFDB",
+      "file_offset": "0xEF7C..0xEFDB",
+      "size": 96,
+      "name": "fru_per_test_map",
+      "desc": "FRU-per-test mapping table (32 tests x 3 FRU IDs)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xEFDC..0xF007",
+      "file_offset": "0xEFDC..0xF007",
+      "size": 44,
+      "name": "diag_ipc_jump_table",
+      "desc": "Bank 1 diagnostic IPC jump table (opcodes 0x26..0x3B, 22 entries)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xF008..0xF047",
+      "file_offset": "0xF008..0xF047",
+      "size": 64,
+      "name": "diag_walk_bit_patterns",
+      "desc": "Walking-1 and walking-0 16-bit test pattern tables"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xF048..0xF05F",
+      "file_offset": "0xF048..0xF05F",
+      "size": 24,
+      "name": "diag_dac_mask_constants",
+      "desc": "DAC & register bit-width mask constants"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xF060..0xF0E9",
+      "file_offset": "0xF060..0xF0E9",
+      "size": 138,
+      "name": "exerciser_menu_ptr_tables",
+      "desc": "Interactive service exerciser menu string pointer tables"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xF0EA..0xF1EA",
+      "file_offset": "0xF0EA..0xF1EA",
+      "size": 257,
+      "name": "ctype_table",
+      "desc": "Standard C _ctype_[] character classification table (257 bytes)"
+    },
+    {
+      "bank": 1,
+      "cpu_addr": "0xF1EB..0xFC7C",
+      "file_offset": "0xF1EB..0xFC7C",
+      "size": 2706,
+      "name": "bank1_string_pool",
+      "desc": "Bank 1 diagnostic, FRU, exerciser & printf ASCII string pool (174 strings)"
+    }
+  ]
+}

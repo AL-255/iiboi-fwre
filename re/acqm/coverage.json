@@ -1,0 +1,368 @@
+{
+  "subsystem": "ACQM",
+  "firmware": "firmware/acqm_6809.bin",
+  "total_bytes": 65536,
+  "code_bytes": 57150,
+  "data_bytes": 7314,
+  "header_bytes": 96,
+  "vector_bytes": 32,
+  "padding_bytes": 944,
+  "unaccounted_bytes": 0,
+  "coverage_percent": 100.0,
+  "functions_total": 488,
+  "functions_covered": 488,
+  "bank0_functions": 248,
+  "bank1_functions": 240,
+  "regions": [
+    {
+      "start": "0x0000",
+      "end": "0x002F",
+      "size": 48,
+      "bank": 0,
+      "cpu_addr": "0x8000..0x802F",
+      "category": "header",
+      "description": "Bank 0 Tektronix ROM Header (Fletcher-16 0xF622, P/N 4288, copyright)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x0030",
+      "end": "0x00A7",
+      "size": 120,
+      "bank": 0,
+      "cpu_addr": "0x8030..0x80A7",
+      "category": "data",
+      "description": "Bank 0 Far-Call Export Table (40 entries x 3 bytes)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x00A8",
+      "end": "0x02E6",
+      "size": 575,
+      "bank": 0,
+      "cpu_addr": "0x80A8..0x82E6",
+      "category": "code",
+      "description": "Shared Boot/Trampoline/ISR Veneers/Fletcher-16/POST RAM Tests (Bank 0)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x02E7",
+      "end": "0x02EE",
+      "size": 8,
+      "bank": 0,
+      "cpu_addr": "0x82E7..0x82EE",
+      "category": "data",
+      "description": "POST RAM Test Continuation Jump Table (Bank 0)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x02EF",
+      "end": "0x03C4",
+      "size": 214,
+      "bank": 0,
+      "cpu_addr": "0x82EF..0x83C4",
+      "category": "code",
+      "description": "Hardware RESET Entry & Bank Switch to Normal Mode (Bank 0)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x03C5",
+      "end": "0x2FA4",
+      "size": 11232,
+      "bank": 0,
+      "cpu_addr": "0x83C5..0xAFA4",
+      "category": "code",
+      "description": "Bank 0 ISRs, Acquisition Core, Far-Call Stubs, FPGA Loader, IPC Tables/RX/TX, 36 IPC Handlers, MMIO Drivers",
+      "disasm_file": "disasm/bank0_drivers_isr_ipc.asm"
+    },
+    {
+      "start": "0x2FA5",
+      "end": "0x6820",
+      "size": 14460,
+      "bank": 0,
+      "cpu_addr": "0xAFA5..0xE820",
+      "category": "code",
+      "description": "Bank 0 Head EEPROM Mgmt, 4-Part Calibration Engine, Microwire EEPROM Driver, Calibration Exerciser",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x6821",
+      "end": "0x72DD",
+      "size": 2749,
+      "bank": 0,
+      "cpu_addr": "0xE821..0xF2DD",
+      "category": "code",
+      "description": "Bank 0 C Compiler & IEEE-754 Float / 32-Bit Integer Runtime Library",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x72DE",
+      "end": "0x7335",
+      "size": 88,
+      "bank": 0,
+      "cpu_addr": "0xF2DE..0xF335",
+      "category": "data",
+      "description": "Vertical Sensitivity, DAC & Timing Lookup Tables (Bank 0)",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x7336",
+      "end": "0x7387",
+      "size": 82,
+      "bank": 0,
+      "cpu_addr": "0xF336..0xF387",
+      "category": "data",
+      "description": "MMIO Register Pointer Table (41 entries, Bank 0)",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x7388",
+      "end": "0x741E",
+      "size": 151,
+      "bank": 0,
+      "cpu_addr": "0xF388..0xF41E",
+      "category": "data",
+      "description": "Calibration / ADC Descriptor Tuples & Menu Pointer Table",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x741F",
+      "end": "0x76E8",
+      "size": 714,
+      "bank": 0,
+      "cpu_addr": "0xF41F..0xF6E8",
+      "category": "data",
+      "description": "Bank 0 Calibration & Sampling Head ASCII String Pool",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x76E9",
+      "end": "0x771F",
+      "size": 55,
+      "bank": 0,
+      "cpu_addr": "0xF6E9..0xF71F",
+      "category": "padding",
+      "description": "EPROM Padding (0x3F SWI fill, pre-bitstream alignment)",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x7720",
+      "end": "0x7FE9",
+      "size": 2250,
+      "bank": 0,
+      "cpu_addr": "0xF720..0xFFE9",
+      "category": "data",
+      "description": "Embedded Xilinx XC2018 LCA FPGA Configuration Bitstream (2,250 bytes)",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x7FEA",
+      "end": "0x7FEF",
+      "size": 6,
+      "bank": 0,
+      "cpu_addr": "0xFFEA..0xFFEF",
+      "category": "padding",
+      "description": "EPROM Tail Padding (0x3F SWI fill, pre-vector alignment)",
+      "disasm_file": "disasm/bank0_cal_eeprom_crt_data.asm"
+    },
+    {
+      "start": "0x7FF0",
+      "end": "0x7FFF",
+      "size": 16,
+      "bank": 0,
+      "cpu_addr": "0xFFF0..0xFFFF",
+      "category": "vectors",
+      "description": "MC6809 Hardware Vector Table (Bank 0)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x8000",
+      "end": "0x802F",
+      "size": 48,
+      "bank": 1,
+      "cpu_addr": "0x8000..0x802F",
+      "category": "header",
+      "description": "Bank 1 Reserved Header Slot (zero-filled)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x8030",
+      "end": "0x80A7",
+      "size": 120,
+      "bank": 1,
+      "cpu_addr": "0x8030..0x80A7",
+      "category": "data",
+      "description": "Bank 1 Far-Call Export Table (40 entries x 3 bytes)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x80A8",
+      "end": "0x82E6",
+      "size": 575,
+      "bank": 1,
+      "cpu_addr": "0x80A8..0x82E6",
+      "category": "code",
+      "description": "Shared Boot/Trampoline/ISR Veneers/Fletcher-16/POST RAM Tests (Bank 1)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x82E7",
+      "end": "0x82EE",
+      "size": 8,
+      "bank": 1,
+      "cpu_addr": "0x82E7..0x82EE",
+      "category": "data",
+      "description": "POST RAM Test Continuation Jump Table (Bank 1)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x82EF",
+      "end": "0x83C4",
+      "size": 214,
+      "bank": 1,
+      "cpu_addr": "0x82EF..0x83C4",
+      "category": "code",
+      "description": "Hardware RESET Entry & Bank Switch to Normal Mode (Bank 1)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    },
+    {
+      "start": "0x83C5",
+      "end": "0xBA44",
+      "size": 13952,
+      "bank": 1,
+      "cpu_addr": "0x83C5..0xBA44",
+      "category": "code",
+      "description": "Bank 1 Diagnostic IPC Dispatcher & 22 Handlers, Far-Call Stubs, acqm_main(), Handshake, Burn-In, Test Runner, FRU Report, All 26 Self-Tests",
+      "disasm_file": "disasm/bank1_main_diag_ipc.asm"
+    },
+    {
+      "start": "0xBA45",
+      "end": "0xDC17",
+      "size": 8659,
+      "bank": 1,
+      "cpu_addr": "0xBA45..0xDC17",
+      "category": "code",
+      "description": "Bank 1 Console/Menu I/O Helpers & All 5 Interactive Service Exercisers",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xDC18",
+      "end": "0xEDBF",
+      "size": 4520,
+      "bank": 1,
+      "cpu_addr": "0xDC18..0xEDBF",
+      "category": "code",
+      "description": "Bank 1 C Compiler, IEEE-754 Float / 32-Bit Math, sprintf/_doprnt & String Runtime",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xEDC0",
+      "end": "0xEE17",
+      "size": 88,
+      "bank": 1,
+      "cpu_addr": "0xEDC0..0xEE17",
+      "category": "data",
+      "description": "Vertical Sensitivity, DAC & Timing Lookup Tables (Bank 1)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xEE18",
+      "end": "0xEE69",
+      "size": 82,
+      "bank": 1,
+      "cpu_addr": "0xEE18..0xEE69",
+      "category": "data",
+      "description": "MMIO Register Pointer Table (41 entries, Bank 1)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xEE6A",
+      "end": "0xEF73",
+      "size": 266,
+      "bank": 1,
+      "cpu_addr": "0xEE6A..0xEF73",
+      "category": "data",
+      "description": "Diagnostic Group Table (8 entries) & Diagnostic Test Table (32 entries)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xEF74",
+      "end": "0xEFDB",
+      "size": 104,
+      "bank": 1,
+      "cpu_addr": "0xEF74..0xEFDB",
+      "category": "data",
+      "description": "Probable Failing FRU Pointer Table & FRU-per-Test Mapping Table",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xEFDC",
+      "end": "0xF007",
+      "size": 44,
+      "bank": 1,
+      "cpu_addr": "0xEFDC..0xF007",
+      "category": "data",
+      "description": "Diagnostic IPC Opcode Jump Table (opcodes 0x26..0x3B, 22 entries)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xF008",
+      "end": "0xF05F",
+      "size": 88,
+      "bank": 1,
+      "cpu_addr": "0xF008..0xF05F",
+      "category": "data",
+      "description": "Walking-1/0 16-Bit Test Pattern Tables & DAC/Register Mask Constants",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xF060",
+      "end": "0xF0E9",
+      "size": 138,
+      "bank": 1,
+      "cpu_addr": "0xF060..0xF0E9",
+      "category": "data",
+      "description": "Interactive Exerciser Menu String Pointer Tables",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xF0EA",
+      "end": "0xF1EA",
+      "size": 257,
+      "bank": 1,
+      "cpu_addr": "0xF0EA..0xF1EA",
+      "category": "data",
+      "description": "Standard C _ctype_[] Character Classification Table (257 bytes)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xF1EB",
+      "end": "0xFC7C",
+      "size": 2706,
+      "bank": 1,
+      "cpu_addr": "0xF1EB..0xFC7C",
+      "category": "data",
+      "description": "Bank 1 Diagnostic, FRU, Exerciser & printf ASCII String Pool (174 strings)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xFC7D",
+      "end": "0xFFEF",
+      "size": 883,
+      "bank": 1,
+      "cpu_addr": "0xFC7D..0xFFEF",
+      "category": "padding",
+      "description": "EPROM Unused Padding (0x3F SWI fill)",
+      "disasm_file": "disasm/bank1_exercisers_crt_data.asm"
+    },
+    {
+      "start": "0xFFF0",
+      "end": "0xFFFF",
+      "size": 16,
+      "bank": 1,
+      "cpu_addr": "0xFFF0..0xFFFF",
+      "category": "vectors",
+      "description": "MC6809 Hardware Vector Table (Bank 1)",
+      "disasm_file": "disasm/boot_vectors_banking.asm"
+    }
+  ]
+}

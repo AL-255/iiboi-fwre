@@ -1,0 +1,33 @@
+{
+  "source_page": "https://w140.com/tekwiki/wiki/11801",
+  "manuals": [
+    {
+      "title": "Tektronix 11801 Digital Sampling Oscilloscope Service Manual (070-7041-00)",
+      "filename": "070-7041-00.pdf",
+      "source_url": "https://w140.com/tekwiki/images/c/cc/070-7041-00.pdf",
+      "size_bytes": 8437035,
+      "sha256": "e0042843fa43d13077be7fef1992ba66971e5022a1af4ae18b3ca7f2c475c532"
+    },
+    {
+      "title": "Tektronix 11801/11802/SM11 Diagnostics Manual",
+      "filename": "Tek_11801_11802_SM11_diagnostics.pdf",
+      "source_url": "https://w140.com/tekwiki/images/5/54/Tek_11801_11802_SM11_diagnostics.pdf",
+      "size_bytes": 14353626,
+      "sha256": "9b98c2184be901e03a552c040a4d09c48b0f0813ebd9c8a9b37fbab997a95bdd"
+    },
+    {
+      "title": "Tektronix 11801B Digital Sampling Oscilloscope Service Manual (070-8781-00)",
+      "filename": "070-8781-00.pdf",
+      "source_url": "https://w140.com/tekwiki/images/8/85/070-8781-00.pdf",
+      "size_bytes": 6228365,
+      "sha256": "2d0d8988b193055616245063d005b5f7d30c230f1338c6deacd99dcddbbd4ee3"
+    },
+    {
+      "title": "Tektronix 11801C Digital Sampling Oscilloscope Service Manual (070-9972-02)",
+      "filename": "070-9972-02.pdf",
+      "source_url": "https://w140.com/tekwiki/images/d/d6/070-9972-02.pdf",
+      "size_bytes": 2442693,
+      "sha256": "c6ac34cc92eeb342434d8890c8a66619234dd1fe5dad3355e4b3dc0c83a864b9"
+    }
+  ]
+}

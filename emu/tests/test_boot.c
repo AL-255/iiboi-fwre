@@ -328,22 +328,37 @@ static void test_front_panel_and_crt(const char *fw_dir) {
     CHECK(!m->exp.touch_active, "Touch release cleared active IR touch state");
 
     /* (c) Front-panel button press -> 8279 sensor matrix active-low bit + Master IR4 */
+    CHECK(PANEL_CRT_W == VIDEO_WIDTH && PANEL_CRT_H == VIDEO_HEIGHT,
+          "CRT viewport is exact 1:1 integer scale (%dx%d == native %dx%d)",
+          PANEL_CRT_W, PANEL_CRT_H, VIDEO_WIDTH, VIDEO_HEIGHT);
     m->exp.pic[0].irr = 0;
-    /* Click WAVEFORM button (index 0, rect {578, 76, 44, 26}) */
-    front_panel_mouse_down(&fp, m, 600, 88);
+    /* Click WAVEFORM button (index 0, rect {696, 82, 46, 28}) */
+    front_panel_mouse_down(&fp, m, 718, 96);
     m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
     for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
     CHECK((sram[6] & 0x01U) == 0U && (m->exp.pic[0].irr & (1U << 4)) != 0,
           "Front-panel button 0 (WAVEFORM) cleared active-low 8279 bit 0x30 & raised Master IR4");
-    front_panel_mouse_up(&fp, m, 600, 88);
+    front_panel_mouse_up(&fp, m, 718, 96);
     m->exp.cpu.io_write8(&m->exp, 0x3302U, 0x50U);
     for (int i = 0; i < 8; i++) sram[i] = m->exp.cpu.io_read8(&m->exp, 0x3300U);
     CHECK((sram[6] & 0x01U) == 1U, "Front-panel button 0 release restored 8279 bit 0x30 = 1");
 
+    /* Verify exact hardware 8279 bit positions for AUTOSET (0x39), HARDCOPY (0x3A),
+     * SEQUENCE SETTING (0x3B), UTILITY (0x36), STORE/RECALL (0x33), ENHANCED (0x34), RUN/STOP (0x38) */
+    CHECK(front_panel_hit_button(718, 228) == 3 &&  /* STORE/RECALL -> 0x33 */
+          front_panel_hit_button(718, 272) == 4 &&  /* ENHANCED     -> 0x34 */
+          front_panel_hit_button(718, 400) == 5 &&  /* TOUCH ON/OFF -> 0x35 */
+          front_panel_hit_button(718, 316) == 6 &&  /* UTILITY      -> 0x36 */
+          front_panel_hit_button(880,  78) == 7 &&  /* RUN/STOP     -> 0x38 */
+          front_panel_hit_button(960,  78) == 8 &&  /* AUTOSET      -> 0x39 */
+          front_panel_hit_button(1040, 78) == 9 &&  /* HARDCOPY     -> 0x3A */
+          front_panel_hit_button(1120, 78) == 10,   /* SEQUENCE     -> 0x3B */
+          "All front-panel buttons map to exact hardware 8279 bits (AUTOSET=0x39, HARDCOPY=0x3A, SEQ=0x3B)");
+
     /* (d) Rotary knobs -> EXP 0x202C / 0x202E 6-bit encoder counters + Slave2 IR0 (INT 0x38) */
     m->exp.pic[2].irr = 0;
     uint8_t k0_before = m->exp.cpu.io_read8(&m->exp, 0x202CU);
-    front_panel_mouse_wheel(&fp, m, 566, 446, 3); /* Knob 1 +3 */
+    front_panel_mouse_wheel(&fp, m, 686, 526, 3); /* Knob 1 +3 */
     uint8_t k0_after = m->exp.cpu.io_read8(&m->exp, 0x202CU);
     CHECK(((k0_after - k0_before) & 0x3FU) == 3U && (m->exp.pic[2].irr & 0x01U) != 0,
           "Knob 1 wheel +3 updated port 0x202C (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",
@@ -351,19 +366,28 @@ static void test_front_panel_and_crt(const char *fw_dir) {
 
     m->exp.pic[2].irr = 0;
     uint8_t k1_before = m->exp.cpu.io_read8(&m->exp, 0x202EU);
-    front_panel_mouse_wheel(&fp, m, 566, 574, -2); /* Knob 2 -2 (6-bit wrap) */
+    front_panel_mouse_wheel(&fp, m, 686, 678, -2); /* Knob 2 -2 (6-bit wrap) */
     uint8_t k1_after = m->exp.cpu.io_read8(&m->exp, 0x202EU);
     CHECK(((k1_before - k1_after) & 0x3FU) == 2U && (m->exp.pic[2].irr & 0x01U) != 0,
           "Knob 2 wheel -2 wrapped port 0x202E (%02X->%02X) & raised Slave2 IR0 (INT 0x38)",
           k1_before, k1_after);
 
-    /* (e) Fast Mode toggle button in bottom emulator bar */
+    /* (e) Fast Mode & Hardware RESET buttons in bottom emulator bar */
     CHECK(!fp.fast_mode, "Fast Mode defaults to OFF (throttled ~8 MHz real-time pacing)");
-    CHECK(front_panel_hit_fast_mode(1095, 688), "Fast Mode button hit-test matched (1095, 688)");
-    front_panel_mouse_down(&fp, m, 1095, 688);
+    CHECK(front_panel_hit_fast_mode(1294, 829), "Fast Mode button hit-test matched (1294, 829)");
+    front_panel_mouse_down(&fp, m, 1294, 829);
     CHECK(fp.fast_mode, "Clicking Fast Mode button toggled fast_mode -> ON");
-    front_panel_mouse_down(&fp, m, 1095, 688);
+    front_panel_mouse_down(&fp, m, 1294, 829);
     CHECK(!fp.fast_mode, "Second click on Fast Mode button toggled fast_mode -> OFF");
+
+    CHECK(front_panel_hit_reset(1190, 829), "RESET button hit-test matched (1190, 829)");
+    fp.fast_mode = true;
+    fp.pressed_btn = 2;
+    front_panel_mouse_down(&fp, m, 1190, 829);
+    CHECK(fp.fast_mode && fp.pressed_btn == -1 && fp.reset_flash_frames > 0 && m->total_slices == 0,
+          "Clicking RESET button reset machine, cleared pressed_btn, and preserved fast_mode");
+    front_panel_mouse_up(&fp, m, 1190, 829);
+    fp.fast_mode = false;
 
     /* (f) Full 1160x720 front-panel headless software PPM render */
     const char *panel_ppm = "/tmp/tek11801_panel_test.ppm";
@@ -447,6 +471,93 @@ static void test_full_boot_main_window(const char *fw_dir) {
     CHECK(m->ipc.dsy_packets_to_dsy > e2d_knob,
           "Live rotary KNOB 1 turn updated main window (+%llu DSY packets)",
           (unsigned long long)(m->ipc.dsy_packets_to_dsy - e2d_knob));
+
+    /* Exercise EVERY front-panel pushbutton, rotary knob, and UTILITY softkey burst
+     * (regression for IBCS exp_to_dsy FIFO overflow -> DSY sm_scroll_text_cmd stack smash) */
+    uint64_t base_tbc_undef = m->tbc.cpu.undef_op_count;
+    static const int btn_xy[EXP_FP_NUM_BUTTONS][2] = {
+        {  718,  96 }, /* 0 (0x30) WAVEFORM */
+        {  718, 140 }, /* 1 (0x31) TRIGGER */
+        {  718, 184 }, /* 2 (0x32) MEASURE */
+        {  718, 228 }, /* 3 (0x33) STORE/RECALL */
+        {  718, 272 }, /* 4 (0x34) ENHANCED ACCURACY */
+        {  718, 400 }, /* 5 (0x35) TOUCH PANEL ON/OFF */
+        {  718, 316 }, /* 6 (0x36) UTILITY */
+        {  880,  78 }, /* 7 (0x38) RUN/STOP */
+        {  960,  78 }, /* 8 (0x39) AUTOSET */
+        { 1040,  78 }, /* 9 (0x3A) HARDCOPY */
+        { 1120,  78 }, /* 10 (0x3B) SEQUENCE SETTING */
+    };
+    bool leds_matched = true;
+    for (int b = 0; b < EXP_FP_NUM_BUTTONS; b++) {
+        front_panel_mouse_down(&fp, m, btn_xy[b][0], btn_xy[b][1]);
+        for (int s = 0; s < 200; s++) tek11801_step_slice(m, 4000);
+        front_panel_mouse_up(&fp, m, btn_xy[b][0], btn_xy[b][1]);
+        for (int s = 0; s < 600; s++) tek11801_step_slice(m, 4000);
+        uint8_t leds = board_exp_get_8279_leds(&m->exp);
+        if (b <= 4 || b == 6) {
+            if ((leds & (1U << b)) == 0) leds_matched = false;
+        }
+    }
+    CHECK(leds_matched, "Live 8279 LED bits matched WAVEFORM/TRIGGER/MEASURE/STORE/ENHANCED/UTILITY");
+    /* Re-enable TOUCH PANEL if toggled off, open UTILITY, and tap softkeys for heavy DSY text burst */
+    if ((board_exp_get_8279_leds(&m->exp) & (1U << 5)) == 0) {
+        front_panel_mouse_down(&fp, m, 718, 400);
+        for (int s = 0; s < 200; s++) tek11801_step_slice(m, 4000);
+        front_panel_mouse_up(&fp, m, 718, 400);
+        for (int s = 0; s < 400; s++) tek11801_step_slice(m, 4000);
+    }
+    front_panel_mouse_down(&fp, m, 718, 316); /* UTILITY */
+    for (int s = 0; s < 200; s++) tek11801_step_slice(m, 4000);
+    front_panel_mouse_up(&fp, m, 718, 316);
+    for (int s = 0; s < 800; s++) tek11801_step_slice(m, 4000);
+    for (int col = 2; col <= 20; col += 3) {
+        board_exp_set_touch(&m->exp, true, 1, col);
+        for (int s = 0; s < 100; s++) tek11801_step_slice(m, 4000);
+        board_exp_set_touch(&m->exp, false, -1, -1);
+        for (int s = 0; s < 250; s++) tek11801_step_slice(m, 4000);
+    }
+    board_exp_set_touch(&m->exp, true, 3, 2);
+    for (int s = 0; s < 120; s++) tek11801_step_slice(m, 4000);
+    board_exp_set_touch(&m->exp, false, -1, -1);
+    for (int s = 0; s < 400; s++) tek11801_step_slice(m, 4000);
+    front_panel_mouse_wheel(&fp, m, 686, 526, -3); /* KNOB 1 CCW */
+    front_panel_mouse_wheel(&fp, m, 686, 678,  3); /* KNOB 2 CW */
+    for (int s = 0; s < 400; s++) tek11801_step_slice(m, 4000);
+
+    CHECK(!m->exp.hit_panic &&
+          m->exp.cpu.undef_op_count == 0 &&
+          m->dsy.cpu.undef_op_count == 0 &&
+          m->tbc.cpu.undef_op_count == base_tbc_undef &&
+          m->acqm.cpu.undef_op_count == 0 &&
+          !m->exp.cpu.halted && !m->dsy.cpu.halted &&
+          !m->tbc.cpu.halted && !m->acqm.cpu.halted &&
+          (m->dsy.diag_latch == 0x8300U || m->dsy.diag_latch == 0x0300U),
+          "All 11 buttons + UTILITY softkey burst + knobs: 0 panics, 0 undef ops (DSY DIAG=%04X)",
+          m->dsy.diag_latch);
+
+    /* Verify front-panel RESET button cleanly reboots all 4 boards through full POST */
+    fp.fast_mode = true;
+    front_panel_mouse_down(&fp, m, 1190, 829);
+    front_panel_mouse_up(&fp, m, 1190, 829);
+    CHECK(fp.fast_mode && m->exp.diag_jumpers == 0x7FU &&
+          !m->exp.reached_vrtx_go && !m->dsy.reached_dsymain &&
+          !m->tbc.reached_oper_fw && m->acqm.fpga_bits_loaded == 0,
+          "Front-panel RESET cleared all 4 boards while preserving ROMs, jumpers & fast_mode");
+
+    for (int s = 0; s < 125000; s++) {
+        tek11801_step_slice(m, 4000);
+    }
+    uint8_t *rgb2 = (uint8_t *)malloc((size_t)DSY_FB_COLS * DSY_FB_ROWS * 3);
+    uint32_t px2 = rgb2 ? video_render_rgb24(&m->dsy, rgb2) : 0;
+    free(rgb2);
+    CHECK(m->exp.reached_vrtx_go && ((m->exp.mmu_ctrl >> 2) & 3U) == 1U &&
+          !m->exp.hit_panic && m->exp.cpu.undef_op_count == 0 &&
+          m->dsy.reached_dsymain && (m->dsy.ctrl2 & 0x80U) != 0 && m->dsy.cpu.undef_op_count == 0 &&
+          m->tbc.reached_oper_fw && !m->tbc.cpu.halted &&
+          m->acqm.reached_main && m->acqm.fpga_bits_loaded == 18000U &&
+          px2 > 30000U,
+          "Post-RESET full non-bypass 4-board reboot passed all POSTs to live UI (%u active px)", px2);
 
     free(m);
 }

@@ -988,8 +988,33 @@ static uint32_t exp_sag_phys_addr(uint16_t mpr, uint16_t word_idx) {
     return 0x40000U + off;
 }
 
+static void exp_sag_poll_write(board_exp_t *exp) {
+    if (!exp->ipc || !exp->sag_write_pending) return;
+
+    /* Handshaked IBCS backpressure: only push words while exp_to_dsy has space so
+     * bursts of Screen Manager packets never drop words or desync DSY framing. */
+    while (exp->sag_w_rem > 0 && ipc_fifo_count(&exp->ipc->exp_to_dsy) < IPC_FIFO_CAP) {
+        uint32_t phys = exp_sag_phys_addr(exp->sag_w_mpr, exp->sag_w_ac);
+        uint16_t w = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
+        if (!ipc_fifo_push(&exp->ipc->exp_to_dsy, w)) break;
+        exp->sag_w_ac++;
+        exp->sag_w_rem--;
+        exp->ipc->exp_irq_to_dsy = true;
+    }
+
+    if (exp->sag_w_rem == 0) {
+        exp->sag_write_pending = false;
+        exp->wca_regs[(0x1840U >> 1) & 63U] = exp->sag_w_mlr;
+        exp->ipc->dsy_packets_to_dsy++;
+        exp->smr_status |= 0x0008U; /* SAG Done */
+        board_exp_raise_irq(exp, 1, 0); /* Slave1 IR0 = INT 0x28 */
+    }
+}
+
 static void exp_sag_poll_read(board_exp_t *exp) {
     if (!exp->ipc) return;
+
+    exp_sag_poll_write(exp);
 
     /* Drain incoming DSY->EXP words into Waveform RAM if a SAG Read Display is armed */
     while (exp->sag_read_pending && ipc_fifo_count(&exp->ipc->dsy_to_exp) > 0) {
@@ -1131,6 +1156,8 @@ static void exp_smr_write16(board_exp_t *exp, uint16_t val) {
         exp->smr_mode          = 0;
         exp->smr_status        = 0;
         exp->sag_read_pending  = false;
+        exp->sag_write_pending = false;
+        exp->sag_w_rem         = 0;
         exp->mmu_arb_mask      = 0;
         exp->mmu_arb_cur       = 0xFFU;
         exp->mmu_arb_total_clk = 0;
@@ -1178,17 +1205,19 @@ static void exp_smr_write16(board_exp_t *exp, uint16_t val) {
             board_exp_raise_irq(exp, 1, 0);
         } else {
             if (normal_mode && exp->ipc) {
-                for (uint16_t i = 0; i < count; i++) {
-                    uint32_t phys = exp_sag_phys_addr(mpr, (uint16_t)(ac + i));
-                    uint16_t w = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
-                    ipc_fifo_push(&exp->ipc->exp_to_dsy, w);
-                }
-                exp->ipc->dsy_packets_to_dsy++;
-                exp->ipc->exp_irq_to_dsy = true;
+                /* Use handshaked IBCS backpressure so large bursts never overflow exp_to_dsy */
+                exp->sag_w_ac          = ac;
+                exp->sag_w_mlr         = mlr;
+                exp->sag_w_mpr         = mpr;
+                exp->sag_w_rem         = (uint16_t)(mlr - ac);
+                if (exp->sag_w_rem == 0) exp->sag_w_rem = 1;
+                exp->sag_write_pending = true;
+                exp_sag_poll_write(exp);
+            } else {
+                exp->wca_regs[(0x1840U >> 1) & 63U] = mlr;
+                exp->smr_status |= 0x0008U; /* SAG Done */
+                board_exp_raise_irq(exp, 1, 0); /* Slave1 IR0 = INT 0x28 */
             }
-            exp->wca_regs[(0x1840U >> 1) & 63U] = mlr;
-            exp->smr_status |= 0x0008U; /* SAG Done */
-            board_exp_raise_irq(exp, 1, 0); /* Slave1 IR0 = INT 0x28 */
         }
     }
 
@@ -1456,9 +1485,33 @@ void board_exp_reset(board_exp_t *exp) {
     memset(&exp->duart, 0, sizeof(exp->duart));
     memset(&exp->gpib, 0, sizeof(exp->gpib));
     memset(exp->wca_regs, 0, sizeof(exp->wca_regs));
+    exp->diag_ctrl_3200  = 0;
+    exp->wait_diag_en    = 0;
+    exp->sys_ctrl_8020   = 0;
+    exp->wca_u724_mode   = 0;
+    exp->wca_comp_factor = 0;
+    exp->wca_offset      = 0;
+    exp->wca_max_val     = 0;
+    exp->wca_min_val     = 0;
+    exp->wca_last_sample = 0;
+    exp->wca_sample_cnt  = 0;
+    exp->wca_comp_byte   = 0;
+    exp->wca_status_lo   = 0;
+    exp->wca_have_valid  = false;
+    exp->wca_group_allnull = false;
+    exp->wca_comp_min_sel  = false;
     exp->wca_mode        = 0;
+    exp->mmu_diag_addr   = 0;
+    exp->mmu_diag_phase  = 0;
+    exp->mmu_diag_clk    = 0;
+    exp->mmu_diag_src    = 0;
+    exp->mmu_arb_mask    = 0;
+    memset(exp->mmu_arb_row, 0, sizeof(exp->mmu_arb_row));
+    memset(exp->mmu_arb_col, 0, sizeof(exp->mmu_arb_col));
+    exp->mmu_arb_cur     = 0;
+    exp->mmu_arb_total_clk = 0;
     exp->sys_mem_cfg     = 0x0100U;
-    exp->diag_jumpers    = 0x7FU;   /* Normal operation: NO internal jumpers installed */
+    /* Preserve physical hardware jumpers (exp->diag_jumpers) across reset */
     exp->temp_dac        = 0x00U;
     exp->temp_ambient    = 0x70U;
     exp->diag_led        = 0;
@@ -1479,15 +1532,20 @@ void board_exp_reset(board_exp_t *exp) {
     exp->dsy_ipc_ext[1]  = 0;
     exp->smr_mode        = 0;
     exp->smr_status      = 0;
-    exp->wca_u724_mode   = 0;
-    exp->sag_read_pending = false;
-    exp->sag_ac          = 0;
-    exp->sag_mlr         = 0;
-    exp->sag_mpr         = 0;
+    exp->sag_read_pending  = false;
+    exp->sag_ac            = 0;
+    exp->sag_mlr           = 0;
+    exp->sag_mpr           = 0;
+    exp->sag_write_pending = false;
+    exp->sag_w_ac          = 0;
+    exp->sag_w_mlr         = 0;
+    exp->sag_w_mpr         = 0;
+    exp->sag_w_rem         = 0;
 
     exp->led_history_len   = 0;
     exp->reached_vrtx_init = false;
     exp->reached_vrtx_go   = false;
+    exp->hit_panic         = false;
     exp->pit_tick_count    = 0;
     exp->rs232_tx_count    = 0;
 
@@ -1498,6 +1556,18 @@ int board_exp_step(board_exp_t *exp, int max_cycles) {
     int total = 0;
     while (total < max_cycles) {
         uint32_t pc = (((uint32_t)exp->cpu.sregs[X86_SEG_CS] << 4) + exp->cpu.ip) & 0xFFFFFU;
+
+        /* Track fatal kernel_panic (EFEB:0000 = 0xEFEB0) and panic_report_internal_error (847E:0347 = 0x84B27 in Bank 1) */
+        if (pc == 0xEFEB0U || (pc == 0x84B27U && (((exp->mmu_ctrl >> 2) & 3U) == 1U))) {
+            if (!exp->hit_panic) {
+                EMU_ERR("EXP", "Guest panic hit at %04X:%04X (phys %05X, BANK=%u, AX=%04X, BX=%04X, SS:SP=%04X:%04X)",
+                        exp->cpu.sregs[X86_SEG_CS], exp->cpu.ip, pc,
+                        (unsigned)((exp->mmu_ctrl >> 2) & 3U),
+                        exp->cpu.regs[X86_REG_AX], exp->cpu.regs[X86_REG_BX],
+                        exp->cpu.sregs[X86_SEG_SS], exp->cpu.regs[X86_REG_SP]);
+            }
+            exp->hit_panic = true;
+        }
 
         /* Track VRTX milestones: INT 0x79 or VRTX code range 0xF37B0..0xF475F */
         if (pc >= 0xF37B0U && pc <= 0xF475FU) {
@@ -1670,8 +1740,11 @@ void board_exp_turn_knob(board_exp_t *exp, int knob_idx, int delta) {
 
 uint8_t board_exp_get_8279_leds(const board_exp_t *exp) {
     if (!exp) return 0;
-    /* F5F3:10FA maps logical LED 0..7 to bit positions {0,1,2,3,4,7,5,6} in k8279_disp[0] */
-    static const uint8_t led_bit[8] = { 0, 1, 2, 3, 4, 7, 5, 6 };
+    /* Empirically verified against live EXP firmware k8279_disp[0]:
+     *   bit 0 (0x01) = WAVEFORM, bit 1 (0x02) = TRIGGER, bit 2 (0x04) = MEASURE,
+     *   bit 3 (0x08) = STORE/RECALL, bit 4 (0x10) = ENHANCED ACCURACY,
+     *   bit 5 (0x20) = TOUCH PANEL ON, bit 7 (0x80) = UTILITY */
+    static const uint8_t led_bit[8] = { 0, 1, 2, 3, 4, 5, 7, 6 };
     uint8_t raw = exp->k8279_disp[0];
     uint8_t out = 0;
     for (int i = 0; i < 8; i++) {

@@ -165,6 +165,11 @@ typedef struct {
     uint16_t    sag_ac;
     uint16_t    sag_mlr;
     uint16_t    sag_mpr;
+    bool        sag_write_pending; /* Pending SAG Write Display backpressure (0x0200) */
+    uint16_t    sag_w_ac;
+    uint16_t    sag_w_mlr;
+    uint16_t    sag_w_mpr;
+    uint16_t    sag_w_rem;
     uint16_t    sys_mem_cfg;    /* Port 0x1980: bit 8 = expanded RAM */
     uint8_t     diag_jumpers;   /* Port 0x3900 read bits[6:0]: 0x7F=no jumpers (norm POST+Self-Test+ExtDiag) */
     uint8_t     temp_dac;       /* Port 0x3900 write: 8-bit temperature sensor SAR DAC */
@@ -184,6 +189,7 @@ typedef struct {
     uint32_t    led_history_len;
     bool        reached_vrtx_init;
     bool        reached_vrtx_go;
+    bool        hit_panic;
     uint32_t    pit_tick_count;
     uint64_t    rs232_tx_count;
 

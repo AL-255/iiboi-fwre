@@ -1190,6 +1190,13 @@ void x86_reset(x86_cpu_t *cpu) {
     cpu->inhibit_irq = false;
     cpu->nmi_pending = false;
 
+    cpu->cycles         = 0;
+    cpu->insn_count     = 0;
+    cpu->irq_count      = 0;
+    cpu->undef_op_count = 0;
+    cpu->last_undef_pc  = 0;
+    cpu->last_undef_op  = 0;
+
     fpu_init_state(&cpu->fpu);
 }
 

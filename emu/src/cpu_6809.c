@@ -615,11 +615,18 @@ void m6809_reset(m6809_cpu_t *cpu) {
     cpu->y = 0;
     cpu->u = 0;
     cpu->s = 0;
+    cpu->irq_line = false;
+    cpu->firq_line = false;
     cpu->nmi_pending = false;
     cpu->nmi_armed = false;
     cpu->sync_wait = false;
     cpu->cwai_wait = false;
     cpu->halted = false;
+    cpu->cycles = 0;
+    cpu->insn_count = 0;
+    cpu->irq_count = 0;
+    cpu->firq_count = 0;
+    cpu->undef_op_count = 0;
     cpu->pc = rd16(cpu, 0xFFFEu);
 }
 

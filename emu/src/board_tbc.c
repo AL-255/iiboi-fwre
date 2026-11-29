@@ -741,12 +741,14 @@ void board_tbc_reset(board_tbc_t *tbc) {
     }
     tbc_init_nvram_confidence(tbc);
 
-    tbc->exec_drq0          = false;
-    tbc->exec_drq1          = false;
-    tbc->exec_loop_data     = 0;
-    tbc->exec_loop_addr     = 0;
-    tbc->exec_loop_sel_addr = false;
-    tbc->int3_latched       = false;
+    tbc->exec_drq0            = false;
+    tbc->exec_drq1            = false;
+    tbc->exec_loop_data       = 0;
+    tbc->exec_loop_addr       = 0;
+    tbc->exec_loop_sel_addr   = false;
+    tbc->exec_tx_commit_armed = false;
+    tbc->exec_dma_pace        = 0;
+    tbc->int3_latched         = false;
     tbc->tmrin1_acc         = 0;
     tbc->tmr0_prescale      = 0;
     tbc->tmr1_prescale      = 0;

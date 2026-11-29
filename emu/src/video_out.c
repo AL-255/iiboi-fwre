@@ -124,6 +124,45 @@ uint32_t video_render_crt_landscape(const board_dsy_t *dsy, uint8_t *rgb24,
 
     /* Resample 560x704 upright native framebuffer into dst_w x dst_h (e.g. 448x564 portrait)
      * using 2D max-preserving area sampling so thin 1-pixel strokes never drop. */
+    /* Exact 1:1 integer pixel copy path (560x704 -> 560x704): zero fractional resampling */
+    if (dst_w == VIDEO_WIDTH && dst_h == VIDEO_HEIGHT) {
+        for (int dy = 0; dy < dst_h; dy++) {
+            bool grat_h = show_graticule && (dy == dst_h / 2 || (dy % (dst_h / 8)) == 0);
+            for (int dx = 0; dx < dst_w; dx++) {
+                size_t p = ((size_t)dy * (size_t)dst_w + (size_t)dx) * 3;
+                uint32_t r = native_rgb[p + 0];
+                uint32_t g = native_rgb[p + 1];
+                uint32_t b = native_rgb[p + 2];
+
+                bool is_bg = (r <= 14U && g <= 18U && b <= 22U);
+                if (is_bg) {
+                    bool grat_v = show_graticule && (dx == dst_w / 2 || (dx % (dst_w / 10)) == 0);
+                    if (grat_h || grat_v) {
+                        bool major = (dx == dst_w / 2 || dy == dst_h / 2);
+                        r = major ? 12U :  9U;
+                        g = major ? 32U : 22U;
+                        b = major ? 16U : 11U;
+                    } else {
+                        r = 6U; g = 13U; b = 8U;
+                    }
+                } else {
+                    r = (r * bright_fp) >> 8;
+                    g = (g * bright_fp) >> 8;
+                    b = (b * bright_fp) >> 8;
+                }
+
+                if (r > 255U) r = 255U;
+                if (g > 255U) g = 255U;
+                if (b > 255U) b = 255U;
+
+                rgb24[p + 0] = (uint8_t)r;
+                rgb24[p + 1] = (uint8_t)g;
+                rgb24[p + 2] = (uint8_t)b;
+            }
+        }
+        return active;
+    }
+
     for (int dy = 0; dy < dst_h; dy++) {
         int sy0 = (dy * VIDEO_HEIGHT) / dst_h;
         int sy1 = ((dy + 1) * VIDEO_HEIGHT + dst_h - 1) / dst_h;

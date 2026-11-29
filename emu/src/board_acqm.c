@@ -520,6 +520,7 @@ int board_acqm_load_rom(board_acqm_t *acqm, const char *rom_path) {
 }
 
 void board_acqm_reset(board_acqm_t *acqm) {
+    memset(acqm->ram, 0, sizeof(acqm->ram));
     acqm->sys_ctrl_bank = 0;
     acqm->diag_led = 0xFFu;
     acqm->board_ctrl_6820 = 0;

@@ -126,9 +126,6 @@ int main(int argc, char **argv) {
     }
 
     tek11801_reset(m);
-    if (exp_bypass) {
-        m->exp.diag_jumpers = 0x00U;
-    }
 
     if (trace) {
         m->exp.cpu.trace = true;

@@ -38,6 +38,10 @@ int tek11801_load_firmware(tek11801_t *m, const char *fw_dir) {
 }
 
 void tek11801_reset(tek11801_t *m) {
+    uint8_t *acqm_dpram = m->ipc.acqm_dpram;
+    ipc_bus_init(&m->ipc);
+    m->ipc.acqm_dpram = acqm_dpram;
+
     m->total_slices = 0;
     if (m->enabled_boards & TEK_BOARD_EXP)  board_exp_reset(&m->exp);
     if (m->enabled_boards & TEK_BOARD_DSY)  board_dsy_reset(&m->dsy);

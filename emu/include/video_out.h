@@ -17,10 +17,10 @@
 #define VIDEO_WIDTH   DSY_FB_COLS   /* 560 native horizontal scan columns */
 #define VIDEO_HEIGHT  DSY_FB_ROWS   /* 704 native vertical dots per column */
 
-/* Authentic Tektronix 11801 portrait CRT viewport (560x704 native -> 0.8x = 448x564,
- * preserving the true ~0.795 portrait aspect ratio of the vertically mounted 9" CRT). */
-#define VIDEO_CRT_W   448
-#define VIDEO_CRT_H   564
+/* Exact 1:1 integer-scaled Tektronix 11801 portrait CRT viewport (560x704 native,
+ * zero fractional resampling so every bitmap glyph stroke and graticule dot is 1:1). */
+#define VIDEO_CRT_W   VIDEO_WIDTH   /* 560 */
+#define VIDEO_CRT_H   VIDEO_HEIGHT  /* 704 */
 
 /* Render DSY Bit Plane 1, Bit Plane 2, Trace Plane + Color Map LUT + CRT Intensity
  * into native 560x704 upright RGB24 buffer. Returns number of non-background pixels. */

@@ -10,21 +10,21 @@
  * Tektronix 11801 Interactive Front-Panel GUI (Software RGB24 + Optional SDL2)
  *
  * Renders the full Tektronix 11801 Digital Sampling Oscilloscope front panel:
- *   - Recessed 448x564 portrait CRT (authentic 560:704 aspect ratio, Color Map LUT + DAC)
+ *   - Recessed 560x704 portrait CRT (exact 1:1 integer scale, Color Map LUT + DAC)
  *   - Working 11x22 infrared touchscreen (click/drag on CRT -> 8279 + Master IR4)
  *   - 11 tactile front-panel pushbuttons + live backlit indicators (8279 + 0x2038..0x203C)
  *   - 2 stacked primary rotary encoders (0x202C/0x202E + Slave2 IR0) + CRT Intensity knob
  *   - 4 vertical sampling-head plug-in bays (CH1/2..CH7/8) + live CPU/POST/input status bar
  * ============================================================================ */
 
-#define PANEL_WIDTH   1160
-#define PANEL_HEIGHT  720
+#define PANEL_WIDTH   1360
+#define PANEL_HEIGHT  860
 
-/* CRT active viewport geometry within the 1160x720 front panel */
+/* CRT active viewport geometry within the 1360x860 front panel (1:1 integer scale) */
 #define PANEL_CRT_X   36
-#define PANEL_CRT_Y   66
-#define PANEL_CRT_W   VIDEO_CRT_W   /* 448 */
-#define PANEL_CRT_H   VIDEO_CRT_H   /* 564 */
+#define PANEL_CRT_Y   70
+#define PANEL_CRT_W   VIDEO_CRT_W   /* 560 */
+#define PANEL_CRT_H   VIDEO_CRT_H   /* 704 */
 
 typedef struct {
     int x, y, w, h;
@@ -35,6 +35,9 @@ typedef struct {
     uint8_t   crt_brightness;       /* 0..255 (default 210) */
     bool      show_graticule;       /* Toggleable faint CRT graticule */
     bool      fast_mode;            /* Unthrottled full-speed execution toggle */
+    bool      hover_reset;          /* Mouse hovering over RESET button */
+    bool      reset_pressed;        /* Mouse holding RESET button */
+    uint32_t  reset_flash_frames;   /* Brief visual feedback after reset */
     int       hover_btn;            /* -1 or 0..10 */
     int       pressed_btn;          /* -1 or 0..10 (mouse hold) */
     int       drag_knob;            /* -1 = none, 0 = Knob 1, 1 = Knob 2, 2 = Intensity */
@@ -58,6 +61,10 @@ int  front_panel_hit_button(int panel_x, int panel_y);
 int  front_panel_hit_knob(int panel_x, int panel_y);
 int  front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta);
 bool front_panel_hit_fast_mode(int panel_x, int panel_y);
+bool front_panel_hit_reset(int panel_x, int panel_y);
+
+/* Trigger a clean full-system hardware reset while preserving user UI toggles */
+void front_panel_trigger_reset(front_panel_state_t *fp, tek11801_t *m);
 
 /* Feed synthetic pointer/wheel events into the front panel & live emulator hardware */
 void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y);

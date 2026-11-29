@@ -80,7 +80,7 @@ make clean
 ```bash
 ./tek11801_emu --fw-dir ../firmware --boards all --gui
 ```
-Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI** modeled on the real hardware front panel, featuring a recessed **448×564 portrait CRT** (exact 560:704 aspect ratio of the vertically mounted 9" CRT, Cartesian Y-up scanline order), working **11×22 infrared touchscreen** (calibrated to real hardware IR matrix), **11 tactile pushbuttons with backlit yellow-green indicators**, **2 stacked primary rotary knobs + CRT intensity knob**, **4 vertical sampling-head plug-in bays (`CH 1/2`..`CH 7/8`)**, BNC/SMA jacks, and a compact bottom telemetry bar with a clickable **`FAST MODE`** toggle (`F` / `Tab` / `--fast`). In `--gui` mode, EXP boots past board-level POST through VRTX/86, completes the 32-word `E561X` Display Comm Test over the emulated A15 MMU Gate Array (`0x1840/1842/1846/1860`), and renders the live interactive Tektronix 11801 UI.
+Opens the fixed-size (non-resizable) **1360×860 Tektronix 11801 Front-Panel GUI** modeled on the real hardware front panel, featuring a recessed **560×704 portrait CRT at exact 1:1 integer scale** (zero fractional resampling, Cartesian Y-up scanline order), working **11×22 infrared touchscreen** (calibrated to real hardware IR matrix), **11 tactile pushbuttons with backlit yellow-green indicators** (hardware-verified 8279 Sensor Matrix & Display RAM bit mapping), **2 stacked primary rotary knobs + CRT intensity knob**, **4 vertical sampling-head plug-in bays (`CH 1/2`..`CH 7/8`)**, BNC/SMA jacks, and a compact bottom telemetry bar with clickable **`RESET`** (`F5` / `Ctrl+R`) and **`FAST MODE`** (`F` / `Tab` / `--fast`) controls. In `--gui` mode, EXP boots past board-level POST through VRTX/86, completes the 32-word `E561X` Display Comm Test over the emulated A15 MMU Gate Array (`0x1840/1842/1846/1860`), and renders the live interactive Tektronix 11801 UI.
 
 ### Headless Front-Panel Snapshot (No X11/Wayland Required)
 ```bash
@@ -93,11 +93,12 @@ Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI
 | Control | Mouse / Keyboard | Exact Tektronix 11801 Hardware Wiring (verified against `re/exp/` & `re/dsy/`) |
 |---|---|---|
 | **CRT Touchscreen** | Click / drag directly on CRT | Maps pixel `(x,y)` -> 11×22 IR grid `(row 0..10, col 0..21)` -> Intel 8279 Sensor RAM (`0x3300`/`0x3302` cmd `0x50`: row bits `0x20..0x2A`, col bits `0x0A..0x1F`, active-high) + Master PIC IR4 (`INT 0x24`) + aux status mirror (`0x3700`/`0x3706`/`0x3720`) |
-| **Major Menu & Acq Buttons** | Click button or press `1`..`5`, `C`, `A`, `H`, `Space`, `S`, `E` | 11 front-panel pushbuttons (`WAVEFORM`, `TRIGGER`, `MEASURE`, `UTILITY`, `STORE`, `CLR MENU`, `AUTOSET`, `HARDCOPY`, `RUN/STOP`, `SINGLE`, `ENHANCED`) -> Intel 8279 Sensor RAM bits `0x30..0x36`, `0x38..0x3B` (active-low) + Master PIC IR4 (`INT 0x24`) |
-| **Front-Panel LEDs** | Live indicator dots | Driven by EXP 8279 Display RAM (`0x3300` cmd `0x90`, bit table `F5F3:10FA` `{0,1,2,3,4,7,5,6}`), `0x2038..0x203C` (`IO_FP_LED_CTRL_0..2`), and `0x8002` (`IO_DIAG_LED_PORT`) |
+| **Major Menu & Acq Buttons** | Click button or press `1`..`6`, `T`, `Space`, `A`, `H`, `S` | 11 front-panel pushbuttons (`0x30` `WAVEFORM`, `0x31` `TRIGGER`, `0x32` `MEASURE`, `0x33` `STORE/RECALL`, `0x34` `ENHANCED ACCURACY`, `0x35` `TOUCH PANEL ON/OFF`, `0x36` `UTILITY`, `0x38` `RUN/STOP`, `0x39` `AUTOSET`, `0x3A` `HARDCOPY`, `0x3B` `SEQUENCE SETTING`) -> Intel 8279 Sensor RAM (active-low) + Master PIC IR4 (`INT 0x24`) |
+| **Front-Panel LEDs** | Live backlit yellow-green indicators | Driven by EXP 8279 Display RAM (`0x3300` cmd `0x90`, raw bits `{0..5, 7}` = `WAVEFORM`, `TRIGGER`, `MEASURE`, `STORE/RECALL`, `ENHANCED`, `TOUCH PANEL ON`, `UTILITY`), `0x2038..0x203C` (`IO_FP_LED_CTRL_0..2`), and `0x8002` (`IO_DIAG_LED_PORT`) |
 | **Knob 1 / Knob 2** | Mouse wheel, click-drag, `[-]`/`[+]` buttons, or `[` / `]` and `;` / `'` | 6-bit wrap-around shaft encoders (`0..63`) at `0x202C` (`IO_FP_ENC_LO`) and `0x202E` (`IO_FP_ENC_HI`) + Slave2 PIC IR0 (`INT 0x38` -> `front_panel_knob_isr @ F736:0000`) |
 | **CRT Intensity / Graticule** | Intensity knob or `-` / `=`, `G` to toggle graticule | Scales DSY CRT phosphor brightness alongside `DSY_CTRL2` (`0x0012`) serial shift DAC & Color Map LUT (`0x0192..0x019E`); `Esc` quits |
 | **Fast Mode Toggle** | Click `FAST MODE` button in bottom bar, press `F` / `Tab`, or pass `--fast` | Normal mode paces execution to ~8 MHz real-time (~60 Hz `SDL_Delay`); Fast Mode disables throttling and runs all CPUs at full host speed |
+| **System Reset** | Click `RESET` button in bottom bar, or press `F5` / `Ctrl+R` | Full hardware reset of EXP, DSY, TBC, ACQM, IPC bus, and CRT framebuffer (preserves loaded ROMs, hardware jumpers, and `FAST MODE` toggle) to cleanly re-run all Power-On Self-Tests |
 
 ### CLI Options
 | Flag | Description |
@@ -106,7 +107,7 @@ Opens the fixed-size (non-resizable) **1160×720 Tektronix 11801 Front-Panel GUI
 | `--boards <list>` | Comma-separated subset of `all,exp,dsy,tbc,acqm` (default: `all`) |
 | `--cycles <N>` | Total x86 cycles to run in headless mode (default: `50000000`) |
 | `--dump-ppm <file>` | Write the native 560×704 DSY CRT framebuffer to a binary P6 PPM image |
-| `--panel-dump <file>` | Software-render the full 1160×720 front panel + live CRT to a P6 PPM (works headlessly) |
+| `--panel-dump <file>` | Software-render the full 1360×860 front panel + 1:1 560×704 live CRT to a P6 PPM (works headlessly) |
 | `--gui`, `--sdl` | Open the interactive SDL2 Tektronix 11801 front-panel GUI (when built with SDL2) |
 | `--scale <N>` | Integer scaling factor for SDL2 window (default: `1`) |
 | `--fast` | Start the interactive GUI in unthrottled Fast Mode (full host CPU speed) |

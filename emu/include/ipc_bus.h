@@ -10,7 +10,7 @@
  * Connects EXP (80286) <-> DSY (80186), TBC (80186), and ACQM (6809)
  * ============================================================================ */
 
-#define IPC_FIFO_CAP 1024
+#define IPC_FIFO_CAP 4096
 
 typedef struct {
     uint16_t data[IPC_FIFO_CAP];

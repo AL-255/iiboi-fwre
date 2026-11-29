@@ -383,11 +383,36 @@ static void test_front_panel_and_crt(const char *fw_dir) {
     CHECK(front_panel_hit_reset(1190, 829), "RESET button hit-test matched (1190, 829)");
     fp.fast_mode = true;
     fp.pressed_btn = 2;
+    front_panel_set_scale(&fp, 3);
     front_panel_mouse_down(&fp, m, 1190, 829);
-    CHECK(fp.fast_mode && fp.pressed_btn == -1 && fp.reset_flash_frames > 0 && m->total_slices == 0,
-          "Clicking RESET button reset machine, cleared pressed_btn, and preserved fast_mode");
+    CHECK(fp.fast_mode && fp.ui_scale == 3 && fp.pressed_btn == -1 && fp.reset_flash_frames > 0 && m->total_slices == 0,
+          "Clicking RESET button reset machine, cleared pressed_btn, and preserved fast_mode & ui_scale");
     front_panel_mouse_up(&fp, m, 1190, 829);
     fp.fast_mode = false;
+
+    /* (e2) Discrete 1x-5x integer scale slider & scaled window-to-panel coordinate mapping */
+    CHECK(front_panel_clamp_scale(0) == 1 && front_panel_clamp_scale(1) == 1 &&
+          front_panel_clamp_scale(5) == 5 && front_panel_clamp_scale(9) == 5,
+          "Integer scale clamping enforces 1x..5x range");
+    int hit_s = 0;
+    CHECK(front_panel_hit_scale_slider(984, 829, &hit_s) && hit_s == 1 &&
+          front_panel_hit_scale_slider(1052, 829, &hit_s) && hit_s == 3 &&
+          front_panel_hit_scale_slider(1120, 829, &hit_s) && hit_s == 5,
+          "Scale slider hit-test maps discrete stops 1x/3x/5x accurately");
+    front_panel_mouse_down(&fp, m, 1086, 829); /* 4x */
+    CHECK(fp.ui_scale == 4 && fp.drag_scale, "Clicking scale slider stop 4x updated ui_scale=4");
+    front_panel_mouse_move(&fp, m, 1018, 829); /* drag to 2x */
+    CHECK(fp.ui_scale == 2, "Dragging scale slider to stop 2x updated ui_scale=2");
+    front_panel_mouse_up(&fp, m, 1018, 829);
+    CHECK(!fp.drag_scale, "Releasing scale slider ended drag_scale");
+    bool coord_ok = true;
+    for (int sc = 1; sc <= 5; sc++) {
+        int px = 0, py = 0;
+        front_panel_window_to_panel(718 * sc + sc / 2, 96 * sc + sc / 2, sc, &px, &py);
+        if (px != 718 || py != 96 || front_panel_hit_button(px, py) != 0) coord_ok = false;
+    }
+    CHECK(coord_ok, "Window-to-panel coordinate mapping (mx/S, my/S) exact for all scales 1x..5x");
+    front_panel_set_scale(&fp, 1);
 
     /* (f) Full 1160x720 front-panel headless software PPM render */
     const char *panel_ppm = "/tmp/tek11801_panel_test.ppm";

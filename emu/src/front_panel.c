@@ -162,7 +162,10 @@ static const fp_knob_def_t k_knobs[3] = {
     { "INTENS", "CRT",    1204,  66, 20, { 1172, 92, 26, 16 }, { 1210, 92, 26, 16 } }
 };
 
-/* Emulator control buttons in bottom telemetry bar: hardware RESET & Fast Mode toggle */
+/* Emulator control buttons in bottom telemetry bar: 1x-5x scale slider, RESET & Fast Mode */
+static const fp_rect_t k_scale_rect     = {  968, 810, 170, 38 };
+static const int       k_scale_track_x0 = 984;
+static const int       k_scale_track_step = 34; /* 5 discrete stops: 984, 1018, 1052, 1086, 1120 */
 static const fp_rect_t k_reset_rect     = { 1146, 810,  88, 38 };
 static const fp_rect_t k_fast_mode_rect = { 1242, 810, 104, 38 };
 
@@ -320,6 +323,7 @@ void front_panel_init(front_panel_state_t *fp) {
     memset(fp, 0, sizeof(*fp));
     fp->crt_brightness = 210;
     fp->show_graticule = true;
+    fp->ui_scale       = PANEL_SCALE_MIN;
     fp->hover_btn      = -1;
     fp->pressed_btn    = -1;
     fp->drag_knob      = -1;
@@ -392,15 +396,49 @@ bool front_panel_hit_reset(int panel_x, int panel_y) {
     return pt_in_rect(panel_x, panel_y, k_reset_rect);
 }
 
+int front_panel_clamp_scale(int scale) {
+    if (scale < PANEL_SCALE_MIN) return PANEL_SCALE_MIN;
+    if (scale > PANEL_SCALE_MAX) return PANEL_SCALE_MAX;
+    return scale;
+}
+
+void front_panel_set_scale(front_panel_state_t *fp, int scale) {
+    if (!fp) return;
+    fp->ui_scale = front_panel_clamp_scale(scale);
+}
+
+static int scale_from_track_x(int panel_x) {
+    int rel = panel_x - k_scale_track_x0;
+    int idx = (rel >= 0) ? ((rel + k_scale_track_step / 2) / k_scale_track_step) : 0;
+    return front_panel_clamp_scale(PANEL_SCALE_MIN + idx);
+}
+
+bool front_panel_hit_scale_slider(int panel_x, int panel_y, int *out_scale) {
+    if (!pt_in_rect(panel_x, panel_y, k_scale_rect)) return false;
+    if (out_scale) *out_scale = scale_from_track_x(panel_x);
+    return true;
+}
+
+void front_panel_window_to_panel(int win_x, int win_y, int scale, int *out_px, int *out_py) {
+    int s = front_panel_clamp_scale(scale);
+    int px = (win_x >= 0) ? (win_x / s) : 0;
+    int py = (win_y >= 0) ? (win_y / s) : 0;
+    if (px >= PANEL_WIDTH)  px = PANEL_WIDTH - 1;
+    if (py >= PANEL_HEIGHT) py = PANEL_HEIGHT - 1;
+    if (out_px) *out_px = px;
+    if (out_py) *out_py = py;
+}
+
 void front_panel_trigger_reset(front_panel_state_t *fp, tek11801_t *m) {
     if (m) {
         tek11801_reset(m);
     }
     if (fp) {
-        /* Clear transient interaction state; preserve fast_mode, crt_brightness, show_graticule */
+        /* Clear transient interaction state; preserve fast_mode, ui_scale, crt_brightness, show_graticule */
         fp->pressed_btn        = -1;
         fp->drag_knob          = -1;
         fp->drag_accum         = 0;
+        fp->drag_scale         = false;
         fp->touch_dragging     = false;
         fp->touch_fade_frames  = 0;
         fp->last_btn_idx       = -1;
@@ -424,7 +462,13 @@ static void apply_knob_delta(front_panel_state_t *fp, tek11801_t *m, int knob_id
 void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y) {
     if (!fp || !m) return;
 
-    /* 0. Emulator control buttons (bottom status bar): RESET & Fast Mode */
+    /* 0. Emulator control bar (bottom status bar): Scale Slider, RESET & Fast Mode */
+    int new_scale = 0;
+    if (front_panel_hit_scale_slider(x, y, &new_scale)) {
+        fp->drag_scale = true;
+        front_panel_set_scale(fp, new_scale);
+        return;
+    }
     if (front_panel_hit_reset(x, y)) {
         fp->reset_pressed = true;
         front_panel_trigger_reset(fp, m);
@@ -479,6 +523,11 @@ void front_panel_mouse_move(front_panel_state_t *fp, tek11801_t *m, int x, int y
     fp->hover_btn   = front_panel_hit_button(x, y);
     fp->hover_reset = front_panel_hit_reset(x, y);
 
+    if (fp->drag_scale) {
+        front_panel_set_scale(fp, scale_from_track_x(x));
+        return;
+    }
+
     if (fp->touch_dragging) {
         int row = 0, col = 0;
         if (front_panel_crt_pixel_to_grid(x, y, &row, &col)) {
@@ -519,6 +568,7 @@ void front_panel_mouse_up(front_panel_state_t *fp, tek11801_t *m, int x, int y) 
         fp->pressed_btn = -1;
     }
     fp->drag_knob     = -1;
+    fp->drag_scale    = false;
     fp->reset_pressed = false;
 }
 
@@ -679,9 +729,9 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
     draw_section_rule(rgb24, 630, 744, 362, "TOUCH PANEL");
 
     /* Right Top Strip: ACQUISITION box + Power switch */
-    draw_rect_outline(rgb24, 778, 18, 136, 96, 128, 130, 126);
-    draw_section_rule(rgb24, 784, 908, 22, "ACQUISITION");
-    draw_rect_outline(rgb24, 772, 12, 574, 110, 148, 150, 146);
+    draw_rect_outline(rgb24, 778, 28, 136, 114, 128, 130, 126);
+    draw_section_rule(rgb24, 784, 908, 32, "ACQUISITION");
+    draw_rect_outline(rgb24, 772, 16, 574, 164, 148, 150, 146);
 
     uint8_t leds_8279 = board_exp_get_8279_leds(&m->exp);
     uint8_t led_ctrl0 = m->exp.fp_led_ctrl[0];
@@ -768,72 +818,74 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
     draw_tek_knob(rgb24, &k_knobs[2], ang2, fp->drag_knob == 2, true);
 
     /* Top-Right Power Switch & Green Power LED (matching real 11801) */
-    draw_bevel_rect(rgb24, 1266, 20, 72, 92, 152, 154, 150, true);
-    draw_led(rgb24, 1282, 40, 5, true, 90, 248, 120);
-    draw_text(rgb24, 1294, 37, "ON", 1, 42, 46, 50);
-    draw_text(rgb24, 1274, 96, "STANDBY", 1, 46, 50, 54);
+    draw_bevel_rect(rgb24, 1266, 28, 72, 114, 152, 154, 150, true);
+    draw_led(rgb24, 1282, 50, 5, true, 90, 248, 120);
+    draw_text(rgb24, 1294, 47, "ON", 1, 42, 46, 50);
+    draw_text(rgb24, 1274, 118, "STANDBY", 1, 46, 50, 54);
     /* Dark rocker switch */
-    fill_rect(rgb24, 1302, 46, 26, 42, 22, 24, 26);
-    draw_bevel_rect(rgb24, 1304, 48, 22, 19, 46, 50, 54, false);
-    draw_bevel_rect(rgb24, 1304, 67, 22, 19, 30, 33, 36, true);
+    fill_rect(rgb24, 1302, 62, 26, 44, 22, 24, 26);
+    draw_bevel_rect(rgb24, 1304, 64, 22, 20, 46, 50, 54, false);
+    draw_bevel_rect(rgb24, 1304, 84, 22, 20, 30, 33, 36, true);
 
-    /* 5. Right Middle: Heavy-Framed 4-Bay Sampling-Head Plug-In Compartment */
-    fill_rect(rgb24, 776, 134, 568, 516, 34, 38, 42);
-    draw_bevel_rect(rgb24, 782, 140, 556, 504, 178, 179, 175, false);
-    draw_rect_outline(rgb24, 788, 146, 544, 492, 128, 130, 126);
+    /* 5. Right Middle: Heavy-Framed 4-Bay Sampling-Head Plug-In Compartment
+     * Authentic SD-24/SD-26 module aspect ratio (~24mm W x 71mm H = ~3.0:1 H:W):
+     *   Outer bay collar: 102x286 px (~2.80:1), inner slot opening: 82x246 px (exact 3.00:1) */
+    fill_rect(rgb24, 776, 198, 568, 368, 34, 38, 42);
+    draw_bevel_rect(rgb24, 782, 204, 556, 356, 178, 179, 175, false);
+    draw_rect_outline(rgb24, 788, 210, 544, 344, 128, 130, 126);
 
     static const char * const bay_top[4] = { "CH", "CH", "CH", "CH" };
     static const char * const bay_n1[4]  = { "1",  "3",  "5",  "7"  };
     static const char * const bay_n2[4]  = { "2",  "4",  "6",  "8"  };
     for (int i = 0; i < 4; i++) {
-        int bx = 798 + i * 134;
-        int by = 166;
+        int bx = 796 + i * 134;
+        int by = 239;
         /* Vertical divider line between bays */
         if (i > 0) {
-            fill_rect(rgb24, bx - 6, 156, 1, 472, 138, 140, 136);
+            fill_rect(rgb24, bx - 5, 220, 1, 324, 138, 140, 136);
         }
         /* CH 1/2 .. CH 7/8 labels on left of each vertical bay */
-        draw_text(rgb24, bx + 2, by + 136, bay_top[i], 1, 48, 52, 56);
-        draw_text(rgb24, bx + 5, by + 147, bay_n1[i],  1, 48, 52, 56);
-        draw_text(rgb24, bx + 2, by + 292, bay_top[i], 1, 48, 52, 56);
-        draw_text(rgb24, bx + 5, by + 303, bay_n2[i],  1, 48, 52, 56);
+        draw_text(rgb24, bx + 2, by + 84,  bay_top[i], 1, 48, 52, 56);
+        draw_text(rgb24, bx + 5, by + 95,  bay_n1[i],  1, 48, 52, 56);
+        draw_text(rgb24, bx + 2, by + 184, bay_top[i], 1, 48, 52, 56);
+        draw_text(rgb24, bx + 5, by + 195, bay_n2[i],  1, 48, 52, 56);
 
-        /* Chamfered light-grey plug-in bay collar */
-        int sx = bx + 24;
-        draw_bevel_rect(rgb24, sx, by, 94, 446, 198, 199, 195, false);
-        draw_bevel_rect(rgb24, sx + 8, by + 10, 78, 426, 152, 154, 150, true);
-        /* Deep dark-charcoal empty plug-in slot + backplane connector silhouette */
-        fill_rect(rgb24, sx + 16, by + 19, 62, 408, 22, 25, 28);
-        draw_rect_outline(rgb24, sx + 16, by + 19, 62, 408, 12, 14, 16);
+        /* Chamfered light-grey plug-in bay collar (102x286) */
+        int sx = bx + 22;
+        draw_bevel_rect(rgb24, sx, by, 102, 286, 198, 199, 195, false);
+        draw_bevel_rect(rgb24, sx + 5, by + 10, 92, 266, 152, 154, 150, true);
+        /* Deep dark-charcoal empty plug-in slot (82x246 = exact 3.00:1 SD-24/SD-26 aspect ratio) */
+        fill_rect(rgb24, sx + 10, by + 20, 82, 246, 22, 25, 28);
+        draw_rect_outline(rgb24, sx + 10, by + 20, 82, 246, 12, 14, 16);
         /* Internal backplane multipin connector bar */
-        fill_rect(rgb24, sx + 26, by + 84, 22, 260, 36, 40, 44);
-        draw_rect_outline(rgb24, sx + 26, by + 84, 22, 260, 52, 56, 62);
-        for (int p = 0; p < 18; p++) {
-            fill_rect(rgb24, sx + 31, by + 95 + p * 13, 4, 4, 16, 18, 20);
-            fill_rect(rgb24, sx + 39, by + 95 + p * 13, 4, 4, 16, 18, 20);
+        fill_rect(rgb24, sx + 36, by + 62, 22, 162, 36, 40, 44);
+        draw_rect_outline(rgb24, sx + 36, by + 62, 22, 162, 52, 56, 62);
+        for (int p = 0; p < 12; p++) {
+            fill_rect(rgb24, sx + 41, by + 72 + p * 12, 4, 4, 16, 18, 20);
+            fill_rect(rgb24, sx + 49, by + 72 + p * 12, 4, 4, 16, 18, 20);
         }
     }
 
     /* 6. Right Lower: Trigger Input, Internal Clock Output & Calibrator Strip */
-    draw_bevel_rect(rgb24, 776, 662, 568, 128, 178, 179, 175, true);
-    draw_rect_outline(rgb24, 860, 674, 116, 104, 134, 136, 132);
-    draw_bnc_jack(rgb24, 918, 738, "TRIGGER", "INPUT");
-    draw_rect_outline(rgb24, 988, 674, 136, 104, 134, 136, 132);
-    draw_bnc_jack(rgb24, 1056, 738, "INTERNAL CLOCK", "OUTPUT");
-    draw_rect_outline(rgb24, 1136, 674, 194, 104, 134, 136, 132);
-    draw_bnc_jack(rgb24, 1233, 738, "CALIBRATOR", NULL);
+    draw_bevel_rect(rgb24, 776, 584, 568, 206, 178, 179, 175, true);
+    draw_rect_outline(rgb24, 860, 614, 116, 146, 134, 136, 132);
+    draw_bnc_jack(rgb24, 918, 700, "TRIGGER", "INPUT");
+    draw_rect_outline(rgb24, 988, 614, 136, 146, 134, 136, 132);
+    draw_bnc_jack(rgb24, 1056, 700, "INTERNAL CLOCK", "OUTPUT");
+    draw_rect_outline(rgb24, 1136, 614, 194, 146, 134, 136, 132);
+    draw_bnc_jack(rgb24, 1233, 700, "CALIBRATOR", NULL);
 
     /* Classic Tektronix serial number badge + VRTX/DSY/GRAT indicators */
-    fill_rect(rgb24, 788, 756, 56, 16, 92, 96, 94);
-    draw_text(rgb24, 794, 761, "B010131", 1, 224, 226, 220);
+    fill_rect(rgb24, 788, 740, 56, 16, 92, 96, 94);
+    draw_text(rgb24, 794, 745, "B010131", 1, 224, 226, 220);
 
     bool vrtx_ok = m->exp.reached_vrtx_go;
     bool dsy_ok  = (m->dsy.diag_latch == 0x0300U) || m->dsy.reached_c_post;
-    draw_led(rgb24, 798, 692, 4, vrtx_ok, 48, 210, 255);
-    draw_text(rgb24, 808, 689, "VRTX", 1, 48, 52, 56);
-    draw_led(rgb24, 798, 712, 4, dsy_ok, 240, 190, 40);
-    draw_text(rgb24, 808, 709, "DSY", 1, 48, 52, 56);
-    draw_text(rgb24, 788, 732, fp->show_graticule ? "GRAT:ON" : "GRAT:OF", 1, 56, 62, 66);
+    draw_led(rgb24, 798, 636, 4, vrtx_ok, 48, 210, 255);
+    draw_text(rgb24, 808, 633, "VRTX", 1, 48, 52, 56);
+    draw_led(rgb24, 798, 660, 4, dsy_ok, 240, 190, 40);
+    draw_text(rgb24, 808, 657, "DSY", 1, 48, 52, 56);
+    draw_text(rgb24, 788, 686, fp->show_graticule ? "GRAT:ON" : "GRAT:OF", 1, 56, 62, 66);
 
     /* 7. Bottom Compact Telemetry & Controls Status Strip */
     fill_rect(rgb24, 6, 804, PANEL_WIDTH - 12, 50, 24, 28, 32);
@@ -862,6 +914,34 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
 
     draw_text(rgb24, 18, 815, line1, 1, 108, 242, 188);
     draw_text(rgb24, 18, 834, line2, 1, 165, 198, 224);
+
+    /* Discrete 1x-5x integer scale slider in bottom-right corner bar */
+    {
+        int cur_s = front_panel_clamp_scale(fp->ui_scale);
+        draw_bevel_rect(rgb24, k_scale_rect.x, k_scale_rect.y,
+                        k_scale_rect.w, k_scale_rect.h, 38, 46, 54, true);
+        char slbl[24];
+        snprintf(slbl, sizeof(slbl), "SCALE %dx", cur_s);
+        draw_text(rgb24, k_scale_rect.x + 8, k_scale_rect.y + 4, slbl, 1, 178, 214, 240);
+        /* Horizontal track */
+        int track_y = k_scale_rect.y + 19;
+        fill_rect(rgb24, k_scale_track_x0, track_y,
+                  k_scale_track_step * (PANEL_SCALE_MAX - PANEL_SCALE_MIN), 3, 72, 86, 98);
+        /* Discrete tick stops & 1x..5x labels */
+        for (int s = PANEL_SCALE_MIN; s <= PANEL_SCALE_MAX; s++) {
+            int tx = k_scale_track_x0 + (s - PANEL_SCALE_MIN) * k_scale_track_step;
+            bool active = (s == cur_s);
+            fill_rect(rgb24, tx - 1, track_y - 3, 3, 9,
+                      active ? 90 : 120, active ? 236 : 138, active ? 168 : 154);
+            char tlbl[4];
+            snprintf(tlbl, sizeof(tlbl), "%dx", s);
+            draw_text(rgb24, tx - 5, k_scale_rect.y + 27, tlbl, 1,
+                      active ? 110 : 148, active ? 248 : 168, active ? 182 : 186);
+        }
+        /* Active slider thumb */
+        int thumb_x = k_scale_track_x0 + (cur_s - PANEL_SCALE_MIN) * k_scale_track_step;
+        draw_bevel_rect(rgb24, thumb_x - 6, track_y - 5, 13, 13, 86, 210, 152, false);
+    }
 
     /* Clickable hardware RESET button next to FAST MODE in bottom emulator bar */
     bool reset_active = fp->reset_pressed || (fp->reset_flash_frames > 0);
@@ -932,17 +1012,21 @@ struct front_panel_sdl {
     SDL_Renderer *ren;
     SDL_Texture  *tex;
     uint8_t      *rgb24;
+    int           cur_scale;
 };
 
 static void sdl_to_panel_coords(front_panel_sdl_t *sdl, int wx, int wy, int *px, int *py) {
-    int ww = PANEL_WIDTH, wh = PANEL_HEIGHT;
-    if (sdl && sdl->win) {
-        SDL_GetWindowSize(sdl->win, &ww, &wh);
+    int s = sdl ? sdl->cur_scale : PANEL_SCALE_MIN;
+    front_panel_window_to_panel(wx, wy, s, px, py);
+}
+
+static void sdl_sync_window_scale(front_panel_sdl_t *sdl, const front_panel_state_t *fp) {
+    if (!sdl || !sdl->win || !fp) return;
+    int s = front_panel_clamp_scale(fp->ui_scale);
+    if (s != sdl->cur_scale) {
+        SDL_SetWindowSize(sdl->win, PANEL_WIDTH * s, PANEL_HEIGHT * s);
+        sdl->cur_scale = s;
     }
-    if (ww <= 0) ww = PANEL_WIDTH;
-    if (wh <= 0) wh = PANEL_HEIGHT;
-    *px = (wx * PANEL_WIDTH) / ww;
-    *py = (wy * PANEL_HEIGHT) / wh;
 }
 
 static int key_to_button(SDL_Keycode sym) {
@@ -966,13 +1050,17 @@ static int key_to_button(SDL_Keycode sym) {
 }
 
 front_panel_sdl_t *front_panel_sdl_create(const char *title, int scale) {
-    if (scale < 1) scale = 1;
+    scale = front_panel_clamp_scale(scale);
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         EMU_ERR("SDL2", "SDL_Init failed: %s", SDL_GetError());
         return NULL;
     }
     front_panel_sdl_t *s = (front_panel_sdl_t *)calloc(1, sizeof(*s));
     if (!s) return NULL;
+    s->cur_scale = scale;
+
+    /* Force nearest-neighbor texture scaling so 1x..5x integer scaling stays razor-sharp */
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
     s->win = SDL_CreateWindow(title,
                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
@@ -1080,12 +1168,14 @@ bool front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11
             default:
                 break;
         }
+        sdl_sync_window_scale(sdl, fp);
     }
     return false;
 }
 
 void front_panel_sdl_present(front_panel_sdl_t *sdl, front_panel_state_t *fp, const tek11801_t *m) {
     if (!sdl || !sdl->tex || !sdl->rgb24 || !fp || !m) return;
+    sdl_sync_window_scale(sdl, fp);
     if (!m->exp.touch_active && fp->touch_fade_frames > 0) {
         fp->touch_fade_frames--;
     }

@@ -26,6 +26,9 @@
 #define PANEL_CRT_W   VIDEO_CRT_W   /* 560 */
 #define PANEL_CRT_H   VIDEO_CRT_H   /* 704 */
 
+#define PANEL_SCALE_MIN  1
+#define PANEL_SCALE_MAX  5
+
 typedef struct {
     int x, y, w, h;
 } fp_rect_t;
@@ -35,6 +38,8 @@ typedef struct {
     uint8_t   crt_brightness;       /* 0..255 (default 210) */
     bool      show_graticule;       /* Toggleable faint CRT graticule */
     bool      fast_mode;            /* Unthrottled full-speed execution toggle */
+    int       ui_scale;             /* Discrete integer window scale (1..5) */
+    bool      drag_scale;           /* Mouse dragging integer scale slider */
     bool      hover_reset;          /* Mouse hovering over RESET button */
     bool      reset_pressed;        /* Mouse holding RESET button */
     uint32_t  reset_flash_frames;   /* Brief visual feedback after reset */
@@ -62,6 +67,10 @@ int  front_panel_hit_knob(int panel_x, int panel_y);
 int  front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta);
 bool front_panel_hit_fast_mode(int panel_x, int panel_y);
 bool front_panel_hit_reset(int panel_x, int panel_y);
+bool front_panel_hit_scale_slider(int panel_x, int panel_y, int *out_scale);
+int  front_panel_clamp_scale(int scale);
+void front_panel_set_scale(front_panel_state_t *fp, int scale);
+void front_panel_window_to_panel(int win_x, int win_y, int scale, int *out_px, int *out_py);
 
 /* Trigger a clean full-system hardware reset while preserving user UI toggles */
 void front_panel_trigger_reset(front_panel_state_t *fp, tek11801_t *m);

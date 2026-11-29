@@ -98,7 +98,8 @@ Opens the fixed-size (non-resizable) **1360×860 Tektronix 11801 Front-Panel GUI
 | **Knob 1 / Knob 2** | Mouse wheel, click-drag, `[-]`/`[+]` buttons, or `[` / `]` and `;` / `'` | 6-bit wrap-around shaft encoders (`0..63`) at `0x202C` (`IO_FP_ENC_LO`) and `0x202E` (`IO_FP_ENC_HI`) + Slave2 PIC IR0 (`INT 0x38` -> `front_panel_knob_isr @ F736:0000`) |
 | **CRT Intensity / Graticule** | Intensity knob or `-` / `=`, `G` to toggle graticule | Scales DSY CRT phosphor brightness alongside `DSY_CTRL2` (`0x0012`) serial shift DAC & Color Map LUT (`0x0192..0x019E`); `Esc` quits |
 | **Fast Mode Toggle** | Click `FAST MODE` button in bottom bar, press `F` / `Tab`, or pass `--fast` | Normal mode paces execution to ~8 MHz real-time (~60 Hz `SDL_Delay`); Fast Mode disables throttling and runs all CPUs at full host speed |
-| **System Reset** | Click `RESET` button in bottom bar, or press `F5` / `Ctrl+R` | Full hardware reset of EXP, DSY, TBC, ACQM, IPC bus, and CRT framebuffer (preserves loaded ROMs, hardware jumpers, and `FAST MODE` toggle) to cleanly re-run all Power-On Self-Tests |
+| **Integer Window Scale (`1x`–`5x`)** | Click / drag `SCALE 1x..5x` slider in bottom-right bar, or pass `--scale <1..5>` | Dynamically resizes the non-resizable SDL2 window to `(1360×S, 860×S)` with nearest-neighbor (`"0"`) filtering and exact `(mx/S, my/S)` input scaling |
+| **System Reset** | Click `RESET` button in bottom bar, or press `F5` / `Ctrl+R` | Full hardware reset of EXP, DSY, TBC, ACQM, IPC bus, and CRT framebuffer (preserves loaded ROMs, hardware jumpers, `SCALE`, and `FAST MODE` toggle) to cleanly re-run all Power-On Self-Tests |
 
 ### CLI Options
 | Flag | Description |

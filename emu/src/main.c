@@ -144,10 +144,11 @@ int main(int argc, char **argv) {
     front_panel_state_t fp;
     front_panel_init(&fp);
     fp.fast_mode = fast_mode;
+    front_panel_set_scale(&fp, sdl_scale);
 
     front_panel_sdl_t *sdl = NULL;
     if (use_gui) {
-        sdl = front_panel_sdl_create("Tektronix 11801 Digital Sampling Oscilloscope", sdl_scale);
+        sdl = front_panel_sdl_create("Tektronix 11801 Digital Sampling Oscilloscope", fp.ui_scale);
         if (!sdl) {
             use_gui = false;
         }

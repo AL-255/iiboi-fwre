@@ -9,15 +9,33 @@
  *
  * Hardware Architecture:
  *   The Executive Processor (80286) communicates with the TBC (80186) through a
- *   16-bit hardware FIFO / dual-port mailbox mapped at MCS0 (0x38000) with status
- *   and strobe control at PCS0+0x10 (0x30010):
+ *   16-bit parallel interface mapped at MCS0/MCS1 (0x38000..0x3BFFF) and
+ *   MCS2/MCS3 (0x3C000..0x3FFFF), controlled via PCS0+0x10 (0x30010 EXEC_CTRL_STS):
  *     - RX (Exec -> TBC): 80186 DMA Channel 0 transfers 10 words (20 bytes) per
  *       message from fixed source 0x38000 into TBC RAM (source-synchronized,
  *       interrupt on terminal count -> ISR_DMA0 at CA77:0315).
- *     - TX (TBC -> Exec): 80186 DMA Channel 1 streams message words from TBC RAM
- *       to fixed destination 0x38000/0x38002 (dest-synchronized), followed by a
- *       hardware commit sequence: wait for (PCS0[0x10] & 0x0400), write 0x000F
- *       to PCS0[0x10], and write commit word to 0x38000.
+ *     - Live TX (TBC -> Exec, 0x30010 bit 4 = 0):
+ *       * IPC packets (0x30010 = 0x000E TX_START): 80186 DMA Channel 1 streams
+ *         words to 0x38000/0x38002 (dest-synchronized, paced to ~1 word per 20
+ *         cycles so the CPU's header write to 0x38000 lands before DMA1 TC ISR).
+ *         Each word write forwards both 16-bit data and the 9-bit word offset
+ *         ((addr - 0x38000) >> 1) & 0x01FF (tbc_to_exp_addr) to the A15 MMU RAG.
+ *       * One-shot TX commit: wait for (PCS0[0x10] & 0x0400), write 0x000F
+ *         (TX_COMMIT) to 0x30010 to arm one-shot commit, then write dummy 0 to
+ *         0x38000 (disarms commit and asserts TBC->EXP IRQ without pushing 0).
+ *       * Live Waveform DMA to EXP RAG (0x30010[3:0] = rag_ch 0..13):
+ *         - MCS0/1 (0x38000..0x3BFFE): direct 16-bit write to EXP 256 KiB
+ *           Waveform RAM via A15 MMU RAG pointer reg rag_ch (EXP 0x1800+2*ch).
+ *         - MCS2/3 (0x3C000..0x3FFFE): extracts 8-bit ACQM ADC byte selected by
+ *           0x30010 bit 7 (1=Ch A high byte, 0=Ch B low byte), converts unsigned
+ *           0x00..0xFF -> signed 16-bit ((b^0x80)<<8)|lo (0x00->0x8001,
+ *           0x80->0x0000, 0xFF->0x7FFF), and writes via RAG pointer reg rag_ch.
+ *     - Local POST Loopback (0x30010 bit 4 = 1):
+ *       * Writes to 0x38000..0x3BFFE (or 0x3C000..0x3FFFE with 8->16b conversion)
+ *         latch exec_loop_data and 13-bit word addr ((addr - base) >> 1) & 0x1FFF.
+ *       * Read 0x30016 selects latched 13-bit addr for 0x38000 readback & sets DRQ0;
+ *         read 0x30018 selects latched 16-bit data & sets DRQ0+DRQ1;
+ *         read 0x3001E clears DRQ1; bits [6:5] of 0x30010 reset loopback latches.
  */
 
 #include "hw_regs.h"

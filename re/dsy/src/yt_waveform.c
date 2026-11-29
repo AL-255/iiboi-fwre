@@ -3,13 +3,26 @@
  * @brief YT Waveform Rendering & First-Fit Coalescing Heap Allocator
  *
  * Reconstructed from:
- *   - CS=0xE43F (0xE43F0..0xE520F, 6 functions): YT Waveform & Trace Plane engine
+ *   - CS=0xE43F (0xE43F0..0xE520F, 6 functions): YT Waveform & VRS Trace Plane engine
  *       - E43F:0000: yt_wfm_update()       — live YT waveform update (also called from IBCS ISR!)
  *       - E43F:02D4: yt_wfm_define()       — define/register YT waveform trace slot (SM op 30)
  *       - E43F:06B1: yt_draw_segment()     — clip & rasterize YT waveform segment
  *       - E43F:07FE: yt_wfm_erase()        — erase/update YT waveform trace slot (SM op 29)
  *       - E43F:0B2E: yt_erase_segment()    — clip & erase YT waveform segment
  *       - E43F:0C51: yt_clear_trace_plane()— initialize 8 YT trace descriptors & link to Z-list
+ *
+ * VRS Trace Plane (0x70000..0x7FFFF) Live Min/Max Vector Rendering Pipeline:
+ *   1. EXP WCA sends SM_OP_YT_WFM_UPDATE (0x1F) over IBCS 0x0200; ibcs_rx_isr()
+ *      fast-paths directly to yt_wfm_update() without waking dsymain().
+ *   2. yt_wfm_update() calls ibcs_start_wfm_dma(), which writes DSY_CTRL1[2:0]
+ *      and streams signed 16-bit samples via DMA0 from IBCS_WFM_ENC_PORT (0x0202).
+ *   3. Hardware U622 + Attribute Encoder (U533D/U632/U635) transforms each word
+ *      into VRS Trace Plane format (0x8000 -> 0x1000 idle; 9-bit/8-bit Y in
+ *      bits [8:0]; +FS/-FS flags in [11:10]; CTRL1[2:0] color in [15:13]).
+ *   4. U125 VRS scans all 8 waveform slots (0x70000 + slot*0x1000 + col*4) for
+ *      each CRT column col = 0..559, drawing vertical min/max spans at
+ *      fb_y = 144 + y_min .. 144 + y_max (clipped by slot 8 at 0x78000 + col*4)
+ *      at BRIGHT P31 phosphor intensity.
  *   - CS=0xE521 (0xE5210..0xE557F, 4 functions): First-fit coalescing heap allocator
  *       - E521:0000: alloc_init()          — initialize SRAM free list from region descriptors
  *       - E521:0096: alloc_getmem()        — allocate 64-word aligned block (first-fit split)

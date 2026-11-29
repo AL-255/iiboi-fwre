@@ -2,9 +2,18 @@
  * @file post_hw_tests_ext.c
  * @brief Tektronix 11801 Executive Processor (EXP Bank 0) — POST & Hardware Self-Tests.
  *
- * Idiomatic C99 reconstruction of all POST and hardware self-test routines (NVRAM, RAM,
- * DSY IPC, 8279 front panel, Centronics, DUART RS-232, WCA FIFO/DMA) in ROM 0x82B50..0x8D85F.
- * Complements post_hw_tests.c.
+ * Idiomatic C99 reconstruction of all POST and hardware self-test routines in
+ * ROM 0x82B50..0x8D85F (complements post_hw_tests.c):
+ *   - Non-banked (0x3C000) & 4x64 KiB banked (0x20000) NVRAM (0xDEAD/0x2152)
+ *   - 8254 PIT 2/6 MHz & wait-state/DIAGNSIG(L)/RAS gating (0x3200/0x8004/0x8020 -> INT 0x39)
+ *   - Siemens SAB82258A ADMA Ch0 Command Block & GCR (0x0A00..0x0A22 -> INT 0x2E)
+ *   - Intel 8279 Sensor Matrix / Display RAM & IRDIS(L) (0x3300/0x3302/0x3400 -> INT 0x24)
+ *   - VLSI VF4157RC SDI ASIC knob quadrature test clock (0x2028/0x203A/0x203C -> INT 0x2C)
+ *   - Intersil ICM7170 RTC (0x3700..0x3722 -> INT 0x3E) & SAR Temp DAC/Comp (0x3900)
+ *   - Intel 8255A Centronics PC4 loopback & INTEA (0x6200..0x6206 -> INT 0x26)
+ *   - Signetics SCN2681 DUART 3-byte RX FIFO overrun & baud loopback (0x4200..0x421E -> INT 0x3C)
+ *   - A15 MMU Gate Array U210 MA[7:0] mux / 5-level arbitrator / DTalk & RAG strobes (0x1800..0x1980)
+ *   - A16 WCA min/max vector compressor, comparators & saturating adder (0x1000..0x1008)
  *
  * Functions reconstructed in this module: 177
  */

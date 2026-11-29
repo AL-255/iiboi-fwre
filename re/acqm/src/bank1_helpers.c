@@ -41,7 +41,7 @@ void cmd_exit_diag_normal(void) { ACQM_OPERATING_MODE = 0xFFu; }
 /** @brief Opcode 0x26: Enter Power-On Self-Test mode ($45CB = 1). @addr Bank 1 @ 0x841B */
 void cmd_enter_post_diag(void) { ACQM_OPERATING_MODE = 1u; }
 
-/** @brief Program Ch A/B Comparator Reference DAC directly from Bank 1. @addr Bank 1 @ 0x8B04 */
+/** @brief Program 14-bit Ch A/B Comparator Reference DAC ($7415/$7419, +2 trig $7417/$741B). @addr Bank 1 @ 0x8B04 */
 void diag_write_comp_ref_dac(uint8_t ch, uint16_t dac_code)
 {
     if (ch == 0u) {
@@ -53,7 +53,7 @@ void diag_write_comp_ref_dac(uint8_t ch, uint16_t dac_code)
     }
 }
 
-/** @brief Program Ch A/B Signal Offset DAC directly from Bank 1. @addr Bank 1 @ 0x8B21 */
+/** @brief Program 14-bit Ch A/B Signal Offset DAC ($740D/$7411, +2 trig $740F/$7413). @addr Bank 1 @ 0x8B21 */
 void diag_write_sig_offset_dac(uint8_t ch, uint16_t dac_code)
 {
     if (ch == 0u) {
@@ -65,7 +65,7 @@ void diag_write_sig_offset_dac(uint8_t ch, uint16_t dac_code)
     }
 }
 
-/** @brief Wait for diagnostic measurement/acquisition strobe settle ($6C70). @addr Bank 1 @ 0x8B3E */
+/** @brief Clear Ch A ($6C70) or Ch B ($6C60) meas done flag, dot counter ($600C/$600E), filter & trans cnt. @addr Bank 1 @ 0x8B3E */
 void diag_clear_acq_and_wait(uint8_t ch)
 {
     if (ch == 0u) {

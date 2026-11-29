@@ -128,11 +128,19 @@ void post_fail_scope_loop(uint16_t led_code, post_test_fn_t failing_test)
  * @brief E035:0000 — Main Power-On Self-Test (POST) Sequencer.
  *
  * Called from E006:0273 after low 192 KiB RAM, byte-enables, and PICs pass.
- * Diagnostic jumper port 0x3900 bits[1:0] selects POST mode:
- *   0 = Bypass POST (internal service jumper installed)
- *   1 = Run POST, then enter continuous burn-in / loop test (88C9:0800)
- *   2 = Run POST, ignore failures (force boot for debugging)
- *   3 = Normal POST (halt in scope-loop on any failure)
+ * Diagnostic jumper port 0x3900 (IO_DIAG_JUMPERS, read) exposes active-low
+ * pulled-up hardware straps on bits [6:0] (0x7F = normal, no jumpers installed)
+ * and the Temperature Sensor comparator U120C-8 on bit 7 (writes program the
+ * 8-bit SAR Temperature Sensor DAC U212):
+ *   bits [1:0]: POST mode
+ *     0 = Bypass POST (internal service jumper installed)
+ *     1 = Run POST, then enter continuous burn-in / loop test (88C9:0800)
+ *     2 = Run POST, ignore failures (force boot for debugging)
+ *     3 = Normal POST (halt in scope-loop on any failure)
+ *   bit 2 (0x04, active-low): Power-On Self-Test bypass (1 = run POST)
+ *   bit 3 (0x08, active-low): Extended Diagnostics bypass (1 = normal)
+ *   bits [5:4] (0x30):        RS-232 default baud rate jumpers
+ *   bit 7 (0x80):             Temperature Sensor comparator (1 when DAC <= ambient)
  */
 void post_main(void)
 {
@@ -326,7 +334,12 @@ L_001B:
 
 /**
  * @brief beeper_alert @ E065:0000 (phys 0xE0650, 192 B, 68 insns)
- *        Audible alert tone generator via port 0x3800
+ *        Audible two-tone alert via A14 555 timer + U212 Tone DAC (port 0x3800):
+ *        bit 8 (0x0100) enables tone output; low bits [7:0] set pitch divider
+ *        f ~= 192000 / (96 + dac) Hz (~1.2-2.0 kHz):
+ *          0x0100 (DAC=0x00) -> ~2000 Hz high alert / key click
+ *          0x013F (DAC=0x3F) -> ~1207 Hz low alert
+ *          0x0000            -> silence
  */
 uint16_t beeper_alert(uint16_t arg_a)
 {

@@ -153,6 +153,11 @@ void dsy_warning(const char *module_str, const uint16_t *context_words)
 
 /**
  * @brief Clear all video bit planes and reset Trace Plane to idle (E91D:0000).
+ *
+ * Bit Plane 1 (0x60000 = NORM) and Bit Plane 2 (0x50000 = DIM; BP1|BP2 = BRIGHT)
+ * are zeroed. Trace Plane (0x70000 = BRIGHT live waveform plane) slots 0..7
+ * (0x7000:0000, 16,384 words) and slot 8 clip bounds (0x7000:8000, 1,120 words)
+ * are filled with DSY_TRACE_IDLE_WORD (0x1000, bit 12 blanking sentinel).
  */
 void dsy_clear_all_planes(void)
 {
@@ -203,7 +208,12 @@ void dsyureset(uint16_t mode)
 }
 
 /**
- * @brief Set display mode bit (DSY_CTRL1 bit 6) (E91D:0104, SM opcode 1).
+ * @brief Set display / dual-axis scale mode bit (DSY_CTRL1 bit 6, 0x40) (E91D:0104, SM opcode 1).
+ *
+ * When set, selects half-scale (>>8, 8-bit Y) vs full-scale (>>7, 9-bit Y) in
+ * the 0x0202 Waveform Attribute Encoder (U622) and enforces the y=256 dual-axis
+ * boundary in U125 VRS compositing.
+ *
  * @return 1 if mode changed (caller triggers full screen redraw), 0 if unchanged.
  */
 int16_t dsy_set_display_mode(uint16_t mode)
@@ -213,7 +223,7 @@ int16_t dsy_set_display_mode(uint16_t mode)
         return 0;
     }
     g_display_mode_shadow = mode;
-    dsy_ctrl_rmw(DSY_CTRL1, DSY_CTRL1_MODE_BIT, val);
+    dsy_ctrl_rmw(DSY_CTRL1, DSY_CTRL1_DUAL_AXIS, val);
     return 1;
 }
 
@@ -231,6 +241,10 @@ void dsy_set_video_blank(uint16_t enable)
  * @brief Update Color Map / Palette LUT ports 0x0192..0x019E synced to VSync
  *        (E91D:0222, SM opcode 4).
  *
+ * On monochrome 11801 hardware (9" Panasonic M22JPT3GH/M-ITC P31 green CRT),
+ * cmap_lut[0..6] remain zeroed and the 4-level Z-axis amplifier renders
+ * OFF / NORM (BP1) / DIM (BP2) / BRIGHT (BP1|BP2 or Trace Plane).
+ *
  * @param index  If < 0: bulk-load all 7 palette entries from `entries[1..7]`.
  *               If >= 0: update single palette entry `index`.
  */
@@ -247,11 +261,12 @@ void dsy_set_color_map(int16_t index, const uint16_t *entries)
 }
 
 /**
- * @brief Shift 8-bit CRT intensity/priority value into serial DAC via DSY_CTRL2
+ * @brief Shift 8-bit CRT intensity value into A8 U601 serial DAC via DSY_CTRL2
  *        (E91D:02D6, SM opcode 5).
  *
- * Bits are inverted (~val) and shifted MSB-first using DSY_CTRL2:
- *   bit 0 = SDATA, bit 1 = SCLK (rising edge latches bit).
+ * Bits are inverted (~val) and shifted MSB-first using MUART Port 2 (DSY_CTRL2):
+ *   bit 0 = SDATA (U523-31), bit 1 = BRITE CLK (U523-30, rising edge shifts bit;
+ *   latched into the 8-bit CRT intensity DAC every 8 clock edges, default 224).
  */
 void dsy_set_intensity_dac(uint16_t val)
 {
@@ -260,21 +275,23 @@ void dsy_set_intensity_dac(uint16_t val)
 
     wait_vsync();
     for (uint16_t mask = 0x0080; mask != 0; mask >>= 1) {
-        /* Pull SDATA & SCLK low */
-        dsy_ctrl_rmw(DSY_CTRL2, DSY_CTRL2_SDATA | DSY_CTRL2_SCLK, 0x00);
+        /* Pull SDATA & BRITE CLK low */
+        dsy_ctrl_rmw(DSY_CTRL2, DSY_CTRL2_SDATA | DSY_CTRL2_BRITE_CLK, 0x00);
         if (inv & mask) {
             dsy_ctrl_rmw(DSY_CTRL2, DSY_CTRL2_SDATA, 0xFF);
         }
-        /* Pulse SCLK high to shift bit */
-        dsy_ctrl_rmw(DSY_CTRL2, DSY_CTRL2_SCLK, 0xFF);
+        /* Rising edge on BRITE CLK shifts bit into A8 U601 intensity DAC */
+        dsy_ctrl_rmw(DSY_CTRL2, DSY_CTRL2_BRITE_CLK, 0xFF);
     }
 }
 
 /**
- * @brief Shift 24-bit VRS / hardware configuration word via DSY_CTRL2 (E91D:017D).
+ * @brief Shift 24-bit U125 VRS Color Map via DSY_CTRL2 (E91D:017D).
  *
- * Called during runtime hardware init (E8E2:00B6) with 0x053977 to program
- * the serial shift chain (SDATA/SCLK/STROBE) synced to VSync.
+ * Called during runtime hardware init (E8E2:00B6) with DSY_VRS_CMAP_DEFAULT
+ * (0x053977, 8 x 3-bit identity entries: MSB 3 bits = color 0, LSB 3 bits =
+ * color 7) synced to VSync. Rising edges on COLOR CLK (DSY_CTRL2 bit 2) shift
+ * SDATA (bit 0) LSB-first into U125's 24-bit Color Map register.
  */
 void dsy_serial_shift_24(uint16_t lo16, uint16_t hi8)
 {
@@ -284,9 +301,9 @@ void dsy_serial_shift_24(uint16_t lo16, uint16_t hi8)
     for (int bit = 23; bit >= 0; bit--) {
         uint8_t sdata = ((word24 >> bit) & 1U) ? DSY_CTRL2_SDATA : 0x00;
         outb(DSY_CTRL2, (uint8_t)(DSY_CTRL2_UNBLANK | sdata));
-        outb(DSY_CTRL2, (uint8_t)(DSY_CTRL2_UNBLANK | sdata | DSY_CTRL2_SCLK));
+        outb(DSY_CTRL2, (uint8_t)(DSY_CTRL2_UNBLANK | sdata | DSY_CTRL2_BRITE_CLK));
     }
-    outb(DSY_CTRL2, (uint8_t)(DSY_CTRL2_UNBLANK | DSY_CTRL2_STROBE));
+    outb(DSY_CTRL2, (uint8_t)(DSY_CTRL2_UNBLANK | DSY_CTRL2_COLOR_CLK));
     outb(DSY_CTRL2, DSY_CTRL2_UNBLANK);
 }
 

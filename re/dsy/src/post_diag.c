@@ -87,9 +87,9 @@ void post_kernel_run(void)
     latch_val = DIAG_STATE_RUNNING | test_code;
     outw(DSY_DIAG_LATCH, latch_val);
 
-    /* Enable display self-test visibility in DSY_CTRL2 (bit 7 | bit 4 = 0x90) */
+    /* Unblank CRT (bit 7) and release LOOPBACKEN(L) (bit 4 = 1 -> live EXP path) */
     inb(DSY_CTRL2, &ctrl2);
-    outb(DSY_CTRL2, (uint8_t)(ctrl2 | DSY_CTRL2_UNBLANK | DSY_CTRL2_DIAG_EN));
+    outb(DSY_CTRL2, (uint8_t)(ctrl2 | DSY_CTRL2_UNBLANK | DSY_CTRL2_LOOPBACKEN_L));
 
     diag_exec_comm_test(latch_val); /* F070:0000 */
 

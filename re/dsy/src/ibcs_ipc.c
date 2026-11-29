@@ -9,20 +9,32 @@
  *
  * Architecture:
  *   The Executive Processor (EXP, 80286) communicates with the Display
- *   Subsystem (DSY, 80186) over two 16-bit parallel DMA-driven ports:
- *     - Command Port (PCS4: 0x0200 / 0x0202):
+ *   Subsystem (DSY, 80186) over PCS4..PCS6 parallel DMA-driven ports:
+ *     - Raw Command Port (PCS4 A1=0: 0x0200):
  *         16-word (32-byte) base packet = [tag, ext_words, 14-word sm_msg_t].
  *         If ext_words > 0 (up to 136 words = 0x88), a continuation DMA0
  *         transfer reads the remaining words into the same ibcs_slot_t.
- *     - Waveform Port (PCS5: 0x0280):
- *         High-speed YT waveform sample transfers into Trace Plane staging
- *         buffer (0x78A0:0000) via DMA0 (D0CON = 0xAF47 or 0xEF47).
+ *         Reading 0x0200 also disables diagnostic DRAM address mux readback.
+ *     - Waveform Data Buffer (U622) + Attribute Encoder (U533D/U632/U635)
+ *       (PCS4 A1=1: 0x0202):
+ *         DMA0 reads signed 16-bit waveform samples from 0x0202 directly into
+ *         the VRS Trace Plane (0x70000 + slot*0x1000) or staging buffer
+ *         (0x78A00) using D0CON = 0xAF47 or 0xEF47. Hardware transforms each
+ *         16-bit word on the fly:
+ *           - 0x8000 -> 0x1000 (empty/blanking sentinel)
+ *           - y = (w ^ 0x8000) >> ((DSY_CTRL1 & 0x40) ? 8 : 7)
+ *           - 0x7FFF (+FS) -> bit 11 (0x0800); 0x8001 (-FS) -> bit 10 (0x0400)
+ *           - DSY_CTRL1[2:0] -> bits [15:13] (color), DSY_CTRL1[3] -> bit 9
+ *     - Local Loopback (DSY_CTRL2 bit 4 = LOOPBACKEN(L) == 0, U623A):
+ *         Routes TX writes to a 64-word local DMA loopback FIFO (D1622) that
+ *         drives DRQ0/DRQ1 for self-tests without EXP involvement; runtime
+ *         keeps LOOPBACKEN(L) = 1 (DSY_CTRL2 = 0x90).
  *
  *   Fast-Path Optimization:
- *     In ibcs_rx_isr() (E86D:0073), if an incoming command has opcode 0x1F
- *     (SM_OP_YT_WFM_UPDATE) and is not locked (tag != 0xF00A), yt_wfm_update()
- *     (E43F:0000) is invoked directly from the ISR for low-latency live
- *     waveform updates without waking the main loop.
+ *     In ibcs_rx_isr() (E86D:0073), if an incoming EXP WCA command has opcode
+ *     0x1F (SM_OP_YT_WFM_UPDATE) and is not locked (tag != 0xF00A),
+ *     yt_wfm_update() (E43F:0000) is invoked directly from the ISR for
+ *     low-latency live VRS Trace Plane updates without waking the main loop.
  */
 
 #include "hw_regs.h"
@@ -165,10 +177,13 @@ sm_msg_t *ibcs_get_msg(void)
 }
 
 /**
- * @brief Start DMA0 waveform transfer from port 0x0202 into Trace Plane (E86D:03CD).
+ * @brief Start DMA0 waveform transfer from 0x0202 (U622 + Attribute Encoder)
+ *        into VRS Trace Plane (E86D:03CD).
  *
- * Selects the target trace/plane channel in DSY_CTRL1[2:0] (port 0x0010),
- * installs isr_dma0_wfm_rx (E6F0:002F) on INT 10, and starts DMA0.
+ * Programs DSY_CTRL1[2:0] (port 0x0010) with the target trace color attribute
+ * (encoded into Trace Plane word bits [15:13] by U533D/U632/U635 on each read
+ * of IBCS_WFM_ENC_PORT 0x0202), installs isr_dma0_wfm_rx (E6F0:002F) on INT 10,
+ * and starts DMA0.
  */
 void ibcs_start_wfm_dma(void *dst, uint16_t *wfm_desc, void *cb, int16_t mode)
 {
@@ -183,8 +198,9 @@ void ibcs_start_wfm_dma(void *dst, uint16_t *wfm_desc, void *cb, int16_t mode)
     /* Point IVT INT 10 to waveform completion ISR */
     *(void (**)(void))0x00000028UL = isr_dma0_wfm_rx;
 
-    /* Select waveform/trace hardware channel in DSY_CTRL1 bits [2:0] */
-    g_ctrl1_shadow = (uint8_t)((g_ctrl1_shadow & 0xF8) | (wfm_desc[0] & 0x07));
+    /* Select waveform/trace color attribute in DSY_CTRL1 bits [2:0] */
+    g_ctrl1_shadow = (uint8_t)((g_ctrl1_shadow & (uint8_t)~DSY_CTRL1_ATTR_MASK) |
+                               (wfm_desc[0] & DSY_CTRL1_ATTR_MASK));
     outb(DSY_CTRL1, g_ctrl1_shadow);
 
     if (g_wfm_discard_flag == 0) {
@@ -199,7 +215,7 @@ void ibcs_start_wfm_dma(void *dst, uint16_t *wfm_desc, void *cb, int16_t mode)
     }
 
     g_dma0_last_ctrl = d0con;
-    dma0_start_io_to_mem(IBCS_CMD_ALT_PORT, dst, count, d0con);
+    dma0_start_io_to_mem(IBCS_WFM_ENC_PORT, dst, count, d0con);
 }
 
 /**

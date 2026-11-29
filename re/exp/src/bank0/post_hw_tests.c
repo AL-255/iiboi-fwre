@@ -8,12 +8,12 @@
  *
  * Covers:
  *  - Diagnostic graphics / delay utilities (82B5, 831E)
- *  - Display IPC & DMA / pattern test (84F4)
- *  - Intel 8279 front-panel keyboard/display controller test (8558)
- *  - Front-panel rotary knob / LED / soft-key interactive tests (8674, 87DF)
- *  - Centronics parallel printer loopback test (8887)
- *  - SCN2681 RS-232 DUART loopback & baud-rate tests (88C9)
- *  - WCA (Waveform Capture / Acquisition) adder, compressor & IRQ tests (894C, 8C55, 8CF6)
+ *  - Siemens SAB82258A ADMA GCR (0x0A08) & Ch0 Command Block test (84F4 -> INT 0x2E)
+ *  - Intel 8279 front-panel Sensor Matrix / Display RAM test (8558 -> INT 0x24)
+ *  - VLSI VF4157RC SDI ASIC knob quadrature reset/test clock (8674, 87DF -> INT 0x2C)
+ *  - Intel 8255A Centronics PC4 loopback & INTEA test (8887 -> INT 0x26)
+ *  - Signetics SCN2681 RS-232 DUART 3-byte RX FIFO overrun & baud loopback (88C9 -> INT 0x3C)
+ *  - A15 MMU Gate Array U210 & A16 WCA compressor/adder/arbitrator tests (894C, 8C55, 8CF6)
  */
 
 #include <stdint.h>
@@ -180,14 +180,14 @@ void diag_delay_spin(uint16_t count)
 }
 
 /* ============================================================================
- * 2. Display IPC Register & DMA Pattern Self-Tests (84F4)
+ * 2. Siemens SAB82258A ADMA GCR & Ch0 Command Block Self-Tests (84F4)
  * ============================================================================ */
 
 /**
- * @brief Test Display Subsystem IPC data register readback at port 0x0A08.
+ * @brief Test Siemens SAB82258A ADMA General Control Register (GCR) at port 0x0A08.
  * @address 84F4:0000 (phys 0x84F40, 2 callers)
  *
- * Writes 0x7F01 to IO_DSY_IPC_DATA (0x0A08) and verifies exact readback.
+ * Writes 0x7F01 to IO_ADMA_GCR / IO_DSY_IPC_DATA (0x0A08) and verifies exact readback.
  */
 void post_test_dsy_ipc_reg(hw_test_result_t *res)
 {
@@ -208,12 +208,13 @@ void post_test_dsy_ipc_reg(hw_test_result_t *res)
 }
 
 /**
- * @brief Prepare DMA loopback test buffer in Low RAM (3000:0000).
+ * @brief Prepare 82258A ADMA Ch0 Command Block & loopback buffers in Low RAM (3000:0000).
  * @address 84F4:005A (phys 0x84F9A, 2 callers)
  *
  * Populates a 5-word walking-bit pattern (0xAAAA, 0xCCCC, 0xF0F0, 0xFF00,
  * 0x5555) at 3000:0020 and initializes the destination buffer at 3000:0040
- * with 0x8000 sentinels, headed by a DMA descriptor at 3000:0000.
+ * with 0x8000 sentinels, headed by an 82258A Ch0 Command Block at 3000:0000
+ * (pointed to by CPR0 0x0A20/0x0A22; started via GMR 0x0A00 bit 1 -> INT 0x2E).
  */
 void post_init_dma_test_buffers(void)
 {
@@ -273,8 +274,11 @@ void post_test_8279_fifo_drain(uint16_t *fifo_out)
 }
 
 /**
- * @brief Pulse Front-Panel Control Register reset strobe (port 0x2028).
+ * @brief Pulse VF4157RC SDI ASIC quadrature counter reset strobe (port 0x2028 bit 1).
  * @address 8674:0000 (phys 0x86740, 3 callers)
+ *
+ * Presets both 6-bit knob quadrature counters (0x202C/0x202E) to 0x3F and
+ * clears bit 0 of SDI status register (0x2030).
  */
 void fp_ctrl_pulse_reset(void)
 {
@@ -283,8 +287,13 @@ void fp_ctrl_pulse_reset(void)
 }
 
 /**
- * @brief Drive 5-step quadrature/LED test sequence on IO_FP_LED_CTRL_1 (0x203A).
+ * @brief Drive 5-step VF4157RC SDI diagnostic quadrature test clock on 0x203A.
  * @address 8674:0038 (phys 0x86778, 5 callers)
+ *
+ * Bits [7:5] drive synthetic quadrature transitions into both 6-bit knob
+ * counters (0x202C/0x202E): 0xC0 -> 0x80 completes 1 forward step (decrement),
+ * 0xA0 -> 0x80 completes 1 reverse step (increment). Writing bit 0 of 0x203C
+ * asserts Slave1 IR4 (INT 0x2C).
  */
 void fp_led_walk_sequence(int16_t cycles)
 {
@@ -328,12 +337,15 @@ void fp_diag_led_probe(void)
  * ============================================================================ */
 
 /**
- * @brief Poll Centronics parallel port loopback handshake (0x6202..0x6206).
+ * @brief Poll Intel 8255A Centronics parallel port loopback handshake (0x6202..0x6206).
  * @address 8887:0210 (phys 0x88A80, 7 callers)
  *
- * Toggles STROBE (0x0B -> 0x0A on IO_CENTRONICS_CTRL 0x6206) and waits up to
- * 3840 iterations for status nibble (IO_CENTRONICS_STAT & 0xF0) == 0x30 and
- * auxiliary loopback bit (IO_CENTRONICS_IN2 & 0x08) == 0x08.
+ * Uses 8255A BSR control on 0x6206 (PC4 0x08/0x09 = active-low Port A->Port B
+ * loopback, PC6 0x0C/0x0D = INTEA Master IR6 INT 0x26 enable; 0x6206 access
+ * generates 4 wait-state pulses into PIT Ch2 when 0x8004[0] & 0x3200[6] set).
+ * Toggles STROBE (0x0B -> 0x0A on 0x6206) and waits up to 3840 iterations for
+ * status nibble (IO_CENTRONICS_STAT & 0xF0) == 0x30 and auxiliary loopback bit
+ * (IO_CENTRONICS_IN2 & 0x08) == 0x08.
  *
  * @return true if loopback handshake succeeded before timeout.
  */
@@ -418,7 +430,10 @@ void duart_diag_init_normal(void)
  * @address 88C9:01BE (phys 0x88E4E, 4 callers)
  *
  * Identical to duart_diag_init_normal() except MR2A=0x87 (bits [7:6] = 10b
- * enables SCN2681 internal local loopback).
+ * enables SCN2681 internal local loopback into the 3-byte RX FIFO: writing
+ * >=4 unread bytes sets sticky SRA bit 4 OE=0x10; with IMR bit 1 set and
+ * CSRA=0xBB, loopback characters arrive after baud-rate delay and assert
+ * Slave2 IR4 -> INT 0x3C).
  */
 void duart_diag_init_loopback(void)
 {
@@ -447,12 +462,16 @@ void duart_diag_init_loopback(void)
 }
 
 /* ============================================================================
- * 5. WCA (Waveform Capture / Acquisition) & Compressor Tests (894C, 8C55, 8CF6)
+ * 5. A15 MMU Gate Array (U210) & A16 WCA Compressor/Adder Tests (894C, 8C55, 8CF6)
  * ============================================================================ */
 
 /**
- * @brief Reset WCA interrupt control (0x1860) and mode register (0x1900).
+ * @brief Full diagnostic reset of A15 MMU SMR (0x1860=0x007F) and U530 (0x1900=0).
  * @address 894C:0000 (phys 0x894C0, 6 callers)
+ *
+ * Clears SMR mode/status, pending SAG/RAG transfers, 5-level priority arbitrator,
+ * Slave1 IR0..IR2, and puts U530 (0x1900 bit 0 = 0) into isolated diag mode where
+ * 0x1980 reads alternate ROW MA[7:0] / COL rol8(MA[15:8], 1) across masters.
  */
 void wca_diag_reset(void)
 {
@@ -461,7 +480,7 @@ void wca_diag_reset(void)
 }
 
 /**
- * @brief Pulse WCA diagnostic clock / step bit (bit 1 of IO_WCA_MODE_REG 0x1900).
+ * @brief Pulse A15 MMU U530 diagnostic single-step clock (bit 1 of 0x1900).
  * @address 894C:00C2 (phys 0x89582, 17 callers)
  */
 void wca_diag_clock_pulses(uint16_t count)
@@ -473,10 +492,16 @@ void wca_diag_clock_pulses(uint16_t count)
 }
 
 /**
- * @brief Set or clear a control/ack bit in IO_WCA_IRQ_CTRL (0x1860).
+ * @brief Set or clear a mode/command/W1C-ack bit in A15 MMU SMR (0x1860).
  * @address 894C:00FF (phys 0x895BF, 32 callers)
  *
- * Preserves status bits (mask 0x00E3) and modifies the bit indexed by bit_idx.
+ * Preserves mode bits (mask 0x00E3) and modifies the bit indexed by bit_idx:
+ *   bit 2 (0x0004): W1C DTalk ack (INT 0x2A)
+ *   bit 3 (0x0008): W1C SAG Done ack (INT 0x28)
+ *   bit 4 (0x0010): W1C RAG Done ack (INT 0x29)
+ *   bit 9 (0x0200): SAG Write Display (or local A16 WCA when 0x1000 bit 2 = 1)
+ *   bit 10 (0x0400): SAG Read Display
+ *   bit 11 (0x0800): SAG Write TBC / Digitizer
  */
 void wca_diag_set_ctrl_bit(int16_t bit_idx, int16_t state)
 {

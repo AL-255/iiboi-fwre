@@ -86,6 +86,18 @@ void diag_exec_interface_test(uint16_t test_id)
 
 /* ============================================================================
  * CS=0xF03C — Address Mux, Video Timing & Priority Register Tests (6 functions)
+ *
+ * DRAM Address Mux Diagnostic Readback (U600 0x0101 -> 0x0280 / 0x0300):
+ *   - Writing 0x83 (DIAG_MUX_ADDR_CRTC) to 0x0101 routes CRTC Start Address
+ *     (R12:R13, 14-bit MA) onto 0x0280 and 0x0300:
+ *       0x0280 = (((ma>>1)&0x1F)<<8) | ((hi&1)<<15) | hi | (hi>>1), hi=(ma>>8)&0x3F
+ *       0x0300 = ((ma&0x0F)<<8) | ((ma>>8)&0x3F)
+ *   - Writing 0x87 (DIAG_MUX_ADDR_MPU) to 0x0101 latches the 16-bit offset
+ *     `a = addr - 0x50000` on any MPU Bit Plane 2 access and routes RAS/CAS:
+ *       0x0280 = (((a>>2)&0xFF)<<8) | ((a>>10)&0x3F)
+ *       0x0300 = (((a>>2)&0x0F)<<12) | (((a>>12)&0x0F)<<8) | ((a>>6)&0x3F)
+ *   - Reading IBCS_CMD_PORT (0x0200) or writing another 0x0101 value disables
+ *     address mux readback so 0x0280/0x0300 revert to IBCS latch/status.
  * ============================================================================ */
 
 static uint16_t g_mux_test_accum;
@@ -167,6 +179,15 @@ void diag_exec_comm_test(uint16_t latch_val)
 
 /* ============================================================================
  * CS=0xF0B1 — Timing, VSync, CRTC & Interrupt Probe Tests (14 functions)
+ *
+ * U600 Diagnostic Timer Mux (port 0x0101) routes internal display clocks and
+ * memory/CRTC strobes to 80186 Timer 0 (TMR IN 0) and Timer 1 (TMR IN 1) when
+ * enabled with external clock (T0CON/T1CON EN|EXT = 0x8004):
+ *   Timer 0: 0x8B=Trace CAS (CLK/16), 0x9B=BSRLOAD (H-active gated CLK/16),
+ *            0xAB=Bit1 CAS (CLK/32), 0xBB=ACCLK (CLK/16), 0xCB=Trace RAS (CLK/16)
+ *   Timer 1: 0x93=CRTC R/W, 0xA3=B2HE (BP1), 0xB3=B1LE (BP2), 0xC3=V0LE (Trace),
+ *            0xD3=Crastersync (224 cyc/line), 0xE3=Cfieldsync (134,400 cyc/frame),
+ *            0xF3=Dispen (560/600 active lines)
  * ============================================================================ */
 
 /** F0B1:0000 — Send timing test result packet */
@@ -193,8 +214,8 @@ uint16_t diag_probe_t0_b(void) { uint8_t s; inb(CRTC_ADDR_STATUS, &s); outb(DSY_
 /** F0B1:0231 — IBCS Command Port 0x0200 walking-1 probe */
 uint16_t diag_probe_ibcs_cmd(void) { uint16_t v; outw(IBCS_CMD_PORT, 0x5555); inw(IBCS_CMD_PORT, &v); outb(DSY_CTRL1, 0); return v; }
 
-/** F0B1:02E4 — IBCS Alt Port 0x0202 walking-1 probe */
-uint16_t diag_probe_ibcs_alt(void) { uint16_t v; outw(IBCS_CMD_ALT_PORT, 0xAAAA); inw(IBCS_CMD_ALT_PORT, &v); outb(DSY_CTRL1, 0); return v; }
+/** F0B1:02E4 — IBCS Waveform Attr Encoder Port 0x0202 (U622) walking-1 probe */
+uint16_t diag_probe_ibcs_alt(void) { uint16_t v; outw(IBCS_WFM_ENC_PORT, 0xAAAA); inw(IBCS_WFM_ENC_PORT, &v); outb(DSY_CTRL1, 0); return v; }
 
 /** F0B1:0397 — IBCS Waveform Port 0x0280 walking-1 probe */
 uint16_t diag_probe_ibcs_wfm(void) { uint16_t v; outw(IBCS_WFM_PORT, 0x3333); inw(IBCS_WFM_PORT, &v); outb(DSY_CTRL1, 0); return v; }
@@ -406,26 +427,38 @@ void diag_draw_status(const char *s)
     diag_draw_text(s, 0x16, 0x0D);
 }
 
-/** F20C:01FA — Toggle DSY_CTRL2 serial clock/strobe for VRS diagnostic test */
+/** F20C:01FA — Toggle DSY_CTRL2 COLOR CLK (bit 2) for U125 VRS diagnostic test */
 void diag_serial_strobe(void)
 {
     uint8_t v;
     inb(DSY_CTRL2, &v);
-    outb(DSY_CTRL2, (uint8_t)(v | DSY_CTRL2_STROBE));
-    outb(DSY_CTRL2, (uint8_t)(v & (uint8_t)~DSY_CTRL2_STROBE));
+    outb(DSY_CTRL2, (uint8_t)(v | DSY_CTRL2_COLOR_CLK));
+    outb(DSY_CTRL2, (uint8_t)(v & (uint8_t)~DSY_CTRL2_COLOR_CLK));
 }
 
-/** F20C:0273 — Shift 16-bit test value into serial VRS/DAC register via DSY_CTRL2 */
+/**
+ * F20C:0273 — Shift serial config/test value via MUART Port 2 (DSY_CTRL2 0x0012).
+ *
+ * Used by VRS Gen / CRT Driver diagnostics to shift:
+ *   - 8-bit CRT intensity DAC via SDATA (bit 0) + BRITE CLK (bit 1)
+ *   - 24-bit U125 Color Map (LSB-first) via SDATA (bit 0) + COLOR CLK (bit 2)
+ *   - 12-bit U125 VRS capture config via SDATA (bit 0) + VRS IN CLK (bit 3):
+ *       [11:8]=bit-reversed arg2 mode (7=VRS, 8=BP2/BP1, else composite),
+ *       [7:2]=y_start>>3, [1:0]=chan (1=bit2, 2=bit1, 3=bit0).
+ *     Pulsing VRS GATE (bit 5) captures 16 pixels at col 512 (Trace 0x0800+t*0x1000,
+ *     Bit Planes 0xC000+((144+y_start)>>3)) into U125's 16-bit output shift reg,
+ *     read MSB-first on DSY_CTRL1 bit 5 (DATA IN) while clocking VRS OUT CLK (bit 6).
+ */
 void diag_serial_dac_shift(uint16_t val)
 {
     uint8_t base;
     inb(DSY_CTRL2, &base);
-    base &= (uint8_t)~(DSY_CTRL2_SDATA | DSY_CTRL2_SCLK);
+    base &= (uint8_t)~(DSY_CTRL2_SDATA | DSY_CTRL2_BRITE_CLK);
 
     for (int bit = 15; bit >= 0; bit--) {
         uint8_t d = ((val >> bit) & 1U) ? DSY_CTRL2_SDATA : 0x00;
         outb(DSY_CTRL2, (uint8_t)(base | d));
-        outb(DSY_CTRL2, (uint8_t)(base | d | DSY_CTRL2_SCLK));
+        outb(DSY_CTRL2, (uint8_t)(base | d | DSY_CTRL2_BRITE_CLK));
     }
 }
 

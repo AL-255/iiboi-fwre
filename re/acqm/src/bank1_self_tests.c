@@ -114,7 +114,7 @@ void test_06_ram_address(void)
  * Group 2: Interrupt Self-Test (Test 7 @ 0x96DC .. 0x97DA)
  * ========================================================================= */
 
-/** @brief Self-Test 7: Verify IRQ/FIRQ periodic timer heartbeat advances. @ Bank 1 0x96DC */
+/** @brief Self-Test 7: Verify U120 ~120 Hz periodic FIRQ timer (~16,667 cycles @ 2 MHz) advances. @ Bank 1 0x96DC */
 void test_07_timer(void)
 {
     uint16_t t0 = TIMER_TICK_COUNT;
@@ -178,7 +178,7 @@ void test_08_strobes(void)
     }
 }
 
-/** @brief Self-Test 9: Variable Gain DAC ($7018/$701A) response check. @ Bank 1 0xA076 */
+/** @brief Self-Test 9: Variable Gain DAC ($7018/$701A; Diag ADC mux 0x90/0x91 x1.2) response check. @ Bank 1 0xA076 */
 void test_09_gain(void)
 {
     far_set_gain_stage_and_dac(0u, 0x0400u);
@@ -188,7 +188,7 @@ void test_09_gain(void)
     if (v_hi == v_lo) record_diag_fail(9u, '1', v_lo, v_hi, 0u);
 }
 
-/** @brief Self-Test 10: Signal Offset DAC ($7415/$7419) linearity check. @ Bank 1 0xA0C2 */
+/** @brief Self-Test 10: 14-bit Signal Offset DAC ($740D/$7411, +2 trig $740F/$7413; Diag mux 0x2A/0x2B) check. @ Bank 1 0xA0C2 */
 void test_10_offset(void)
 {
     DAC_SIG_OFFS_A_DATA = 0x0400u; DAC_SIG_OFFS_A_TRIG = 1u;
@@ -198,7 +198,7 @@ void test_10_offset(void)
     if (v_hi == v_lo) record_diag_fail(10u, '1', v_lo, v_hi, 0u);
 }
 
-/** @brief Self-Test 11: Offset Correction DAC check. @ Bank 1 0xA10B */
+/** @brief Self-Test 11: 8-bit Offset Correction (Oscor) DAC ($7400/$7401; Diag mux 0x18/0x19) check. @ Bank 1 0xA10B */
 void test_11_correction(void)
 {
     far_set_oscor_dac(0u, 0x0040u);
@@ -208,7 +208,7 @@ void test_11_correction(void)
     if (v_hi == v_lo) record_diag_fail(11u, '1', v_lo, v_hi, 0u);
 }
 
-/** @brief Self-Test 19: Diagnostic ADC mux & reference rails check. @ Bank 1 0xA157 */
+/** @brief Self-Test 19: Diagnostic ADC mux ($700C) & +Ref (0x30 ~0xB3) / -Ref (0x38 ~0x4D) rails check. @ Bank 1 0xA157 */
 void test_19_diag_adc(void)
 {
     uint8_t gnd = read_diag_adc(7u);
@@ -237,7 +237,7 @@ void test_17_cntrl_func_5(void) { far_write_dac_mux(0x1Cu, 0x80u); (void)far_rea
 /** @brief Self-Test 15: Sampling Head Control Function 4. @ Bank 1 0xA79A */
 void test_15_cntrl_func_4(void) { far_write_dac_mux(0x08u, 0x80u); (void)far_read_acq_status(); }
 
-/** @brief Self-Test 14: Sampling Head Control Function 3. @ Bank 1 0xA82F */
+/** @brief Self-Test 14: Sampling Head Control Function 3 (4x 12-bit DACs $7010..$7017, Diag mux 0x04..0x07). @ Bank 1 0xA82F */
 void test_14_cntrl_func_3(void) { far_write_dac_mux(0x04u, 0x80u); (void)far_read_acq_status(); }
 
 /** @brief Self-Test 13: Sampling Head Control Function 2. @ Bank 1 0xA8C5 */
@@ -250,21 +250,21 @@ void test_12_cntrl_func_1(void) { far_write_dac_mux(0x02u, 0x80u); (void)far_rea
  * Group 5: Measurement Self-Tests (Tests 16, 25, 26, 27 @ 0xA9EE .. 0xBA44)
  * ========================================================================= */
 
-/** @brief Self-Test 25: Measurement Dot Filter Channel A. @ Bank 1 0xA9EE */
+/** @brief Self-Test 25: Measurement N-Dot Filter Ch A (U820: $6C30[3:0], $6004[3:0], $6000[1:0]). @ Bank 1 0xA9EE */
 void test_25_filter_a(void)
 {
     far_set_meas_filter_slope(0u, 1);
     far_set_meas_filter_slope(0u, -1);
 }
 
-/** @brief Self-Test 26: Measurement Dot Filter Channel B. @ Bank 1 0xAAAB */
+/** @brief Self-Test 26: Measurement N-Dot Filter Ch B (U820: $6C30[7:4], $6004[7:4], $6000[3:2]). @ Bank 1 0xAAAB */
 void test_26_filter_b(void)
 {
     far_set_meas_filter_slope(1u, 1);
     far_set_meas_filter_slope(1u, -1);
 }
 
-/** @brief Self-Test 27: Measurement A->B / B->A Interleave mode test. @ Bank 1 0xAB69 */
+/** @brief Self-Test 27: Measurement A->B ($6008[6]=0) / B->A ($6008[7]=0) Interleave gating test. @ Bank 1 0xAB69 */
 void test_27_interleave_ab(void)
 {
     uint8_t saved = INTERLEAVE_MODE;
@@ -275,7 +275,7 @@ void test_27_interleave_ab(void)
     INTERLEAVE_MODE = saved;
 }
 
-/** @brief Self-Test 16: Measurement Reference Level comparator test. @ Bank 1 0xAED4..0xBA44 */
+/** @brief Self-Test 16: Measurement 14-bit Comparator Ref ($7415/$7419, +2 trig $7417/$741B) & live $6000[3:0] check. @ Bank 1 0xAED4..0xBA44 */
 void test_16_ref_level(void)
 {
     DAC_COMP_REF_A_DATA = 0x0800u; DAC_COMP_REF_A_TRIG = 1u;

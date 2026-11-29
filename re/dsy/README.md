@@ -45,17 +45,17 @@ Configured immediately on reset at `FFC0:0008..0031` (see [boot_ffc0.asm](disasm
 
 | Port(s) | CS | Name | Details |
 |---|---|---|---|
-| `0x0000..0x000C`, `0x001E` | `PCS0` | Video Timing / Priority / Mask | Init sequence at `FFC0:0111` & `F38E:00DD`: `0x00=0x02`, `0x02=0x24`, `0x04=0x27,0xD1`, `0x08=0xDF`, `0x06=0x03`, `0x0C=0xFF`, `0x1E=0x00` |
-| `0x0010` | `PCS0` | `DSY_CTRL1` | Shadowed at `00AE:0000`. Bits `[2:0]` = waveform/trace DMA channel; bit `6` (`0x40`) = display mode (`SM_OP_SET_DISPLAY_MODE`) |
-| `0x0012` | `PCS0` | `DSY_CTRL2` | Shadowed at `00AE:0002`. Bit `7` (`0x80`) = CRT unblank; **bit `4` (`0x10`) = `LOOPBACKEN(L)`** active-low local loopback enable (`(val & 0x0010) == 0` loops DSY TX back to DSY RX locally during `F327` self-test instead of sending to EXP); bits `[2:0]` = serial shift interface (`bit0=SDATA`, `bit1=SCLK`, `bit2=STROBE`) for 24-bit boot config `0x053977` and 8-bit intensity DAC (`E91D:02D6`) |
+| `0x0000..0x000C`, `0x001E` | `PCS0` | `U523` 8256A MUART Regs | Init sequence at `FFC0:0111` & `F38E:00DD`: `0x00=0x02`, `0x02=0x24`, `0x04=0x27,0xD1`, `0x08=0xDF`, `0x06=0x03`, `0x0C=0xFF`, `0x1E=0x00` |
+| `0x0010` | `PCS0` | `DSY_CTRL1` (MUART Port 1) | Shadowed at `00AE:0000`. `[2:0]` = waveform color attr (`->` Trace Plane `[15:13]`); `[3]` = attr flag (`->` Trace Plane bit 9); **`[5]` (`0x20`, RO `DATA IN`)** = `U125` VRS 16-bit output shift reg MSB; **`[6]` (`0x40`, `SCALE(L)`/dual-axis)** = half-scale (`>>8` vs `>>7`) on `0x0202` and `y=256` split in `U125` |
+| `0x0012` | `PCS0` | `DSY_CTRL2` (MUART Port 2) | Shadowed at `00AE:0002`. `[0]=SDATA` (shared serial out); `[1]=BRITE CLK` (rising edge shifts MSB-first -> 8-bit `A8 U601` CRT intensity DAC, default `224`); `[2]=COLOR CLK` (rising edge shifts LSB-first -> 24-bit `U125` Color Map, boot default `0x053977`); `[3]=VRS IN CLK` (shifts 12-bit `U125` capture cfg); **`[4]=LOOPBACKEN(L)`** (active-low: `0` = local 64-word DMA loopback FIFO `D1622` driving `DRQ0`/`DRQ1`, `1` = live EXP IBCS); `[5]=VRS GATE` (rising edge captures 16-px col `512` slice into `U125` out reg); `[6]=VRS OUT CLK` (shifts `U125` out reg -> `DSY_CTRL1[5]`); `[7]=UNBLANK` |
 | `0x0080` | `PCS1` | `CRTC_ADDR_STATUS` | MC6845/HD6345 CRTC index (write) / status (read: **bit 5 `0x20` = VSync**, polled by `wait_vsync` at `E6FC:00F6`) |
 | `0x0082` | `PCS1` | `CRTC_DATA` | MC6845/HD6345 CRTC data register |
-| `0x0100` / `0x0101` | `PCS2` | `DSY_DIAG_LATCH` | Diagnostic status/LED latch: `[15]` = scope probe trigger pulse, `[9:8]` = `0x01` fail / `0x02` running / `0x03` passed, `[7:0]` = inverted POST test code (`0xFF`, `0xFE`, ..., `0x00`) |
-| `0x0192..0x019E` | `PCS3` | `DSY_CMAP_LUT` | 7 × 16-bit Color Map / Palette LUT entries (even addresses), updated on VSync by `E91D:0222` |
-| `0x0200` | `PCS4` | `IBCS_CMD_PORT` | Executive IBCS Command Port (16-bit DMA0 RX / DMA1 TX) |
-| `0x0202` | `PCS4` | `IBCS_CMD_ALT_PORT` | Executive IBCS Alternate/Waveform DMA0 Port |
-| `0x0280` | `PCS5` | `IBCS_WFM_PORT` | Executive IBCS Waveform Data Port |
-| `0x0300` | `PCS6` | `IBCS_STATUS_PORT` | Executive IBCS DMA / Handshake Status Port |
+| `0x0100` / `0x0101` | `PCS2` | `DSY_DIAG_LATCH` (`U600`) | Word: `[15]` = scope probe trigger, `[9:8]` = `0x01` fail / `0x02` running / `0x03` passed, `[7:0]` = inverted POST code. **High byte `0x0101`** also acts as **Diagnostic Timer Mux** (`TMR IN 0`: `0x8B` Trace CAS `CLK/16`, `0x9B` `BSRLOAD` H-active `CLK/16`, `0xAB` Bit1 CAS `CLK/32`, `0xBB` `ACCLK` `CLK/16`, `0xCB` Trace RAS `CLK/16`; `TMR IN 1`: `0x93` CRTC R/W, `0xA3` `B2HE` BP1, `0xB3` `B1LE` BP2, `0xC3` `V0LE` Trace, `0xD3` `Crastersync`, `0xE3` `Cfieldsync`, `0xF3` `Dispen`) and **DRAM Addr Mux Readback select** (`0x83` CRTC `MA`, `0x87` MPU BP2) |
+| `0x0192..0x019E` | `PCS3` | `DSY_CMAP_LUT` | 7 × 16-bit Color Map / Palette LUT entries (even addresses), updated on VSync by `E91D:0222`; **zeroed (`cmap_lut[0..6] == 0`) in monochrome 11801 mode** |
+| `0x0200` | `PCS4` | `IBCS_CMD_PORT` (`A1=0`) | Raw 16-bit Executive IBCS Command Port (DMA0 RX / DMA1 TX); reading `0x0200` also clears diagnostic DRAM addr mux readback |
+| `0x0202` | `PCS4` | `IBCS_WFM_ENC_PORT` (`A1=1`) | **Waveform Data Buffer (`U622`) + Attribute Encoder (`U533D`/`U632`/`U635`)**: reads convert signed 16-bit samples to VRS Trace Plane words (`0x8000 -> 0x1000` idle; `y = (w ^ 0x8000) >> (CTRL1&0x40 ? 8 : 7)`; `0x7FFF -> bit11`, `0x8001 -> bit10`; `CTRL1[2:0] -> [15:13]`, `CTRL1[3] -> bit9`) |
+| `0x0280` | `PCS5` | `IBCS_WFM_PORT` / Addr Mux A | Normal: IBCS last-command latch (non-destructive read). When `0x0101` = `0x83`/`0x87`: **DRAM Address Mux Readback A** (CRTC `R12:R13` `MA` or latched MPU BP2 RAS/CAS) |
+| `0x0300` | `PCS6` | `IBCS_STATUS_PORT` / Addr Mux B | Normal: IBCS status (`bit 0` = EXP→DSY FIFO non-empty). When `0x0101` = `0x83`/`0x87`: **DRAM Address Mux Readback B** |
 | `0xFF00..0xFFFF` | `PCB` | `I186_PCB` | Intel 80186 Interrupt Controller, Timers 0–2, DMA 0–1, Chip-Select Unit |
 
 ## 2b. Peripheral Chips in Memory & I/O Space (Known & Unknown)
@@ -83,14 +83,24 @@ Cross-referenced against `070-7041-00` (Sec. 4, pp. 4-16..4-19; Sec. 5, p. 5-7) 
 | **Executive Processor Parallel Interface Port** | A7 `U731`, `U733` (port latches), `U622` (Wfm Data Buf), `U533D`/`U632`/`U635` (Attr Enc), `U623A` (Loopback) `<43>` | I/O `0x0200`, `0x0202` (`PCS4`), `0x0280` (`PCS5`), `0x0300` (`PCS6`) | 16-bit bidirectional command/waveform interface to A16 Compressor / A15 MMU via 80186 DMA0/DMA1 (`diag` pp. 133, 333–338). | U-refs confirmed; discrete TTL latches/buffers. |
 | **CRT Intensity Shift Register / DAC & Z-Axis Amp** | A8 `U601` (Intensity reg/DAC), `U600` (Z-Axis amp) `<44>` (`670-8846-03`) | Serial via MUART `U523-31` (`MON DATA`) & `U523-30` (`MON CLK` / `BRITE CLK`) | 8-bit serial intensity DAC driving 50 MHz common-base Z-axis amplifier (4 levels: off/dim/norm/bright) for Panasonic `M22JPT3GH/M-ITC` (`154-0898-00`) CRT (`070-7041-00` pp. 4-18, 5-5; `diag` p. 377). | U-refs confirmed; commercial DAC P/N not listed. |
 
-## 3. Video Hardware & Vertical-Scan CRT Geometry
+## 3. Video Hardware, 4-Level Monochrome P31 CRT & VRS Trace Pipeline
 
-The Tektronix 11801 mounts its 9" Panasonic `M22JPT3GH` CRT **vertically** (**portrait 560×704 square pixels**, vertical-scan raster rotated 90° relative to standard horizontal monitors) with **Cartesian Y-up bottom-to-top scanline order** (`fb_y = 703 - row` per `070-7041-00` p. 4-18) so that each scanline corresponds to a single horizontal time column of an oscilloscope waveform:
+The Tektronix 11801 mounts its 9" Panasonic `M22JPT3GH/M-ITC` monochrome **P31 green phosphor** CRT **vertically** (**portrait 560×704 square pixels**, vertical-scan raster rotated 90° relative to standard horizontal monitors) with **Cartesian Y-up bottom-to-top deflection** (`fb_y = 703 - row` per `070-7041-00` p. 4-18) so that each scanline corresponds to a single horizontal time column of an oscilloscope waveform:
 
-- **CRTC Timing** (`FFC0:0069..0110`): `R0=0x37` (56 total), `R1=0x2C` (44 displayed × 16 px = **704 pixels**), `R4=0x24`, `R6=0x23` (35 displayed rows × 16 scanlines = **560 columns**), `R9=0x0F` (16 lines/row).
-- **Bit Planes 1 & 2** (`0x60000`, `0x50000`): Stride = `0x60` (96 bytes = 768 bits) per column × 560 columns = **53,760 bytes (`0x6900` words)** per plane.
+- **CRTC Timing** (`FFC0:0069..0110`, 8 MHz 80186): `R0=0x37` (56 chars/line = 224 CPU cycles/scanline), `R1=0x2C` (44 displayed × 16 px = **704 pixels**, 176 active cycles/line), `R4=0x24` (37 rows) × `R9=0x0F` (16 lines/row) + `R5=0x08` (8 adjust) = **600 scanlines/frame (134,400 cycles, ~59.52 Hz)**, `R6=0x23` (35 displayed rows × 16 scanlines = **560 active columns**; VBlank/VSync = scanlines `560..599`).
+- **4-Level Z-Axis Monochrome P31 Palette (`A8 U600`)**: On monochrome 11801 hardware, `cmap_lut[0..6]` (`0x0192..0x019E`) are zeroed; pixel index `p1 | (p2 << 1) | (pt << 2)` maps to 4 Z-axis intensity levels scaled by the 8-bit `A8 U601` serial intensity DAC (`DSY_CTRL2` `BRITE CLK`, default `224`):
+  - `0` (`BP2=0, BP1=0, PT=0`): **OFF** — dark P31 phosphor background
+  - `1` (`BP2=0, BP1=1, PT=0`): **NORM** — `Bit Plane 1` (`0x60000`: normal text, borders, active readouts, text inside DIM boxes, selected box fill)
+  - `2` (`BP2=1, BP1=0, PT=0`): **DIM** — `Bit Plane 2` (`0x50000`: graticule dots, unselected menu/banner box fills, secondary labels)
+  - `3` (`BP2=1, BP1=1, PT=0`): **BRIGHT** — `BP1 | BP2` (peak-intensity P31 green-white text inside selected NORM highlight boxes, bright markers)
+  - `4..7` (`PT=1`): **BRIGHT** — `Trace Plane` (`0x70000`: vivid P31 phosphor green live waveform trace)
+- **Bit Planes 1 & 2** (`0x60000`, `0x50000`): Stride = `0x60` (96 bytes = 768 bits) per column × 560 columns = **53,760 bytes (`0x6900` words)** per plane; within each 16-bit LE word, bit 15 is highest Y and bit 0 is lowest Y.
 - **Boot Font** (`EAAF:0E40` = `0xEB930`): 10 × 16-bit words (20 bytes) per ASCII glyph, written directly to Bit Plane 1 with column stride `0x60` during RAMless POST.
-- **Trace Plane** (`0x70000`): Dedicated hardware waveform plane cleared to idle sentinel `0x1000`. Supports real-time YT waveform persistence/envelope display independently of UI text/menus on Bit Planes 1 & 2.
+- **VRS Trace Plane (`0x70000..0x7FFFF`) Live Min/Max Vector Pipeline**:
+  - **EXP WCA `0x1F` YT Fast-Path**: EXP sends `SM_OP_YT_WFM_UPDATE` (`0x1F`) on `0x0200` → `ibcs_rx_isr` (`E86D:0073`) invokes `yt_wfm_update` (`E43F:0000`) directly → `ibcs_start_wfm_dma` (`E86D:03CD`) writes `DSY_CTRL1[2:0]` and starts DMA0 from **`0x0202` (`U622` Waveform Data Buffer + `U533D`/`U632`/`U635` Attribute Encoder)** into the target Trace Plane slot.
+  - **Slot Layout**: 8 waveform slots (`t = 0..7`) at `slot * 0x1000 + col * 4` (`col = 0..559`), each holding a 4-byte LE `(wmin, wmax)` pair; slot 8 (`0x78000 + col * 4`) holds optional hardware clipping bounds `(clip_min, clip_max)`.
+  - **Word Format**: `[8:0]` = 9-bit Y (`0..511`, mapped to `fb_y = 144 + y` in the 512-px graticule), `[9]` = `DSY_CTRL1[3]` attr, `[10]` = `-FS` underrange (`0x8001`), `[11]` = `+FS` overrange (`0x7FFF`), `[12]` = blanking/idle sentinel (`0x1000`, written on clear; `U125` VRS capture suppresses any trace with `[12:9]` non-zero), `[15:13]` = 3-bit color/priority (`0` = blank, `1..7` = active, highest wins).
+  - **`U125` VRS Serial Capture/Shift Self-Test Interface**: `DSY_CTRL2` shifts a 12-bit capture config (`VRS IN CLK` bit 3: `[11:8]` bit-reversed mode `7`=VRS / `8`=BP / else composite, `[7:2]`=`y_start>>3`, `[1:0]`=channel `1..3`) and pulses `VRS GATE` (bit 5) to latch a 16-pixel vertical slice at column `512` (Trace `0x0800 + t*0x1000`, Bit Planes `0xC000 + ((144 + y_start)>>3)`), then clocks `VRS OUT CLK` (bit 6) to read the 16-bit signature MSB-first from `DSY_CTRL1` bit 5 (`DATA IN`).
 
 ## 4. Executive IBCS IPC Protocol & Screen Manager (`SM_dispatch`)
 

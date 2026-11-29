@@ -9,14 +9,27 @@
  *   - CA06:00EC (0xCA14C): Main RTOS operational task (spawned by C5C1:0098 via INT 1Fh)
  *   - C63F:0009 (0xC63F9): Active acquisition channel sweep & MCU buffer commit loop
  *
- * MCU A..D Shared-Memory Architecture:
- *   The TBC coordinates up to 34 shared waveform memory banks (2 mainframe/base
- *   banks at 0x20000 and 0x24000, plus 32 MCU A..D banks starting at 0x40000).
- *   Each bank has a dedicated 32-bit-aligned hardware arbiter register in PCS4/PCS5
- *   (0x30200, 0x30204, and 0x30240..0x302BC). During startup (CB8BF), the TBC
- *   checks the 34-entry presence map passed from Upper ROM POST, records active
- *   bank pointers, and writes the 0xFACE sentinel to offset +0x2804 of each active
- *   MCU shared memory bank.
+ * MCU A..D & Mainframe Acquisition Shared-Memory Architecture:
+ *   The TBC coordinates up to 34 shared waveform memory banks (16 KiB each):
+ *     - Bank 0 (0x20000..0x23FFF): Mainframe Acq 1 (ACQM 6809, bays M1/M2 = CH 1/2, 3/4)
+ *       dual-port RAM with mailbox at 0x2BA2..0x2C47 (flag 0x2B9E, cmd 0x2BA4, resp 0x2BC8).
+ *     - Bank 1 (0x24000..0x27FFF): Mainframe Acq 2 (ACQM2 6809, bays M3/M4 = CH 5/6, 7/8)
+ *       dual-port RAM (same mailbox layout).
+ *     - Banks 2..33 (0x40000..0xBFFFF): 32 SM-11 MCU A..D banks.
+ *   Each bank has a 32-bit-aligned arbiter register pair in PCS4/PCS5 (0x30200..0x302FF):
+ *     - Even words (0x30200 Bank 0, 0x30204 Bank 1, 0x30240..0x302BC Banks 2..33):
+ *       Writing raises the target Acq/MCU IRQ; reading clears its pending IRQ latch.
+ *     - Odd words (0x30202, 0x30206, 0x30242, 0x30282...): read-only active-low
+ *       MCU->TBC IRQ status (0xFFFF = idle; bit 0 = Acq 1, bit 1 = Acq 2 in 0x30202;
+ *       Bank 1 also mirrors bit 1 in 0x30206). Asserted IRQs raise 80186 INT2.
+ *   Gated Strobe Sampling & External Sync:
+ *     - Arming STROBE_CTRL (0x3001C) = 0x0403 resets the gated strobe index; strobes
+ *       1..4 on 0x30040 write sample midscale 0x8080 into Bank 0/1 word offsets 0x02..0x08.
+ *     - EXP port 0x0000 bit 5 (GPSIG) latches INT3 (U760A-5), acknowledged by reading
+ *       PCS0+0x1A (0x3001A, DIAG_LEDS_INT3ACK) in ISR_INT3 (CA77:041B).
+ *   During startup (CB8BF), the TBC checks the 34-entry presence map passed from Upper
+ *   ROM POST, records active bank pointers, and writes the 0xFACE sentinel to offset
+ *   +0x2804 of each active shared memory bank.
  */
 
 #include "hw_regs.h"

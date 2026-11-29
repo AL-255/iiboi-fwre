@@ -120,7 +120,10 @@ void run_power_on_self_test(void)
 /**
  * @brief Launch Operational TBC Firmware in Lower ROM (EEE5:0900 / 0xEF750)
  *
- * Writes handoff magic 0x1234 / 0xBCDE into top-of-RAM (1FFF:0004..0006),
+ * Top-of-RAM (0x1FFF0..0x1FFF6, in A5 U500/U511 battery-backed CMOS SRAM
+ * SmartSockets Tek 119-2746-00) holds the 4 persistent NVRAM confidence words
+ * {0x5555, 0xAAAA, 0x1234, 0xBCDE} checked by T133X Battery diagnostics.
+ * Before handoff, Upper ROM writes 0x1234 / 0xBCDE into 1FFF:0004..0006,
  * clears the diagnostic LEDs (3000:001A = 0), and far-calls DFFF:0000.
  */
 void launch_operational_firmware(void)

@@ -57,8 +57,13 @@ extern void kbd_8279_init(void);                                /* EFEB:01B5 */
 extern void     kernel_panic(void);                             /* FFFF:0005 -> EFEB:0000 */
 
 /**
- * @brief EFEB:0618 — Atomically switch RAM/NVRAM bank (Port 0x00 bits[1:0]).
- * @return Previous RAM bank (0..3).
+ * @brief EFEB:0618 — Atomically switch 4x64 KiB banked NVRAM/RAM (Port 0x00 bits[1:0]).
+ *
+ * Maps one of four 64 KiB CMOS SRAM/NVRAM banks into 0x20000..0x2FFFF
+ * (normal runtime = Bank 1; Bank 0 [0..3] and non-banked NVRAM 0x3C000..0x3C003
+ * store battery-backed confidence words 0xDEAD / 0x2152 verified by E1811/E1711).
+ *
+ * @return Previous RAM/NVRAM bank (0..3).
  */
 uint16_t switch_ram_bank(uint16_t new_ram_bank)
 {
@@ -93,7 +98,10 @@ uint16_t switch_rom_bank(uint16_t new_rom_bank)
 }
 
 /**
- * @brief EFEB:065F — Pulse MMU strobe / watchdog reset bit (Port 0x00 bit 5).
+ * @brief EFEB:065F — Pulse GPSIG hardware interrupt to TBC INT3 (Port 0x00 bit 5).
+ *
+ * Drives a rising edge on A17 U520-15 (GPSIG via J83-48) to assert Time Base
+ * Controller (TBC) INT3 (U760A-5) while preserving RAM/ROM bank bits [3:0].
  */
 void mmu_pulse_strobe(void)
 {
@@ -2176,7 +2184,11 @@ L_013E:
 
 /**
  * @brief wca_ring_dequeue_desc @ F1C8:0000 (phys 0xF1C80, 96 B, 43 insns)
- *        Dequeue next DMA descriptor from WCA ring queue
+ *        Program A16 WCA (0x1006 offset, 0x1004 compression factor, 0x1000 U724 mode)
+ *        and A15 MMU SAG (0x1846 MPR, 0x1840 AC, 0x1842 MLR, 0x1860 SMR command)
+ *        after polling 0x1000 bits [1:0] == 0 (WCA idle).
+ *        Handshaked SAG Write Display (SMR 0x0200) streams words (or WCA min/max
+ *        pairs when 0x1000 bit 0 = 1) with DSY IBCS backpressure -> INT 0x28.
  */
 uint16_t wca_ring_dequeue_desc(uint16_t arg_a, uint16_t arg_b, uint16_t arg_c, uint16_t arg_d, uint16_t arg_e, uint16_t arg_f, uint16_t arg_g)
 {

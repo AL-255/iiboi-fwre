@@ -274,6 +274,13 @@ void diag_pkt_fru_type4(uint16_t *pkt, uint16_t test_id, uint16_t detail)
 /* ============================================================================
  * CS=0xEF33 — Kernel POST DMA0 & DMA1 Self-Tests (2 functions)
  * (EF33:0000 diag_main_dispatch is in post_diag.c)
+ *
+ * Note on IBCS DMA Loopback (D1622 / F327 self-test):
+ *   When DSY_CTRL2 (0x0012) bit 4 = LOOPBACKEN(L) is 0 (active-low, U623A),
+ *   writes to 0x0200/0x0202/0x0280 push into a 64-word local loopback FIFO
+ *   (IBCS_LOOP_FIFO_CAP = 64) driving 80186 DMA DRQ0 (count > 0) and DRQ1
+ *   (count < 64), allowing full DMA1 TX -> DMA0 RX verification without EXP.
+ *   Setting LOOPBACKEN(L) = 1 (DSY_CTRL2 = 0x90) restores the live EXP path.
  * ============================================================================ */
 
 /** EF33:0040 — Kernel POST Test 4 (code 0xF9): 80186 DMA Channel 0 loopback test */

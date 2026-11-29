@@ -64,30 +64,31 @@ All MMIO accesses in C go through an identical 41-slot ROM pointer table (`Bank 
 
 | Address | Symbolic Name | R/W | Function & Bit Definitions |
 |---|---|---|---|
-| `0x6000` | `ACQ_STATUS_FPGA_REG` | R/W | **Read**: Acquisition & IRQ status (bit 7 = Dual-port/Exec semaphore busy, bit 6 = Exec/TBC IRQ pending, bit 5 = Ch A acq complete, bit 4 = Ch B acq complete). **Write**: Serial bitstream data port for Xilinx XC2018 FPGA configuration (LSB-first, `Bank 0 0x90EC`). |
-| `0x6004` | `MEAS_TRANS_CNT_REG` | R/W | Measurement transition count: 4-bit inverted count (`0x0F - n`) per channel (bits 3:0 = Ch A, bits 7:4 = Ch B; `Bank 0 0xAEEB`). |
-| `0x6008` | `ACQ_CTRL_REG` | R/W | Acquisition control bitfield (`Bank 0 0xACCA`): bit 5 = Ch A strobe/acq enable, bit 4 = Ch B strobe/acq enable, bit 1 = Ch A arm, bit 0 = Ch B arm, bits 7:6 = measurement config. |
-| `0x600C` | `WFM_ADDR_CTR_A` | R | 16-bit waveform address/dot counter for Channel A (`Bank 0 0xAAFE`). |
-| `0x600E` | `WFM_ADDR_CTR_B` | R | 16-bit waveform address/dot counter for Channel B (`Bank 0 0xAAFE`). |
-| `0x6800..0x6803` | `EEPROM_HEAD1_*` | R/W | Sampling Head 1 (Ch 1/2) NMC9306/9346 Microwire EEPROM: `+0` CS (read bit 0 = DO), `+1` SK (clock), `+2` DI (data in), `+3` OE/dir (`Bank 0 0xDF52..0xE187`). |
-| `0x6804..0x6807` | `EEPROM_HEAD2_*` | R/W | Sampling Head 2 (Ch 3/4) NMC9306/9346 Microwire EEPROM: `+0` CS (read `$6800` bit 1 = DO), `+1` SK, `+2` DI, `+3` OE/dir. |
-| `0x6810` | `DIAG_LED_SWITCH_REG` | R/W | **Write**: 8 active-low diagnostic LEDs (`0xFA` ROM test, `0xF9` RAM test, `0xF8` Exec handshake, `0xF6` ROM fail halt, `0xF5` RAM fail scope-loop, `0xF3` handshake fail, `0xFB` test running, `0xFF` all off/pass). **Read**: Active-low board jumpers & head sense (bit 0 = bypass/normal jumper `$4213`, bit 1 = burn-in flag, bit 3 = burn-in loop jumper `$45D2`, bits 7:4 = sampling head presence sense). |
-| `0x6820` | `BOARD_CTRL_6820` | R/W | Auxiliary board/head control register. |
-| `0x6830` | `SYS_CTRL_BANK_REG` | R/W | System control & ROM banking: **bit 7** = ROM Bank Select (`0`=Bank 0, `1`=Bank 1), bit 5 = sys enable (set at reset), bit 4 = Ch B acq IRQ active, bit 3 = Ch A acq IRQ active, bit 2 = FPGA PROG/config mode (set at reset, cleared after bitstream load), bit 1 = cleared in burn-in mode. |
-| `0x6C00` | `EXEC_IRQ_ACK_REG` | W | Write `0x01` to acknowledge/clear incoming TBC/Executive IRQ (raised by TBC write to `0x30200`, `Bank 0 0xAAAD`). |
-| `0x6C10` | `EXEC_INT_REG` | W | Write value to clear TBC arbiter `0x30202` bit 0 (active-low) and assert TBC `INT2` (`Bank 0 0xAEE0`). |
-| `0x6C20` | `MEAS_CTRL_6C20` | W | Measurement system control register. |
-| `0x6C30` | `DOT_FILTER_SLOPE_REG` | W | Dot filter & transition slope register (shadowed in `$41D3`; 4 bits/ch: bit 3 = negative slope flag, bits 2:0 = `7 - filter_code`, `Bank 0 0xAEEB`). |
-| `0x6C40`, `0x6C50` | `STROBE_CTRL_*` | W | Acquisition strobe / timing control registers (`Bank 0 0xA1F2`). |
-| `0x6C60` | `CHB_ACQ_CLR_REG` | W | Write `0x01` to clear/re-arm Channel B acquisition counter (`Bank 0 0x84A3`). |
-| `0x6C70` | `CHA_ACQ_CLR_REG` | W | Write `0x01` to clear/re-arm Channel A acquisition counter (`Bank 0 0x846A`). |
-| `0x7000` | `DIAG_ADC_DATA_START` | R/W | **Write `1`**: Start Diagnostic ADC conversion. **Read**: 8-bit ADC conversion result (`Bank 0 0xAC44`). |
-| `0x7004` | `INPUT_MUX_GAIN_REG` | R/W | Analog input multiplexer & coarse gain: bits 5:3 = Ch A input (`7 - sel`), bits 2:0 = Ch B input (`7 - sel`), bits 7:6 = x2/x20 attenuator/gain stage (`Bank 0 0xAC6C`, `0xACF0`). |
+| `0x6000` | `ACQ_STATUS_FPGA_REG` | R/W | **Read**: `[7:4]` = DPRAM semaphore busy (`0x80`), Exec/TBC IRQ pending (`0x40`), Ch A meas done (`0x20`), Ch B meas done (`0x10`); `[3:0]` = live Measurement System outputs: bit 0 = Ch A raw comparator, bit 1 = Ch A N-dot filter, bit 2 = Ch B raw comparator, bit 3 = Ch B N-dot filter. **Write**: Serial bitstream data port for Xilinx XC2018 FPGA configuration (LSB-first, `Bank 0 0x90EC`). |
+| `0x6004` | `MEAS_TRANS_CNT_REG` | R/W | Measurement transition target count: 4-bit inverted count (`target = 0x0F - nibble`) per channel (`[3:0]` = Ch A, `[7:4]` = Ch B; `Bank 0 0xAEEB`). Reaching `target > 0` matching transitions latches `ACQ_STAT_CHA_DONE`/`CHB_DONE` (`0x20`/`0x10`) and asserts 6809 IRQ if enabled in `0x6830[3]/[4]`. |
+| `0x6008` | `ACQ_CTRL_REG` | R/W | Acquisition & Measurement control (`Bank 0 0xACCA`): bit 7 (`0x80`) = Ch A ungated (`0` = gated by `CHB_DONE`, B→A interleave), bit 6 (`0x40`) = Ch B ungated (`0` = gated by `CHA_DONE`, A→B interleave), bit 5/4 (`0x20`/`0x10`) = Ch A/B measurement strobe enable, bit 3/2 (`0x08`/`0x04`) = Ch A/B 8-bit Flash ADC Waveform RAM capture enable, bit 1/0 = Ch A/B arm. |
+| `0x600C` | `WFM_ADDR_CTR_A` | R/W | 16-bit big-endian Channel A measurement dot counter (incremented per enabled, ungated, non-done strobe; cleared by `0x6C70`, `Bank 0 0xAAFE`). |
+| `0x600E` | `WFM_ADDR_CTR_B` | R/W | 16-bit big-endian Channel B measurement dot counter (incremented per enabled, ungated, non-done strobe; cleared by `0x6C60`, `Bank 0 0xAAFE`). |
+| `0x6800..0x6803` | `EEPROM_HEAD1_*` | R/W | Sampling Head 0 (Ch 1/2 or Ch 5/6) NMC9346 Microwire EEPROM (64×16-bit): `+0` CS (read bit 0 = Head 0 DO, bit 1 = Head 1 DO, idle `1`), `+1` SK (rising edge), `+2` DI, `+3` OE (`Bank 0 0xDF52..0xE187`). 9-bit READ header outputs dummy `0`-bit on DO; **10th SK rising edge** clocks past dummy `0` and presents `D15`. |
+| `0x6804..0x6807` | `EEPROM_HEAD2_*` | R/W | Sampling Head 1 (Ch 3/4 or Ch 7/8) NMC9346 Microwire EEPROM: `+0` CS (read `$6800`/`$6804` bit 1 = DO), `+1` SK, `+2` DI, `+3` OE. |
+| `0x6810` | `DIAG_LED_SWITCH_REG` | R/W | **Write**: 8 active-low diagnostic LEDs (`0xFA` ROM test, `0xF9` RAM test, `0xF8` Exec handshake, `0xF6` ROM fail halt, `0xF5` RAM fail scope-loop, `0xF3` handshake fail, `0xFB` test running, `0xFF` all off/pass). **Read**: Active-low board jumpers `[3:0]` (bit 0 = bypass Exec `$4213`, bit 1 = burn-in ack, bit 3 = burn-in loop `$45D2`) & **SD-xx front-panel `CH 1`/`CH 2` pushbuttons `[7:4]`** (bit 4 = H0 Ch1, bit 5 = H0 Ch2, bit 6 = H1 Ch1, bit 7 = H1 Ch2). |
+| `0x6820` | `BOARD_CTRL_6820` | R/W | **Sampling Head front-panel channel LEDs** (active-high bits `[3:0]`: bit 0 = H0 Ch1, bit 1 = H0 Ch2, bit 2 = H1 Ch1, bit 3 = H1 Ch2). |
+| `0x6830` | `SYS_CTRL_BANK_REG` | R/W | System control & ROM banking: **bit 7** = ROM Bank Select (`0`=Bank 0, `1`=Bank 1), bit 5 = sys enable, **bit 4** (`0x10`) = Ch B meas done IRQ enable, **bit 3** (`0x08`) = Ch A meas done IRQ enable, bit 2 = FPGA PROG/config mode (`1`=load, `0`=run), bit 1 = cleared in burn-in mode. |
+| `0x6C00` | `EXEC_IRQ_ACK_REG` | W | Write to clear incoming TBC/Executive IRQ (`ACQ_STAT_EXEC_IRQ`, `Bank 0 0xAAAD`). |
+| `0x6C10` | `EXEC_INT_REG` | W | Write to clear TBC arbiter `0x30202` bit 0 (active-low) and assert TBC `INT2` (`Bank 0 0xAEE0`). |
+| `0x6C20` | `MEAS_CTRL_6C20` | W | **Software acquisition & measurement strobe pulse** (used for internal calibration & self-tests; samples quiescent `0V` on head inputs, active cal refs on `4..7`). |
+| `0x6C30` | `DOT_FILTER_SLOPE_REG` | R/W | Dot filter & transition slope register (shadowed in `$41D3`; 4 bits/ch: `[3:0]` Ch A, `[7:4]` Ch B): bit 3 = negative slope (`1→0`), bits `[2:0]` = inverted filter length (`N = max(1, 7 - (nib & 7))` consecutive disagreeing dots to flip filter output, `Bank 0 0xAEEB`). |
+| `0x6C40` | `STROBE_CTRL_6C40` | W | Acquisition strobe timing control 0 (`Bank 0 0xA1F2`). |
+| `0x6C50` | `STROBE_CTRL_6C50` | W | **Reset Waveform RAM capture write pointer** (`wfm_ram_idx = 0`, max `0x1400` = 5,120 dots; `Bank 0 0xA1F2`). |
+| `0x6C60` | `CHB_ACQ_CLR_REG` | W | Write to clear Ch B meas done (`0x6000[4]`), Ch B dot counter (`0x600E`), filter state & transition count, and re-evaluate 6809 IRQ (`Bank 0 0x84A3`). |
+| `0x6C70` | `CHA_ACQ_CLR_REG` | W | Write to clear Ch A meas done (`0x6000[5]`), Ch A dot counter (`0x600C`), filter state & transition count, and re-evaluate 6809 IRQ (`Bank 0 0x846A`). |
+| `0x7000` | `DIAG_ADC_DATA_START` | R/W | **Write bit 0 = `1`**: Trigger 8-bit Diagnostic ADC conversion of node selected by `0x700C`. **Read**: 8-bit ADC conversion result (`Bank 0 0xAC44`). |
+| `0x7004` | `INPUT_MUX_GAIN_REG` | R/W | Analog input mux & coarse attenuator (`Bank 0 0xAC6C`, `0xACF0`): `[7:6]` attenuator (**`1` = ×2, `0` = ×20**; bit 6 = Ch A, bit 7 = Ch B); `[5:3]` Ch A input (`7 - sel`), `[2:0]` Ch B input (`7 - sel`): `0..3` = Head 0/1 Subch 0/1, `4` = `+2V`, `5` = `-2V`, `6` = `+16mV`, `7` = `GND`. |
 | `0x7008` | `MISC_ANALOG_CTRL_REG` | R/W | Miscellaneous analog switches & cal source enables (`Bank 0 0xAEBA`). |
-| `0x700C` | `DIAG_ADC_MUX_REG` | W | Selects analog test node routed to Diagnostic ADC (`Bank 0 0xAC44`). |
-| `0x7010` | `DIAG_ADC_STATUS_REG` | R | Bit 0 = Diagnostic ADC conversion complete (`1` = ready, `Bank 0 0xAC44`). |
-| `0x7018`, `0x701A` | `VAR_GAIN_DAC_A/B` | W | 16-bit Variable Gain / Offset DAC latches for Ch A (`$7018`) and Ch B (`$701A`) (`Bank 0 0xAB5E`, `0xACF0`). |
-| `0x7400..0x741C` | `DAC_MUX_AND_LATCHES` | W | Analog Board DAC subsystem: `$7400+n` = DAC mux/control bytes (`0xAEA9`), `$740D`/`$7411` (+2 trigger) = Comparator Ref / Offset DACs (`0xAE8C`), `$7415`/`$7419` (+2 trigger) = Signal Offset / S/H DACs (`0xACAD`), `$7402/$7404/$7408/$741C` = S/H function DAC strobes. |
+| `0x700C` | `DIAG_ADC_MUX_REG` | R/W | Selects 1 of **28 verified analog diagnostic test nodes** routed to Diagnostic ADC (`0x7000`, see Section 4.2). |
+| `0x7010..0x7017` | `DIAG_ADC_STATUS_REG` / `HEAD_CTRL3_DAC_0..3` | R/W | **Read `0x7010`**: Bit 0 = Diagnostic ADC conversion ready (`1` = ready). **Write `0x7010..0x7017`**: 4× 12-bit big-endian Head Control Func 3 DACs (`0x7010/11` = DAC 0, `0x7012/13` = DAC 1, `0x7014/15` = DAC 2, `0x7016/17` = DAC 3; Diag ADC mux `0x04, 0x07, 0x05, 0x06`). |
+| `0x7018`, `0x701A` | `VAR_GAIN_DAC_A/B` | R/W | 16-bit big-endian Variable Gain DACs for Ch A (`0x7018..19`) and Ch B (`0x701A..1B`), unity ~`0x0155`. Read back via Diag ADC mux `0x90`/`0x91` with **×1.2 scaling** (`(val * 12 / 10) >> 4`). |
+| `0x7400..0x741F` | `DAC_MUX_AND_LATCHES` | R/W | **8-bit DACs**: `0x7400/01` Oscor A/B, `0x7402/03` Func 1/2 (TDR Delay), `0x7404..07` misc, `0x7408..0B` Func 4, `0x741C..1F` Func 5. **14-bit latched DACs** (`& 0x3FFF`, midscale `0x2000`, latched on `+2` trigger write): **Signal Offset** Ch A `0x740D..0E` (trig `0x740F`), Ch B `0x7411..12` (trig `0x7413`); **Comparator Ref** Ch A `0x7415..16` (trig `0x7417`), Ch B `0x7419..1A` (trig `0x741B`). |
 
 ---
 
@@ -111,13 +112,41 @@ All ACQM peripherals are memory-mapped into the 6809's 64 KiB address space (no 
 |---|---|---|---|---|
 | **Measurement & A/D Strobe Generator** | A25/A28 `U901` `<13>` | `0x6008`, `0x6C40`, `0x6C50` | Enables Chan A/D A/B (pins 16–17), Meas Comparator A/B (pins 18–19), and LCA `U820` Dot Filters (pins 14–15) (`diag` pp. 500, 504, 527, 545). | U-ref confirmed; discrete/PAL. |
 | **A/D Status & Interrupt Latches** | A25/A28 `U800` (A/D Status), `U1100B`/`U1111`/`U931C`/`U931D` (IRQ latches `<13>`), `U210` (TBC IRQ Latch `<14>`) | `0x6000` (R), `0x6C00`, `0x6C10`, `0x6C60`, `0x6C70` | Dual-port busy, Ch A/B done, TBC/Exec IRQ handshake (`diag` pp. 156, 490, 505, 531, 546). | U-refs confirmed; discrete TTL. |
-| **FIRQ Timer** | A25/A28 `U120` `<12>` | Drives `FIRQ` (`0xFFF6`) | Periodic timer for head-presence debounce & Diag ADC monitor (`diag` p. 499). | U-ref confirmed; commercial P/N not listed. |
-| **Front-Panel LEDs / Switches & Aux/Bank Latches** | A25/A28 `U100` (`0x6810` `<12>`); `0x6820`/`0x6830` `<12>` | `0x6810`, `0x6820`, `0x6830` | Active-low diag LEDs, jumpers, head sense, ROM bank bit 7, XC2018 `PROG` bit 2 (`diag` pp. 489, 500). | `U100` confirmed; `0x6820`/`0x6830` U-refs not listed. |
-| **Diagnostic 8-Bit ADC & Input Muxes** | A24/A27 `U1410` (Diag A/D), `U1400` (Read Buf), `U1300` (Status), `U1401` (Mux Latch), `U1411`/`U1120`/`U1220`/`U1230`/`U1330` (Diag Input Muxes) `<11>` (`670-9364-00`) | `0x7000`, `0x700C`, `0x7010` | Converts ±1 V refs and all analog DAC test nodes (`VCREF`, `VOS`, `VGAIN`, `OSCOR`, `SHTDR`, `TDRDEL`) (`diag` pp. 500–509, 549–557). | U-refs confirmed; commercial ADC/mux P/Ns not listed. |
-| **Analog Front-End, PGAs, 8-Bit Flash ADCs & Comparators** | A24/A27 `U301`/`U100` (Chan Input Mux A/B), `U1501` (Chan Mux Latch), `U430`/`U230` (PGA A/B), `U400`/`U200` (Meas Comp A/B), Chan A/D A/B (8-bit Flash) `<9>`; `U1500` (Head Dig Ctrl `<11>`) | `0x7004`, `0x7008` | Multiplexes 4 head inputs + cal refs (`+2V`, `-2V`, `+16mV`, `GND`) into ×2/×20 PGAs, 8-bit Flash ADCs (±1 V ref), and strobed timing comparators (`070-7041-00` pp. 4-38..39; `diag` pp. 500–537). | U-refs confirmed; commercial P/Ns not listed. |
-| **Variable Gain Dual DAC** | A24/A27 `U1201` (Parts A & B) `<10>` | `0x7018` (Ch A), `0x701A` (Ch B) | Controls PGA A/B continuous gain (`×0.5..×5`) (`diag` pp. 504, 506). | U-ref confirmed; commercial DAC P/N not listed. |
-| **Comparator Ref & Signal Offset 14-Bit DACs** | A24/A27 `U711`/`U710` (Comp Ref A/B), `U811`/`U810` (Signal Offset A/B) `<10>` | `0x740D..0x741B` | 14-bit (`-2.5 V..+2.5 V`) dual-byte loaded DACs (`070-7041-00` p. 4-39; `diag` pp. 508, 525). | U-refs confirmed; commercial DAC P/Ns not listed. |
-| **Oscor, TDR Delay & Sampling Head Control Quad DACs** | A24/A27 `U1200` (a/b=Oscor, c/d=TDR Delay), `U1101` (Blow By), `U1100` (Loop Gain), `U900` (Head Offset), `U1000` (TDR Level) `<10>` | `0x7400..0x741C` | 8-bit quad DACs generating sampling head analog calibration/control voltages (`diag` pp. 509, 549–557). | U-refs confirmed; commercial DAC P/Ns not listed. |
+| **FIRQ Timer** | A25/A28 `U120` `<12>` | Drives `FIRQ` (`0xFFF6`) | **~120 Hz periodic timer** (~16,667 MC6809 E-clock cycles/period at 2 MHz); drives head pushbutton debounce, Diag ADC monitor, and `TIMER_TICK_COUNT` (`diag` p. 499). | U-ref & rate confirmed; commercial P/N not listed. |
+| **Front-Panel LEDs / Switches & Aux/Bank Latches** | A25/A28 `U100` (`0x6810` `<12>`); `0x6820`/`0x6830` `<12>` | `0x6810`, `0x6820`, `0x6830` | `0x6810` W = active-low diag LEDs, R = jumpers `[3:0]` & SD-xx `CH 1`/`CH 2` pushbuttons `[7:4]`; `0x6820` = SD-xx head channel LEDs `[3:0]`; `0x6830` = ROM bank `[7]`, Ch A/B IRQ en `[4:3]`, XC2018 `PROG` `[2]` (`diag` pp. 489, 500). | `U100` confirmed; `0x6820`/`0x6830` U-refs not listed. |
+| **Diagnostic 8-Bit ADC & Input Muxes** | A24/A27 `U1410` (Diag A/D), `U1400` (Read Buf), `U1300` (Status), `U1401` (Mux Latch), `U1411`/`U1120`/`U1220`/`U1230`/`U1330` (Diag Input Muxes) `<11>` (`670-9364-00`) | `0x7000`, `0x700C`, `0x7010` | Converts 28 verified analog test nodes: +Ref (`0x30`), -Ref (`0x38`), `VCREF`, `VOS`, `VGAIN` (×1.2), `OSCOR`, Head Func 1–5 DACs (`diag` pp. 500–509, 549–557). | U-refs & 28-ch mux confirmed; commercial ADC/mux P/Ns not listed. |
+| **Analog Front-End, PGAs, 8-Bit Flash ADCs & Comparators** | A24/A27 `U301`/`U100` (Chan Input Mux A/B), `U1501` (Chan Mux Latch), `U430`/`U230` (PGA A/B), `U400`/`U200` (Meas Comp A/B), Chan A/D A/B (8-bit Flash) `<9>`; `U1500` (Head Dig Ctrl `<11>`) | `0x7004`, `0x7008` | Multiplexes 4 head inputs + cal refs (`+2V`, `-2V`, `+16mV`, `GND`) into ×2/×20 PGAs (`0x7004[7:6]`: `1`=×2, `0`=×20), 8-bit Flash ADCs (Ch B at `0x0002+2i`, Ch A at `0x0003+2i`), and strobed timing comparators (`070-7041-00` pp. 4-38..39; `diag` pp. 500–537). | U-refs confirmed; commercial P/Ns not listed. |
+| **Variable Gain Dual DAC & 12-Bit Head Func 3 DACs** | A24/A27 `U1201` (Parts A & B) `<10>` | `0x7018` (Ch A), `0x701A` (Ch B); `0x7010..0x7017` (W) | `0x7018`/`0x701A`: PGA A/B variable gain (unity ~`0x0155`, Diag ADC mux `0x90`/`0x91` ×1.2); `0x7010..0x7017` W: 4× 12-bit Head Control Func 3 DACs (`diag` pp. 504, 506). | U-ref confirmed; commercial DAC P/N not listed. |
+| **Signal Offset & Comparator Ref 14-Bit DACs** | A24/A27 `U811`/`U810` (Signal Offset A/B), `U711`/`U710` (Comp Ref A/B) `<10>` | `0x740D..0x7413` (Sig Offs), `0x7415..0x741B` (Comp Ref) | 14-bit (`& 0x3FFF`, midscale `0x2000`) dual-byte loaded DACs latched on `+2` trigger write (`0x740F`/`0x7413`, `0x7417`/`0x741B`; `070-7041-00` p. 4-39; `diag` pp. 508, 525). | U-refs & exact addresses confirmed. |
+| **Oscor, TDR Delay & Sampling Head Control Quad DACs** | A24/A27 `U1200` (a/b=Oscor, c/d=TDR Delay), `U1101` (Blow By), `U1100` (Loop Gain), `U900` (Head Offset), `U1000` (TDR Level) `<10>` | `0x7400..0x741F` | 8-bit quad DACs (`0x7400/01` Oscor, `0x7402/03` Func 1/2, `0x7404..07`, `0x7408..0B` Func 4, `0x741C..1F` Func 5; `diag` pp. 509, 549–557). | U-refs confirmed; commercial DAC P/Ns not listed. |
+
+### 4.2 Verified Peripheral Behaviors (101-Test Non-Bypass Emulator Bring-Up)
+
+1. **28-Channel Diagnostic ADC Mux (`0x700C` → `0x7000`)**:
+   - `0x00..0x03`: 8-bit Head Control Func 5 DACs (`0x741C..0x741F`)
+   - `0x04, 0x07, 0x05, 0x06`: 12-bit Head Control Func 3 DACs 0, 1, 2, 3 (`0x7010..0x7017` write, read as `val >> 4`)
+   - `0x08..0x0B`: 8-bit Head Control Func 4 DACs (`0x7408..0x740B`)
+   - `0x0C..0x0F`: 8-bit DACs `0x7404..0x7407`
+   - `0x12`, `0x13`: 8-bit DACs `0x7403` (Func 2 / TDR Delay B) and `0x7402` (Func 1 / TDR Delay A)
+   - `0x18`, `0x19`: 8-bit Oscor DACs Ch A (`0x7400`) and Ch B (`0x7401`)
+   - `0x28`, `0x29`: 14-bit Comparator Ref DACs Ch A (`0x7415..16`, trig `0x7417`) and Ch B (`0x7419..1A`, trig `0x741B`) as `val >> 6`
+   - `0x2A`, `0x2B`: 14-bit Signal Offset DACs Ch A (`0x740D..0E`, trig `0x740F`) and Ch B (`0x7411..12`, trig `0x7413`) as `val >> 6`
+   - `0x30`, `0x38`: `+Ref` (`0xB3`, pass window `0xA1..0xC5`) and `-Ref` (`0x4D`, pass window `0x3B..0x5F`) calibration rails
+   - `0x90`, `0x91`: Ch A/B Variable Gain DAC (`0x7018`/`0x701A`) feedback with **×1.2 scaling**: `min(255, (val * 12 / 10) >> 4)`
+2. **Acquisition Capture Path & Analog Digitization**:
+   - Writing `0x6C50` resets the Waveform RAM capture index (`wfm_ram_idx = 0`, max `0x1400` = 5,120 dots).
+   - Writing `0x6C20` (`MEAS_CTRL_6C20`) pulses a software acquisition/measurement strobe (head sampling bridge quiescent `0V`; cal refs active); TBC hardware strobes sample live head signals `V(t)`.
+   - When `ACQ_CTRL_REG` (`0x6008`) bits `[3:2]` are set, each strobe writes **Ch B** (`0x04`) to even byte `0x0002 + 2*i` and **Ch A** (`0x08`) to odd byte `0x0003 + 2*i`, then increments `i`.
+   - 8-bit Flash ADC transfer function (clamped `0x00..0xFF`, `atten_mult = 1` if `0x7004[6+ch]=1` [×2] else `10` [×20]):
+     `ADC = 128 + (vin * 125 + (sig_offs - 0x2000) / 32) * (var_gain / 0x0155) * atten_mult - (oscor - 0x80) * (110 / 255)`
+3. **Measurement System (`U820` XC2018)**:
+   - On each strobe, raw comparator outputs `sig_dac > comp_ref_dac[ch]` (where `sig_dac = 0x2000 + vin * 0x1E7A / 2`) update `0x6000` bits `0` (Ch A) and `2` (Ch B).
+   - If enabled (`0x6008` bit `0x20`/`0x10`), ungated (`0x6008` bit `0x80` for Ch A or `CHB_DONE` in B→A mode; bit `0x40` for Ch B or `CHA_DONE` in A→B mode), and not already done, `U820` increments `WFM_ADDR_CTR_A/B` (`0x600C`/`0x600E`) and feeds the N-dot debounce filter (`0x6C30`: `N = max(1, 7 - (nib & 7))`, output on `0x6000` bits `1`/`3`).
+   - Each debounced transition matching the slope bit (`0x6C30` bit 3: `0` = rising `0→1`, `1` = falling `1→0`) increments the transition counter until reaching `0x0F - (0x6004 nibble)`, latching `ACQ_STAT_CHA_DONE`/`CHB_DONE` (`0x20`/`0x10`) and asserting 6809 `IRQ` if `0x6830` bit `0x08`/`0x10` is set.
+   - Writing `0x6C70` (Ch A) or `0x6C60` (Ch B) clears the done flag, resets `0x600C`/`0x600E` to `0`, clears filter/transition state, and re-evaluates `IRQ`.
+4. **Sampling Head Front-Panel & NMC9346 EEPROM Timing**:
+   - `0x6810` read bits `[7:4]` are active-low SD-xx `CH 1`/`CH 2` pushbuttons; `0x6820` bits `[3:0]` are active-high head channel LEDs.
+   - `0x6800..0x6807` NMC9346 READ: after 9 `SK` rising edges (`1` + `10` + 6-bit addr), `DO` outputs a dummy `0`-bit; the **10th `SK` rising edge** clocks past the dummy `0` and presents `D15`, followed by `D14..D0`.
 
 ---
 
@@ -128,8 +157,8 @@ All ACQM peripherals are memory-mapped into the 6809's 64 KiB address space (no 
 | `RSVD` | `0xFFF0` | `0x3F3F` | — | — | Unused (`0x3F` fill) |
 | `SWI3` | `0xFFF2` | `0x8145` (`RTI`) | — | — | Unused (immediate return) |
 | `SWI2` | `0xFFF4` | `0x8145` (`RTI`) | — | — | Unused (immediate return) |
-| `FIRQ` | `0xFFF6` | `0x814A` (`PSHS A,B,DP,X,Y,U; JSR; PULS; RTI`) | `0x83F1` (`firq_handler`) | Far-call ID 0 -> Bank 0 `0x83F1` | Periodic timer / sampling head presence debounce (`0xAAB4`), diagnostic ADC monitor (`0x9991`), status flush (`0x9AC1`). |
-| `IRQ` | `0xFFF8` | `0x8152` (`JSR; RTI`) | `0x8426` (`irq_handler`) | Far-call ID 1 -> Bank 0 `0x8426` (hooked to `0x8D12` during boot handshake) | Handles Ch A acq done (`$6000` bit 5), Ch B acq done (`$6000` bit 4), TBC/timer tick (`$6000` bit 6), and incoming Executive IPC commands (`$2BA4 != 0` -> `0x9B01`). |
+| `FIRQ` | `0xFFF6` | `0x814A` (`PSHS A,B,DP,X,Y,U; JSR; PULS; RTI`) | `0x83F1` (`firq_handler`) | Far-call ID 0 -> Bank 0 `0x83F1` | Periodic ~120 Hz timer (`U120`, ~16,667 cycles @ 2 MHz): `TIMER_TICK_COUNT++`, SD-xx pushbutton debounce (`0xAAB4`), diagnostic ADC monitor (`0x9991`), status flush (`0x9AC1`). |
+| `IRQ` | `0xFFF8` | `0x8152` (`JSR; RTI`) | `0x8426` (`irq_handler`) | Far-call ID 1 -> Bank 0 `0x8426` (hooked to `0x8D12` during boot handshake) | Handles Ch A/B meas done (`$6000` bits `0x20`/`0x10`, gated by `$6830` bits `0x08`/`0x10`), Executive IRQ (`$6000` bit `0x40`), and incoming Executive IPC commands (`$2BA4 != 0` -> `0x9B01`). |
 | `SWI` | `0xFFFA` | `0x8146` (`JSR; RTI`) | `0x85A2` -> `0x9629` | Far-call ID 22 -> Bank 0 `0x85A2` | Fatal trap: blinks all 8 LEDs on `$6810` forever (`fatal_blink_leds`). |
 | `NMI` | `0xFFFC` | `0x8156` (`JSR; RTI`) | `0x8582` (`nmi_handler`) | Far-call ID 2 -> Bank 0 `0x8582` | Urgent status flush (`0x9AC1`) / emergency stop. |
 | `RESET` | `0xFFFE` | `0x82EF` | `0x82EF` -> POST -> Bank 1 `0x8B66` | `0x82EF` -> POST -> Bank 1 `0x8B66` | Hardware reset, ROM Fletcher-16 check, RAM walking-1 & march tests, far-call table copy, jump to `main()` in Bank 1. |

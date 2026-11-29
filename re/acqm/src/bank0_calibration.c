@@ -72,7 +72,8 @@ static void cal_poll_delay(void)
 
 /**
  * @brief Acquire calibration comparator transition count for channel `ch`
- *        at current DAC settings by pulsing strobe registers ($6C40/$6C50).
+ *        at current DAC settings by pulsing strobe registers ($6C40/$6C50, where
+ *        $6C50 resets the Waveform RAM capture pointer; software strobes use $6C20).
  * @addr  Bank 0 @ 0xDE69
  */
 static int16_t cal_sample_comparator(uint8_t ch, uint16_t n_strobes)

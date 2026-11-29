@@ -16,19 +16,38 @@
  *   with sampling heads). The TBC synthesizes precision picosecond-resolution
  *   sampling strobes using:
  *     1. A dual-DAC Voltage-Controlled Oscillator (VCO):
- *          - Coarse Frequency DAC (8-bit,  PCS0+0x26, 0x00..0xFF)
- *          - Fine Frequency DAC   (12-bit, PCS0+0x24, 0x000..0xFFF)
- *          - Temperature Comp / Trigger Delay Adj DAC (PCS0+0x36)
- *     2. A 3-channel 24-bit Digital Delay Pipeline serially shifted via PCS0+0x1C:
- *          - Channel 0 (sel 0x003): Dot Delay (per-sample increment)
- *          - Channel 1 (sel 0x103): Initial Dot Delay (trigger-to-first-dot)
- *          - Channel 2 (sel 0x203): Holdoff upper bits (low 6 bits in PCS0+0x28[7:2])
- *     3. A 256-entry 12-bit Ramp Linearization / Correction Table:
- *          - Address at PCS0+0x18 (0..255), 12-bit data at PCS0+0x1E,
- *            write strobe at PCS0+0x40.
- *     4. Dual 80186 Hardware Timers (Timer 0 & Timer 1) used in tandem during
- *        calibration: Timer 0 counts external VCO/strobe pulses while Timer 1
- *        provides the precision measurement gate window.
+ *          - Coarse Frequency DAC (8-bit,  PCS0+0x26, 0x00..0xFF, U1220)
+ *          - Fine Frequency DAC   (12-bit, PCS0+0x24, 0x000..0xFFF, U1121)
+ *          - Temperature Comp DAC (8-bit,  PCS0+0x36, default 0xB4, U1220)
+ *          - Trigger Delay Adj DAC(12-bit, PCS0+0x2C, centered 0x800, U1120)
+ *     2. Slow Programmable Delay Generator (U1250) serial/LUT pipeline:
+ *          - 3 shadow registers selected by STROBE_CTRL (0x3001C) bits [9:8]
+ *            (parallel load via 0x3002E, MSB-first serial R/W via 0x30048):
+ *              0 = Dot Delay (48-bit), 1 = Initial Dot Delay (48-bit),
+ *              2 = Holdoff (24-bit; low 6 bits + Variable Holdoff DAC in 0x30028).
+ *          - Active counters: 48-bit pdg_cnt40 (0x30040), 24-bit pdg_cnt42 (0x30042),
+ *            24-bit pdg_cnt44 (0x30044), loaded from shadows by writing 0x30046
+ *            (0x30028 also loads pdg_cnt40 from Initial Dot Delay shadow).
+ *          - 4x8-bit serial/parallel pipeline readback at 0x3004A (bits [4:1] data,
+ *            bit 5/6 = active-low TC for pdg_cnt42/pdg_cnt44).
+ *     3. 256-entry Ramp Linearization / Correction LUTs indexed by (pdg_cnt40 >> 10) & 0xFF:
+ *          - 256x8 Slope LUT (U1150/U1151) written via PCS0+0x18
+ *          - 256x12 Position LUT (U950/U951/U1050) written via PCS0+0x1E
+ *          - Writing PCS0+0x40 with ctrl[2:0]==7 adds Dot Delay shadow to pdg_cnt40;
+ *            ctrl[1:0]==3 latches LUT outputs into pipe_latch[1..3] & clocks EXT Timer 0.
+ *     4. U841 8:1 Analog Mux (0x3001C[6:4]) + U750 10-bit Calibration ADC:
+ *          - Channels: 0=VCO Temp, 1=DADJ, 2=ANSLOP, 3=ANDLY, 4=TRIG_LVL, 5=MVCO, 6=VCO_FINE.
+ *          - Read 0x3002E triggers conversion & resets read phase; poll 0x30010[12]
+ *            (ADC_BUSY); read 0x3002C twice: 1st=[7:0]=adc[9:2], 2nd=[7:6]=adc[1:0].
+ *     5. Dual EXT-mode 80186 Timers (Timer 0 & Timer 1) + 8-bit hardware prescalers:
+ *          - Prescalers read at 0x30024 (Timer 0, cleared on T0CNT write) and
+ *            0x30026 (Timer 1, cleared on T1CNT write).
+ *          - Mode 1 (0x30022 bit 1=0): 1 MHz ref clocks EXT Timer 1; while T1 gate
+ *            (RIU=1) is open, (T0CNT<<8)|tmr0_prescale counts VCO ticks.
+ *          - Mode 2 (0x3001C[15:14]!=0): Strobe / Ref Clocks (T2341, 0x2F040 selects
+ *            1 MHz vs 100 kHz) clock EXT Timer 0; while T0 gate is open, either
+ *            (T1CNT<<8)|tmr1_prescale counts VCO ticks (calibration) or ACQM/ACQM2
+ *            Flash ADCs are pulsed at dot norm_t = T0CNT / T0CMPB (live acquisition).
  */
 
 #include "hw_regs.h"
@@ -152,20 +171,25 @@ void corct_table_load_linear(void)
  * ============================================================================ */
 
 /**
- * @brief Read the 10-bit Calibration / Strobe Sense ADC via PCS0+0x2C
+ * @brief Read the U750 10-bit Calibration / Strobe Sense ADC via PCS0+0x2E / PCS0+0x2C
  *
- * Waits 1 ms, polls PCS0+0x10 bit 12 (ADC_BUSY) until clear, and unpacks the
- * 10-bit ADC result from PCS0+0x2C:
- *   bits [7:0] = upper 8 bits (multiplied by 4)
- *   bits [7:6] = lower 2 bits (shifted right by 6)
+ * Caller selects the U841 8:1 analog mux channel in STROBE_CTRL (0x3001C) bits [6:4]
+ * (0=VCO Temp, 1=DADJ, 2=ANSLOP, 3=ANDLY, 4=TRIG_LVL, 5=MVCO, 6=VCO_FINE) and reads
+ * PCS0+0x2E (0x3002E) to trigger a conversion and reset the two-read phase to 0.
+ * After waiting 1 ms and polling PCS0+0x10 bit 12 (ADC_BUSY) until clear, two
+ * consecutive reads of PCS0+0x2C return:
+ *   1st read (phase 0): bits [7:0] = adc[9:2]
+ *   2nd read (phase 1): bits [7:6] = adc[1:0]
+ * Combined 10-bit value: ((r1 & 0x00FFU) << 2) | ((r2 >> 6) & 0x0003U).
  */
 uint16_t cal_adc_read(void)
 {
     delay_ms(1);
     while ((g_pcs0->exec_ctrl_sts & EXEC_CTRL_ADC_BUSY) != 0) {
     }
-    uint16_t raw = g_pcs0->ramp_dac_adc;
-    return ((raw & 0x00FFU) << 2) | ((raw >> 6) & 0x0003U);
+    uint16_t msb = g_pcs0->ramp_dac_adc;
+    uint16_t lsb = g_pcs0->ramp_dac_adc;
+    return ((msb & 0x00FFU) << 2) | ((lsb >> 6) & 0x0003U);
 }
 
 /* ============================================================================

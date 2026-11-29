@@ -264,7 +264,7 @@ void init_cal_state(void)
 static void ipc_cmd_01_start_acq(void *buf)       { uint16_t *p = (uint16_t *)buf; set_acq_ctrl_bits((uint8_t)p[1], 1u); } /* 0x9C99 */
 static void ipc_cmd_02_set_gain(void *buf)        { uint16_t *p = (uint16_t *)buf; set_gain_stage_and_dac((uint8_t)p[1], (uint8_t)p[2], p[2]); } /* 0xA254 */
 static void ipc_cmd_03_set_comp_ref(void *buf)    { uint16_t *p = (uint16_t *)buf; write_comp_ref_dac((uint8_t)p[1], p[2]); } /* 0xA479 */
-static void ipc_cmd_04_set_strobe(void *buf)      { uint16_t *p = (uint16_t *)buf; STROBE_CTRL_6C40 = (uint8_t)p[0]; STROBE_CTRL_6C50 = (uint8_t)p[0]; } /* 0xA1F2 */
+static void ipc_cmd_04_set_strobe(void *buf)      { uint16_t *p = (uint16_t *)buf; STROBE_CTRL_6C40 = (uint8_t)p[0]; STROBE_CTRL_6C50 = (uint8_t)p[0]; } /* 0xA1F2 (0x6C50 resets Wfm RAM ptr) */
 static void ipc_cmd_05_reset_acq(void *buf)       { (void)buf; acq_reset_channels(); } /* 0xA027 */
 static void ipc_cmd_06_config_ch(void *buf)       { uint16_t *p = (uint16_t *)buf; set_input_mux((uint8_t)p[1], (uint8_t)p[2]); set_var_gain_dac((uint8_t)p[1], p[3]); } /* 0xA083 */
 static void ipc_cmd_07_config_meas(void *buf)     { uint16_t *p = (uint16_t *)buf; set_meas_filter_slope((uint8_t)p[1], (int8_t)p[2]); write_comp_ref_dac((uint8_t)p[1], p[3]); } /* 0xA168 */
@@ -290,7 +290,7 @@ static void ipc_cmd_1A_head_func_3(void *buf)     { uint16_t *p = (uint16_t *)bu
 static void ipc_cmd_1B_head_func_2(void *buf)     { uint16_t *p = (uint16_t *)buf; write_dac_mux(0x03u, (uint8_t)p[1]); } /* 0xA5E1 */
 static void ipc_cmd_1C_read_diag_adc(void *buf)   { uint16_t *p = (uint16_t *)buf; (void)read_diag_adc((uint8_t)p[1]); } /* 0xA9AC */
 static void ipc_cmd_1D_set_misc_analog(void *buf) { uint16_t *p = (uint16_t *)buf; set_misc_analog_bits((uint8_t)p[1], (uint8_t)p[2]); } /* 0xAA6D */
-static void ipc_cmd_1E_set_board_ctrl(void *buf)  { uint16_t *p = (uint16_t *)buf; BOARD_CTRL_6820 = (uint8_t)p[1]; } /* 0xAA93 */
+static void ipc_cmd_1E_set_board_ctrl(void *buf)  { uint16_t *p = (uint16_t *)buf; BOARD_CTRL_6820 = (uint8_t)p[1]; } /* 0xAA93 (0x6820[3:0] = SD-xx head channel LEDs) */
 static void ipc_cmd_1F_head_dac_cfg(void *buf)    { uint16_t *p = (uint16_t *)buf; set_head_strobe_dac((uint8_t)p[1], p[2]); } /* 0xA64B */
 static void ipc_cmd_20_set_var_gain(void *buf)    { uint16_t *p = (uint16_t *)buf; set_var_gain_dac((uint8_t)p[1], p[2]); } /* 0xA34A */
 static void ipc_cmd_21_set_oscor(void *buf)       { uint16_t *p = (uint16_t *)buf; set_oscor_dac((uint8_t)p[1], p[2]); } /* 0xA3ED */
@@ -391,7 +391,12 @@ void ipc_rx_isr(void)
  * Hardware Interrupt Handlers (Bank 0: 0x83F1, 0x8426, 0x8582, 0x85A2)
  * ========================================================================= */
 
-/** @brief FIRQ handler: periodic timer, diag ADC monitor, head debounce, flush. @ Bank 0 0x83F1 (ID 0) */
+/**
+ * @brief FIRQ handler (driven by U120 ~120 Hz periodic timer, ~16,667 6809 cycles/period at 2 MHz):
+ *        increments TIMER_TICK_COUNT, runs Diag ADC monitor, debounces SD-xx front-panel
+ *        CH 1/CH 2 pushbuttons (0x6810[7:4]), and flushes deferred Executive status.
+ * @addr  Bank 0 @ 0x83F1 (ID 0)
+ */
 void firq_handler(void)
 {
     firq_periodic_tick();
@@ -406,7 +411,12 @@ void firq_handler(void)
     ipc_flush_status();
 }
 
-/** @brief IRQ handler: Ch A/B acq completion, timer tick, incoming Exec IPC RX. @ Bank 0 0x8426 (ID 1) */
+/**
+ * @brief IRQ handler: handles U820 Ch A/B measurement done (0x6000 bits 0x20/0x10,
+ *        enabled by 0x6830 bits 0x08/0x10, cleared along with 0x600C/0x600E dot counters
+ *        via 0x6C70/0x6C60), Executive IRQ (0x6000 bit 0x40), and incoming Exec IPC RX.
+ * @addr  Bank 0 @ 0x8426 (ID 1)
+ */
 void irq_handler(void)
 {
     uint8_t status = read_acq_status();

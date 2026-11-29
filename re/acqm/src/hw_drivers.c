@@ -28,14 +28,22 @@ void exec_int_trigger(uint8_t val)
     EXEC_INT_REG = val;
 }
 
-/** @brief Read raw Acquisition / IRQ status register 0x6000. @ Bank 0 0xAB58 (ID 11) */
+/**
+ * @brief Read raw Acquisition / IRQ & Measurement status register 0x6000.
+ *        Bits [7:4] = DPRAM busy, Exec IRQ, Ch A done, Ch B done;
+ *        Bits [3:0] = live Ch B filter, Ch B raw comp, Ch A filter, Ch A raw comp.
+ * @addr  Bank 0 @ 0xAB58 (ID 11)
+ */
 uint8_t read_acq_status(void)
 {
     return ACQ_STATUS_FPGA_REG;
 }
 
 /**
- * @brief Set or clear bits in ACQ_CTRL_REG (0x6008).
+ * @brief Set or clear bits in ACQ_CTRL_REG (0x6008):
+ *        [7:6] = Ch A/B interleave gating (0x80=Ch A ungated / B->A, 0x40=Ch B ungated / A->B),
+ *        [5:4] = Ch A/B measurement strobe enable, [3:2] = Ch A/B Flash ADC Wfm RAM capture,
+ *        [1:0] = Ch A/B arm.
  * @addr  Bank 0 @ 0xACCA (ID 12)
  */
 void set_acq_ctrl_bits(uint8_t mask, uint8_t enable)
@@ -88,8 +96,10 @@ uint16_t read_wfm_dot_count(uint8_t ch)
  * ========================================================================= */
 
 /**
- * @brief Select analog input source (0..7, inverted in hardware) for channel `ch`
+ * @brief Select analog input source (0..7, written inverted as 7 - sel) for channel `ch`
  *        (0 = Ch A in bits 5:3, 1 = Ch B in bits 2:0) in INPUT_MUX_GAIN_REG (0x7004).
+ *        Codes: 0..3 = Head 0/1 Subch 0/1, 4 = +2V, 5 = -2V, 6 = +16mV, 7 = GND.
+ *        Bits [7:6] control x2/x20 attenuator (1 = x2, 0 = x20; bit 6 = Ch A, bit 7 = Ch B).
  * @addr  Bank 0 @ 0xAC6C (ID 13)
  */
 void set_input_mux(uint8_t ch, uint8_t input_sel)
@@ -102,8 +112,10 @@ void set_input_mux(uint8_t ch, uint8_t input_sel)
 }
 
 /**
- * @brief Write 16-bit Signal Offset DAC for channel `ch` (0=Ch A $7415, 1=Ch B $7419)
- *        and pulse the latch trigger register (+2).
+ * @brief Write 14-bit latched Signal Offset DAC (masked & 0x3FFF, midscale 0x2000)
+ *        for channel `ch` (0 = Ch A $740D..0E, 1 = Ch B $7411..12) and pulse
+ *        the +2 latch trigger register ($740F / $7413).
+ *        Read back via Diag ADC mux 0x2A (Ch A) / 0x2B (Ch B) as (dac >> 6).
  * @addr  Bank 0 @ 0xACAD
  */
 void write_sig_offset_dac(uint8_t ch, uint16_t dac_code)
@@ -118,8 +130,10 @@ void write_sig_offset_dac(uint8_t ch, uint16_t dac_code)
 }
 
 /**
- * @brief Write 16-bit Comparator Reference DAC for channel `ch` (0=Ch A $740D, 1=Ch B $7411)
- *        and pulse the latch trigger register (+2).
+ * @brief Write 14-bit latched Comparator Reference DAC (masked & 0x3FFF, midscale 0x2000)
+ *        for channel `ch` (0 = Ch A $7415..16, 1 = Ch B $7419..1A) and pulse
+ *        the +2 latch trigger register ($7417 / $741B).
+ *        Read back via Diag ADC mux 0x28 (Ch A) / 0x29 (Ch B) as (dac >> 6).
  * @addr  Bank 0 @ 0xAE8C
  */
 void write_comp_ref_dac(uint8_t ch, uint16_t dac_code)
@@ -134,7 +148,9 @@ void write_comp_ref_dac(uint8_t ch, uint16_t dac_code)
 }
 
 /**
- * @brief Write byte to DAC/Sampling-Head control mux at 0x7400 + offset.
+ * @brief Write byte to 8-bit DAC register block at 0x7400 + offset (0x7400..0x741F):
+ *        0x00/01 = Oscor A/B, 0x02/03 = Func 1/2 (TDR Delay), 0x04..07,
+ *        0x08..0B = Func 4, 0x1C..1F = Func 5.
  * @addr  Bank 0 @ 0xAEA9 (ID 17)
  */
 void write_dac_mux(uint8_t offset, uint8_t val)
@@ -143,8 +159,12 @@ void write_dac_mux(uint8_t offset, uint8_t val)
 }
 
 /**
- * @brief Configure Measurement System transition count (0x6004) and dot filter /
- *        slope register (0x6C30, shadowed in 0x41D3) for channel `ch` (0=A, 1=B).
+ * @brief Configure Measurement System (XC2018 U820) transition count (0x6004) and
+ *        N-dot debounce filter / slope register (0x6C30, shadowed in 0x41D3) for `ch` (0=A, 1=B).
+ *        0x6004 stores inverted target (0x0F - mag); reaching target latches ACQ_STAT_CHA/B_DONE
+ *        (0x20/0x10) and asserts 6809 IRQ if enabled in 0x6830[3]/[4].
+ *        0x6C30 stores filter length (max(1, 7 - (nib & 7)) consecutive disagreeing dots)
+ *        and bit 3 = negative transition slope (1->0).
  * @param ch     Channel index (0 = Ch A low nibble, 1 = Ch B high nibble)
  * @param slope  Signed transition count (negative sets bit 3 of dot-filter nibble)
  * @addr  Bank 0 @ 0xAEEB (ID 18)
@@ -176,8 +196,10 @@ void set_meas_filter_slope(uint8_t ch, int8_t slope)
  * ========================================================================= */
 
 /**
- * @brief Select analog diagnostic node `mux_ch`, trigger 8-bit Diagnostic A/D
- *        conversion, poll DIAG_ADC_STATUS_REG bit 0, and return result.
+ * @brief Select analog diagnostic node `mux_ch` (28-channel DIAG_ADC_MUX_REG 0x700C;
+ *        see DIAG_MUX_* in hw_regs.h, including +Ref 0x30 [~0xB3], -Ref 0x38 [~0x4D],
+ *        and x1.2 Var Gain DAC feedback 0x90/0x91), trigger 8-bit Diagnostic A/D
+ *        conversion (0x7000 bit 0), poll 0x7010 bit 0, and return 8-bit result.
  * @addr  Bank 0 @ 0xAC44
  */
 uint8_t read_diag_adc(uint8_t mux_ch)
@@ -192,8 +214,9 @@ uint8_t read_diag_adc(uint8_t mux_ch)
 }
 
 /**
- * @brief Read raw sampling head presence bits from 0x3C4A table and
- *        DIAG_LED_SWITCH_REG (0x6810) bits 7:4 (active-low).
+ * @brief Read raw sampling head front-panel pushbutton / sense bits from 0x3C4A table
+ *        and DIAG_LED_SWITCH_REG (0x6810) bits [7:4] (active-low SD-xx CH 1/CH 2 buttons:
+ *        bit 4 = H0 Ch1, bit 5 = H0 Ch2, bit 6 = H1 Ch1, bit 7 = H1 Ch2).
  * @addr  Bank 0 @ 0xABF9
  */
 uint8_t read_head_sense_raw(void)
@@ -247,8 +270,11 @@ static void eeprom_shift_out(uint8_t head, uint16_t word, uint8_t nbits,
 }
 
 /**
- * @brief Clock in 16 bits MSB-first from Sampling Head EEPROM DO line
- *        (read via 0x6800 bit `head` -> mask `head + 1`).
+ * @brief Clock in 16 bits MSB-first from Sampling Head NMC9346 EEPROM DO line
+ *        (read via 0x6800/0x6804 bit `head` -> mask `head + 1`, idle high).
+ *        Microwire 10th-clock dummy-zero timing: after the 9-bit READ header,
+ *        DO outputs a dummy 0-bit; the 10th SK rising edge clocks past the dummy 0
+ *        and presents D15 (MSB), followed by D14..D0 on the next 15 SK rising edges.
  * @addr  Bank 0 @ 0xE0E0
  */
 static uint16_t eeprom_shift_in16(uint8_t head)
@@ -258,7 +284,7 @@ static uint16_t eeprom_shift_in16(uint8_t head)
     uint16_t result = 0;
 
     reg[3] = 1u; /* OE = 1 */
-    reg[1] = 0u; reg[1] = 1u; reg[1] = 0u; /* Dummy clock for Microwire 0-bit */
+    reg[1] = 0u; reg[1] = 1u; reg[1] = 0u; /* 10th SK rising edge: clocks past Microwire dummy 0-bit -> presents D15 */
 
     for (uint8_t i = 0; i < 16; i++) {
         reg[1] = 0u;
@@ -338,7 +364,11 @@ void set_led_pattern(uint8_t pat)
     DIAG_LED_SWITCH_REG = pat;
 }
 
-/** @brief Program 16-bit Variable Gain DAC ($7018 Ch A / $701A Ch B). @ Bank 0 0xAB5E */
+/**
+ * @brief Program 16-bit Variable Gain DAC ($7018 Ch A / $701A Ch B; unity ~0x0155).
+ *        Read back via Diag ADC mux 0x90/0x91 with x1.2 scaling: (val * 12 / 10) >> 4.
+ * @addr  Bank 0 @ 0xAB5E
+ */
 void set_var_gain_dac(uint8_t ch, uint16_t dac_code)
 {
     if (ch == 0u) {
@@ -348,7 +378,11 @@ void set_var_gain_dac(uint8_t ch, uint16_t dac_code)
     }
 }
 
-/** @brief Program coarse attenuator ($7004[7:6]) and variable gain DAC. @ Bank 0 0xACF0 (ID 14) */
+/**
+ * @brief Program coarse attenuator ($7004[7:6]: 1=x2, 0=x20; bit 6=Ch A, bit 7=Ch B)
+ *        and 16-bit Variable Gain DAC ($7018/$701A).
+ * @addr  Bank 0 @ 0xACF0 (ID 14)
+ */
 void set_gain_stage_and_dac(uint8_t ch, uint8_t stage, uint16_t dac_code)
 {
     uint8_t reg = INPUT_MUX_GAIN_REG & (uint8_t)~0xC0u;

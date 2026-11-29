@@ -4,13 +4,14 @@
  *        and Interrupt Service Routine Handlers.
  *
  * Covers:
- *   - GPIB IEEE-488 Controller (TI TMS9914A @ 0x4100..0x410E) — F523, F576
- *   - RS-232 Serial DUART (Signetics SCN2681 @ 0x4200..0x421E) — F069:00C9, F4AC, F706
- *   - Front-Panel Rotary Encoders (0x202C/0x202E) — F736
- *   - Centronics Hardcopy Parallel Port (0x6200..0x6206) — F5CD
- *   - Waveform Capture/Acquisition (WCA @ 0x1800..0x1980) — F1D1
- *   - Display Subsystem & IPC Bus (0x0A00..0x0A22) — F5F3, F78E, F2EB
- *   - Auxiliary Hardware Status Interrupt (0x3720) — F74C
+ *   - GPIB IEEE-488 Controller (TI TMS9914A @ 0x4100..0x410E, INT 0x3A) — F523, F576
+ *   - RS-232 Serial DUART (Signetics SCN2681 @ 0x4200..0x421E, INT 0x3C/0x3D) — F069:00C9, F4AC, F706
+ *   - Front-Panel Rotary Encoders (VF4157RC SDI ASIC @ 0x2028..0x203C, INT 0x38/0x2C) — F736
+ *   - Centronics Hardcopy Parallel Port (Intel 8255A PPI @ 0x6200..0x6206, INT 0x26) — F5CD
+ *   - A15 MMU Gate Array U210 & A16 WCA (0x1000..0x1008, 0x1800..0x1980, INT 0x28/0x29/0x2A) — F1D1
+ *   - Intel 8279 Front-Panel / 11x22 IR Touchscreen & 555+U212 Beeper (0x3300/0x3302/0x3400/0x3800, INT 0x24) — F5F3
+ *   - Siemens SAB82258A ADMA Controller (0x0A00..0x0A22, INT 0x2E) — F78E
+ *   - Intersil ICM7170 RTC (0x3700..0x3722, INT 0x3E) & SAR Temp Sensor (0x3900) — F74C, F76E
  */
 
 #include "../include/hw_regs.h"
@@ -128,13 +129,15 @@ int gpib_9914_isr(void)
 }
 
 /* ============================================================================
- * 4. Inter-Processor Communication (IPC) ISR (INT 0x24 / Master IR4 -> F5F3:0C1B)
+ * 4. Intel 8279 Front-Panel / IR Touchscreen ISR (INT 0x24 / Master IR4 -> F5F3:0C1B)
+ *    A10 U103 (0x3300/0x3302) + A14 U700B IRDIS(L) (0x3400).
  * ============================================================================ */
 static uint16_t g_ipc_irq_pending;
 static uint16_t g_ipc_task_qid;
 
 /**
- * @brief ipc_master_isr @ F5F3:0C1B (phys 0xF6B4B, 83 B) — Mask Master IR4, acknowledge PIC, and wake IPC Task T02.
+ * @brief ipc_master_isr @ F5F3:0C1B (phys 0xF6B4B, 83 B) — Mask Master IR4 (8279),
+ *        acknowledge Master PIC, and wake Task T02 (F5F3:00C0) to read 8279 Sensor RAM.
  */
 void ipc_master_isr(void)
 {
@@ -146,11 +149,13 @@ void ipc_master_isr(void)
 }
 
 /* ============================================================================
- * 5. Auxiliary Hardware Status ISR (INT 0x3E / Slave2 IR6 -> F74C:00AD)
+ * 5. Intersil ICM7170 Real-Time Clock ISR (INT 0x3E / Slave2 IR6 -> F74C:00AD)
+ *    A14 U614 (0x3700=1/100s, 0x3706=sec, 0x3720=ISR/Mask, 0x3722=Cmd).
  * ============================================================================ */
 /**
- * @brief aux_status_isr @ F74C:00AD (phys 0xF756D, 371 B) — Decode latched hardware status bits at port 0x3720 and
- *        post events to Bank 1 Executive event manager (AAE8:0040).
+ * @brief aux_status_isr @ F74C:00AD (phys 0xF756D, 371 B) — Decode latched ICM7170 RTC
+ *        interrupt status bits at port 0x3720 (bit 1=1/100s, bit 3=1s) and post
+ *        periodic time events to Bank 1 Executive event manager (AAE8:0040).
  */
 void aux_status_isr(void)
 {
@@ -4285,7 +4290,11 @@ L_00B3:
 
 /**
  * @brief ipc_hw_write_ctrl_byte @ F5F3:06D1 (phys 0xF6601, 189 B, 68 insns)
- *        Write IPC hardware control register with status check
+ *        Read 8 bytes of Intel 8279 Sensor Matrix RAM (cmd 0x50 -> 0x3300),
+ *        issue End-Interrupt (0xE0), and unmask Master PIC IR4 (INT 0x24).
+ *        Bytes 0..5 = active-high 11x22 IR touchscreen beams (X: 0x2A..0x20,
+ *        Y: 0x1F..0x0A); bytes 6..7 = active-low 11 front-panel pushbuttons
+ *        (0x30..0x36, 0x38..0x3B).
  */
 uint16_t ipc_hw_write_ctrl_byte(void)
 {
@@ -4353,7 +4362,12 @@ L_0097:
 
 /**
  * @brief ipc_decode_packet_header @ F5F3:078E (phys 0xF66BE, 430 B, 143 insns)
- *        Decode incoming inter-processor packet header and length
+ *        Decode 8-byte Intel 8279 Sensor Matrix snapshot into 11x22 IR touchscreen
+ *        coordinates (X = 0x2A - bit [0..10] left..right; Y = 0x1F - bit [0..21]
+ *        top..bottom, slot_e >= 0x12 menu split) and 11 front-panel hard keys
+ *        (0x30=WAVEFORM, 0x31=TRIGGER, 0x32=MEASURE, 0x33=STORE/RECALL,
+ *         0x34=ENHANCED ACCURACY, 0x35=TOUCH PANEL ON/OFF, 0x36=UTILITY,
+ *         0x38=RUN/STOP, 0x39=AUTOSET, 0x3A=HARDCOPY, 0x3B=SEQUENCE SETTING).
  */
 uint16_t ipc_decode_packet_header(void)
 {
@@ -4612,7 +4626,10 @@ L_00D5:
 
 /**
  * @brief ipc_hw_assert_irq_a @ F5F3:0A17 (phys 0xF6947, 155 B, 58 insns)
- *        Assert inter-processor interrupt line A
+ *        Illuminate front-panel menu LED via Intel 8279 Display RAM (cmd 0x90 -> 0x3300).
+ *        Maps logical LED index (0..7) through F5F3:10FA/10F2 into k8279_disp[0]:
+ *        bit 0=WAVEFORM, bit 1=TRIGGER, bit 2=MEASURE, bit 3=STORE/RECALL,
+ *        bit 4=ENHANCED ACCURACY, bit 5=TOUCH PANEL ON, bit 7=UTILITY.
  */
 uint16_t ipc_hw_assert_irq_a(uint16_t arg_a)
 {
@@ -4672,7 +4689,8 @@ L_0095:
 
 /**
  * @brief ipc_hw_assert_irq_b @ F5F3:0AB2 (phys 0xF69E2, 157 B, 59 insns)
- *        Assert inter-processor interrupt line B
+ *        Extinguish front-panel menu LED via Intel 8279 Display RAM (cmd 0x90 -> 0x3300),
+ *        clearing the bit mapped through F5F3:10FA/10F2 in k8279_disp[0..7].
  */
 uint16_t ipc_hw_assert_irq_b(uint16_t arg_a)
 {
@@ -4778,7 +4796,8 @@ uint16_t ipc_clear_error_flag(void)
 
 /**
  * @brief ipc_hw_send_word_locked @ F5F3:0B83 (phys 0xF6AB3, 152 B, 55 insns)
- *        Acquire VRTX lock and transmit 16-bit word over IPC port
+ *        Sound key-click audible beep via A14 555 timer + U212 Tone DAC (0x3800):
+ *        writes 0x0100 (~2000 Hz enable), delays 1000 iterations, writes 0x0000 (off).
  */
 uint16_t ipc_hw_send_word_locked(void)
 {
@@ -5546,7 +5565,9 @@ uint16_t fp_read_button_status(uint16_t arg_a)
 
 /**
  * @brief aux_wait_status_event @ F76E:0000 (phys 0xF76E0, 160 B, 60 insns)
- *        Wait on auxiliary status event queue and poll hardware
+ *        8-bit Successive Approximation (SAR) Temperature Sensor ADC via port 0x3900:
+ *        writes trial DAC values to U212 (outb 0x3900) and tests comparator U120C-8
+ *        bit 7 (inb 0x3900 & 0x80; 1 when DAC <= ambient), then scales to degrees C.
  */
 uint16_t aux_wait_status_event(void)
 {
@@ -5737,7 +5758,9 @@ uint16_t wca_notify_buffer_ready(void)
 
 /**
  * @brief dsy_ipc_hw_init @ F78E:0000 (phys 0xF78E0, 94 B, 37 insns)
- *        Initialize Display Subsystem IPC hardware interface (0x0A00..0x0A22)
+ *        Initialize Siemens SAB82258A-1N (Intel 82258) ADMA controller (A17 U800,
+ *        0x0A00..0x0A22): probes 16-bit R/W GCR (0x0A08) with 0x7B01 and configures
+ *        GBR (0x0A0A) and GDR (0x0A0C). (EXP<->DSY IPC flows via A15 MMU SAG 0x1840..0x1860.)
  */
 uint16_t dsy_ipc_hw_init(void)
 {
@@ -5882,7 +5905,8 @@ L_008A:
 
 /**
  * @brief dsy_ipc_ring_isr @ F78E:01A7 (phys 0xF7A87, 254 B, 88 insns)
- *        Display Subsystem IPC ring buffer ISR (0x0A00/0x0A20, INT 0x2E)
+ *        Siemens SAB82258A-1N ADMA Ch0 completion ISR (0x0A00 GMR / 0x0A20 CPR0L,
+ *        Slave1 IR6 -> INT 0x2E).
  */
 uint16_t dsy_ipc_ring_isr(void)
 {

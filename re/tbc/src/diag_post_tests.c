@@ -156,8 +156,12 @@ void post_exec_if_ctrl(diag_result_t *res)
 /**
  * @brief POST #6 (EBAC:071E / 0xEC1DE): Executive I/F Data Lines Loopback Test
  *
- * Writes walking-1/walking-0 patterns to the MCS0 loopback register (0x3BFFE)
- * and verifies readback at 0x38000.
+ * With EXEC_CTRL_STS (0x30010) bit 4 = 1 (loopback mode), writes walking-1 /
+ * walking-0 patterns to MCS0/MCS1 (0x38000..0x3BFFE; latches 16-bit data and
+ * 13-bit word address) or MCS2/MCS3 (0x3C000..0x3FFFE; 8-bit ADC -> signed
+ * 16-bit waveform conversion). Reading 0x30018 selects latched 16-bit data and
+ * asserts DRQ0+DRQ1 (0x30016 selects latched 13-bit address and asserts DRQ0;
+ * 0x3001E clears DRQ1), then verifies readback at 0x38000.
  */
 void post_exec_if_data_lines(diag_result_t *res)
 {
@@ -199,10 +203,13 @@ void post_probe_34_shm_banks(void)
 }
 
 /**
- * @brief Extended Diagnostic — Strobe Pipeline Shift Readback Test (0xED44B)
+ * @brief Extended Diagnostic — Slow PDG & Strobe Pipeline Shift Readback Test (0xED44B)
  *
- * Shifts test pattern {0xFFFE, 0x00FF, 0x0000} into the 24-bit strobe pipeline
- * and checks the target bit in PCS0+0x4A (PIPELINE_RD_STS).
+ * Shifts test patterns into the Slow PDG (U1250) 48-bit/24-bit counters
+ * (0x30040/42/44, shadows 0x30048) and 4x8-bit serial pipeline (0x3004A bits [4:1])
+ * and checks the target data / terminal-count bits in PCS0+0x4A (PIPELINE_RD_STS:
+ * bits [4:1] = 4x8-bit MSB shift-out, bit 5 = active-low TC for pdg_cnt42,
+ * bit 6 = active-low TC for pdg_cnt44).
  */
 uint16_t diag_pipeline_shift_test(uint16_t bit_mask)
 {

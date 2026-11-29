@@ -16,6 +16,16 @@
 #define ACQM_ROM_SIZE   (64 * 1024)   /* 2 x 32 KiB banks */
 #define ACQM_EEPROM_LEN 64            /* 64 x 16-bit words (NMC9346) */
 
+typedef enum {
+    HEAD_NONE = 0,
+    HEAD_SD24 = 1, /* 2-ch 20 GHz TDR (Tek_SD24_B022902.bin) */
+    HEAD_SD26 = 2, /* 2-ch 20 GHz     (Tek_SD26_B022381.bin) */
+    HEAD_SD22 = 3, /* 2-ch 12.5 GHz   (Tek_SD22_B010254.bin) */
+    HEAD_SD20 = 4, /* 1-ch 20 GHz     (Tek_SD20_B010594.bin) */
+    HEAD_SD32 = 5, /* 1-ch 50 GHz     (Tek_SD32_B010122.bin) */
+    HEAD_MODEL_COUNT
+} head_model_t;
+
 typedef struct {
     uint16_t words[ACQM_EEPROM_LEN];
     uint8_t  cs, sk, di, oe;
@@ -25,6 +35,7 @@ typedef struct {
     uint16_t shift_out;
     int      bits_out;
     bool     reading;
+    bool     dummy_zero;
 } nmc9346_t;
 
 typedef struct {
@@ -71,8 +82,12 @@ typedef struct {
     uint32_t    fpga_bits_loaded;
     bool        fpga_configured;
 
-    /* 2x Sampling Head Microwire EEPROMs (NMC9306/9346) */
-    nmc9346_t   eeprom[2];
+    /* 2x Sampling Head Microwire EEPROMs (NMC9306/9346) & analog front-end */
+    nmc9346_t    eeprom[2];
+    head_model_t head_model[2];
+    double       acq_sample_t;     /* Current normalized horizontal strobe position [0..1] */
+    uint32_t     noise_rng;        /* PRNG state for realistic sampling thermal noise */
+    int          board_idx;        /* 0 = Mainframe Acq 1 (Bank 0), 1 = Acq 2 (Bank 1) */
 
     /* Diagnostic LED history & milestones */
     uint8_t     led_history[64];
@@ -84,10 +99,20 @@ typedef struct {
     ipc_bus_t  *ipc;
 } board_acqm_t;
 
+const char  *head_model_name(head_model_t model);
+const char  *head_model_filename(head_model_t model);
+int          head_model_channels(head_model_t model);
+head_model_t head_model_parse(const char *name);
+
 void board_acqm_init(board_acqm_t *acqm, ipc_bus_t *ipc);
+void board_acqm_init_bank(board_acqm_t *acqm, ipc_bus_t *ipc, int board_idx);
 int  board_acqm_load_rom(board_acqm_t *acqm, const char *rom_path);
+int  board_acqm_insert_head(board_acqm_t *acqm, int head_idx, head_model_t model, const char *heads_dir);
+void board_acqm_set_head_button(board_acqm_t *acqm, int head_idx, int subch, bool pressed);
+bool board_acqm_get_head_led(const board_acqm_t *acqm, int head_idx, int subch);
 void board_acqm_reset(board_acqm_t *acqm);
 int  board_acqm_step(board_acqm_t *acqm, int max_cycles);
 void board_acqm_trigger_exec_irq(board_acqm_t *acqm);
+void board_acqm_strobe(board_acqm_t *acqm, double norm_t);
 
 #endif /* TEK11801_BOARD_ACQM_H */

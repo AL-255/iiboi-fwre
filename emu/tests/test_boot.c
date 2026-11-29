@@ -587,6 +587,135 @@ static void test_full_boot_main_window(const char *fw_dir) {
     free(m);
 }
 
+static void test_module_bays_beeper_and_live_trace(const char *fw_dir) {
+    printf("\n=== TEST 9: Module Bays, Popup Menu, Head Buttons, Beeper & Live Waveform Trace ===\n");
+
+    tek11801_t *m = (tek11801_t *)calloc(1, sizeof(*m));
+    CHECK(m != NULL, "Allocated tek11801_t for module-bay & live trace test");
+    if (!m) return;
+
+    tek11801_init(m, TEK_BOARD_ALL);
+    tek11801_set_heads_dir(m, "../raw/heads");
+    CHECK(tek11801_load_firmware(m, fw_dir) == 0, "Loaded all 4 unmodified firmware ROMs");
+
+    /* 1. EXP 0x3800 Audible Beeper unit test */
+    m->exp.cpu.io_write16(&m->exp, 0x3800U, 0x0100U);
+    uint32_t f_hi = m->exp.beeper_freq_hz;
+    CHECK(m->exp.beeper_active && f_hi == 2000U && m->exp.beeper_trigger_count == 1ULL,
+          "EXP port 0x3800=0x0100 activated beeper at %u Hz (triggers=%llu)",
+          f_hi, (unsigned long long)m->exp.beeper_trigger_count);
+
+    m->exp.cpu.io_write16(&m->exp, 0x3800U, 0x013FU);
+    uint32_t f_lo = m->exp.beeper_freq_hz;
+    CHECK(m->exp.beeper_active && f_lo > 900U && f_lo < f_hi && m->exp.beeper_trigger_count == 2ULL,
+          "EXP port 0x3800=0x013F shifted beeper pitch down to %u Hz", f_lo);
+
+    m->exp.cpu.io_write16(&m->exp, 0x3800U, 0x0000U);
+    CHECK(!m->exp.beeper_active && m->exp.beeper_freq_hz == 0U && m->exp.beeper_trigger_count == 2ULL,
+          "EXP port 0x3800=0x0000 silenced beeper cleanly");
+
+    /* 2. Module bay popup menu & scale 1x..5x hit-test */
+    front_panel_state_t fp;
+    front_panel_init(&fp);
+
+    bool scale_bay_ok = true;
+    for (int sc = PANEL_SCALE_MIN; sc <= PANEL_SCALE_MAX; sc++) {
+        int px = 0, py = 0;
+        front_panel_window_to_panel(860 * sc, 300 * sc, sc, &px, &py);
+        if (front_panel_hit_module_bay(px, py) != 0) scale_bay_ok = false;
+    }
+    CHECK(scale_bay_ok, "Module bay M1 hit-test exact across all integer scales 1x..5x");
+
+    /* Click empty Bay M1 -> opens popup; click outside -> closes popup */
+    front_panel_mouse_down(&fp, m, 860, 300);
+    CHECK(fp.popup_bay == 0, "Clicking empty Bay M1 opened module selector popup (bay=0)");
+    front_panel_mouse_down(&fp, m, 700, 100);
+    CHECK(fp.popup_bay == -1 && tek11801_get_head(m, 0) == HEAD_NONE,
+          "Clicking outside module popup dismissed it without changing bay");
+
+    /* Open Bay M1 popup and select SD-24 (item 3: popup x=924..1090, item 3 y=252+24+4+3*24+12=364) */
+    front_panel_mouse_down(&fp, m, 860, 300);
+    CHECK(front_panel_hit_bay_popup(&fp, 980, 364) == 3,
+          "Bay M1 popup item 3 hit-test matched SD-24");
+    front_panel_mouse_down(&fp, m, 980, 364);
+    CHECK(fp.popup_bay == -1 && tek11801_get_head(m, 0) == HEAD_SD24,
+          "Selecting SD-24 from Bay M1 popup inserted SD-24 and closed popup");
+
+    /* Test module front-panel CH 1 pushbutton -> ACQM 0x6810 active-low bit 4 */
+    int subch = -1;
+    CHECK(front_panel_hit_head_button(m, 868, 369, &subch) == 0 && subch == 0,
+          "SD-24 front-panel CH 1 button hit-test matched (bay=0, subch=0)");
+    front_panel_mouse_down(&fp, m, 868, 369);
+    CHECK((m->acqm.jumpers & 0x10U) == 0U && fp.pressed_head_bay == 0 && fp.pressed_head_subch == 0,
+          "Pressing SD-24 CH 1 button cleared ACQM 0x6810 active-low bit 4");
+    front_panel_mouse_up(&fp, m, 868, 369);
+    CHECK((m->acqm.jumpers & 0x10U) != 0U && fp.pressed_head_bay == -1,
+          "Releasing SD-24 CH 1 button restored ACQM 0x6810 bit 4 = 1");
+
+    /* Open Bay M1 popup via right-click -> click Empty (item 0, y=292) -> ejects */
+    front_panel_mouse_right_down(&fp, m, 860, 300);
+    CHECK(fp.popup_bay == 0, "Right-clicking Bay M1 opened module popup");
+    front_panel_mouse_down(&fp, m, 980, 292);
+    CHECK(fp.popup_bay == -1 && tek11801_get_head(m, 0) == HEAD_NONE,
+          "Selecting Empty (Eject) from popup ejected Bay M1");
+
+    /* 3. Full Non-Bypass 4-Board Boot with SD-24 inserted -> live rising-edge-with-noise trace */
+    CHECK(tek11801_insert_head(m, 0, HEAD_SD24) == 0, "Inserted real SD-24 EEPROM into Bay M1");
+    tek11801_reset(m);
+    CHECK(m->exp.diag_jumpers == 0x7FU, "Normal non-bypass jumpers preserved (0x3900 = 0x7F)");
+
+    for (int s = 0; s < 128000; s++) {
+        tek11801_step_slice(m, 4000);
+    }
+
+    CHECK(m->exp.reached_vrtx_go && m->dsy.reached_dsymain &&
+          m->tbc.reached_oper_fw && m->acqm.reached_main &&
+          memcmp(&m->acqm.ram[0x2A66 + 0x82], "SD-24", 5) == 0 &&
+          memcmp(&m->acqm.ram[0x2A66 + 0x8A], "B022902", 7) == 0,
+          "Full non-bypass 4-board boot passed all POSTs & detected real SD-24 EEPROM (%.5s / %.7s)",
+          (const char *)&m->acqm.ram[0x2A66 + 0x82],
+          (const char *)&m->acqm.ram[0x2A66 + 0x8A]);
+
+    /* Press SD-24's front-panel CH 1 button to enable M1 live trace through unmodified firmware! */
+    front_panel_mouse_down(&fp, m, 868, 369);
+    for (int s = 0; s < 200; s++) tek11801_step_slice(m, 4000);
+    front_panel_mouse_up(&fp, m, 868, 369);
+    for (int s = 0; s < 12000; s++) tek11801_step_slice(m, 4000);
+
+    /* Inspect DSY Trace Plane (0x70000) for active rising-edge-with-noise waveform! */
+    uint32_t active_cols = 0;
+    int64_t left_sum = 0, left_cnt = 0;
+    int64_t right_sum = 0, right_cnt = 0;
+    int prev_y = -1;
+    int diffs = 0;
+    for (int col = 0; col < VIDEO_WIDTH; col++) {
+        uint32_t off = (uint32_t)col * 4U;
+        uint16_t wmin = (uint16_t)m->dsy.traceplane[off]     | ((uint16_t)m->dsy.traceplane[off + 1] << 8);
+        uint16_t wmax = (uint16_t)m->dsy.traceplane[off + 2] | ((uint16_t)m->dsy.traceplane[off + 3] << 8);
+        if ((wmin & 0x1000U) == 0 && (wmax & 0x1000U) == 0 && (wmin != 0 || wmax != 0)) {
+            int y = (int)(((wmin & 0x01FFU) + (wmax & 0x01FFU)) / 2U);
+            active_cols++;
+            if (col >= 60 && col < 150)  { left_sum  += y; left_cnt++; }
+            if (col >= 320 && col < 500) {
+                right_sum += y; right_cnt++;
+                if (prev_y >= 0 && y != prev_y) diffs++;
+                prev_y = y;
+            }
+        }
+    }
+    int left_avg  = (left_cnt  > 0) ? (int)(left_sum  / left_cnt)  : 0;
+    int right_avg = (right_cnt > 0) ? (int)(right_sum / right_cnt) : 0;
+
+    CHECK(m->ipc.tbc_wfm_samples_to_exp > 1000ULL && active_cols >= 400U,
+          "Live waveform acquired via ACQM->TBC->RAG->EXP->DSY (%llu samples, %u active trace cols)",
+          (unsigned long long)m->ipc.tbc_wfm_samples_to_exp, active_cols);
+    CHECK(right_avg > left_avg + 20 && diffs > 10,
+          "DSY Trace Plane 0x70000 shows live rising edge with noise (left_y=%d -> right_y=%d, noise_steps=%d)",
+          left_avg, right_avg, diffs);
+
+    free(m);
+}
+
 int main(int argc, char **argv) {
     const char *fw_dir = (argc > 1) ? argv[1] : "../firmware";
     g_emu_log_level = EMU_LOG_WARN;
@@ -600,6 +729,7 @@ int main(int argc, char **argv) {
     test_integrated_4cpu(fw_dir);
     test_front_panel_and_crt(fw_dir);
     test_full_boot_main_window(fw_dir);
+    test_module_bays_beeper_and_live_trace(fw_dir);
 
     printf("\n========================================\n");
     printf("TOTAL: %d passed, %d failed\n", g_pass, g_fail);

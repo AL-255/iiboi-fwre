@@ -323,9 +323,14 @@ void front_panel_init(front_panel_state_t *fp) {
     memset(fp, 0, sizeof(*fp));
     fp->crt_brightness = 210;
     fp->show_graticule = true;
-    fp->ui_scale       = PANEL_SCALE_MIN;
-    fp->hover_btn      = -1;
-    fp->pressed_btn    = -1;
+    fp->ui_scale           = PANEL_SCALE_MIN;
+    fp->hover_btn          = -1;
+    fp->hover_bay          = -1;
+    fp->popup_bay          = -1;
+    fp->popup_hover        = -1;
+    fp->pressed_head_bay   = -1;
+    fp->pressed_head_subch = -1;
+    fp->pressed_btn        = -1;
     fp->drag_knob      = -1;
     fp->last_btn_idx   = -1;
 }
@@ -386,6 +391,88 @@ int front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta) {
         }
     }
     return -1;
+}
+
+#define BAY_POPUP_ITEMS  6
+#define BAY_POPUP_W      166
+#define BAY_POPUP_HDR_H  24
+#define BAY_POPUP_ROW_H  24
+#define BAY_POPUP_H      (BAY_POPUP_HDR_H + BAY_POPUP_ITEMS * BAY_POPUP_ROW_H + 8)
+
+typedef struct {
+    head_model_t model;
+    const char  *label;
+} bay_popup_item_t;
+
+static const bay_popup_item_t k_bay_popup_items[BAY_POPUP_ITEMS] = {
+    { HEAD_NONE, "Empty (Eject)"   },
+    { HEAD_SD20, "SD-20 1Ch Loop"  },
+    { HEAD_SD22, "SD-22 2Ch 12.5G" },
+    { HEAD_SD24, "SD-24 2Ch TDR"   },
+    { HEAD_SD26, "SD-26 2Ch 20GHz" },
+    { HEAD_SD32, "SD-32 1Ch 50GHz" },
+};
+
+head_model_t front_panel_popup_item_model(int item_idx) {
+    if (item_idx < 0 || item_idx >= BAY_POPUP_ITEMS) return HEAD_NONE;
+    return k_bay_popup_items[item_idx].model;
+}
+
+static fp_rect_t bay_popup_rect(int bay) {
+    /* Position popup cleanly next to bay collar, clamped inside the 1360x860 panel */
+    int sx = 796 + bay * 134 + 22;
+    int px = (bay < 2) ? (sx + 106) : (sx - BAY_POPUP_W - 4);
+    int py = 252;
+    if (px < 12) px = 12;
+    if (px + BAY_POPUP_W > PANEL_WIDTH - 12) px = PANEL_WIDTH - 12 - BAY_POPUP_W;
+    fp_rect_t r = { px, py, BAY_POPUP_W, BAY_POPUP_H };
+    return r;
+}
+
+static fp_rect_t head_channel_btn_rect(int bay, int subch) {
+    /* Channel pushbutton on SD-xx faceplate right below each SMA connector */
+    int sx = 796 + bay * 134 + 22;
+    int mx = sx + 10;
+    int my = 239 + 20;
+    int cy = (subch == 0) ? (my + 80) : (my + 164);
+    fp_rect_t r = { mx + 8, cy + 20, 66, 22 };
+    return r;
+}
+
+int front_panel_hit_module_bay(int panel_x, int panel_y) {
+    for (int i = 0; i < 4; i++) {
+        fp_rect_t r = { 796 + i * 134 + 22, 239, 102, 286 };
+        if (pt_in_rect(panel_x, panel_y, r)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int front_panel_hit_head_button(const tek11801_t *m, int panel_x, int panel_y, int *out_subch) {
+    if (!m) return -1;
+    for (int bay = 0; bay < 4; bay++) {
+        head_model_t hm = tek11801_get_head(m, bay);
+        int nch = head_model_channels(hm);
+        for (int c = 0; c < nch; c++) {
+            if (pt_in_rect(panel_x, panel_y, head_channel_btn_rect(bay, c))) {
+                if (out_subch) *out_subch = c;
+                return bay;
+            }
+        }
+    }
+    return -1;
+}
+
+int front_panel_hit_bay_popup(const front_panel_state_t *fp, int panel_x, int panel_y) {
+    if (!fp || fp->popup_bay < 0 || fp->popup_bay > 3) return -1;
+    fp_rect_t pr = bay_popup_rect(fp->popup_bay);
+    if (!pt_in_rect(panel_x, panel_y, pr)) return -1;
+    int rel_y = panel_y - (pr.y + BAY_POPUP_HDR_H + 4);
+    if (rel_y < 0) return -1;
+    int item = rel_y / BAY_POPUP_ROW_H;
+    if (item < 0 || item >= BAY_POPUP_ITEMS) return -1;
+    return item;
 }
 
 bool front_panel_hit_fast_mode(int panel_x, int panel_y) {
@@ -462,6 +549,17 @@ static void apply_knob_delta(front_panel_state_t *fp, tek11801_t *m, int knob_id
 void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y) {
     if (!fp || !m) return;
 
+    /* -1. Open module-bay popup menu takes modal priority */
+    if (fp->popup_bay >= 0) {
+        int item = front_panel_hit_bay_popup(fp, x, y);
+        if (item >= 0) {
+            tek11801_insert_head(m, fp->popup_bay, front_panel_popup_item_model(item));
+        }
+        fp->popup_bay   = -1;
+        fp->popup_hover = -1;
+        return;
+    }
+
     /* 0. Emulator control bar (bottom status bar): Scale Slider, RESET & Fast Mode */
     int new_scale = 0;
     if (front_panel_hit_scale_slider(x, y, &new_scale)) {
@@ -514,6 +612,42 @@ void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y
         fp->drag_last_x = x;
         fp->drag_last_y = y;
         fp->drag_accum  = 0;
+        return;
+    }
+
+    /* 5. Sampling-Head Front-Panel Channel Pushbuttons (wired to ACQM 0x6810 bits 7:4) */
+    int head_subch = -1;
+    int head_bay = front_panel_hit_head_button(m, x, y, &head_subch);
+    if (head_bay >= 0) {
+        fp->pressed_head_bay   = head_bay;
+        fp->pressed_head_subch = head_subch;
+        tek11801_set_head_button(m, head_bay, head_subch, true);
+        return;
+    }
+
+    /* 6. Sampling-Head Module Bays (M1..M4): open module selector popup menu */
+    int bay = front_panel_hit_module_bay(x, y);
+    if (bay >= 0) {
+        fp->popup_bay   = bay;
+        fp->popup_hover = -1;
+    }
+}
+
+void front_panel_mouse_right_down(front_panel_state_t *fp, tek11801_t *m, int x, int y) {
+    (void)m;
+    if (!fp) return;
+    int bay = front_panel_hit_module_bay(x, y);
+    if (bay >= 0) {
+        if (fp->popup_bay == bay) {
+            fp->popup_bay   = -1;
+            fp->popup_hover = -1;
+        } else {
+            fp->popup_bay   = bay;
+            fp->popup_hover = -1;
+        }
+    } else if (fp->popup_bay >= 0) {
+        fp->popup_bay   = -1;
+        fp->popup_hover = -1;
     }
 }
 
@@ -521,7 +655,9 @@ void front_panel_mouse_move(front_panel_state_t *fp, tek11801_t *m, int x, int y
     if (!fp || !m) return;
 
     fp->hover_btn   = front_panel_hit_button(x, y);
+    fp->hover_bay   = front_panel_hit_module_bay(x, y);
     fp->hover_reset = front_panel_hit_reset(x, y);
+    fp->popup_hover = (fp->popup_bay >= 0) ? front_panel_hit_bay_popup(fp, x, y) : -1;
 
     if (fp->drag_scale) {
         front_panel_set_scale(fp, scale_from_track_x(x));
@@ -566,6 +702,11 @@ void front_panel_mouse_up(front_panel_state_t *fp, tek11801_t *m, int x, int y) 
     if (fp->pressed_btn >= 0) {
         board_exp_set_button(&m->exp, fp->pressed_btn, false);
         fp->pressed_btn = -1;
+    }
+    if (fp->pressed_head_bay >= 0) {
+        tek11801_set_head_button(m, fp->pressed_head_bay, fp->pressed_head_subch, false);
+        fp->pressed_head_bay   = -1;
+        fp->pressed_head_subch = -1;
     }
     fp->drag_knob     = -1;
     fp->drag_scale    = false;
@@ -852,17 +993,93 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
 
         /* Chamfered light-grey plug-in bay collar (102x286) */
         int sx = bx + 22;
-        draw_bevel_rect(rgb24, sx, by, 102, 286, 198, 199, 195, false);
+        bool bay_hover = (fp->hover_bay == i);
+        draw_bevel_rect(rgb24, sx, by, 102, 286,
+                        bay_hover ? 210 : 198, bay_hover ? 214 : 199, bay_hover ? 218 : 195, false);
         draw_bevel_rect(rgb24, sx + 5, by + 10, 92, 266, 152, 154, 150, true);
-        /* Deep dark-charcoal empty plug-in slot (82x246 = exact 3.00:1 SD-24/SD-26 aspect ratio) */
-        fill_rect(rgb24, sx + 10, by + 20, 82, 246, 22, 25, 28);
-        draw_rect_outline(rgb24, sx + 10, by + 20, 82, 246, 12, 14, 16);
-        /* Internal backplane multipin connector bar */
-        fill_rect(rgb24, sx + 36, by + 62, 22, 162, 36, 40, 44);
-        draw_rect_outline(rgb24, sx + 36, by + 62, 22, 162, 52, 56, 62);
-        for (int p = 0; p < 12; p++) {
-            fill_rect(rgb24, sx + 41, by + 72 + p * 12, 4, 4, 16, 18, 20);
-            fill_rect(rgb24, sx + 49, by + 72 + p * 12, 4, 4, 16, 18, 20);
+
+        head_model_t hm = tek11801_get_head(m, i);
+        if (hm != HEAD_NONE) {
+            /* Installed Tektronix SD-xx Sampling Head Faceplate (82x246 = exact 3.00:1) */
+            int mx = sx + 10;
+            int my = by + 20;
+            draw_bevel_rect(rgb24, mx, my, 82, 246, 170, 174, 178, false);
+            draw_rect_outline(rgb24, mx, my, 82, 246, bay_hover ? 90 : 48, bay_hover ? 185 : 52, bay_hover ? 245 : 58);
+
+            /* Dark charcoal top badge header + Tektronix blue accent bar */
+            fill_rect(rgb24, mx + 3, my + 4, 76, 36, 36, 40, 46);
+            fill_rect(rgb24, mx + 3, my + 37, 76, 3, 28, 114, 188);
+            draw_text(rgb24, mx + 9, my + 9, head_model_name(hm), 2, 232, 236, 240);
+
+            const char *sub_lbl = "";
+            switch (hm) {
+                case HEAD_SD24: sub_lbl = "20G TDR"; break;
+                case HEAD_SD26: sub_lbl = "20 GHz";  break;
+                case HEAD_SD22: sub_lbl = "12.5G";   break;
+                case HEAD_SD20: sub_lbl = "20G 1CH"; break;
+                case HEAD_SD32: sub_lbl = "50 GHz";  break;
+                default: break;
+            }
+            draw_text(rgb24, mx + 8, my + 26, sub_lbl, 1, 150, 210, 248);
+
+            /* Green active status LED near top-right */
+            draw_led(rgb24, mx + 71, my + 48, 4, true, 56, 238, 108);
+            draw_text(rgb24, mx + 8, my + 45, "ACTIVE", 1, 44, 50, 56);
+
+            /* Precision metallic SMA connector(s) + tactile CH pushbutton(s) with LEDs */
+            int nch = head_model_channels(hm);
+            for (int c = 0; c < nch; c++) {
+                int cx = mx + 41;
+                int cy = (c == 0) ? (my + 80) : (my + 164);
+                /* Outer machined steel flange */
+                fill_circle(rgb24, cx, cy, 15, 118, 124, 130);
+                fill_circle(rgb24, cx, cy, 12, 184, 188, 192);
+                /* Gold-plated SMA threaded collar */
+                fill_circle(rgb24, cx, cy, 9, 206, 170, 74);
+                fill_circle(rgb24, cx, cy, 6, 232, 202, 108);
+                /* White PTFE dielectric + center pin */
+                fill_circle(rgb24, cx, cy, 4, 236, 238, 240);
+                fill_circle(rgb24, cx, cy, 2, 192, 148, 48);
+
+                /* Tactile sampling-head front-panel channel pushbutton + indicator LED */
+                fp_rect_t brc = head_channel_btn_rect(i, c);
+                bool hbtn_down = (fp->pressed_head_bay == i && fp->pressed_head_subch == c);
+                bool hled_on   = tek11801_get_head_led(m, i, c) || hbtn_down;
+                draw_bevel_rect(rgb24, brc.x, brc.y, brc.w, brc.h,
+                                hbtn_down ? 132 : 186, hbtn_down ? 138 : 190, hbtn_down ? 144 : 194,
+                                hbtn_down);
+                draw_led(rgb24, brc.x + 10, brc.y + 11, 3, hled_on, 64, 242, 112);
+                char chlbl[16];
+                snprintf(chlbl, sizeof(chlbl), "CH %d", i * 2 + c + 1);
+                draw_text(rgb24, brc.x + 20, brc.y + 7, chlbl, 1, 30, 34, 40);
+                if (hm == HEAD_SD24) {
+                    draw_text(rgb24, mx + 26, brc.y + 25, "TDR", 1, 24, 96, 162);
+                }
+            }
+            if (nch == 1) {
+                /* Recessed blank lower plate on 1-channel heads (SD-20 / SD-32) */
+                draw_bevel_rect(rgb24, mx + 10, my + 148, 62, 54, 156, 160, 164, true);
+                draw_text(rgb24, mx + 20, my + 171, "1-CH", 1, 78, 84, 90);
+            }
+
+            /* Bottom metallic pull-release latch tab */
+            draw_bevel_rect(rgb24, mx + 14, my + 220, 54, 18, 138, 144, 150, false);
+            draw_text(rgb24, mx + 28, my + 226, "PULL", 1, 36, 40, 44);
+        } else {
+            /* Deep dark-charcoal empty plug-in slot (82x246 = exact 3.00:1 SD-24/SD-26 aspect ratio) */
+            fill_rect(rgb24, sx + 10, by + 20, 82, 246, 22, 25, 28);
+            draw_rect_outline(rgb24, sx + 10, by + 20, 82, 246,
+                              bay_hover ? 80 : 12, bay_hover ? 168 : 14, bay_hover ? 228 : 16);
+            /* Internal backplane multipin connector bar */
+            fill_rect(rgb24, sx + 36, by + 62, 22, 162, 36, 40, 44);
+            draw_rect_outline(rgb24, sx + 36, by + 62, 22, 162, 52, 56, 62);
+            for (int p = 0; p < 12; p++) {
+                fill_rect(rgb24, sx + 41, by + 72 + p * 12, 4, 4, 16, 18, 20);
+                fill_rect(rgb24, sx + 49, by + 72 + p * 12, 4, 4, 16, 18, 20);
+            }
+            if (bay_hover) {
+                draw_text(rgb24, sx + 22, by + 240, "+ HEAD", 1, 120, 196, 245);
+            }
         }
     }
 
@@ -976,6 +1193,40 @@ void front_panel_render_rgb24(const front_panel_state_t *fp, const tek11801_t *m
         draw_text(rgb24, k_fast_mode_rect.x + 22, k_fast_mode_rect.y + 9,  "FAST MODE", 1, 188, 204, 218);
         draw_text(rgb24, k_fast_mode_rect.x + 22, k_fast_mode_rect.y + 22, "OFF [F]",   1, 132, 152, 168);
     }
+
+    /* 8. Modal Sampling-Head Selector Popup Menu (drawn on top when open) */
+    if (fp->popup_bay >= 0 && fp->popup_bay <= 3) {
+        fp_rect_t pr = bay_popup_rect(fp->popup_bay);
+        head_model_t cur_hm = tek11801_get_head(m, fp->popup_bay);
+        /* Drop shadow */
+        fill_rect(rgb24, pr.x + 4, pr.y + 4, pr.w, pr.h, 12, 16, 20);
+        /* Menu body & Tek-blue header */
+        fill_rect(rgb24, pr.x, pr.y, pr.w, pr.h, 30, 36, 44);
+        draw_rect_outline(rgb24, pr.x, pr.y, pr.w, pr.h, 96, 168, 224);
+        fill_rect(rgb24, pr.x + 1, pr.y + 1, pr.w - 2, BAY_POPUP_HDR_H - 1, 28, 96, 162);
+        char hdr[48];
+        snprintf(hdr, sizeof(hdr), "BAY M%d (CH %d/%d)",
+                 fp->popup_bay + 1, fp->popup_bay * 2 + 1, fp->popup_bay * 2 + 2);
+        draw_text(rgb24, pr.x + 10, pr.y + 8, hdr, 1, 240, 246, 252);
+
+        for (int it = 0; it < BAY_POPUP_ITEMS; it++) {
+            int ry = pr.y + BAY_POPUP_HDR_H + 4 + it * BAY_POPUP_ROW_H;
+            bool is_cur = (k_bay_popup_items[it].model == cur_hm);
+            bool is_hov = (fp->popup_hover == it);
+            if (is_hov) {
+                fill_rect(rgb24, pr.x + 4, ry, pr.w - 8, BAY_POPUP_ROW_H - 2, 46, 122, 192);
+            } else if (is_cur) {
+                fill_rect(rgb24, pr.x + 4, ry, pr.w - 8, BAY_POPUP_ROW_H - 2, 38, 66, 56);
+            }
+            if (is_cur) {
+                draw_led(rgb24, pr.x + 13, ry + 11, 3, true, 76, 248, 134);
+            }
+            draw_text(rgb24, pr.x + 22, ry + 7, k_bay_popup_items[it].label, 1,
+                      is_hov ? 255 : (is_cur ? 180 : 216),
+                      is_hov ? 255 : (is_cur ? 255 : 226),
+                      is_hov ? 255 : (is_cur ? 200 : 236));
+        }
+    }
 }
 
 int front_panel_dump_ppm(const front_panel_state_t *fp, const tek11801_t *m, const char *path) {
@@ -1007,13 +1258,84 @@ int front_panel_dump_ppm(const front_panel_state_t *fp, const tek11801_t *m, con
 
 #ifdef HAVE_SDL2
 
+typedef struct {
+    double   phase;
+    double   freq_hz;
+    double   env;
+    bool     active;
+    bool     muted;
+    int      hold_samples;
+    uint64_t last_trigger_count;
+} beeper_audio_state_t;
+
 struct front_panel_sdl {
-    SDL_Window   *win;
-    SDL_Renderer *ren;
-    SDL_Texture  *tex;
-    uint8_t      *rgb24;
-    int           cur_scale;
+    SDL_Window          *win;
+    SDL_Renderer        *ren;
+    SDL_Texture         *tex;
+    uint8_t             *rgb24;
+    int                  cur_scale;
+    SDL_AudioDeviceID    audio_dev;
+    beeper_audio_state_t audio;
 };
+
+static void beeper_audio_callback(void *userdata, Uint8 *stream, int len) {
+    beeper_audio_state_t *st = (beeper_audio_state_t *)userdata;
+    int16_t *out = (int16_t *)stream;
+    int n = len / (int)sizeof(int16_t);
+    const double sr = 44100.0;
+    const double env_step = 1.0 / (0.002 * sr); /* 2 ms smooth ramp to eliminate pops */
+
+    for (int i = 0; i < n; i++) {
+        bool gate = !st->muted && (st->active || st->hold_samples > 0) && st->freq_hz > 20.0;
+        if (st->hold_samples > 0) {
+            st->hold_samples--;
+        }
+        if (gate) {
+            if (st->env < 1.0) {
+                st->env += env_step;
+                if (st->env > 1.0) st->env = 1.0;
+            }
+        } else {
+            if (st->env > 0.0) {
+                st->env -= env_step;
+                if (st->env < 0.0) st->env = 0.0;
+            }
+        }
+        if (st->env > 0.0) {
+            /* Soft-filtered 555 square/pulse tone (fundamental + odd 3rd harmonic) */
+            double s1 = sin(st->phase);
+            double s3 = sin(3.0 * st->phase) * 0.25;
+            double sample = (s1 + s3) * 0.8 * st->env * 4200.0;
+            out[i] = (int16_t)sample;
+            st->phase += (2.0 * 3.14159265358979323846 * st->freq_hz) / sr;
+            if (st->phase >= 2.0 * 3.14159265358979323846) {
+                st->phase -= 2.0 * 3.14159265358979323846;
+            }
+        } else {
+            out[i] = 0;
+        }
+    }
+}
+
+static void sdl_sync_beeper_audio(front_panel_sdl_t *sdl, const front_panel_state_t *fp, const tek11801_t *m) {
+    if (!sdl || sdl->audio_dev == 0 || !fp || !m) return;
+    SDL_LockAudioDevice(sdl->audio_dev);
+    sdl->audio.muted  = fp->muted;
+    sdl->audio.active = m->exp.beeper_active;
+    if (m->exp.beeper_freq_hz > 0U) {
+        sdl->audio.freq_hz = (double)m->exp.beeper_freq_hz;
+    } else if (m->exp.beeper_last_tone != 0U) {
+        sdl->audio.freq_hz = (double)board_exp_beeper_freq_hz(m->exp.beeper_last_tone);
+    }
+    if (m->exp.beeper_trigger_count != sdl->audio.last_trigger_count) {
+        sdl->audio.last_trigger_count = m->exp.beeper_trigger_count;
+        /* Hold at least ~22 ms (970 samples @ 44.1 kHz) so brief key clicks are crisp even in Fast Mode */
+        if (sdl->audio.hold_samples < 970) {
+            sdl->audio.hold_samples = 970;
+        }
+    }
+    SDL_UnlockAudioDevice(sdl->audio_dev);
+}
 
 static void sdl_to_panel_coords(front_panel_sdl_t *sdl, int wx, int wy, int *px, int *py) {
     int s = sdl ? sdl->cur_scale : PANEL_SCALE_MIN;
@@ -1090,6 +1412,25 @@ front_panel_sdl_t *front_panel_sdl_create(const char *title, int scale) {
         front_panel_sdl_destroy(s);
         return NULL;
     }
+
+    /* Optional SDL2 audio for EXP 0x3800 555-timer beeper (gracefully silent if no audio device) */
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
+        SDL_AudioSpec want, have;
+        memset(&want, 0, sizeof(want));
+        want.freq     = 44100;
+        want.format   = AUDIO_S16SYS;
+        want.channels = 1;
+        want.samples  = 512;
+        want.callback = beeper_audio_callback;
+        want.userdata = &s->audio;
+        s->audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+        if (s->audio_dev != 0) {
+            SDL_PauseAudioDevice(s->audio_dev, 0);
+            EMU_INFO("SDL2", "Beeper audio initialized (%d Hz)", have.freq);
+        } else {
+            EMU_INFO("SDL2", "Audio device unavailable (%s); continuing silent", SDL_GetError());
+        }
+    }
     return s;
 }
 
@@ -1102,7 +1443,14 @@ bool front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11
 
             case SDL_KEYDOWN: {
                 SDL_Keycode sym = ev.key.keysym.sym;
-                if (sym == SDLK_ESCAPE) return true;
+                if (sym == SDLK_ESCAPE) {
+                    if (fp->popup_bay >= 0) {
+                        fp->popup_bay   = -1;
+                        fp->popup_hover = -1;
+                        break;
+                    }
+                    return true;
+                }
                 if (ev.key.repeat == 0) {
                     int btn = key_to_button(sym);
                     if (btn >= 0) {
@@ -1110,6 +1458,8 @@ bool front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11
                         board_exp_set_button(&m->exp, btn, true);
                     } else if (sym == SDLK_g) {
                         fp->show_graticule = !fp->show_graticule;
+                    } else if (sym == SDLK_m) {
+                        fp->muted = !fp->muted;
                     } else if (sym == SDLK_f || sym == SDLK_TAB) {
                         fp->fast_mode = !fp->fast_mode;
                     } else if (sym == SDLK_F5 || (sym == SDLK_r && (ev.key.keysym.mod & KMOD_CTRL))) {
@@ -1134,13 +1484,16 @@ bool front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11
                 break;
             }
 
-            case SDL_MOUSEBUTTONDOWN:
+            case SDL_MOUSEBUTTONDOWN: {
+                int px, py;
+                sdl_to_panel_coords(sdl, ev.button.x, ev.button.y, &px, &py);
                 if (ev.button.button == SDL_BUTTON_LEFT) {
-                    int px, py;
-                    sdl_to_panel_coords(sdl, ev.button.x, ev.button.y, &px, &py);
                     front_panel_mouse_down(fp, m, px, py);
+                } else if (ev.button.button == SDL_BUTTON_RIGHT) {
+                    front_panel_mouse_right_down(fp, m, px, py);
                 }
                 break;
+            }
 
             case SDL_MOUSEMOTION: {
                 int px, py;
@@ -1176,6 +1529,7 @@ bool front_panel_sdl_poll(front_panel_sdl_t *sdl, front_panel_state_t *fp, tek11
 void front_panel_sdl_present(front_panel_sdl_t *sdl, front_panel_state_t *fp, const tek11801_t *m) {
     if (!sdl || !sdl->tex || !sdl->rgb24 || !fp || !m) return;
     sdl_sync_window_scale(sdl, fp);
+    sdl_sync_beeper_audio(sdl, fp, m);
     if (!m->exp.touch_active && fp->touch_fade_frames > 0) {
         fp->touch_fade_frames--;
     }
@@ -1192,6 +1546,10 @@ void front_panel_sdl_present(front_panel_sdl_t *sdl, front_panel_state_t *fp, co
 
 void front_panel_sdl_destroy(front_panel_sdl_t *sdl) {
     if (!sdl) return;
+    if (sdl->audio_dev != 0) {
+        SDL_CloseAudioDevice(sdl->audio_dev);
+        sdl->audio_dev = 0;
+    }
     free(sdl->rgb24);
     if (sdl->tex) SDL_DestroyTexture(sdl->tex);
     if (sdl->ren) SDL_DestroyRenderer(sdl->ren);

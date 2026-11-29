@@ -61,8 +61,44 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
      *   Each column occupies 0x60 (96) bytes = 768 bits in Bit Plane 1 & 2.
      *   Within each 16-bit little-endian word, bit 15 is the highest Y pixel and bit 0 is lowest Y.
      */
+    /* Pre-decode hardware VRS Trace Plane (0x70000..0x7FFFF, 8 waveform slots x 0x1000 B):
+     * Each column col (0..559) holds a 4-byte (min, max) pair at slot*0x1000 + col*4:
+     *   bit 12 (0x1000): blanking/empty sentinel (1 = hidden)
+     *   bits [8:0]     : 9-bit Y coordinate within the 512-px graticule (fb_y = 144 + y)
+     *   bits [15:13]   : 3-bit trace attribute / color (0 = blank/erased, 1..7 = active)
+     * Slot 8 (0x8000 + col*4) holds hardware clip bounds (clip_min, clip_max) if non-zero. */
     for (int col = 0; col < VIDEO_WIDTH; col++) {
         uint32_t col_off = (uint32_t)col * DSY_COL_STRIDE;
+
+        /* Extract active trace intervals for this column across all 8 VRS slots */
+        int tr_y0[8], tr_y1[8], tr_cnt = 0;
+        uint32_t clip_off = 0x8000U + (uint32_t)col * 4U;
+        uint16_t clip_w0 = (uint16_t)dsy->traceplane[clip_off]     | ((uint16_t)dsy->traceplane[clip_off + 1] << 8);
+        uint16_t clip_w1 = (uint16_t)dsy->traceplane[clip_off + 2] | ((uint16_t)dsy->traceplane[clip_off + 3] << 8);
+        bool has_clip = ((clip_w0 & 0x1000U) == 0 && (clip_w1 & 0x1000U) == 0 && (clip_w0 != 0 || clip_w1 != 0));
+        int c_min = has_clip ? (int)(clip_w0 & 0x01FFU) : 0;
+        int c_max = has_clip ? (int)(clip_w1 & 0x01FFU) : 511;
+        if (c_min > c_max) { int tmp = c_min; c_min = c_max; c_max = tmp; }
+
+        for (int t = 0; t < 8; t++) {
+            uint32_t toff = (uint32_t)t * 0x1000U + (uint32_t)col * 4U;
+            uint16_t wmin = (uint16_t)dsy->traceplane[toff]     | ((uint16_t)dsy->traceplane[toff + 1] << 8);
+            uint16_t wmax = (uint16_t)dsy->traceplane[toff + 2] | ((uint16_t)dsy->traceplane[toff + 3] << 8);
+            if ((wmin & 0x1000U) != 0 || (wmax & 0x1000U) != 0) continue;
+            if (wmin == 0U && wmax == 0U) continue;
+            int y0 = (int)(wmin & 0x01FFU);
+            int y1 = (int)(wmax & 0x01FFU);
+            if (y0 > y1) { int tmp = y0; y0 = y1; y1 = tmp; }
+            if (has_clip) {
+                if (y1 < c_min || y0 > c_max) continue;
+                if (y0 < c_min) y0 = c_min;
+                if (y1 > c_max) y1 = c_max;
+            }
+            tr_y0[tr_cnt] = 144 + y0;
+            tr_y1[tr_cnt] = 144 + y1;
+            tr_cnt++;
+        }
+
         for (int row = 0; row < VIDEO_HEIGHT; row++) {
             int fb_y     = (VIDEO_HEIGHT - 1) - row;
             int word_idx = fb_y >> 4;
@@ -75,8 +111,13 @@ uint32_t video_render_rgb24(const board_dsy_t *dsy, uint8_t *rgb24) {
             int p1 = (w1 >> bit_idx) & 1;
             int p2 = (w2 >> bit_idx) & 1;
 
-            /* Trace plane (0x70000..0x7FFFF) holds VRS min/max structures, not 1bpp pixels */
             int pt = 0;
+            for (int k = 0; k < tr_cnt; k++) {
+                if (fb_y >= tr_y0[k] && fb_y <= tr_y1[k]) {
+                    pt = 1;
+                    break;
+                }
+            }
 
             int idx = p1 | (p2 << 1) | (pt << 2);
             if (idx != 0) non_bg++;

@@ -175,7 +175,11 @@ typedef struct {
     uint8_t     temp_dac;       /* Port 0x3900 write: 8-bit temperature sensor SAR DAC */
     uint8_t     temp_ambient;   /* Ambient temperature DAC threshold (bit 7 comparator = temp_dac <= temp_ambient) */
     uint8_t     diag_led;       /* Port 0x8002 */
-    uint16_t    beeper_tone;    /* Port 0x3800 */
+    uint16_t    beeper_tone;          /* Port 0x3800 (bit 8 = enable, [7:0] = Tone DAC U212) */
+    bool        beeper_active;        /* True while bit 8 of 0x3800 is set */
+    uint32_t    beeper_freq_hz;       /* Computed 555 timer frequency in Hz (0 when off) */
+    uint64_t    beeper_trigger_count; /* Count of beeper activations / pitch changes */
+    uint16_t    beeper_last_tone;     /* Last active 0x3800 tone value */
     uint8_t     aux_latch_3400;
     uint8_t     aux_stat_3700[7]; /* Ports 0x3700, 0x3702..0x370C */
     uint16_t    aux_irq_stat;   /* Port 0x3720 (INT 0x3E / Slave2 IR6) */
@@ -208,6 +212,7 @@ int  board_exp_step(board_exp_t *exp, int max_cycles);
 void board_exp_rs232_rx(board_exp_t *exp, uint8_t ch);
 void board_exp_gpib_rx(board_exp_t *exp, uint8_t ch);
 void board_exp_raise_irq(board_exp_t *exp, int pic_idx, int irq_line);
+uint32_t board_exp_beeper_freq_hz(uint16_t reg);
 
 /* Front-panel hardware input/output helpers (verified against re/exp/src/common/hw_drivers.c) */
 #define EXP_FP_NUM_BUTTONS  11  /* 8279 sensor bits 0x30..0x36, 0x38..0x3B (active-low) */

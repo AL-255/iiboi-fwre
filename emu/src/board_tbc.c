@@ -322,16 +322,14 @@ static void tbc_pcs0_write16(board_tbc_t *tbc, uint32_t off, uint16_t val) {
              * 1st strobe arms, strobes 1..4 acquire midscale 0x8080 into word offsets 0x02..0x08 */
             if (tbc->acq_strobe_idx >= 1U && tbc->acq_strobe_idx <= 4U) {
                 uint32_t woff = tbc->acq_strobe_idx * 2U;
-                if (tbc->ipc && tbc->ipc->acqm_dpram &&
-                    tbc->ipc->acqm_dpram[woff] == 0xA5U &&
-                    tbc->ipc->acqm_dpram[woff + 1U] == 0x5AU) {
-                    tbc->ipc->acqm_dpram[woff]      = 0x80U;
-                    tbc->ipc->acqm_dpram[woff + 1U] = 0x80U;
-                }
-                if (tbc->ram20[0x4000U + woff] == 0xA5U &&
-                    tbc->ram20[0x4000U + woff + 1U] == 0x5AU) {
-                    tbc->ram20[0x4000U + woff]      = 0x80U;
-                    tbc->ram20[0x4000U + woff + 1U] = 0x80U;
+                for (int b = 0; b < 2; b++) {
+                    uint8_t *dpram = (tbc->ipc && tbc->ipc->acqm_dpram[b])
+                                   ? tbc->ipc->acqm_dpram[b]
+                                   : (b == 1 ? &tbc->ram20[0x4000U] : NULL);
+                    if (dpram && dpram[woff] == 0xA5U && dpram[woff + 1U] == 0x5AU) {
+                        dpram[woff]      = 0x80U;
+                        dpram[woff + 1U] = 0x80U;
+                    }
                 }
             }
             tbc->acq_strobe_idx++;
@@ -399,9 +397,20 @@ static uint16_t tbc_arb_read16(board_tbc_t *tbc, uint32_t off) {
     if ((off & 0xFEU) == 0x00U) {
         /* Read of Bank 0 arbiter clears ACQM->TBC pending IRQ bit 0 (active-low -> 1) */
         tbc->arb_regs[1] |= 0x0001U;
+        if (tbc->cpu.sregs[X86_SEG_CS] != 0xE1A1U &&
+            (tbc->arb_regs[1] & 0x0002U) == 0 &&
+            (tbc->pcb.imask & (1U << I186_INT_BIT_INT2)) == 0) {
+            i186_pcb_raise_ext_int(&tbc->pcb, 2);
+        }
     } else if ((off & 0xFEU) == 0x04U) {
         /* Read of Bank 1 arbiter clears Acq 2->TBC pending IRQ bit 1 (active-low -> 1) */
+        tbc->arb_regs[1] |= 0x0002U;
         tbc->arb_regs[3] |= 0x0002U;
+        if (tbc->cpu.sregs[X86_SEG_CS] != 0xE1A1U &&
+            (tbc->arb_regs[1] & 0x0001U) == 0 &&
+            (tbc->pcb.imask & (1U << I186_INT_BIT_INT2)) == 0) {
+            i186_pcb_raise_ext_int(&tbc->pcb, 2);
+        }
     }
     return tbc->arb_regs[idx];
 }
@@ -414,32 +423,35 @@ static void tbc_arb_write16(board_tbc_t *tbc, uint32_t off, uint16_t val) {
     }
     tbc->arb_regs[idx] = val;
     if ((off & 0xFEU) == 0x00U && tbc->ipc != NULL) {
-        /* Write to Bank 0 arbiter raises IRQ to Main Acq (ACQM 6809) */
-        tbc->ipc->exp_irq_to_acqm = true;
+        /* Write to Bank 0 arbiter raises IRQ to Main Acq 1 (ACQM 6809) */
+        tbc->ipc->exp_irq_to_acqm[0] = true;
     } else if ((off & 0xFEU) == 0x04U) {
-        /* Bank 1 (Mainframe Acq 2 @ 0x24000): respond to diagnostic mailbox commands */
-        uint8_t *b1 = &tbc->ram20[0x4000U];
-        uint16_t flag = (uint16_t)(b1[0x2B9EU] | ((uint16_t)b1[0x2B9FU] << 8));
-        if (b1[0x2BA4U] == 0x27U && flag == 0x5A5AU) {
-            /* Comm diagnostic (T3122): reply opcode 6, invert 15 words + 0x5A5A -> 0xA5A5 */
-            b1[0x2BC8U] = 0x06U;
-            b1[0x2BC9U] = 0x00U;
-            for (uint32_t i = 0; i < 15U; i++) {
-                uint32_t src = 0x2BAAU + i * 2U;
-                uint32_t dst = 0x2BCAU + i * 2U;
-                b1[dst]      = (uint8_t)~b1[src];
-                b1[dst + 1U] = (uint8_t)~b1[src + 1U];
+        if (tbc->ipc != NULL && tbc->ipc->acqm_dpram[1] != NULL) {
+            /* Write to Bank 1 arbiter raises IRQ to Main Acq 2 (ACQM2 6809) */
+            tbc->ipc->exp_irq_to_acqm[1] = true;
+        } else {
+            /* Standalone TBC fallback (no ACQM2 attached): respond to T3122 diagnostic */
+            uint8_t *b1 = &tbc->ram20[0x4000U];
+            uint16_t flag = (uint16_t)(b1[0x2B9EU] | ((uint16_t)b1[0x2B9FU] << 8));
+            if (b1[0x2BA4U] == 0x27U && flag == 0x5A5AU) {
+                b1[0x2BC8U] = 0x06U;
+                b1[0x2BC9U] = 0x00U;
+                for (uint32_t i = 0; i < 15U; i++) {
+                    uint32_t src = 0x2BAAU + i * 2U;
+                    uint32_t dst = 0x2BCAU + i * 2U;
+                    b1[dst]      = (uint8_t)~b1[src];
+                    b1[dst + 1U] = (uint8_t)~b1[src + 1U];
+                }
+                b1[0x2B9EU] = 0xA5U;
+                b1[0x2B9FU] = 0xA5U;
+                b1[0x2BA4U] = 0x00U;
+                b1[0x2BA5U] = 0x00U;
+                tbc->arb_regs[3] &= (uint16_t)~0x0002U;
+                i186_pcb_raise_ext_int(&tbc->pcb, 2);
+            } else if (b1[0x2BA4U] != 0x00U) {
+                b1[0x2BA4U] = 0x00U;
+                b1[0x2BA5U] = 0x00U;
             }
-            b1[0x2B9EU] = 0xA5U;
-            b1[0x2B9FU] = 0xA5U;
-            b1[0x2BA4U] = 0x00U;
-            b1[0x2BA5U] = 0x00U;
-            tbc->arb_regs[3] &= (uint16_t)~0x0002U; /* Active-low Bank 1 IRQ pending */
-            i186_pcb_raise_ext_int(&tbc->pcb, 2);   /* INT2 */
-        } else if (b1[0x2BA4U] != 0x00U) {
-            /* Acknowledge Strobe Gate / general mailbox command on Bank 1 */
-            b1[0x2BA4U] = 0x00U;
-            b1[0x2BA5U] = 0x00U;
         }
     }
 }
@@ -461,9 +473,13 @@ static uint8_t tbc_mem_read8(void *ctx, uint32_t addr) {
         return tbc->sram[addr];
     }
     if (addr < 0x30000U) {
-        /* Bank 0 (0x20000..0x23FFF, 16 KiB) is Main Acq (ACQM) dual-port RAM */
-        if (addr < 0x24000U && tbc->ipc && tbc->ipc->acqm_dpram) {
-            return tbc->ipc->acqm_dpram[addr - 0x20000U];
+        /* Bank 0 (0x20000..0x23FFF, 16 KiB) = Main Acq 1 (ACQM) dual-port RAM
+         * Bank 1 (0x24000..0x27FFF, 16 KiB) = Main Acq 2 (ACQM2) dual-port RAM */
+        if (addr < 0x24000U && tbc->ipc && tbc->ipc->acqm_dpram[0]) {
+            return tbc->ipc->acqm_dpram[0][addr - 0x20000U];
+        }
+        if (addr >= 0x24000U && addr < 0x28000U && tbc->ipc && tbc->ipc->acqm_dpram[1]) {
+            return tbc->ipc->acqm_dpram[1][addr - 0x24000U];
         }
         return tbc->ram20[addr - 0x20000U];
     }
@@ -500,8 +516,10 @@ static void tbc_mem_write8(void *ctx, uint32_t addr, uint8_t val) {
     if (addr < TBC_SRAM_SIZE) {
         tbc->sram[addr] = val;
     } else if (addr < 0x30000U) {
-        if (addr < 0x24000U && tbc->ipc && tbc->ipc->acqm_dpram) {
-            tbc->ipc->acqm_dpram[addr - 0x20000U] = val;
+        if (addr < 0x24000U && tbc->ipc && tbc->ipc->acqm_dpram[0]) {
+            tbc->ipc->acqm_dpram[0][addr - 0x20000U] = val;
+        } else if (addr >= 0x24000U && addr < 0x28000U && tbc->ipc && tbc->ipc->acqm_dpram[1]) {
+            tbc->ipc->acqm_dpram[1][addr - 0x24000U] = val;
         } else {
             tbc->ram20[addr - 0x20000U] = val;
         }
@@ -598,11 +616,20 @@ static void tbc_mem_write16(void *ctx, uint32_t addr, uint16_t val) {
             return;
         }
         if (tbc->ipc) {
+            uint16_t rag_ch = tbc->pcs0[0x10U >> 1] & 0x000FU;
             if (tbc->exec_tx_commit_armed) {
                 /* EXEC_CTRL_CMD_TX_COMMIT (0x000F): one-shot commit packet to Executive RAG */
                 tbc->exec_tx_commit_armed = false;
                 tbc->ipc->tbc_packets_to_exp++;
                 tbc->ipc->tbc_irq_to_exp = true;
+            } else if (tbc->reached_oper_fw && rag_ch < 0x000EU &&
+                       tbc->ipc->exp_wfm_ram && tbc->ipc->exp_wca_regs) {
+                /* Direct 16-bit waveform transfer via A15 MMU RAG pointer register rag_ch (0x1800+2*rag_ch) */
+                uint32_t rag_blk = (uint32_t)(tbc->ipc->exp_wca_regs[rag_ch] & 0x00FFU);
+                uint32_t byte_off = ((rag_blk << 10) + ((addr - 0x38000U) & 0x3FFEU)) & 0x3FFFEU;
+                tbc->ipc->exp_wfm_ram[byte_off]      = (uint8_t)(val & 0xFFU);
+                tbc->ipc->exp_wfm_ram[byte_off + 1U] = (uint8_t)(val >> 8);
+                tbc->ipc->tbc_wfm_samples_to_exp++;
             } else {
                 uint16_t word_off = (uint16_t)(((addr - 0x38000U) >> 1) & 0x01FFU);
                 ipc_fifo_push(&tbc->ipc->tbc_to_exp, val);
@@ -613,15 +640,28 @@ static void tbc_mem_write16(void *ctx, uint32_t addr, uint16_t val) {
     }
 
     if (addr >= 0x3C000U && addr < 0x40000U) {
-        /* Executive Waveform Interface (MCS2/MCS3: 0x3C000..0x3FFFE) */
+        /* Executive Waveform Interface (MCS2/MCS3: 0x3C000..0x3FFFE):
+         * Extracts Ch A (high byte, bit 7=1) or Ch B (low byte, bit 7=0) from ACQM 8-bit ADC word,
+         * converts unsigned 0x00..0xFF -> signed 16-bit waveform sample ((b^0x80)<<8)|lo,
+         * and writes into EXP Waveform RAM via A15 MMU RAG pointer register rag_ch (0..13). */
         tbc->mcs_ram[addr - 0x38000U]     = (uint8_t)(val & 0xFFU);
         tbc->mcs_ram[addr - 0x38000U + 1] = (uint8_t)(val >> 8);
+        uint8_t b  = (tbc->pcs0[0x10U >> 1] & 0x0080U)
+                   ? (uint8_t)(val >> 8) : (uint8_t)(val & 0xFFU);
+        uint8_t lo = (b == 0x00U) ? 0x01U : (b == 0xFFU) ? 0xFFU : 0x00U;
+        uint16_t sample16 = (uint16_t)(((uint16_t)(b ^ 0x80U) << 8) | lo);
         if (tbc_exec_loopback_mode(tbc)) {
-            uint8_t b  = (tbc->pcs0[0x10U >> 1] & 0x0080U)
-                       ? (uint8_t)(val >> 8) : (uint8_t)(val & 0xFFU);
-            uint8_t lo = (b == 0x00U) ? 0x01U : (b == 0xFFU) ? 0xFFU : 0x00U;
-            tbc->exec_loop_data = (uint16_t)(((uint16_t)(b ^ 0x80U) << 8) | lo);
+            tbc->exec_loop_data = sample16;
             tbc->exec_loop_addr = (uint16_t)(((addr - 0x3C000U) >> 1) & 0x1FFFU);
+        } else if (tbc->ipc && tbc->ipc->exp_wfm_ram && tbc->ipc->exp_wca_regs) {
+            uint16_t rag_ch = tbc->pcs0[0x10U >> 1] & 0x000FU;
+            if (rag_ch < 0x000EU) {
+                uint32_t rag_blk = (uint32_t)(tbc->ipc->exp_wca_regs[rag_ch] & 0x00FFU);
+                uint32_t byte_off = ((rag_blk << 10) + ((addr - 0x3C000U) & 0x3FFEU)) & 0x3FFFEU;
+                tbc->ipc->exp_wfm_ram[byte_off]      = (uint8_t)(sample16 & 0xFFU);
+                tbc->ipc->exp_wfm_ram[byte_off + 1U] = (uint8_t)(sample16 >> 8);
+                tbc->ipc->tbc_wfm_samples_to_exp++;
+            }
         }
         return;
     }
@@ -791,11 +831,19 @@ int board_tbc_step(board_tbc_t *tbc, int max_cycles) {
             tbc->reached_oper_fw = true;
         }
 
-        /* Deliver Main Acq (ACQM) -> TBC shared-memory IRQ (Bank 0 -> INT2) */
-        if (tbc->ipc && tbc->ipc->acqm_irq_to_exp) {
-            tbc->ipc->acqm_irq_to_exp = false;
-            tbc->arb_regs[1] &= (uint16_t)~0x0001U; /* Active-low Bank 0 IRQ pending */
-            i186_pcb_raise_ext_int(&tbc->pcb, 2);   /* INT2 */
+        /* Deliver Main Acq 1/2 (ACQM/ACQM2) -> TBC shared-memory IRQ (Bank 0/1 -> INT2) */
+        if (tbc->ipc) {
+            if (tbc->ipc->acqm_irq_to_exp[0]) {
+                tbc->ipc->acqm_irq_to_exp[0] = false;
+                tbc->arb_regs[1] &= (uint16_t)~0x0001U; /* Active-low Bank 0 IRQ pending */
+                i186_pcb_raise_ext_int(&tbc->pcb, 2);   /* INT2 */
+            }
+            if (tbc->ipc->acqm_irq_to_exp[1]) {
+                tbc->ipc->acqm_irq_to_exp[1] = false;
+                tbc->arb_regs[1] &= (uint16_t)~0x0002U; /* Active-low Bank 1 IRQ pending in Group 0 (0x30202) */
+                tbc->arb_regs[3] &= (uint16_t)~0x0002U;
+                i186_pcb_raise_ext_int(&tbc->pcb, 2);   /* INT2 */
+            }
         }
 
         /* Deliver EXP GPSIG strobe (port 0x0000 bit 5) -> TBC INT3 */
@@ -856,12 +904,14 @@ int board_tbc_step(board_tbc_t *tbc, int max_cycles) {
                     }
                 }
             }
-        } else if ((st_ctrl & 0xC000U) != 0 && (tb_mode & 0x0002U) != 0 &&
+        } else if ((st_ctrl & 0xC000U) != 0 &&
                    (tbc->pcb.timers[0].con & 0x8004U) == 0x8004U) {
-            /* Mode 2: Strobe Generator / Ref Clocks measurement:
-             * Timer 0 counts strobe triggers; while T0 gate (RIU=1) is open,
-             * (T1CNT<<8)|tmr1_prescale counts VCO ticks. */
-            bool ref_clk_mode = ((tb_mode & 0x00C0U) == 0x00C0U);
+            /* Mode 2: Strobe Generator / Ref Clocks / Live Waveform Acquisition:
+             * Timer 0 counts strobe triggers; while T0 gate (RIU=1) is open:
+             *   - If Timer 1 is armed in EXT mode: (T1CNT<<8)|tmr1_prescale counts VCO ticks.
+             *   - Otherwise (live waveform acquisition): pulse ACQM/ACQM2 Flash ADCs at dot norm_t! */
+            bool ref_clk_mode = ((tb_mode & 0x00C2U) == 0x00C2U);
+            bool cal_t1_armed = (tbc->pcb.timers[1].con & 0x8004U) == 0x8004U;
             uint64_t period_ps;
             uint64_t tick_ps;
             if (ref_clk_mode) {
@@ -870,6 +920,11 @@ int board_tbc_step(board_tbc_t *tbc, int max_cycles) {
                 uint16_t pipe_cfg = (uint16_t)(tbc->ram20[0xF040U] | (tbc->ram20[0xF041U] << 8));
                 period_ps = (pipe_cfg == 0xFFFEU) ? 1000000ULL : 10000000ULL;
                 tick_ps   = 5000ULL;
+            } else if (!cal_t1_armed) {
+                /* Live waveform acquisition sweep: strobe at ~200 kHz (5 us = 5,000,000 ps)
+                 * so a 512-dot sweep completes in ~2.5 ms (~20k CPU cycles) — crisp real-time CRT updates! */
+                period_ps = 5000000ULL;
+                tick_ps   = 2000ULL;
             } else {
                 /* Strobe Delay mode: Fast/Slow PDG + Holdoff + Trigger Dly Adj + Ramp Pos DAC */
                 bool fast_mode = (st_ctrl & 0x8000U) != 0;
@@ -896,8 +951,14 @@ int board_tbc_step(board_tbc_t *tbc, int max_cycles) {
             while (tbc->strobe_cyc_acc >= period_ps && (tbc->pcb.timers[0].con & 0x8000U)) {
                 tbc->strobe_cyc_acc -= period_ps;
                 bool gate_open = tbc->pcb.timers[0].use_cmpb && (tbc->pcb.timers[0].con & 0x8000U);
+                if (gate_open && !cal_t1_armed && tbc->ipc && tbc->ipc->acqm_strobe_fn) {
+                    uint16_t total_dots = tbc->pcb.timers[0].cmpb ? tbc->pcb.timers[0].cmpb : 512U;
+                    double norm_t = (double)tbc->pcb.timers[0].cnt / (double)total_dots;
+                    if (tbc->ipc->acqm_ctx[0]) tbc->ipc->acqm_strobe_fn(tbc->ipc->acqm_ctx[0], norm_t);
+                    if (tbc->ipc->acqm_ctx[1]) tbc->ipc->acqm_strobe_fn(tbc->ipc->acqm_ctx[1], norm_t);
+                }
                 tbc_clock_ext_timer(tbc, 0, 1);
-                if (gate_open && (tbc->pcb.timers[1].con & 0x8004U) == 0x8004U) {
+                if (gate_open && cal_t1_armed) {
                     tbc->vco_ps_rem += period_ps;
                     uint32_t vco_ticks = (uint32_t)(tbc->vco_ps_rem / tick_ps);
                     tbc->vco_ps_rem %= tick_ps;

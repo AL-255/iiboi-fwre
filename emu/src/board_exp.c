@@ -636,6 +636,27 @@ static void exp_sys_mem_cfg_write16(board_exp_t *exp, uint16_t val) {
     }
 }
 
+uint32_t board_exp_beeper_freq_hz(uint16_t reg) {
+    if ((reg & 0x0100U) == 0) return 0U;
+    /* A14 555 timer + U212 Tone DAC: frequency inversely proportional to DAC code.
+     * 0x0100 (DAC=0x00) -> ~2000 Hz (key click / alert high)
+     * 0x013F (DAC=0x3F) -> ~1207 Hz (alert low) */
+    uint32_t dac = (uint32_t)(reg & 0x00FFU);
+    return (uint32_t)(192000U / (96U + dac));
+}
+
+static void exp_write_beeper(board_exp_t *exp, uint16_t val) {
+    bool was_active = exp->beeper_active;
+    uint16_t prev   = exp->beeper_tone;
+    exp->beeper_tone    = val;
+    exp->beeper_active  = (val & 0x0100U) != 0;
+    exp->beeper_freq_hz = board_exp_beeper_freq_hz(val);
+    if (exp->beeper_active && (!was_active || val != prev)) {
+        exp->beeper_trigger_count++;
+        exp->beeper_last_tone = val;
+    }
+}
+
 static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
     board_exp_t *exp = (board_exp_t *)ctx;
 
@@ -816,7 +837,8 @@ static void exp_io_write8(void *ctx, uint16_t port, uint8_t val) {
         }
         return;
     case 0x3722: exp->aux_irq_ctrl = val; return;
-    case 0x3800: exp->beeper_tone = (uint16_t)((exp->beeper_tone & 0xFF00U) | val); return;
+    case 0x3800: exp_write_beeper(exp, (uint16_t)((exp->beeper_tone & 0xFF00U) | val)); return;
+    case 0x3801: exp_write_beeper(exp, (uint16_t)((exp->beeper_tone & 0x00FFU) | ((uint16_t)val << 8))); return;
     case 0x3900: exp->temp_dac = val; return;
 
     /* TI TMS9914A GPIB (0x4100..0x410E) */
@@ -988,22 +1010,82 @@ static uint32_t exp_sag_phys_addr(uint16_t mpr, uint16_t word_idx) {
     return 0x40000U + off;
 }
 
+static uint16_t wca_add_offset(uint16_t s, uint16_t offset) {
+    if (s == 0x8000U) return 0x8000U;
+    if (s == 0x7FFFU || s == 0x8001U) return s;
+    int32_t sum = (int32_t)(int16_t)s + (int32_t)(int16_t)offset;
+    if (sum > 32767)  return 0x7FFFU;
+    if (sum < -32767) return 0x8001U;
+    return (uint16_t)(int16_t)sum;
+}
+
 static void exp_sag_poll_write(board_exp_t *exp) {
     if (!exp->ipc || !exp->sag_write_pending) return;
 
     /* Handshaked IBCS backpressure: only push words while exp_to_dsy has space so
-     * bursts of Screen Manager packets never drop words or desync DSY framing. */
-    while (exp->sag_w_rem > 0 && ipc_fifo_count(&exp->ipc->exp_to_dsy) < IPC_FIFO_CAP) {
-        uint32_t phys = exp_sag_phys_addr(exp->sag_w_mpr, exp->sag_w_ac);
-        uint16_t w = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
-        if (!ipc_fifo_push(&exp->ipc->exp_to_dsy, w)) break;
-        exp->sag_w_ac++;
-        exp->sag_w_rem--;
-        exp->ipc->exp_irq_to_dsy = true;
+     * bursts of Screen Manager packets never drop words or desync DSY framing.
+     * When A16 WCA Compression/Vector mode is active (0x1000 bit 0 = 1), each group of
+     * `wca_comp_factor` waveform samples emits a (min, max) 2-word pair to DSY 0x0202! */
+    bool wca_compress = (exp->wca_u724_mode & 0x0001U) != 0;
+    bool wca_vectored = (exp->wca_u724_mode & 0x0002U) != 0;
+
+    if (wca_compress) {
+        uint16_t factor = (exp->wca_comp_factor == 0U) ? 1U : exp->wca_comp_factor;
+        while (exp->sag_w_rem > 0 && (ipc_fifo_count(&exp->ipc->exp_to_dsy) + 2U) <= IPC_FIFO_CAP) {
+            uint16_t grp = (exp->sag_w_rem < factor) ? exp->sag_w_rem : factor;
+            bool have_valid = false;
+            int16_t vmin = 32767, vmax = -32767;
+            uint16_t last_raw = 0x8000U;
+            for (uint16_t i = 0; i < grp; i++) {
+                uint32_t phys = exp_sag_phys_addr(exp->sag_w_mpr, exp->sag_w_ac);
+                uint16_t raw = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
+                exp->sag_w_ac++;
+                exp->sag_w_rem--;
+                uint16_t w = wca_add_offset(raw, exp->wca_offset);
+                if (w != 0x8000U) {
+                    int16_t sv = (int16_t)w;
+                    if (!have_valid) {
+                        vmin = vmax = sv;
+                        have_valid = true;
+                    } else {
+                        if (sv < vmin) vmin = sv;
+                        if (sv > vmax) vmax = sv;
+                    }
+                    last_raw = w;
+                }
+            }
+            uint16_t out_min = 0x8000U, out_max = 0x8000U;
+            if (have_valid) {
+                if (wca_vectored && exp->wca_have_valid && exp->wca_last_sample != 0x8000U) {
+                    int16_t prev = (int16_t)exp->wca_last_sample;
+                    if (prev < vmin) vmin = prev;
+                    if (prev > vmax) vmax = prev;
+                }
+                out_min = (uint16_t)vmin;
+                out_max = (uint16_t)vmax;
+                exp->wca_last_sample = last_raw;
+                exp->wca_have_valid  = true;
+            } else {
+                exp->wca_have_valid  = false;
+            }
+            ipc_fifo_push(&exp->ipc->exp_to_dsy, out_min);
+            ipc_fifo_push(&exp->ipc->exp_to_dsy, out_max);
+            exp->ipc->exp_irq_to_dsy = true;
+        }
+    } else {
+        while (exp->sag_w_rem > 0 && ipc_fifo_count(&exp->ipc->exp_to_dsy) < IPC_FIFO_CAP) {
+            uint32_t phys = exp_sag_phys_addr(exp->sag_w_mpr, exp->sag_w_ac);
+            uint16_t w = (uint16_t)exp->ram[phys] | ((uint16_t)exp->ram[phys + 1] << 8);
+            if (!ipc_fifo_push(&exp->ipc->exp_to_dsy, w)) break;
+            exp->sag_w_ac++;
+            exp->sag_w_rem--;
+            exp->ipc->exp_irq_to_dsy = true;
+        }
     }
 
     if (exp->sag_w_rem == 0) {
         exp->sag_write_pending = false;
+        exp->wca_have_valid    = false;
         exp->wca_regs[(0x1840U >> 1) & 63U] = exp->sag_w_mlr;
         exp->ipc->dsy_packets_to_dsy++;
         exp->smr_status |= 0x0008U; /* SAG Done */
@@ -1211,6 +1293,7 @@ static void exp_smr_write16(board_exp_t *exp, uint16_t val) {
                 exp->sag_w_mpr         = mpr;
                 exp->sag_w_rem         = (uint16_t)(mlr - ac);
                 if (exp->sag_w_rem == 0) exp->sag_w_rem = 1;
+                /* Normal SAG->DSY transfer */
                 exp->sag_write_pending = true;
                 exp_sag_poll_write(exp);
             } else {
@@ -1374,7 +1457,7 @@ static void exp_io_write16(void *ctx, uint16_t port, uint16_t val) {
     }
     case 0x1980: exp_sys_mem_cfg_write16(exp, val); return;
     case 0x3720: exp->aux_irq_stat = val; return;
-    case 0x3800: exp->beeper_tone = val; return;
+    case 0x3800: exp_write_beeper(exp, val); return;
     default:
         break;
     }
@@ -1406,6 +1489,10 @@ static void exp_io_write16(void *ctx, uint16_t port, uint16_t val) {
 void board_exp_init(board_exp_t *exp, ipc_bus_t *ipc) {
     memset(exp, 0, sizeof(*exp));
     exp->ipc          = ipc;
+    if (ipc != NULL) {
+        ipc->exp_wfm_ram  = &exp->ram[0x40000U];
+        ipc->exp_wca_regs = exp->wca_regs;
+    }
     exp->sys_mem_cfg  = 0x0100U; /* Expanded RAM */
     exp->diag_jumpers = 0x7FU;   /* Normal operation: NO internal jumpers installed */
     exp->temp_dac     = 0x00U;
@@ -1515,7 +1602,11 @@ void board_exp_reset(board_exp_t *exp) {
     exp->temp_dac        = 0x00U;
     exp->temp_ambient    = 0x70U;
     exp->diag_led        = 0;
-    exp->beeper_tone     = 0;
+    exp->beeper_tone          = 0;
+    exp->beeper_active        = false;
+    exp->beeper_freq_hz       = 0;
+    exp->beeper_trigger_count = 0;
+    exp->beeper_last_tone     = 0;
     exp->centronics_inte = false;
     exp->centronics_loop = false;
     exp->centronics_data = 0;

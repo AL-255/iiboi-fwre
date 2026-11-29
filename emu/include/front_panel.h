@@ -38,12 +38,18 @@ typedef struct {
     uint8_t   crt_brightness;       /* 0..255 (default 210) */
     bool      show_graticule;       /* Toggleable faint CRT graticule */
     bool      fast_mode;            /* Unthrottled full-speed execution toggle */
+    bool      muted;                /* Mute SDL2 audible beeper output */
     int       ui_scale;             /* Discrete integer window scale (1..5) */
     bool      drag_scale;           /* Mouse dragging integer scale slider */
     bool      hover_reset;          /* Mouse hovering over RESET button */
     bool      reset_pressed;        /* Mouse holding RESET button */
     uint32_t  reset_flash_frames;   /* Brief visual feedback after reset */
     int       hover_btn;            /* -1 or 0..10 */
+    int       hover_bay;            /* -1 or 0..3 (module bays M1..M4) */
+    int       popup_bay;            /* -1 or 0..3 (open module selector popup) */
+    int       popup_hover;          /* -1 or 0..5 (hovered popup option) */
+    int       pressed_head_bay;     /* -1 or 0..3 (held module front-panel channel btn) */
+    int       pressed_head_subch;   /* -1 or 0..1 */
     int       pressed_btn;          /* -1 or 0..10 (mouse hold) */
     int       drag_knob;            /* -1 = none, 0 = Knob 1, 1 = Knob 2, 2 = Intensity */
     int       drag_last_x;
@@ -65,7 +71,11 @@ bool front_panel_crt_pixel_to_grid(int panel_x, int panel_y, int *out_row, int *
 int  front_panel_hit_button(int panel_x, int panel_y);
 int  front_panel_hit_knob(int panel_x, int panel_y);
 int  front_panel_hit_knob_step(int panel_x, int panel_y, int *out_delta);
-bool front_panel_hit_fast_mode(int panel_x, int panel_y);
+int          front_panel_hit_module_bay(int panel_x, int panel_y);
+int          front_panel_hit_head_button(const tek11801_t *m, int panel_x, int panel_y, int *out_subch);
+int          front_panel_hit_bay_popup(const front_panel_state_t *fp, int panel_x, int panel_y);
+head_model_t front_panel_popup_item_model(int item_idx);
+bool         front_panel_hit_fast_mode(int panel_x, int panel_y);
 bool front_panel_hit_reset(int panel_x, int panel_y);
 bool front_panel_hit_scale_slider(int panel_x, int panel_y, int *out_scale);
 int  front_panel_clamp_scale(int scale);
@@ -77,6 +87,7 @@ void front_panel_trigger_reset(front_panel_state_t *fp, tek11801_t *m);
 
 /* Feed synthetic pointer/wheel events into the front panel & live emulator hardware */
 void front_panel_mouse_down(front_panel_state_t *fp, tek11801_t *m, int x, int y);
+void front_panel_mouse_right_down(front_panel_state_t *fp, tek11801_t *m, int x, int y);
 void front_panel_mouse_move(front_panel_state_t *fp, tek11801_t *m, int x, int y);
 void front_panel_mouse_up(front_panel_state_t *fp, tek11801_t *m, int x, int y);
 void front_panel_mouse_wheel(front_panel_state_t *fp, tek11801_t *m, int x, int y, int wheel_y);

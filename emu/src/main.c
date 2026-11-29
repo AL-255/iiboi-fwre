@@ -22,13 +22,16 @@ static void print_usage(const char *prog) {
         "Usage: %s [options]\n"
         "Options:\n"
         "  --fw-dir <dir>       Firmware directory (default: ../firmware)\n"
+        "  --heads-dir <dir>    Sampling head EEPROM directory (default: ../raw/heads)\n"
+        "  --head <bay>:<model> Insert sampling head in bay 1..4 (e.g. --head 1:SD-24)\n"
         "  --boards <list>      Comma-separated: all,exp,dsy,tbc,acqm (default: all)\n"
         "  --cycles <N>         Total x86 cycles to execute (default: 50000000)\n"
         "  --dump-ppm <file>    Dump native 560x704 DSY CRT framebuffer to PPM on exit\n"
-        "  --panel-dump <file>  Dump full 1160x720 front-panel + live CRT PPM (headless)\n"
+        "  --panel-dump <file>  Dump full 1360x860 front-panel + live CRT PPM (headless)\n"
         "  --gui, --sdl         Open interactive Tektronix 11801 SDL2 front-panel GUI\n"
         "  --scale <N>          SDL2 window integer scale (default: 1)\n"
         "  --fast               Start GUI in unthrottled Fast Mode (full host CPU speed)\n"
+        "  --mute               Mute audible EXP 0x3800 beeper audio in GUI mode\n"
         "  --rs232-cmd <str>    Queue ASCII command string into EXP RS-232 RX\n"
         "  --acqm-bypass        Set ACQM bypass-exec-handshake jumper (bit 0)\n"
         "  --exp-bypass         Set EXP POST bypass jumper (0x3900 = 0x00, optional)\n"
@@ -51,13 +54,16 @@ static uint32_t parse_boards(const char *s) {
 
 int main(int argc, char **argv) {
     const char *fw_dir = "../firmware";
+    const char *heads_dir = "../raw/heads";
     const char *ppm_path = NULL;
     const char *panel_dump_path = NULL;
     const char *rs232_cmd = NULL;
+    head_model_t init_heads[4] = { HEAD_NONE, HEAD_NONE, HEAD_NONE, HEAD_NONE };
     uint32_t boards = TEK_BOARD_ALL;
     uint64_t total_cycles = 50000000ULL;
     bool use_gui = false;
     bool fast_mode = false;
+    bool muted = false;
     bool trace = false;
     bool acqm_bypass = false;
     bool exp_bypass = false;
@@ -67,6 +73,21 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--fw-dir") == 0 && i + 1 < argc) {
             fw_dir = argv[++i];
+        } else if (strcmp(argv[i], "--heads-dir") == 0 && i + 1 < argc) {
+            heads_dir = argv[++i];
+        } else if (strcmp(argv[i], "--head") == 0 && i + 1 < argc) {
+            const char *spec = argv[++i];
+            const char *colon = strchr(spec, ':');
+            if (!colon || colon == spec) {
+                fprintf(stderr, "Invalid --head spec '%s' (expected <1..4>:<model>, e.g. 1:SD-24)\n", spec);
+                return 1;
+            }
+            int bay = atoi(spec);
+            if (bay < 1 || bay > 4) {
+                fprintf(stderr, "Invalid --head bay %d (must be 1..4)\n", bay);
+                return 1;
+            }
+            init_heads[bay - 1] = head_model_parse(colon + 1);
         } else if (strcmp(argv[i], "--boards") == 0 && i + 1 < argc) {
             boards = parse_boards(argv[++i]);
         } else if (strcmp(argv[i], "--cycles") == 0 && i + 1 < argc) {
@@ -83,6 +104,8 @@ int main(int argc, char **argv) {
             sdl_scale = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--fast") == 0) {
             fast_mode = true;
+        } else if (strcmp(argv[i], "--mute") == 0) {
+            muted = true;
         } else if (strcmp(argv[i], "--acqm-bypass") == 0) {
             acqm_bypass = true;
         } else if (strcmp(argv[i], "--exp-bypass") == 0) {
@@ -111,10 +134,22 @@ int main(int argc, char **argv) {
     if (!m) return 1;
 
     tek11801_init(m, boards);
+    tek11801_set_heads_dir(m, heads_dir);
     if (tek11801_load_firmware(m, fw_dir) != 0) {
         fprintf(stderr, "Failed to load firmware from '%s'\n", fw_dir);
         free(m);
         return 1;
+    }
+
+    for (int b = 0; b < 4; b++) {
+        if (init_heads[b] != HEAD_NONE) {
+            if (tek11801_insert_head(m, b, init_heads[b]) != 0) {
+                fprintf(stderr, "Failed to insert %s in bay %d from '%s'\n",
+                        head_model_name(init_heads[b]), b + 1, heads_dir);
+                free(m);
+                return 1;
+            }
+        }
     }
 
     m->exp.rs232_tx_cb = rs232_stdout_cb;
@@ -144,6 +179,7 @@ int main(int argc, char **argv) {
     front_panel_state_t fp;
     front_panel_init(&fp);
     fp.fast_mode = fast_mode;
+    fp.muted = muted;
     front_panel_set_scale(&fp, sdl_scale);
 
     front_panel_sdl_t *sdl = NULL;

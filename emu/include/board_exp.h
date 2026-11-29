@@ -59,6 +59,10 @@ typedef struct {
     uint8_t  rx_buf[256];
     uint32_t rx_head, rx_tail, rx_count;
     bool     tx_en, rx_en;
+    uint8_t  sr_err;         /* Sticky SR error bits (bit 4 = OE overrun) */
+    uint8_t  lb_pending_ch;  /* Pending loopback byte in flight */
+    bool     lb_pending;
+    uint32_t lb_delay_cyc;   /* Remaining CPU cycles until loopback byte arrives */
 } duart2681_t;
 
 /* TI TMS9914A GPIB Controller */
@@ -75,6 +79,7 @@ typedef void (*exp_char_tx_fn)(void *ctx, uint8_t ch);
 typedef struct {
     x86_cpu_t   cpu;
     uint8_t     ram[EXP_RAM_SIZE];
+    uint8_t     ram_banks[4][0x10000]; /* 4 x 64 KiB RAM/NVRAM banks mapped at 0x20000..0x2FFFF via 0x0000[1:0] */
     uint8_t     rom_bank0[EXP_ROM_BANK_SIZE];
     uint8_t     rom_bank1[EXP_ROM_BANK_SIZE];
     bool        rom_loaded;
@@ -87,8 +92,15 @@ typedef struct {
 
     /* 8253 PIT (0x3100..0x3106) & U352B DIAGNSIG / PIT ack latch (0x3200) */
     pit8253_t   pit;
-    uint8_t     diag_ctrl_3200; /* Bit 5 = PIT CH1 50 Hz cascade, Bit 6 = PIT CH2 DRAM refresh RAS */
+    uint8_t     diag_ctrl_3200; /* Bit 5 = PIT CH1 50 Hz cascade, Bit 6 = Wait/Gated CH2, Bit 7 = DIAGNSIG/RAS */
+    uint8_t     wait_diag_en;   /* Port 0x8004: Wait-state / DIAGNSIG pulse gate into PIT CH2 */
+    uint8_t     sys_ctrl_8020;  /* Port 0x8020: Bit 0 = ROM wait gate, Bit 1 = DRAM refresh RAS -> PIT CH2 */
     bool        centronics_inte; /* 8255 PPI (0x6206 BSR 0x0D/0x0C) Master IR6 INT 0x26 enable */
+    bool        centronics_loop; /* 8255 PPI (0x6206 BSR 0x08/0x09) PC4 internal loopback enable */
+    uint8_t     centronics_data; /* 8255 PPI Port A (0x6200) latched output byte */
+    uint32_t    rtc_cyc_acc;     /* RTC 1/100s tick accumulator for 0x3700..0x370C */
+    uint32_t    k8279_du_cyc;    /* 8279 Display Unavailable (bit 7) clear countdown */
+    uint8_t     fp_quad_prev;    /* Previous 0x203A quadrature test state */
 
     /* 8279 Keyboard/Display Controller (0x3300/0x3302) + Master IR4 (INT 0x24)
      *   Display RAM (8/16 bytes, cmd 0x90): front-panel LEDs (bits 0..7 via F5F3:10FA)
@@ -125,8 +137,28 @@ typedef struct {
 
     /* WCA / A15 MMU Gate Array (0x1800..0x187E, 0x1860=SMR) & A16 WCA (0x1000..0x1008) */
     uint16_t    wca_regs[64];
-    uint16_t    wca_u724_mode;  /* Port 0x1000: A16 WCA Mode Select Latch U724 (0=transparent, bit2=test) */
+    uint16_t    wca_u724_mode;  /* Port 0x1000 write: A16 WCA Mode Select Latch U724 (bit0=compress, bit2=test) */
+    uint16_t    wca_comp_factor;/* Port 0x1004 write: compression group size */
+    uint16_t    wca_offset;     /* Port 0x1006 write: 16-bit signed adder offset */
+    uint16_t    wca_max_val;    /* A16 WCA X (Max) comparator latch */
+    uint16_t    wca_min_val;    /* A16 WCA Y (Min) comparator latch */
+    uint16_t    wca_last_sample;/* Last sample fed to A16 WCA */
+    uint16_t    wca_sample_cnt; /* Samples received in current compression group */
+    uint8_t     wca_comp_byte;  /* High byte of inw(0x1000): X/Y comparator readback */
+    uint8_t     wca_status_lo;  /* Low byte of inw(0x1000): Allnull/MMund/Null/Undr/Over/State */
+    bool        wca_have_valid; /* At least one non-NULL sample latched */
+    bool        wca_group_allnull;/* All samples in current compression group were NULL */
+    bool        wca_comp_min_sel;/* Port 0x1008 write selects MIN-first comparator readback */
     uint16_t    wca_mode;       /* Port 0x1900: A15 MMU Diagnostics U530 (0x0005=normal, 0/4=isolated) */
+    uint16_t    mmu_diag_addr;  /* A15 MMU diagnostic MA[15:0] address latch (SAG/RAG/Refresh) */
+    uint8_t     mmu_diag_phase; /* 0 = ROW (MA[7:0]), 1 = COL (rol8(MA[15:8], 1)) */
+    uint16_t    mmu_diag_clk;   /* Rising-edge counter on 0x1900 bit 1 in isolated diag mode */
+    uint8_t     mmu_diag_src;   /* 0=none, 1=SAG, 2=RAG, 3=Refresh */
+    uint8_t     mmu_arb_mask;   /* Pending A15 MMU diag masters: 0=Refr,1=SAG_Wr,2=RAG,3=SAG_Rd,4=CPU */
+    uint8_t     mmu_arb_row[5]; /* Latched ROW MA[7:0] per master */
+    uint8_t     mmu_arb_col[5]; /* Latched COL MA[7:0] per master */
+    uint8_t     mmu_arb_cur;    /* Active master being stepped (0..3, 0xFF=none) */
+    uint16_t    mmu_arb_total_clk; /* Total diagnostic clocks since wca_diag_reset */
     uint16_t    smr_mode;       /* 0x1860 writable mode bits (0x00E3) */
     uint16_t    smr_status;     /* 0x1860 W1C status bits: bit2=DTalk, bit3=SAG, bit4=RAG */
     bool        sag_read_pending;
@@ -134,7 +166,9 @@ typedef struct {
     uint16_t    sag_mlr;
     uint16_t    sag_mpr;
     uint16_t    sys_mem_cfg;    /* Port 0x1980: bit 8 = expanded RAM */
-    uint8_t     diag_jumpers;   /* Port 0x3900: bits[1:0] (3=normal, 0=bypass) */
+    uint8_t     diag_jumpers;   /* Port 0x3900 read bits[6:0]: 0x7F=no jumpers (norm POST+Self-Test+ExtDiag) */
+    uint8_t     temp_dac;       /* Port 0x3900 write: 8-bit temperature sensor SAR DAC */
+    uint8_t     temp_ambient;   /* Ambient temperature DAC threshold (bit 7 comparator = temp_dac <= temp_ambient) */
     uint8_t     diag_led;       /* Port 0x8002 */
     uint16_t    beeper_tone;    /* Port 0x3800 */
     uint8_t     aux_latch_3400;

@@ -31,10 +31,20 @@ typedef struct {
 
     /* PCS0 (0x30000..0x3007F): TBC Control / Strobe / Trigger / DAC / ADC / LEDs */
     uint16_t    pcs0[64];
-    uint16_t    corct_table[256]; /* 256 x 12-bit ramp correction table */
+    uint16_t    corct_table[256]; /* U950/U951/U1050: 256 x 12-bit ramp position LUT */
+    uint8_t     slope_table[256]; /* U1150/U1151: 256 x 8-bit ramp slope LUT */
     uint16_t    diag_leds;        /* 0x3001A */
     uint16_t    led_history[64];
     uint32_t    led_history_len;
+
+    /* Slow PDG (U1250) 48-bit/24-bit serial counters & shadows + 4x8-bit pipeline (0x3004A) */
+    uint64_t    pdg_cnt40;        /* 48-bit active strobe delay counter (0x30040) */
+    uint32_t    pdg_cnt42;        /* 24-bit active coarse slow counter (0x30042) */
+    uint32_t    pdg_cnt44;        /* 24-bit active holdoff counter (0x30044) */
+    uint64_t    pdg_shadow[4];    /* 0x30048 shadows: [0]=DotDly(48b), [1]=InitDotDly(48b), [2]=Holdoff(24b) */
+    uint8_t     pipe_in[4];       /* 4x8-bit serial shift-in (0x3004A write) */
+    uint8_t     pipe_latch[4];    /* 4x8-bit latched pipeline / LUT output */
+    uint8_t     pipe_out[4];      /* 4x8-bit serial shift-out (0x3004A read) */
 
     /* PCS4/PCS5 (0x30200..0x302FF): 34-bank MCU Shared-Memory Arbiter */
     uint16_t    arb_regs[128];
@@ -48,6 +58,20 @@ typedef struct {
     bool        exec_tx_commit_armed; /* One-shot TX commit armed by 0x30010 = 0x000F */
     uint32_t    exec_dma_pace;      /* IBCS DMA1 word pacing counter */
     bool        int3_latched;       /* External GPSIG / INT3 latch (acked by read 0x3001A) */
+
+    /* External Timer 0/1 clock accumulators (1 MHz ref clock = 1 tick / 8 CPU cycles) */
+    uint32_t    tmrin1_acc;
+    uint8_t     tmr0_prescale;    /* 8-bit hardware prescaler read at 0x30024 */
+    uint8_t     tmr1_prescale;    /* 8-bit hardware prescaler read at 0x30026 */
+    uint64_t    strobe_cyc_acc;   /* CPU cycle accumulator (in ps) for strobe generator */
+    uint64_t    vco_ps_rem;       /* Fractional VCO tick remainder (in ps, 5000 ps = 1 tick @ 200 MHz) */
+
+    /* 10-bit Calibration ADC (U750) + 8:1 Analog Mux (U841) */
+    uint16_t    cal_adc_val;      /* Latched 10-bit conversion result (0..1023) */
+    uint8_t     cal_adc_phase;    /* 0 = next 0x3002C read returns MSB[9:2], 1 = LSB[1:0]<<6 */
+
+    /* Mainframe Acq 1/2 gated strobe sample index (PCS0+0x1C == 0x0403) */
+    uint32_t    acq_strobe_idx;
 
     /* Boot milestone tracking */
     bool        pcb_relocated;

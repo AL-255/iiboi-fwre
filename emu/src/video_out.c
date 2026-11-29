@@ -8,23 +8,30 @@
 #include <SDL.h>
 #endif
 
-/* Default Tektronix 11801 phosphor-inspired palette when LUT is uninitialized:
- *   0: Background (deep CRT charcoal/black)
- *   1: Bit Plane 1 (bright green / cyan UI text & graticule)
- *   2: Bit Plane 2 (amber / yellow menus & highlights)
- *   3: BP1 + BP2   (crisp white)
- *   4+: Trace Plane waveform (vivid Tek cyan/blue-green)
+/* Authentic Tektronix 11801 9" Panasonic M22JPT3GH/M-ITC monochrome P31 green
+ * phosphor CRT palette (4-level Z-axis amplifier: Off, Dim, Norm, Bright;
+ * 070-7041-00 p. 4-18 & Fig. 4-8).
+ *
+ * Bitplane index = p1 | (p2 << 1) | (pt << 2), where:
+ *   0 (p2=0, p1=0): OFF    — deep dark P31 CRT phosphor background
+ *   1 (p2=0, p1=1): NORM   — medium-bright P31 green (normal text, borders,
+ *                            active readouts, text inside DIM boxes, selected box fill)
+ *   2 (p2=1, p1=0): DIM    — low-intensity P31 green (graticule dots, unselected
+ *                            menu/banner box fills, secondary labels)
+ *   3 (p2=1, p1=1): BRIGHT — peak-intensity P31 phosphor green-white (text inside
+ *                            selected NORM highlight boxes, bright markers)
+ *   4..7 (pt=1)   : BRIGHT — waveform trace plane (vivid P31 phosphor green)
  */
 static void default_palette_rgb(int idx, uint8_t *r, uint8_t *g, uint8_t *b) {
     static const uint8_t pal[8][3] = {
-        {  8,  12,  16 }, /* 0: CRT background */
-        { 48, 255, 160 }, /* 1: Bit Plane 1 (boot text / primary UI) */
-        {255, 210,  64 }, /* 2: Bit Plane 2 (secondary UI / menus) */
-        {240, 252, 255 }, /* 3: BP1 | BP2 (bright white) */
-        { 64, 210, 255 }, /* 4: Trace Plane (waveform) */
-        {128, 255, 220 }, /* 5: Trace + BP1 */
-        {255, 235, 140 }, /* 6: Trace + BP2 */
-        {255, 255, 255 }  /* 7: All planes */
+        {   6,  12,   8 }, /* 0: OFF    — CRT phosphor background */
+        {  36, 196,  86 }, /* 1: NORM   — Bit Plane 1 (text, borders, text on DIM box) */
+        {  14,  88,  36 }, /* 2: DIM    — Bit Plane 2 (graticule, DIM box fills, secondary) */
+        { 150, 255, 178 }, /* 3: BRIGHT — BP1 | BP2 (peak text on NORM highlight box) */
+        {  88, 255, 136 }, /* 4: Trace Plane (vivid P31 waveform) */
+        { 120, 255, 158 }, /* 5: Trace + BP1 */
+        { 140, 255, 172 }, /* 6: Trace + BP2 */
+        { 180, 255, 200 }  /* 7: All planes */
     };
     idx &= 7;
     *r = pal[idx][0];
@@ -160,15 +167,15 @@ uint32_t video_render_crt_landscape(const board_dsy_t *dsy, uint8_t *rgb24,
             bool is_bg = (r <= 14U && g <= 18U && b <= 22U);
 
             if (is_bg) {
-                /* Subtle Tektronix dark phosphor background with faint graticule */
+                /* Subtle Tektronix P31 dark green phosphor background with faint graticule */
                 bool grat_v = show_graticule && (dx == dst_w / 2 || (dx % (dst_w / 10)) == 0);
                 if (grat_h || grat_v) {
                     bool major = (dx == dst_w / 2 || dy == dst_h / 2);
-                    r = major ? 18U : 13U;
-                    g = major ? 34U : 23U;
-                    b = major ? 32U : 24U;
+                    r = major ? 12U :  9U;
+                    g = major ? 32U : 22U;
+                    b = major ? 16U : 11U;
                 } else {
-                    r = 8U; g = 14U; b = 17U;
+                    r = 6U; g = 13U; b = 8U;
                 }
             } else {
                 r = (r * bright_fp) >> 8;

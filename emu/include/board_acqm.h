@@ -49,8 +49,23 @@ typedef struct {
     uint8_t     diag_adc_mux;     /* 0x700C */
     uint8_t     diag_adc_val;     /* 0x7000 read */
     bool        diag_adc_ready;   /* 0x7010 bit 0 */
+    uint16_t    head_ctrl3_dac[4];/* 0x7010..0x7017 write: 4x 12-bit Head Cntrl Func 3 DACs */
     uint16_t    var_gain_dac[2];  /* 0x7018, 0x701A */
     uint8_t     dac_regs[32];     /* 0x7400..0x741F */
+    uint16_t    sig_offs_dac[2];  /* Latched 14-bit Signal Offset DACs (0x740D/0x7411) */
+    uint16_t    comp_ref_dac[2];  /* Latched 14-bit Comparator Ref DACs (0x7415/0x7419) */
+
+    /* Acquisition & Measurement Engine state (Ch A = 0, Ch B = 1) */
+    uint16_t    wfm_ram_idx;      /* Waveform RAM write index (reset by 0x6C50) */
+    uint8_t     meas_comp_raw[2]; /* Raw comparator output per channel */
+    uint8_t     meas_filter_out[2];/* Dot-filter output per channel */
+    uint8_t     meas_filter_streak[2];
+    bool        meas_filter_init[2];
+    uint8_t     meas_trans_seen[2];
+
+    /* Periodic FIRQ timer (~120 Hz at 2 MHz E-clock) */
+    uint32_t    firq_cycle_acc;
+    uint64_t    firq_last_count;
 
     /* Xilinx XC2018 FPGA bitstream loader stats */
     uint32_t    fpga_bits_loaded;

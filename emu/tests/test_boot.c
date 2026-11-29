@@ -250,10 +250,27 @@ static void test_front_panel_and_crt(const char *fw_dir) {
         board_dsy_step(&m->dsy, 5000);
     }
 
-    /* (a) Verify CRT upright Y-up orientation, plane compositing (BP1, BP2, LUT) & portrait render */
-    m->dsy.bitplane2[43 * 2 + 1] = 0x80U;              /* col=0, fb_y=703 (top-left) -> BP2 bit 15 */
-    m->dsy.cmap_lut[1] = 0x0F80U;                      /* idx=2 (BP2): bright orange (R=255, G=136, B=0) */
+    /* (a) Verify authentic 11801 monochrome P31 green 4-level default palette (Off < Dim < Norm < Bright)
+     *     AND explicit Color Map LUT override when programmed */
+    m->dsy.bitplane1[43 * 2 + 1] = 0x00U;
+    m->dsy.bitplane2[43 * 2 + 1] = 0x80U;              /* col=0, fb_y=703 (top-left) -> idx=2 (DIM) */
+    m->dsy.bitplane1[43 * 2 + 0] = 0x01U;              /* col=0, fb_y=688 -> idx=1 (NORM) */
+    m->dsy.bitplane2[43 * 2 + 0] = 0x00U;
     m->dsy.crt_intensity = 255;
+
+    uint8_t *pal_rgb = (uint8_t *)malloc((size_t)VIDEO_WIDTH * VIDEO_HEIGHT * 3);
+    video_render_rgb24(&m->dsy, pal_rgb);
+    /* idx=2 (DIM) at row=0, col=0; idx=1 (NORM) at row=15, col=0: both P31 green (G > R, G > B) and NORM > DIM */
+    uint8_t dim_r = pal_rgb[0], dim_g = pal_rgb[1], dim_b = pal_rgb[2];
+    size_t norm_off = (size_t)15 * VIDEO_WIDTH * 3;
+    uint8_t norm_r = pal_rgb[norm_off + 0], norm_g = pal_rgb[norm_off + 1], norm_b = pal_rgb[norm_off + 2];
+    CHECK(dim_g > dim_r && dim_g > dim_b && norm_g > norm_r && norm_g > norm_b && norm_g > dim_g + 60U,
+          "11801 P31 green 4-level palette valid (DIM=%u,%u,%u < NORM=%u,%u,%u)",
+          dim_r, dim_g, dim_b, norm_r, norm_g, norm_b);
+    free(pal_rgb);
+
+    /* Explicit LUT override check */
+    m->dsy.cmap_lut[1] = 0x0F80U;                      /* idx=2 (BP2): bright orange (R=255, G=136, B=0) */
 
     uint8_t *crt_port = (uint8_t *)malloc((size_t)VIDEO_CRT_W * VIDEO_CRT_H * 3);
     uint32_t crt_active = video_render_crt_landscape(&m->dsy, crt_port, VIDEO_CRT_W, VIDEO_CRT_H, 210, true);
@@ -376,9 +393,9 @@ static void test_full_boot_main_window(const char *fw_dir) {
     CHECK(tek11801_load_firmware(m, fw_dir) == 0, "Loaded all 4 unmodified firmware ROMs");
     tek11801_reset(m);
 
-    /* Strictly NO bypasses: normal hardware POST jumpers (EXP 0x3900=0x03, ACQM jumpers=0xFF) */
-    CHECK(m->exp.diag_jumpers == 0x03U, "EXP normal POST jumpers active (0x3900 = 0x03)");
-    for (int s = 0; s < 80000; s++) {
+    /* Strictly NO bypasses: NO internal jumpers installed (EXP 0x3900=0x7F, ACQM jumpers=0xFF) */
+    CHECK(m->exp.diag_jumpers == 0x7FU, "EXP normal jumpers (no POST/Self-Test/ExtDiag bypass: 0x3900 = 0x7F)");
+    for (int s = 0; s < 125000; s++) {
         tek11801_step_slice(m, 4000);
     }
 

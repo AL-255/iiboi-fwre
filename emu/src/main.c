@@ -32,7 +32,7 @@ static void print_usage(const char *prog) {
         "  --rs232-cmd <str>    Queue ASCII command string into EXP RS-232 RX\n"
         "  --acqm-bypass        Set ACQM bypass-exec-handshake jumper (bit 0)\n"
         "  --exp-bypass         Set EXP POST bypass jumper (0x3900 = 0x00, optional)\n"
-        "  --full-post          Keep EXP hardware POST jumpers (0x3900 = 0x03, default)\n"
+        "  --full-post          Keep EXP hardware POST/Self-Test jumpers removed (0x3900 = 0x7F, default)\n"
         "  --trace              Enable verbose CPU instruction trace\n"
         "  --quiet              Suppress info logs\n"
         "  --help               Show this help\n",

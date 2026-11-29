@@ -33,6 +33,7 @@ typedef struct {
     ipc_fifo16_t tbc_to_exp_addr;
     bool         tbc_irq_to_exp;
     bool         exp_irq_to_tbc;
+    bool         exp_gpsig_to_tbc; /* EXP port 0x0000 bit 5 (GPSIG) strobe -> TBC INT3 */
 
     /* EXP <-> ACQM dual-port shared RAM / IRQ link */
     uint8_t     *acqm_dpram;      /* Points to ACQM 24 KiB RAM (mailbox at 0x2BA2..0x2C47) */

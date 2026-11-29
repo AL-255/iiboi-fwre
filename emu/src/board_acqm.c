@@ -109,6 +109,179 @@ static void nmc9346_write_pin(nmc9346_t *ee, uint8_t pin, uint8_t val) {
     }
 }
 
+/* --- Acquisition Analog Signal Path, Diag ADC & Measurement Engine --- */
+
+#define ACQM_FIRQ_PERIOD_CYCLES 16667u /* ~120 Hz periodic timer at 2 MHz 6809 E-clock */
+
+static void acqm_update_irq(board_acqm_t *acqm) {
+    bool exec_irq = (acqm->acq_status & 0x40u) != 0u;
+    bool cha_irq  = ((acqm->acq_status & 0x20u) != 0u) && ((acqm->sys_ctrl_bank & 0x08u) != 0u);
+    bool chb_irq  = ((acqm->acq_status & 0x10u) != 0u) && ((acqm->sys_ctrl_bank & 0x10u) != 0u);
+    m6809_set_irq(&acqm->cpu, exec_irq || cha_irq || chb_irq);
+}
+
+static double acqm_input_voltage(const board_acqm_t *acqm, int ch) {
+    uint8_t shift = (uint8_t)((1 - ch) * 3);
+    uint8_t sel = (uint8_t)(7u - ((acqm->input_mux_gain >> shift) & 0x07u));
+    switch (sel) {
+        case 4u: return  2.0;    /* +2V calibration reference */
+        case 5u: return -2.0;    /* -2V calibration reference */
+        case 6u: return  0.016;  /* +16mV calibration reference */
+        case 7u: return  0.0;    /* Ground */
+        default: return  0.0;    /* Sampling head inputs (unconnected = 0V) */
+    }
+}
+
+static uint8_t acqm_sample_adc8(const board_acqm_t *acqm, int ch) {
+    double vin = acqm_input_voltage(acqm, ch);
+    double sig_offs = (double)((int)acqm->sig_offs_dac[ch] - 0x2000);
+    double oscor = (double)((int)acqm->dac_regs[ch] - 0x80);
+    double gain_scale = (double)acqm->var_gain_dac[ch] / (double)0x0155;
+    /* Bit (6 + ch) of input_mux_gain: 1 = x2 mode, 0 = x20 mode (10x higher gain) */
+    bool x2_mode = ((acqm->input_mux_gain >> (6 + ch)) & 1u) != 0u;
+    double atten_mult = x2_mode ? 1.0 : 10.0;
+
+    /* At gain_dac=0x0155 and x2:
+     *   vin:      +125 counts/V (+16mV -> +2 counts, +/-2V -> saturate)
+     *   sig_offs: +1/32 count/LSB (+/-2048 -> +/-64, span 128)
+     *   oscor:    -110/255 count/LSB (0x00..0xFF -> span 110) */
+    double val = 128.0
+               + (vin * 125.0 + sig_offs / 32.0) * gain_scale * atten_mult
+               - (oscor * (110.0 / 255.0));
+
+    if (val <= 0.0)   return 0x00u;
+    if (val >= 255.0) return 0xFFu;
+    return (uint8_t)(val + 0.5);
+}
+
+static uint8_t acqm_comp_raw(const board_acqm_t *acqm, int ch) {
+    double vin = acqm_input_voltage(acqm, ch);
+    int sig_dac = 0x2000 + (int)(vin * (double)0x1E7A / 2.0);
+    return (sig_dac > (int)acqm->comp_ref_dac[ch]) ? 1u : 0u;
+}
+
+static uint8_t acqm_read_diag_adc_mux(const board_acqm_t *acqm) {
+    uint8_t mux = acqm->diag_adc_mux;
+    switch (mux) {
+        case 0x00u: case 0x01u: case 0x02u: case 0x03u:
+            return acqm->dac_regs[0x1Cu + (mux & 3u)];
+        case 0x04u: return (uint8_t)((acqm->head_ctrl3_dac[0] >> 4) & 0xFFu);
+        case 0x05u: return (uint8_t)((acqm->head_ctrl3_dac[2] >> 4) & 0xFFu);
+        case 0x06u: return (uint8_t)((acqm->head_ctrl3_dac[3] >> 4) & 0xFFu);
+        case 0x07u: return (uint8_t)((acqm->head_ctrl3_dac[1] >> 4) & 0xFFu);
+        case 0x08u: case 0x09u: case 0x0Au: case 0x0Bu:
+            return acqm->dac_regs[0x08u + (mux - 0x08u)];
+        case 0x0Cu: case 0x0Du: case 0x0Eu: case 0x0Fu:
+            return acqm->dac_regs[0x04u + (mux - 0x0Cu)];
+        case 0x12u: return acqm->dac_regs[0x03u];
+        case 0x13u: return acqm->dac_regs[0x02u];
+        case 0x18u: return acqm->dac_regs[0x00u];
+        case 0x19u: return acqm->dac_regs[0x01u];
+        case 0x28u: return (uint8_t)((acqm->comp_ref_dac[0] >> 6) & 0xFFu);
+        case 0x29u: return (uint8_t)((acqm->comp_ref_dac[1] >> 6) & 0xFFu);
+        case 0x2Au: return (uint8_t)((acqm->sig_offs_dac[0] >> 6) & 0xFFu);
+        case 0x2Bu: return (uint8_t)((acqm->sig_offs_dac[1] >> 6) & 0xFFu);
+        case 0x30u: return 0xB3u; /* +Reference rail (expected 0xA1..0xC5) */
+        case 0x38u: return 0x4Du; /* -Reference rail (expected 0x3B..0x5F) */
+        case 0x90u: {
+            uint32_t v = ((uint32_t)acqm->var_gain_dac[0] * 12u / 10u) >> 4;
+            return (v > 255u) ? 255u : (uint8_t)v;
+        }
+        case 0x91u: {
+            uint32_t v = ((uint32_t)acqm->var_gain_dac[1] * 12u / 10u) >> 4;
+            return (v > 255u) ? 255u : (uint8_t)v;
+        }
+        default:
+            return 0x80u;
+    }
+}
+
+static void acqm_clear_meas_ch(board_acqm_t *acqm, int ch) {
+    if (ch == 0) {
+        acqm->acq_status &= (uint8_t)~0x20u;
+        acqm->wfm_addr_a = 0u;
+    } else {
+        acqm->acq_status &= (uint8_t)~0x10u;
+        acqm->wfm_addr_b = 0u;
+    }
+    acqm->meas_filter_init[ch] = false;
+    acqm->meas_filter_streak[ch] = 0u;
+    acqm->meas_trans_seen[ch] = 0u;
+    acqm_update_irq(acqm);
+}
+
+static void acqm_pulse_strobe(board_acqm_t *acqm) {
+    /* 1. Waveform RAM capture (even bytes = Ch B, odd bytes = Ch A, base 0x0002) */
+    if ((acqm->acq_ctrl & 0x0Cu) != 0u && acqm->wfm_ram_idx < 0x1400u) {
+        uint16_t off = (uint16_t)(0x0002u + acqm->wfm_ram_idx * 2u);
+        if (acqm->acq_ctrl & 0x04u) {
+            acqm->ram[off] = acqm_sample_adc8(acqm, 1);
+        }
+        if (acqm->acq_ctrl & 0x08u) {
+            acqm->ram[off + 1u] = acqm_sample_adc8(acqm, 0);
+        }
+        acqm->wfm_ram_idx++;
+    }
+
+    /* 2. Measurement system: comparators, dot filters, transition counters, interleave */
+    bool prev_done[2] = {
+        (acqm->acq_status & 0x20u) != 0u,
+        (acqm->acq_status & 0x10u) != 0u
+    };
+
+    for (int ch = 0; ch < 2; ch++) {
+        uint8_t raw = acqm_comp_raw(acqm, ch);
+        acqm->meas_comp_raw[ch] = raw;
+
+        bool en = (ch == 0) ? ((acqm->acq_ctrl & 0x20u) != 0u)
+                            : ((acqm->acq_ctrl & 0x10u) != 0u);
+        bool gate_ok = (ch == 0) ? (((acqm->acq_ctrl & 0x80u) != 0u) || prev_done[1])
+                                 : (((acqm->acq_ctrl & 0x40u) != 0u) || prev_done[0]);
+
+        if (!en || !gate_ok || prev_done[ch]) {
+            continue;
+        }
+
+        if (ch == 0) {
+            acqm->wfm_addr_a++;
+        } else {
+            acqm->wfm_addr_b++;
+        }
+
+        uint8_t nib = (uint8_t)((acqm->dot_filter_slope >> (ch * 4)) & 0x0Fu);
+        uint8_t filter_len = (uint8_t)(7u - (nib & 0x07u));
+        if (filter_len == 0u) filter_len = 1u;
+        bool neg_slope = (nib & 0x08u) != 0u;
+
+        if (!acqm->meas_filter_init[ch]) {
+            acqm->meas_filter_out[ch] = raw;
+            acqm->meas_filter_init[ch] = true;
+            acqm->meas_filter_streak[ch] = 0u;
+        } else if (raw == acqm->meas_filter_out[ch]) {
+            acqm->meas_filter_streak[ch] = 0u;
+        } else {
+            acqm->meas_filter_streak[ch]++;
+            if (acqm->meas_filter_streak[ch] >= filter_len) {
+                uint8_t old_out = acqm->meas_filter_out[ch];
+                acqm->meas_filter_out[ch] = raw;
+                acqm->meas_filter_streak[ch] = 0u;
+
+                bool slope_match = neg_slope ? (old_out == 1u && raw == 0u)
+                                             : (old_out == 0u && raw == 1u);
+                if (slope_match) {
+                    uint8_t tc_nib = (uint8_t)((acqm->meas_trans_cnt >> (ch * 4)) & 0x0Fu);
+                    uint8_t target = (uint8_t)(0x0Fu - tc_nib);
+                    acqm->meas_trans_seen[ch]++;
+                    if (target > 0u && acqm->meas_trans_seen[ch] >= target) {
+                        acqm->acq_status |= (ch == 0) ? 0x20u : 0x10u;
+                        acqm_update_irq(acqm);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /* --- MMIO & Memory Bus --- */
 
 static uint8_t acqm_mmio_read(board_acqm_t *acqm, uint16_t addr) {
@@ -117,7 +290,13 @@ static uint8_t acqm_mmio_read(board_acqm_t *acqm, uint16_t addr) {
     }
 
     switch (addr) {
-        case 0x6000u: return acqm->acq_status;
+        case 0x6000u: {
+            uint8_t low = (uint8_t)((acqm->meas_comp_raw[0] & 1u)
+                        | ((acqm->meas_filter_out[0] & 1u) << 1)
+                        | ((acqm->meas_comp_raw[1] & 1u) << 2)
+                        | ((acqm->meas_filter_out[1] & 1u) << 3));
+            return (uint8_t)((acqm->acq_status & 0xF0u) | low);
+        }
         case 0x6004u: return acqm->meas_trans_cnt;
         case 0x6008u: return acqm->acq_ctrl;
         case 0x600Cu: return (uint8_t)(acqm->wfm_addr_a >> 8);
@@ -161,7 +340,28 @@ static void acqm_mmio_write(board_acqm_t *acqm, uint16_t addr, uint8_t val) {
     }
 
     if (addr >= 0x7400u && addr <= 0x741Fu) {
-        acqm->dac_regs[addr - 0x7400u] = val;
+        uint8_t off = (uint8_t)(addr - 0x7400u);
+        acqm->dac_regs[off] = val;
+        /* Latch 14-bit Signal Offset & Comparator Ref DACs on +2 trigger write */
+        if (off == 0x0Fu) {
+            acqm->sig_offs_dac[0] = (uint16_t)(((uint16_t)acqm->dac_regs[0x0Du] << 8) | acqm->dac_regs[0x0Eu]) & 0x3FFFu;
+        } else if (off == 0x13u) {
+            acqm->sig_offs_dac[1] = (uint16_t)(((uint16_t)acqm->dac_regs[0x11u] << 8) | acqm->dac_regs[0x12u]) & 0x3FFFu;
+        } else if (off == 0x17u) {
+            acqm->comp_ref_dac[0] = (uint16_t)(((uint16_t)acqm->dac_regs[0x15u] << 8) | acqm->dac_regs[0x16u]) & 0x3FFFu;
+        } else if (off == 0x1Bu) {
+            acqm->comp_ref_dac[1] = (uint16_t)(((uint16_t)acqm->dac_regs[0x19u] << 8) | acqm->dac_regs[0x1Au]) & 0x3FFFu;
+        }
+        return;
+    }
+
+    if (addr >= 0x7010u && addr <= 0x7017u) {
+        int idx = (int)((addr - 0x7010u) >> 1);
+        if ((addr & 1u) == 0u) {
+            acqm->head_ctrl3_dac[idx] = (uint16_t)((acqm->head_ctrl3_dac[idx] & 0x00FFu) | ((uint16_t)val << 8));
+        } else {
+            acqm->head_ctrl3_dac[idx] = (uint16_t)((acqm->head_ctrl3_dac[idx] & 0xFF00u) | val);
+        }
         return;
     }
 
@@ -201,12 +401,13 @@ static void acqm_mmio_write(board_acqm_t *acqm, uint16_t addr, uint8_t val) {
                 acqm->fpga_configured = true;
             }
             acqm->sys_ctrl_bank = val;
+            acqm_update_irq(acqm);
             break;
 
         case 0x6C00u:
             /* Clear incoming Executive IRQ */
             acqm->acq_status &= (uint8_t)~0x40u;
-            m6809_set_irq(&acqm->cpu, false);
+            acqm_update_irq(acqm);
             break;
 
         case 0x6C10u:
@@ -217,14 +418,20 @@ static void acqm_mmio_write(board_acqm_t *acqm, uint16_t addr, uint8_t val) {
             }
             break;
 
+        case 0x6C20u:
+            /* Software acquisition / measurement strobe pulse */
+            acqm_pulse_strobe(acqm);
+            break;
+
         case 0x6C30u: acqm->dot_filter_slope = val; break;
-        case 0x6C60u: acqm->acq_status &= (uint8_t)~0x10u; break; /* Clear Ch B acq done */
-        case 0x6C70u: acqm->acq_status &= (uint8_t)~0x20u; break; /* Clear Ch A acq done */
+        case 0x6C50u: acqm->wfm_ram_idx = 0u; break; /* Reset waveform RAM capture pointer */
+        case 0x6C60u: acqm_clear_meas_ch(acqm, 1); break; /* Clear Ch B meas done & counter */
+        case 0x6C70u: acqm_clear_meas_ch(acqm, 0); break; /* Clear Ch A meas done & counter */
 
         case 0x7000u:
             if (val & 1u) {
                 acqm->diag_adc_ready = true;
-                acqm->diag_adc_val = 0x80u;
+                acqm->diag_adc_val = acqm_read_diag_adc_mux(acqm);
             }
             break;
         case 0x7004u: acqm->input_mux_gain = val; break;
@@ -276,6 +483,15 @@ void board_acqm_init(board_acqm_t *acqm, ipc_bus_t *ipc) {
     acqm->jumpers = 0xFFu;
     acqm->diag_led = 0xFFu;
     acqm->diag_adc_val = 0x80u;
+    acqm->diag_adc_ready = true;
+    acqm->dac_regs[0] = 0x80u;
+    acqm->dac_regs[1] = 0x80u;
+    acqm->sig_offs_dac[0] = 0x2000u;
+    acqm->sig_offs_dac[1] = 0x2000u;
+    acqm->comp_ref_dac[0] = 0x2000u;
+    acqm->comp_ref_dac[1] = 0x2000u;
+    acqm->var_gain_dac[0] = 0x0155u;
+    acqm->var_gain_dac[1] = 0x0155u;
 
     for (int h = 0; h < 2; h++) {
         for (int i = 0; i < ACQM_EEPROM_LEN; i++) {
@@ -317,7 +533,25 @@ void board_acqm_reset(board_acqm_t *acqm) {
     acqm->misc_analog_ctrl = 0;
     acqm->diag_adc_mux = 0;
     acqm->diag_adc_val = 0x80u;
-    acqm->diag_adc_ready = false;
+    acqm->diag_adc_ready = true;
+    memset(acqm->head_ctrl3_dac, 0, sizeof(acqm->head_ctrl3_dac));
+    memset(acqm->dac_regs, 0, sizeof(acqm->dac_regs));
+    acqm->dac_regs[0] = 0x80u;
+    acqm->dac_regs[1] = 0x80u;
+    acqm->sig_offs_dac[0] = 0x2000u;
+    acqm->sig_offs_dac[1] = 0x2000u;
+    acqm->comp_ref_dac[0] = 0x2000u;
+    acqm->comp_ref_dac[1] = 0x2000u;
+    acqm->var_gain_dac[0] = 0x0155u;
+    acqm->var_gain_dac[1] = 0x0155u;
+    acqm->wfm_ram_idx = 0;
+    memset(acqm->meas_comp_raw, 0, sizeof(acqm->meas_comp_raw));
+    memset(acqm->meas_filter_out, 0, sizeof(acqm->meas_filter_out));
+    memset(acqm->meas_filter_streak, 0, sizeof(acqm->meas_filter_streak));
+    memset(acqm->meas_filter_init, 0, sizeof(acqm->meas_filter_init));
+    memset(acqm->meas_trans_seen, 0, sizeof(acqm->meas_trans_seen));
+    acqm->firq_cycle_acc = 0;
+    acqm->firq_last_count = 0;
     acqm->fpga_bits_loaded = 0;
     acqm->fpga_configured = false;
     acqm->led_history_len = 0;
@@ -334,7 +568,7 @@ void board_acqm_reset(board_acqm_t *acqm) {
 
 void board_acqm_trigger_exec_irq(board_acqm_t *acqm) {
     acqm->acq_status |= 0x40u;
-    m6809_set_irq(&acqm->cpu, true);
+    acqm_update_irq(acqm);
 }
 
 int board_acqm_step(board_acqm_t *acqm, int max_cycles) {
@@ -346,7 +580,22 @@ int board_acqm_step(board_acqm_t *acqm, int max_cycles) {
 
     int cycles = 0;
     while (cycles < max_cycles && !acqm->cpu.halted) {
-        cycles += m6809_step(&acqm->cpu);
+        int c = m6809_step(&acqm->cpu);
+        cycles += c;
+
+        /* Auto-deassert periodic FIRQ pulse once CPU services it */
+        if (acqm->cpu.firq_count != acqm->firq_last_count) {
+            acqm->firq_last_count = acqm->cpu.firq_count;
+            m6809_set_firq(&acqm->cpu, false);
+        }
+
+        /* Periodic timer FIRQ (~120 Hz at 2 MHz E-clock) */
+        acqm->firq_cycle_acc += (uint32_t)c;
+        if (acqm->firq_cycle_acc >= ACQM_FIRQ_PERIOD_CYCLES) {
+            acqm->firq_cycle_acc -= ACQM_FIRQ_PERIOD_CYCLES;
+            m6809_set_firq(&acqm->cpu, true);
+        }
+
         if ((acqm->sys_ctrl_bank & 0x80u) && acqm->cpu.pc == 0x8B66u) {
             acqm->reached_main = true;
         }

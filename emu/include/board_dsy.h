@@ -30,25 +30,35 @@ typedef struct {
     uint8_t     rom[DSY_ROM_SIZE];
     bool        rom_loaded;
 
-    /* PCS0: Video timing & control registers */
+    /* PCS0: Video timing & control registers (Intel 8256A MUART U523) */
     uint16_t    vid_regs[16];     /* 0x0000..0x001E (even ports) */
-    uint8_t     ctrl1;            /* 0x0010 */
-    uint8_t     ctrl2;            /* 0x0012 (bit7=unblank, [2:0]=serial shift) */
-    uint32_t    serial_shift_reg; /* Captured 24-bit boot config / 8-bit DAC */
+    uint8_t     ctrl1;            /* 0x0010 (Port 1: wfm attrs, bit5=DATA IN, bit6=dual-axis/scale) */
+    uint8_t     ctrl2;            /* 0x0012 (Port 2: bit0=SDATA, 1=BRITE, 2=COLOR, 3=VRS_IN, 4=LOOPBACK(L), 5=VRS_GATE, 6=VRS_OUT, 7=UNBLANK) */
+    uint32_t    serial_shift_reg; /* Captured 8-bit CRT intensity DAC */
     uint32_t    serial_shift_bits;
     uint8_t     crt_intensity;    /* Latched CRT intensity DAC (0..255, default 224) */
+
+    /* U125 VRS Generation & Control Gate Array (serial via MUART Port 2 / Port 1) */
+    uint32_t    vrs_cmap;         /* 24-bit Color Map (8 x 3-bit entries, boot default 0x053977) */
+    uint16_t    vrs_cfg_shift;    /* 12-bit VRS capture config shift register */
+    uint8_t     vrs_cfg_bits;     /* Number of bits shifted into vrs_cfg_shift */
+    uint16_t    vrs_out_reg;      /* 16-bit captured video signature shifted out via VRS_OUT_CLK -> CTRL1 bit 5 */
 
     /* PCS1: MC6845 / HD6345 CRTC (0x0080/0x0082) */
     uint8_t     crtc_idx;
     uint8_t     crtc_regs[32];
-    uint32_t    vsync_cycle_acc;
+    uint32_t    raster_cycle_acc; /* Cycle position within 134400-cycle (600-scanline) frame */
+    uint32_t    tclk_acc;         /* Sub-cycle accumulator for CLK/16 and CLK/32 timing clocks */
     bool        vsync_active;
     uint32_t    vsync_count;
 
-    /* PCS2: Diagnostic Status / LED Latch (0x0100) */
+    /* PCS2: Diagnostic Status / Timing Mux Latch (0x0100/0x0101, U600) */
     uint16_t    diag_latch;
     uint16_t    diag_history[64];
     uint32_t    diag_history_len;
+    bool        diag_addr_mux_en; /* Active when 0x0101 selects Address Mux readback (0x83/0x87) */
+    bool        diag_addr_is_mpu; /* false=CRTC R12:R13 address, true=MPU Bit Plane address */
+    uint16_t    diag_mpu_addr;    /* Latched 16-bit offset of MPU Bit Plane access */
 
     /* PCS3: Color Map / Palette LUT (0x0192..0x019E, 7 entries) */
     uint16_t    cmap_lut[8];

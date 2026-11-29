@@ -21,8 +21,8 @@ static void print_usage(const char *prog) {
         "Tektronix 11801 Multi-Processor Emulator\n"
         "Usage: %s [options]\n"
         "Options:\n"
-        "  --fw-dir <dir>       Firmware directory (default: ../firmware)\n"
-        "  --heads-dir <dir>    Sampling head EEPROM directory (default: ../raw/heads)\n"
+        "  --fw-dir <dir>       Firmware directory (default: auto firmware or ../firmware)\n"
+        "  --heads-dir <dir>    Sampling head EEPROM directory (default: auto raw/heads or ../raw/heads)\n"
         "  --head <bay>:<model> Insert sampling head in bay 1..4 (e.g. --head 1:SD-24)\n"
         "  --boards <list>      Comma-separated: all,exp,dsy,tbc,acqm (default: all)\n"
         "  --cycles <N>         Total x86 cycles to execute (default: 50000000)\n"
@@ -52,9 +52,28 @@ static uint32_t parse_boards(const char *s) {
     return mask ? mask : TEK_BOARD_ALL;
 }
 
+static bool probe_file_exists(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    fclose(f);
+    return true;
+}
+
+static const char *default_fw_dir(void) {
+    if (probe_file_exists("firmware/exp_bank0_80286.bin")) return "firmware";
+    return "../firmware";
+}
+
+static const char *default_heads_dir(void) {
+    if (probe_file_exists("raw/heads/SD-24.bin")) return "raw/heads";
+    if (probe_file_exists("raw/heads/sd-24.bin")) return "raw/heads";
+    if (probe_file_exists("firmware/exp_bank0_80286.bin")) return "raw/heads";
+    return "../raw/heads";
+}
+
 int main(int argc, char **argv) {
-    const char *fw_dir = "../firmware";
-    const char *heads_dir = "../raw/heads";
+    const char *fw_dir = default_fw_dir();
+    const char *heads_dir = default_heads_dir();
     const char *ppm_path = NULL;
     const char *panel_dump_path = NULL;
     const char *rs232_cmd = NULL;
